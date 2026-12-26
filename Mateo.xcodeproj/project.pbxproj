@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		144CBF857398A5DB59FE4746 /* DragMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C26195B53E5679C822FD617 /* DragMeter.swift */; };
 		1D68F2B651D72700E3238B48 /* BoardScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AE9DBECA5105E2255A6B328 /* BoardScreen.swift */; };
 		220CCE91D129851447B21F71 /* StatusWording.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFD1FB8A86BE07A3F86C1183 /* StatusWording.swift */; };
 		2EA70F69A5DFA7E67DD94B14 /* BoardScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AE9DBECA5105E2255A6B328 /* BoardScreen.swift */; };
@@ -15,25 +16,38 @@
 		38B61A2F28A258004EC354A8 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28D40D0F68EC2FFF6AFCBA9 /* AppModel.swift */; };
 		47EF32EC1690A22D05785AD7 /* TestHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF7BA98263A8486ED31FA402 /* TestHooks.swift */; };
 		49A5162136D99A5F3EB9B2A8 /* ActionBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19D0419FE20419C3016F5387 /* ActionBar.swift */; };
+		49BAB966463E5CBE4135F81F /* DisplayTicks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 225FD1C05FF39F222FDC73C9 /* DisplayTicks.swift */; };
 		505A9B8919F4A74E8996C7A6 /* TestMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9C24C7261E6985A2D75B6D3 /* TestMenu.swift */; };
+		574A2F3027D4580EB65965E3 /* CheckScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC132DDF9E295BC81602AC9 /* CheckScreens.swift */; };
+		5AD6ED26C9DB9EC6F754B5CB /* CheckScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC132DDF9E295BC81602AC9 /* CheckScreens.swift */; };
 		5AF4958055A7B56E2354EC34 /* ChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = FB0CD5FD69939672A88F40F4 /* ChessCore */; };
 		609281871EC3C6CF26C79CE4 /* StatusWording.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFD1FB8A86BE07A3F86C1183 /* StatusWording.swift */; };
+		60B4751720BCF9E2A64990C5 /* Measurement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF6118396273D3ADDC26DBB /* Measurement.swift */; };
 		68AFBF611925D182662D7F8C /* Tray.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E5533D87DAEE31623DE76DB /* Tray.swift */; };
 		69C1DCEB9B6EEC4FE577A5E3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 19FF23C8DC24FDA86019A2CA /* Assets.xcassets */; };
 		7022D01AE87509A9B329ABD4 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28D40D0F68EC2FFF6AFCBA9 /* AppModel.swift */; };
 		72704D99BF2CAE7D1BDBED2D /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94BA4E3AC38791FC2CF749AB /* Theme.swift */; };
 		73F68C49CDF2833C27163543 /* TestHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF7BA98263A8486ED31FA402 /* TestHooks.swift */; };
 		8368EEF062BB813B673F9229 /* TestMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9C24C7261E6985A2D75B6D3 /* TestMenu.swift */; };
+		83FA5F42BDD8791021E04E87 /* Measurement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF6118396273D3ADDC26DBB /* Measurement.swift */; };
+		8A58193631CF8882CC3A8480 /* MeasureMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A184EADF465A83FFA36480 /* MeasureMathTests.swift */; };
 		8FD5E3FD91D6D70E81345291 /* MateoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF630C16EF97142477D0FCE /* MateoApp.swift */; };
 		9385AE1F357E2FCF6044A1D2 /* ActionBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19D0419FE20419C3016F5387 /* ActionBar.swift */; };
+		A471219DF2894924F97BF0EA /* DragMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C26195B53E5679C822FD617 /* DragMeter.swift */; };
+		A776D75F9BFE3B4A4BA9BD2F /* DisplayTicks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 225FD1C05FF39F222FDC73C9 /* DisplayTicks.swift */; };
 		AA4767C0F3886728763B8F37 /* BoardScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6C1CC51A9F4FDFFFB7939F2 /* BoardScreenTests.swift */; };
+		B2B8F3ED63402DB8D0D0CADB /* PieceCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C178DFA0D3F839A8410E10 /* PieceCheck.swift */; };
+		C2FFDEED3C2157B4A2C417D4 /* MeasureMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9723281F6EDBD3752F84423 /* MeasureMath.swift */; };
+		C3AF301DB80D63281E671CAF /* MeasureMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9723281F6EDBD3752F84423 /* MeasureMath.swift */; };
 		C3BF181DF757669953430B3D /* MateoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF630C16EF97142477D0FCE /* MateoApp.swift */; };
+		C86BFDD31C848365AE9A5DC2 /* PieceCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C178DFA0D3F839A8410E10 /* PieceCheck.swift */; };
 		CAF882DFCDC0770D79BC2DE4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 19FF23C8DC24FDA86019A2CA /* Assets.xcassets */; };
 		E17E69EC36B4B0C98EDCCF74 /* ContrastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59D0C5FE15136057A0F762A3 /* ContrastTests.swift */; };
 		E24DFAB412F15E3F1F9A7BFA /* StatusWordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 684EE532F10B4D16E323EED6 /* StatusWordingTests.swift */; };
 		E8AD3E6BE88535DA53D23464 /* ChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = 65D04B8A95ECF19AF5EA00BE /* ChessCore */; };
 		EA05369A09A051432B4144E3 /* BoardUI in Frameworks */ = {isa = PBXBuildFile; productRef = BE3275A1A627B99798B9AB15 /* BoardUI */; };
 		F0579D0CE366B374DE014141 /* BoardUI in Frameworks */ = {isa = PBXBuildFile; productRef = 2DDB93EBEB431924CBA36D71 /* BoardUI */; };
+		F9C517A74D3BE1C41AC2A4F8 /* PieceCheckTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7EE6D6CC56E44267C4E77B6 /* PieceCheckTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -58,6 +72,9 @@
 		0E5533D87DAEE31623DE76DB /* Tray.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tray.swift; sourceTree = "<group>"; };
 		19D0419FE20419C3016F5387 /* ActionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionBar.swift; sourceTree = "<group>"; };
 		19FF23C8DC24FDA86019A2CA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		225FD1C05FF39F222FDC73C9 /* DisplayTicks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayTicks.swift; sourceTree = "<group>"; };
+		25C178DFA0D3F839A8410E10 /* PieceCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PieceCheck.swift; sourceTree = "<group>"; };
+		2FF6118396273D3ADDC26DBB /* Measurement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Measurement.swift; sourceTree = "<group>"; };
 		30A3F9965FB93F0D3BA1E81E /* MateoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MateoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		49B77607A127D3735A06DFA5 /* MateoTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MateoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		59D0C5FE15136057A0F762A3 /* ContrastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContrastTests.swift; sourceTree = "<group>"; };
@@ -65,14 +82,19 @@
 		5BF630C16EF97142477D0FCE /* MateoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MateoApp.swift; sourceTree = "<group>"; };
 		63A00BF302C069314B0D3910 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		684EE532F10B4D16E323EED6 /* StatusWordingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusWordingTests.swift; sourceTree = "<group>"; };
+		7C26195B53E5679C822FD617 /* DragMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragMeter.swift; sourceTree = "<group>"; };
 		94BA4E3AC38791FC2CF749AB /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		A325E35E9E8AF8C443BDA618 /* Mateo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Mateo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AFD1FB8A86BE07A3F86C1183 /* StatusWording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusWording.swift; sourceTree = "<group>"; };
 		B28D40D0F68EC2FFF6AFCBA9 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		B7EE6D6CC56E44267C4E77B6 /* PieceCheckTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PieceCheckTests.swift; sourceTree = "<group>"; };
+		B9723281F6EDBD3752F84423 /* MeasureMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeasureMath.swift; sourceTree = "<group>"; };
 		C6C1CC51A9F4FDFFFB7939F2 /* BoardScreenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardScreenTests.swift; sourceTree = "<group>"; };
+		C7A184EADF465A83FFA36480 /* MeasureMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeasureMathTests.swift; sourceTree = "<group>"; };
 		D9C24C7261E6985A2D75B6D3 /* TestMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestMenu.swift; sourceTree = "<group>"; };
 		DF7BA98263A8486ED31FA402 /* TestHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestHooks.swift; sourceTree = "<group>"; };
 		E0905F3ADEDB95381F2E0997 /* MateoTest.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MateoTest.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EAC132DDF9E295BC81602AC9 /* CheckScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckScreens.swift; sourceTree = "<group>"; };
 		F9C9DC9D32551B3D944C5C99 /* Modules */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Modules; path = Modules; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
@@ -165,6 +187,8 @@
 			isa = PBXGroup;
 			children = (
 				59D0C5FE15136057A0F762A3 /* ContrastTests.swift */,
+				C7A184EADF465A83FFA36480 /* MeasureMathTests.swift */,
+				B7EE6D6CC56E44267C4E77B6 /* PieceCheckTests.swift */,
 				684EE532F10B4D16E323EED6 /* StatusWordingTests.swift */,
 			);
 			path = AppTests;
@@ -182,6 +206,12 @@
 		B2D23AA7B89FAAF0F6D03717 /* Testing */ = {
 			isa = PBXGroup;
 			children = (
+				EAC132DDF9E295BC81602AC9 /* CheckScreens.swift */,
+				225FD1C05FF39F222FDC73C9 /* DisplayTicks.swift */,
+				7C26195B53E5679C822FD617 /* DragMeter.swift */,
+				B9723281F6EDBD3752F84423 /* MeasureMath.swift */,
+				2FF6118396273D3ADDC26DBB /* Measurement.swift */,
+				25C178DFA0D3F839A8410E10 /* PieceCheck.swift */,
 				DF7BA98263A8486ED31FA402 /* TestHooks.swift */,
 				D9C24C7261E6985A2D75B6D3 /* TestMenu.swift */,
 			);
@@ -353,7 +383,13 @@
 				49A5162136D99A5F3EB9B2A8 /* ActionBar.swift in Sources */,
 				38B61A2F28A258004EC354A8 /* AppModel.swift in Sources */,
 				1D68F2B651D72700E3238B48 /* BoardScreen.swift in Sources */,
+				574A2F3027D4580EB65965E3 /* CheckScreens.swift in Sources */,
+				49BAB966463E5CBE4135F81F /* DisplayTicks.swift in Sources */,
+				A471219DF2894924F97BF0EA /* DragMeter.swift in Sources */,
 				8FD5E3FD91D6D70E81345291 /* MateoApp.swift in Sources */,
+				C2FFDEED3C2157B4A2C417D4 /* MeasureMath.swift in Sources */,
+				83FA5F42BDD8791021E04E87 /* Measurement.swift in Sources */,
+				B2B8F3ED63402DB8D0D0CADB /* PieceCheck.swift in Sources */,
 				220CCE91D129851447B21F71 /* StatusWording.swift in Sources */,
 				47EF32EC1690A22D05785AD7 /* TestHooks.swift in Sources */,
 				505A9B8919F4A74E8996C7A6 /* TestMenu.swift in Sources */,
@@ -367,6 +403,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				E17E69EC36B4B0C98EDCCF74 /* ContrastTests.swift in Sources */,
+				8A58193631CF8882CC3A8480 /* MeasureMathTests.swift in Sources */,
+				F9C517A74D3BE1C41AC2A4F8 /* PieceCheckTests.swift in Sources */,
 				E24DFAB412F15E3F1F9A7BFA /* StatusWordingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -378,7 +416,13 @@
 				9385AE1F357E2FCF6044A1D2 /* ActionBar.swift in Sources */,
 				7022D01AE87509A9B329ABD4 /* AppModel.swift in Sources */,
 				2EA70F69A5DFA7E67DD94B14 /* BoardScreen.swift in Sources */,
+				5AD6ED26C9DB9EC6F754B5CB /* CheckScreens.swift in Sources */,
+				A776D75F9BFE3B4A4BA9BD2F /* DisplayTicks.swift in Sources */,
+				144CBF857398A5DB59FE4746 /* DragMeter.swift in Sources */,
 				C3BF181DF757669953430B3D /* MateoApp.swift in Sources */,
+				C3AF301DB80D63281E671CAF /* MeasureMath.swift in Sources */,
+				60B4751720BCF9E2A64990C5 /* Measurement.swift in Sources */,
+				C86BFDD31C848365AE9A5DC2 /* PieceCheck.swift in Sources */,
 				609281871EC3C6CF26C79CE4 /* StatusWording.swift in Sources */,
 				73F68C49CDF2833C27163543 /* TestHooks.swift in Sources */,
 				8368EEF062BB813B673F9229 /* TestMenu.swift in Sources */,

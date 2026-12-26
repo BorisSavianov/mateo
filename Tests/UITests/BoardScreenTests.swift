@@ -131,6 +131,45 @@ final class BoardScreenTests: XCTestCase {
         try audit()
     }
 
+    func testTurningThePhoneKeepsTheChosenPiece() {
+        launch()
+        square("e2").tap()
+        XCTAssertTrue(square("e2").isSelected)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let wide = XCTNSPredicateExpectation(predicate: NSPredicate { [app] _, _ in
+            app.windows.firstMatch.frame.width > app.windows.firstMatch.frame.height
+        }, object: nil)
+        wait(for: [wide], timeout: 5)
+        sleep(1) // a tap during the turn lands where the square was
+        XCTAssertTrue(square("e2").isSelected)
+        square("e4").tap()
+        XCTAssertTrue(square("e4").label.contains("white pawn"), square("e4").label)
+    }
+
+    func testThePieceCheckShowsAPositionAndThenAsks() {
+        launch()
+        app.buttons["checks"].tap()
+        app.buttons["Piece check"].tap()
+        XCTAssertTrue(app.staticTexts["1 of 24"].waitForExistence(timeout: 5))
+        let queen = app.buttons["answer-queen"]
+        let asked = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in queen.isEnabled }, object: nil)
+        wait(for: [asked], timeout: 8)
+        XCTAssertTrue(app.staticTexts["Which piece was marked?"].exists)
+        queen.tap()
+        XCTAssertTrue(app.staticTexts["2 of 24"].waitForExistence(timeout: 5))
+    }
+
+    func testTheDragCheckCountsSamples() {
+        launch()
+        app.buttons["checks"].tap()
+        app.buttons["Drag check"].tap()
+        XCTAssertTrue(app.staticTexts["0 of 1000"].waitForExistence(timeout: 5))
+        for _ in 0..<3 {
+            square("b1").press(forDuration: 0.1, thenDragTo: square("h6"), withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        XCTAssertFalse(app.staticTexts["0 of 1000"].exists)
+    }
+
     /// How light the whole screen is, from 0 to 1.
     private func brightness() -> CGFloat {
         let screen = XCUIScreen.main.screenshot().image.cgImage!

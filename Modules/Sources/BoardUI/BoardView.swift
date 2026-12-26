@@ -1,8 +1,16 @@
 import ChessCore
+import Foundation
 import SwiftUI
 
 /// The board: draws what the controller holds and passes it touches, keys and nothing else.
+/// The test version times drags through this; the app itself passes nothing.
+@MainActor public protocol TouchMeter: AnyObject {
+    /// A held piece has moved, for a touch or click made at this time.
+    func dragged(touchedAt time: Date)
+}
+
 public struct BoardView: View {
+    private let meter: (any TouchMeter)?
     public enum Style: Sendable {
         /// Edge to edge, with coordinates in the corners of the outer squares (iPhone).
         case plain
@@ -20,7 +28,8 @@ public struct BoardView: View {
     @State private var gestureStarted = false
     @FocusState private var focused: Bool
 
-    public init(controller: BoardController, style: Style = .plain) {
+    public init(controller: BoardController, style: Style = .plain, meter: (any TouchMeter)? = nil) {
+        self.meter = meter
         self.controller = controller
         self.style = style
     }
@@ -41,6 +50,16 @@ public struct BoardView: View {
         .sensoryFeedback(trigger: controller.feedback) { _, new in new.map { Self.haptic($0.kind) } }
         .onChange(of: controller.announcement) { _, new in
             if let new { AccessibilityNotification.Announcement(new.text).post() }
+        }
+        // The system can take a touch away without ending the gesture. The state above still resets,
+        // and by the next turn of the run loop an ordinary end would have been handled.
+        .onChange(of: touching) { _, isTouching in
+            guard !isTouching else { return }
+            Task { @MainActor in
+                guard gestureStarted, !touching else { return }
+                gestureStarted = false
+                controller.cancelTouch()
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { controller.cancelTouch() }
@@ -104,6 +123,7 @@ public struct BoardView: View {
                     controller.touchBegan(on: geometry.square(at: value.startLocation), at: value.startLocation)
                 }
                 controller.touchMoved(to: value.location, over: geometry.square(at: value.location))
+                if controller.drag != nil { meter?.dragged(touchedAt: value.time) }
             }
             .onEnded { value in
                 gestureStarted = false

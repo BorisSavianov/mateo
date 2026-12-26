@@ -13,6 +13,9 @@ struct BoardScreen: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(PageBackground())
+            #if MATEO_TEST
+            .measuredIfAsked(model)
+            #endif
             .confirmationDialog("Start again?", isPresented: $model.confirmingRestart, titleVisibility: .visible) {
                 Button("Start again", role: .destructive) { model.board.restart() }
                     .accessibilityIdentifier("confirm-start-again")
