@@ -63,6 +63,7 @@ final class AppModel {
 
     @ObservationIgnored let folder: URL
     @ObservationIgnored let engines = EngineLoaders()
+    @ObservationIgnored let player = BoardSounds(files: Bundle.main.urls(forResourcesWithExtension: "wav", subdirectory: nil) ?? [])
     @ObservationIgnored let names = Bundle.main.url(forResource: "Collection", withExtension: "sqlite").flatMap { try? OpeningNames(contentsOf: $0) }
     @ObservationIgnored private let opponent: (GameRecord, EngineLoaders) -> any Opponent
     @ObservationIgnored private let hint: GameModel.HintSource?
@@ -244,6 +245,8 @@ final class AppModel {
         game = GameModel(record: record, state: state, board: board, pace: pace, opponent: opponent(record, engines), database: database, names: names,
                          hint: hint ?? { [engines] in try await engines.stockfish.stockfish().hint(in: $0) })
         game?.session.opponentMayResign = computerResigns
+        game?.clock.onLastSeconds = { [weak self, weak game] side in if side == game?.you { self?.hear([.tick]) } }
+        if sounds { Task { [player] in await player.prepare() } }
         // Before its first move, so that the reply isn't late.
         if let computer = record.computer, computer.isStockfish || computer.style == Style.tricky.rawValue {
             Task { [engines] in _ = try? await engines.stockfish.stockfish() }
@@ -276,5 +279,10 @@ final class AppModel {
     }
 
     /// Gives the opponent's memory back. It's loaded again when it's needed.
+    func hear(_ sounds: [BoardSound]) {
+        guard self.sounds, !sounds.isEmpty else { return }
+        Task { [player] in await player.play(sounds) }
+    }
+
     func rest() async { await engines.release() }
 }

@@ -25,7 +25,7 @@ struct SettingsForm: View {
             }
             .listRowBackground(Theme.pill(scheme))
             Section {
-                Toggle("Sounds", isOn: $app.sounds)
+                if !app.player.isEmpty { Toggle("Sounds", isOn: $app.sounds) }
                 #if os(iOS)
                 Toggle("Haptics", isOn: $app.haptics)
                 #endif

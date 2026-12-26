@@ -34,6 +34,9 @@ final class GameClock {
 
     private(set) var white: Reading?
     private(set) var black: Reading?
+    /// Told at each full second of the last ten, while that side's clock runs.
+    @ObservationIgnored var onLastSeconds: (@MainActor (Side) -> Void)?
+    @ObservationIgnored private var lastSecond: Int?
     @ObservationIgnored private var ticking: Task<Void, Never>?
 
     subscript(side: Side) -> Reading? { side == .white ? white : black }
@@ -43,8 +46,15 @@ final class GameClock {
         left <= tenthsFrom ? left % 100 + 1 : (left - 1) % 1000 + 1
     }
 
+    /// The second to count down, from 10 to 1. 11 stands for everything before, so that 10 is heard too.
+    nonisolated static func lastSecond(_ left: Int?) -> Int? {
+        guard let left, left > 0 else { return nil }
+        return min((left + 999) / 1000, 11)
+    }
+
     func follow(_ session: GameSession) {
         ticking?.cancel()
+        lastSecond = nil // a second is only over while the clock runs
         read(session)
         guard session.state.deadline != nil else { return }
         ticking = Task { [weak self, weak session] in
@@ -64,5 +74,9 @@ final class GameClock {
         let next = (Reading(left: clocks.white, of: base), Reading(left: clocks.black, of: base))
         if white != next.0 { white = next.0 }
         if black != next.1 { black = next.1 }
+        let side = session.state.game.position.sideToMove
+        let second = Self.lastSecond(session.state.deadline == nil ? nil : clocks[side])
+        if let second, let before = lastSecond, second < before { onLastSeconds?(side) }
+        lastSecond = second
     }
 }

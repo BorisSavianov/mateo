@@ -16,6 +16,7 @@ struct RootView: View {
             .background(PageBackground())
             .environment(\.boardHighContrast, app.highContrast)
             .environment(\.boardHaptics, app.haptics)
+            .onChange(of: app.board.feedback) { _, new in if app.place == .game, let new { app.hear(BoardSound.heard(for: new.kind)) } }
             .task { await app.open() }
     }
 

@@ -15,4 +15,9 @@ import Testing
             #expect(GameClock.Reading.text(left - wait) != GameClock.Reading.text(left))
         }
     }
+
+    @Test func onlyTheLastTenSecondsAreCounted() {
+        #expect([600_000, 10_001, 10_000, 9_001, 9_000, 1_000, 1, 0].map { GameClock.lastSecond($0) } == [11, 11, 10, 10, 9, 1, 1, nil])
+        #expect(GameClock.lastSecond(nil) == nil)
+    }
 }
