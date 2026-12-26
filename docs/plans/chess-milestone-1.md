@@ -74,7 +74,7 @@ Each gets a test in task 5 or 7.
 
 ## Results
 
-26 December 2026. Your two checks on the iPhone passed: the 24 pieces, and 1,000 drag samples with none over 100 ms, so the 220 ms one from Phase 6 didn't come back. **The milestone is not marked finished:** it waits for your yes on the Mac.
+26 December 2026. **The milestone is finished** (D-052). Your two checks on the iPhone passed: the 24 pieces, and 1,000 drag samples with none over 100 ms, so the 220 ms one from Phase 6 didn't come back. You then said the Mac was right too.
 
 ### Tests
 
@@ -125,6 +125,5 @@ Checked in the simulator: iPhone SE both ways round; iPhone Duo closed, half ope
 
 ### Not checked
 
-- Your look at the Mac: playing with the pointer and the keyboard
 - Haptics, VoiceOver and Voice Control on a real device
 - A touch that the system takes away mid-drag, through the screen itself. The board's logic is tested.

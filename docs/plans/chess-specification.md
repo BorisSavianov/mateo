@@ -1,6 +1,6 @@
 # Mateo: product specification
 
-Status: **approved by you on 2026-12-26** (D-049), with the nine proposals. Milestone 1 is under way.
+Status: **approved by you on 2026-12-26** (D-049), with the nine proposals. Milestone 1 is finished (D-052).
 
 IDs such as D-046 refer to the [decision log](chess-decision-log.md), F-numbers to the [feature inventory](#4-complete-feature-inventory).
 

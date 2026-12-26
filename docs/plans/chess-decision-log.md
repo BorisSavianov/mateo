@@ -1,6 +1,6 @@
 # Chess app: decision log
 
-Last updated: 2026-12-26. Phase 1 (Product Vision) is finished. Phase 2 (Feature Discovery) is finished, and you approved the [feature scope](chess-feature-scope.md). Phase 3 (Design and User Experience) is finished: you approved the look, and the details are in the [design document](chess-design.md). Phase 4 (Technical Architecture) is finished, and you accepted the [architecture](chess-architecture.md) by starting Phase 5. Phase 5 (Data and Systems Design) is finished, and you accepted the [data design](chess-data-design.md) by starting Phase 6. Its exact rules are in the [data reference](chess-data-reference.md). Phase 6 (Performance Strategy) is finished, and you accepted the [performance strategy](chess-performance.md) by starting Phase 7. Phase 7 (Product Roadmap) is finished, and you accepted the [roadmap](chess-roadmap.md) by starting Phase 8. Phase 8 (Final Product Specification) is finished, and you approved the [specification](chess-specification.md) (D-049). Milestone 1 is under way. Sources are in the [research notes](chess-research-notes.md).
+Last updated: 2026-12-26. Phase 1 (Product Vision) is finished. Phase 2 (Feature Discovery) is finished, and you approved the [feature scope](chess-feature-scope.md). Phase 3 (Design and User Experience) is finished: you approved the look, and the details are in the [design document](chess-design.md). Phase 4 (Technical Architecture) is finished, and you accepted the [architecture](chess-architecture.md) by starting Phase 5. Phase 5 (Data and Systems Design) is finished, and you accepted the [data design](chess-data-design.md) by starting Phase 6. Its exact rules are in the [data reference](chess-data-reference.md). Phase 6 (Performance Strategy) is finished, and you accepted the [performance strategy](chess-performance.md) by starting Phase 7. Phase 7 (Product Roadmap) is finished, and you accepted the [roadmap](chess-roadmap.md) by starting Phase 8. Phase 8 (Final Product Specification) is finished, and you approved the [specification](chess-specification.md) (D-049). Milestone 1 (the board) is finished (D-052). Sources are in the [research notes](chess-research-notes.md).
 
 Confirmed decisions are yours. Assumptions are Claude's until you confirm them. Implementation is authorized by D-049: the specification, one milestone at a time.
 
@@ -405,6 +405,14 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Rationale:** Your choices. You accepted the recommendation about the private copy.
 - **What it commits us to:** nothing becomes public before 1.0 (D-044). Commits use your GitHub noreply address, so your email stays out of the history.
 
+### D-052: Milestone 1 is finished
+
+- **Date:** 2026-12-26
+- **Decision:** Milestone 1 (the board) is finished. It is merged into `main` and marked with the tag `m1-board`. A-047 and A-049 to A-052, details of layout and marks that were waiting for your check, stand.
+- **Alternatives considered:** changes first.
+- **Rationale:** Your two checks on the iPhone passed, and you answered "Yes, finish it" when asked whether the Mac was right too.
+- **What it changes:** nothing in the scope. Milestone 2 starts only when you ask. One check is listed as a known limit: in a full run on the iPhone SE simulator, Apple's contrast check faults "Copy position" in Dark ([results](chess-milestone-1.md#results)).
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.
@@ -464,12 +472,12 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 | A-044 | Choosing puzzles by theme and a list of all puzzles you've tried come after 1.0. The brief asked to consider both. Attempts are kept from the start, so a history can show them later. | Settled by D-049 |
 | A-045 | XcodeGen builds the Xcode project from `project.yml`, and the generated project is committed, so that a stranger can open it without XcodeGen. | Built in milestone 1. Change it if you prefer |
 | A-046 | Apple's accessibility check reports a contrast fault in Dark for the soft light on the page, also on a screen with nothing on it. The tests pass over that one complaint, and measure the contrast of every word and coordinate themselves. | Built in milestone 1 |
-| A-047 | A coordinate on a square marked in brass is written in dark ink, and on a king in check in white. The design did not say, and light ink on brass could not be read well. | Your check of milestone 1 |
+| A-047 | A coordinate on a square marked in brass is written in dark ink, and on a king in check in white. The design did not say, and light ink on brass could not be read well. | Settled by D-052 |
 | A-048 | On the Mac, "Copy position" (Command-C) takes the place of the system's cut, copy and paste entries, because the app has no text to edit yet. | To settle when the app gets a text field |
-| A-049 | Where taken pieces would squeeze a tray's words, they move up beside the name and overlap more. The drawing shows them beside the words, and cut-off words would be worse. | Your check of milestone 1 |
-| A-050 | Where the trays stand beside the board (a phone on its side, an open iPhone Duo), the board takes the full height first, the trays are level with its top and bottom, and a button's words may take two lines. There is no drawing of this. | Your check of milestone 1 |
-| A-051 | With Differentiate Without Color on, both squares of the last move get a dashed outline and the chosen square a solid one. The design doesn't draw this. | Your check of milestone 1 |
-| A-052 | Where four buttons don't fit in a row (larger text, or a closed iPhone Duo held sideways), they stand two by two, and at larger text the screen scrolls rather than shrink the board. There is no drawing of this. | Your check of milestone 1 |
+| A-049 | Where taken pieces would squeeze a tray's words, they move up beside the name and overlap more. The drawing shows them beside the words, and cut-off words would be worse. | Settled by D-052 |
+| A-050 | Where the trays stand beside the board (a phone on its side, an open iPhone Duo), the board takes the full height first, the trays are level with its top and bottom, and a button's words may take two lines. There is no drawing of this. | Settled by D-052 |
+| A-051 | With Differentiate Without Color on, both squares of the last move get a dashed outline and the chosen square a solid one. The design doesn't draw this. | Settled by D-052 |
+| A-052 | Where four buttons don't fit in a row (larger text, or a closed iPhone Duo held sideways), they stand two by two, and at larger text the screen scrolls rather than shrink the board. There is no drawing of this. | Settled by D-052 |
 
 ## Open questions
 
