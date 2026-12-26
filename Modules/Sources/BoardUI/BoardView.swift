@@ -18,21 +18,34 @@ public struct BoardView: View {
         case framed
     }
 
+    /// What the board answers to.
+    public enum Use: Sendable {
+        case full
+        /// Touches, but no keys: the screen around the board has its own use for them.
+        case withoutKeys
+        /// Only to look at.
+        case picture
+    }
+
     private let controller: BoardController
     private let style: Style
+    private let use: Use
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiate
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.boardHighContrast) private var highContrast
+    @Environment(\.boardHaptics) private var haptics
     @GestureState private var touching = false
     @State private var gestureStarted = false
     @FocusState private var focused: Bool
 
-    public init(controller: BoardController, style: Style = .plain, meter: (any TouchMeter)? = nil) {
+    public init(controller: BoardController, style: Style = .plain, use: Use = .full, meter: (any TouchMeter)? = nil) {
         self.meter = meter
         self.controller = controller
         self.style = style
+        self.use = use
     }
 
     public var body: some View {
@@ -41,16 +54,16 @@ public struct BoardView: View {
             // The frame is 4.5% of the whole on each side.
             let border = style == .framed ? (outer * 0.045).rounded() : 0
             let geometry = BoardGeometry(side: outer - 2 * border, flipped: controller.flipped)
-            let palette = BoardPalette(scheme: scheme, contrast: contrast)
+            let palette = BoardPalette(scheme: scheme, contrast: highContrast ? .increased : contrast)
             board(geometry, palette)
                 .padding(border)
                 .background { if style == .framed { BoardFrame(geometry: geometry, border: border, palette: palette) } }
                 .frame(width: proxy.size.width, height: proxy.size.height)
         }
         .aspectRatio(1, contentMode: .fit)
-        .sensoryFeedback(trigger: controller.feedback) { _, new in new.map { Self.haptic($0.kind) } }
+        .sensoryFeedback(trigger: controller.feedback) { _, new in haptics && use != .picture ? new.map { Self.haptic($0.kind) } : nil }
         .onChange(of: controller.announcement) { _, new in
-            if let new { AccessibilityNotification.Announcement(new.text).post() }
+            if let new, use != .picture { AccessibilityNotification.Announcement(new.text).post() }
         }
         // The system can take a touch away without ending the gesture. The state above still resets,
         // and by the next turn of the run loop an ordinary end would have been handled.
@@ -80,11 +93,11 @@ public struct BoardView: View {
                         dragged: controller.drag?.from, beatenKing: controller.beatenKing, movedTo: controller.lastMove?.to,
                         slide: controller.slideDuration, outlined: palette.highContrast)
                 .accessibilityHidden(true) // the squares of the layer above speak for the pieces
-            AccessibilityLayer(controller: controller, geometry: geometry)
+            if use != .picture { AccessibilityLayer(controller: controller, geometry: geometry) }
         }
         .frame(width: geometry.side, height: geometry.side)
         .contentShape(.rect)
-        .gesture(touches(geometry))
+        .gesture(touches(geometry), isEnabled: use != .picture)
         .overlay { FloatingPiece(controller: controller, geometry: geometry, outlined: palette.highContrast) }
         .overlay {
             if let promotion = controller.promotion {
@@ -92,18 +105,24 @@ public struct BoardView: View {
                                side: controller.game.position.sideToMove, choose: controller.choose)
             }
         }
-        .focusable()
+        .focusable(use != .picture)
         .focused($focused)
         .focusEffectDisabled()
-        .onKeyPress(.upArrow) { controller.moveCursor(.up); return .handled }
-        .onKeyPress(.downArrow) { controller.moveCursor(.down); return .handled }
-        .onKeyPress(.leftArrow) { controller.moveCursor(.left); return .handled }
-        .onKeyPress(.rightArrow) { controller.moveCursor(.right); return .handled }
-        .onKeyPress(keys: [.return, .space]) { _ in controller.activateCursor(); return .handled }
-        .onKeyPress(.escape) { controller.escape(); return .handled }
+        .onKeyPress(.upArrow) { key { controller.moveCursor(.up) } }
+        .onKeyPress(.downArrow) { key { controller.moveCursor(.down) } }
+        .onKeyPress(.leftArrow) { key { controller.moveCursor(.left) } }
+        .onKeyPress(.rightArrow) { key { controller.moveCursor(.right) } }
+        .onKeyPress(keys: [.return, .space]) { _ in key { controller.activateCursor() } }
+        .onKeyPress(.escape) { key { controller.escape() } }
         #if os(macOS)
-        .onAppear { focused = true }
+        .onAppear { focused = use != .picture }
         #endif
+    }
+
+    private func key(_ action: () -> Void) -> KeyPress.Result {
+        guard use == .full else { return .ignored }
+        action()
+        return .handled
     }
 
     /// The squares that carry a tint, and which: later entries lie on top.
@@ -150,6 +169,12 @@ public struct BoardView: View {
         }
         #endif
     }
+}
+
+extension EnvironmentValues {
+    /// High contrast chosen by hand. The system's Increase Contrast turns it on by itself.
+    @Entry public var boardHighContrast = false
+    @Entry public var boardHaptics = true
 }
 
 /// The Mac's leather frame around the board, with its brass line and coordinates.

@@ -68,6 +68,7 @@ func newGame(_ id: String, clock: String? = "600+0", human: Side = .white) -> Ga
         let games = try await database.unfinished()
         #expect(games.map(\.id) == ["a", "c"])
         #expect(games[0].halfMoves == 2)
+        #expect(try await database.unfinishedGames().map(\.id) == ["a", "c"])
         #expect(games[0].white == "You" && games[0].black == "Computer (about 1000)")
     }
 
@@ -162,6 +163,11 @@ func newGame(_ id: String, clock: String? = "600+0", human: Side = .white) -> Ga
         let other = try await open(nil).deviceID
         #expect(other != first)
         #expect(try await open(other).deviceID == other)
+    }
+
+    @Test func withoutAKeychainTheIDInsideCounts() async throws {
+        let first = try await open().deviceID
+        #expect(try await GameDatabase.open(in: folder.url, keptDeviceID: nil, hasKeychain: false).deviceID == first)
     }
 
     @Test func listsAreRebuiltWhenTheAppWorksThemOutDifferently() async throws {

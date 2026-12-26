@@ -251,3 +251,24 @@ struct Broken: Error {}
         #expect(Pace.natural.wait(likeliest: 0.5, remaining: 4_000) == ms(100))
     }
 }
+
+@MainActor @Suite struct ChangeTests {
+    let timer = TestTimer(), script = Script()
+
+    /// A screen that only listens sees every state of the game.
+    @Test func everyChangeIsTold() async throws {
+        script.replies = [Reply(move: Move(uci: "e7e5")!, likeliest: 1)]
+        let session = GameSession(id: "g", state: GameState(control: TimeControl("600+0")), human: .white, pace: .instant,
+                                  opponent: script, store: script, timer: timer)
+        var told: [String] = []
+        session.onChange = { [unowned session] in told.append(session.state.logText + (session.state.isPaused ? " paused" : "")) }
+        session.enter()
+        try session.play(Move(uci: "e2e4")!)
+        for _ in 0..<200 { await Task.yield() }
+        session.takeBack()
+        session.leave()
+        session.enter()
+        session.resign()
+        #expect(told == ["", "e2e4", "e2e4 e7e5", "e2e4 e7e5 <2", "e2e4 e7e5 <2 paused", "e2e4 e7e5 <2", "e2e4 e7e5 <2 0-1:resignation"])
+    }
+}

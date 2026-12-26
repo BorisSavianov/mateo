@@ -23,6 +23,32 @@ public struct PieceTokens: Equatable, Sendable {
         }
     }
 
+    /// Goes to any position. A piece that is still there stays, and one that is missing comes from where
+    /// one like it is no longer needed, so stepping back slides.
+    public mutating func match(_ position: Position) {
+        var wanted = Square.all.compactMap { square in position.piece(on: square).map { (square, $0) } }
+        var kept: [Token] = [], spare: [Token] = []
+        for token in all {
+            if let index = wanted.firstIndex(where: { $0.0 == token.square && $0.1 == token.piece }) {
+                kept.append(token)
+                wanted.remove(at: index)
+            } else {
+                spare.append(token)
+            }
+        }
+        for (square, piece) in wanted {
+            if let index = spare.firstIndex(where: { $0.piece == piece }) {
+                var token = spare.remove(at: index)
+                token.square = square
+                kept.append(token)
+            } else {
+                kept.append(Token(id: nextID, piece: piece, square: square))
+                nextID += 1
+            }
+        }
+        all = kept.sorted { $0.id < $1.id }
+    }
+
     /// Follows a legal move. `position` is the one before it.
     public mutating func apply(_ move: Move, in position: Position) {
         if let victim = position.capturedSquare(by: move) { all.removeAll { $0.square == victim } }

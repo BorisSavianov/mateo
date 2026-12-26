@@ -38,7 +38,7 @@ let package = Package(
         .testTarget(name: "GameSessionTests", dependencies: ["GameSession"]),
         .testTarget(name: "EnginesTests", dependencies: ["Engines", "GameSession"], resources: [.copy("Fixtures")]),
         .testTarget(name: "DeviceLinkTests", dependencies: ["DeviceLink"]),
-        .testTarget(name: "StorageTests", dependencies: ["Storage", "SaveUntilKilled"]),
+        .testTarget(name: "StorageTests", dependencies: ["Storage", "SaveUntilKilled"], resources: [.copy("Fixtures")]),
         // Saves moves until the test closes it by force.
         .executableTarget(name: "SaveUntilKilled", dependencies: ["Storage"], path: "Tests/SaveUntilKilled"),
         .testTarget(name: "ReviewTests", dependencies: ["Review"]),

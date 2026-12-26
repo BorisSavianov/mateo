@@ -14,7 +14,11 @@ public final class GameSession {
     /// The last change couldn't be saved, for example because the device is full. The game goes on.
     public private(set) var isUnsaved = false
 
-    @ObservationIgnored private let pace: Pace
+    /// How long the computer waits. A change counts from its next move on.
+    @ObservationIgnored public var pace: Pace
+    /// Told after every change: a move, a takeback, the end, or the clocks stopping or going on.
+    @ObservationIgnored public var onChange: (() -> Void)?
+
     @ObservationIgnored private let opponent: any Opponent
     @ObservationIgnored private let store: any GameStore
     @ObservationIgnored private let timer: any GameTimer
@@ -52,6 +56,7 @@ public final class GameSession {
         state.resume(at: timer.now)
         watchClock()
         think()
+        onChange?()
     }
 
     /// The game is no longer on screen: the clocks stop, and nothing goes on in the background.
@@ -95,6 +100,7 @@ public final class GameSession {
         save()
         watchClock()
         think()
+        onChange?()
     }
 
     /// Saves one after the other, so an older state never replaces a newer one.

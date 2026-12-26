@@ -64,12 +64,13 @@ public final class GameDatabase: Sendable {
     // MARK: Opening
 
     /// Opens the database in that folder, or makes it. If the kept device ID isn't the one inside, the file came
-    /// from another device's backup, and this device gets an ID of its own.
-    public static func open(in folder: URL, keptDeviceID: String?) async throws -> GameDatabase {
-        try await open(in: folder, keptDeviceID: keptDeviceID, steps: steps, clock: { Date() })
+    /// from another device's backup, and this device gets an ID of its own. Without a Keychain that can't be
+    /// told, and the one inside counts.
+    public static func open(in folder: URL, keptDeviceID: String?, hasKeychain: Bool = true) async throws -> GameDatabase {
+        try await open(in: folder, keptDeviceID: keptDeviceID, hasKeychain: hasKeychain, steps: steps, clock: { Date() })
     }
 
-    static func open(in folder: URL, keptDeviceID: String?, steps: [DatabaseStep] = steps,
+    static func open(in folder: URL, keptDeviceID: String?, hasKeychain: Bool = true, steps: [DatabaseStep] = steps,
                      clock: @escaping @Sendable () -> Date = { Date() }) async throws -> GameDatabase {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -83,7 +84,7 @@ public final class GameDatabase: Sendable {
             try await update(pool, in: folder, with: migrator)
             let id = try await pool.write { db in
                 let inside = try local("device", db)?.string
-                let id = inside != nil && inside == keptDeviceID ? inside! : newDeviceID()
+                let id = inside != nil && (inside == keptDeviceID || !hasKeychain) ? inside! : newDeviceID()
                 if id != inside { try setLocal("device", .string(id), db) }
                 if try local("derived", db) != .int(derived) { try rebuildLists(db) }
                 return id
@@ -202,6 +203,16 @@ public final class GameDatabase: Sendable {
                 select id, begun, white, black, moves from library
                 where finished = 0 and deleted is null order by played desc
                 """).map { GameRow(id: $0["id"], begun: $0["begun"], white: $0["white"], black: $0["black"], halfMoves: $0["moves"]) }
+        }
+    }
+
+    /// The records behind `unfinished`, in the same order. One that can't be read is left out.
+    public func unfinishedGames() async throws -> [GameRecord] {
+        try await read { db in
+            try Data.fetchAll(db, sql: """
+                select body from record join library on record.name = 'game-' || library.id
+                where finished = 0 and deleted is null order by played desc
+                """).compactMap { try? GameRecord($0) }
         }
     }
 

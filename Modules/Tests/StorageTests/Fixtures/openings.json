@@ -1,0 +1,2002 @@
+[
+[
+"d2d4 d7d6 g1f3 g7g6 c2c4 f8g7 e2e4 c8g4",
+"A41",
+"Robatsch Defense: Rossolimo Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 c2c3 d4c3 f1c4",
+"C44",
+"Scotch Game: Göring Gambit, Double Pawn Sacrifice"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 c4d5 f6d5 e2e4 d5c3 b2c3 f8g7 f1c4 c7c5 g1e2 b8c6 c1e3 e8g8 e1g1 c8g4 f2f3 c6a5 c4d3 c5d4 c3d4 g4e6",
+"D89",
+"Grünfeld Defense: Exchange Variation, Spassky Variation"
+],
+[
+"d2d4 d7d5 c2c4 e7e6 b1c3 c7c6 g1f3 g8f6 e2e3 b8d7 f3e5",
+"D45",
+"Semi-Slav Defense: Rubinstein System"
+],
+[
+"d2d4 d7d5 c2c4 d5c4 g1f3 g8f6 e2e3 e7e6 f1c4 f8e7 e1g1 a7a6",
+"D26",
+"Queen's Gambit Accepted: Normal Variation, Traditional System"
+],
+[
+"g1f3 d7d5 g2g3 g7g6 f1g2 f8g7 e1g1 e7e5 d2d3 g8e7",
+"A07",
+"King's Indian Attack: Pachman System"
+],
+[
+"e2e4 g7g6 d2d4 f8g7 b1c3 c7c5 d4c5 g7c3 b2c3 d8a5",
+"B06",
+"Pterodactyl Defense: Eastern, Pteranodon"
+],
+[
+"c2c4 c7c5 b1c3 b8c6 g2g3 g7g6 f1g2 f8g7 g1f3 e7e5 e1g1 g8e7 d2d3 d7d6",
+"A37",
+"English Opening: Symmetrical Variation, Botvinnik System Reversed, with Nf3"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 f1c4 d7d5",
+"C33",
+"King's Gambit Accepted: Bishop's Gambit, Bledow Variation"
+],
+[
+"d2d4 d7d5 c2c4 d5c4 g1f3 g8f6 e2e3 c8g4",
+"D25",
+"Queen's Gambit Accepted: Janowski-Larsen Variation"
+],
+[
+"e2e4 e7e5 b2b3",
+"C20",
+"King's Pawn Opening"
+],
+[
+"e2e4 e7e5 b1c3 b8c6 d2d4 f7f5",
+"C25",
+"Vienna Game: Philidor Countergambit"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 d2d3 d7d6 c2c4",
+"C65",
+"Ruy Lopez: Berlin Defense, Anti-Berlin Variation, Duras Variation"
+],
+[
+"e2e4 c7c5 g1f3 e7e6 d2d4 c5d4 f3d4 g8f6 b1c3 d7d6 f1e2 f8e7 e1g1 e8g8 f2f4 b8c6 c1e3 c8d7 d4b3",
+"B83",
+"Sicilian Defense: Scheveningen Variation, Modern Variation"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 d7d5 b1c3 b8d7 c4d5 e6d5 c1g5 c7c6 e2e3 f8e7 f1d3 d7f8 d1c2",
+"D36",
+"Queen's Gambit Declined: Exchange Variation, Reshevsky Variation"
+],
+[
+"e2e4 b8c6 d2d4 e7e5 d4e5 c6e5 g1f3",
+"B00",
+"Nimzowitsch Defense: Kennedy Variation, Paulsen Attack"
+],
+[
+"c2c4 g8f6 b1c3 e7e6 g1f3 f8b4",
+"A17",
+"English Opening: Anglo-Indian Defense, Nimzo-English"
+],
+[
+"e2e4 e7e5 f2f4 g7g5",
+"C30",
+"King's Gambit Declined: Zilbermints Double Countergambit"
+],
+[
+"b1c3 e7e5 e2e3 d7d5 d1h5 g8f6",
+"A00",
+"Van Geet Opening: Liebig Gambit"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 e2e3 c7c5 f1d3 b8c6 a2a3 b4c3 b2c3 e8g8",
+"E29",
+"Nimzo-Indian Defense: Sämisch Variation"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 g1f3 f8g7 g2g3 e8g8 f1g2 d7d5 c4d5 f6d5 e1g1",
+"D74",
+"Neo-Grünfeld Defense: Delayed Exchange Variation"
+],
+[
+"e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1g5 e7e6 f2f4 b7b5 e4e5 d6e5 f4e5 d8c7 d1e2",
+"B96",
+"Sicilian Defense: Najdorf Variation, Polugaevsky Variation, Simagin Line"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 c1d2 d5e4 d1g4 g8f6 g4g7 h8g8 g7h6",
+"C15",
+"French Defense: Winawer Variation, Fingerslip Variation, Main Line"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b4 c2c3 b4a5 d2d4 e5d4 e1g1 d4c3 d1b3 d8f6 e4e5 f6g6 b1c3 g8e7 f1d1",
+"C52",
+"Italian Game: Evans Gambit, Compromised Defense, Potter Variation"
+],
+[
+"d2d4 d7d5 c2c4 d5c4 g1f3 g8f6 e2e3 e7e6 f1c4 c7c5 e1g1 b8c6",
+"D26",
+"Queen's Gambit Accepted: Classical Defense, Steinitz Variation, Development Variation"
+],
+[
+"d2d4 d7d5 c2c4 d5c4 g1f3 g8f6 e2e3 e7e6 f1c4 c7c5 e1g1 a7a6 d1e2 b7b5 c4b3 c8b7 b1c3",
+"D29",
+"Queen's Gambit Accepted: Classical Defense, Alekhine System, Main Line"
+],
+[
+"f2f3 d7d5 e2e4 g7g6 d2d4 d5e4 c2c3",
+"A00",
+"Barnes Opening: Gedult Gambit"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8 h2h3 c6a5 b3c2 c7c5 d2d4 d8c7 b1d2 c8d7 d2f1 f8e8 f1e3 g7g6",
+"C97",
+"Ruy Lopez: Closed, Chigorin, Yugoslav System"
+],
+[
+"e2e4 e7e5 d2d4 d7d5",
+"C20",
+"King's Pawn Game: Beyer Gambit"
+],
+[
+"e2e4 c7c6 c2c4 d7d5 e4d5 c6d5 c4d5 g8f6",
+"B10",
+"Caro-Kann Defense: Accelerated Panov Attack, Modern Variation"
+],
+[
+"g1f3 d7d5 g2g3 c7c6 f1g2 g8f6 e1g1 c8g4 d2d4 e7e6",
+"D02",
+"Queen's Pawn Game: Symmetrical Variation, Pseudo-Catalan"
+],
+[
+"g1f3 d7d5 e2e3 g8f6 c2c4 c7c6 b1c3 e7e6 b2b3 f8d6 c1b2 e8g8 d2d4 b8d7",
+"D45",
+"Semi-Slav Defense: Normal Variation"
+],
+[
+"e2e4 d7d5 e4d5 g8f6 d2d4 c8g4 f2f3 g4f5 g2g4",
+"B01",
+"Scandinavian Defense: Portuguese Gambit, Correspondence Refutation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f1b5 f8b4 e1g1 e8g8 d2d3 b4c3 b2c3 d7d6 f1e1",
+"C49",
+"Four Knights Game: Spanish Variation, Janowski Variation"
+],
+[
+"c2c4 e7e5 b1c3 b8c6 g2g3 g7g6 f1g2 f8g7 d2d3",
+"A25",
+"English Opening: King's English Variation, Closed System"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 e2e3 c7c5 g1e2",
+"E42",
+"Nimzo-Indian Defense: Rubinstein System, Rubinstein Variation"
+],
+[
+"e2e4 c7c5 b1c3 b8c6 g2g3 g7g6 f1g2 f8g7 d2d3 d7d6 g1e2 e7e5",
+"B25",
+"Sicilian Defense: Closed, Botvinnik Defense, with Nge2"
+],
+[
+"b1c3 e7e5 d2d4 e5d4 d1d4 b8c6 d4a4",
+"A00",
+"Van Geet Opening: Reversed Scandinavian"
+],
+[
+"b2b4 e7e6 c1b2 g8f6 b4b5 d7d5 e2e3",
+"A00",
+"Polish Opening: Schiffler-Sokolsky Variation"
+],
+[
+"b1c3 e7e5 g1f3 f8c5",
+"A00",
+"Van Geet Opening: Billockus-Johansen Gambit"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 f8c5 c2c3 f7f5",
+"C64",
+"Ruy Lopez: Classical Variation, Cordel Gambit"
+],
+[
+"e2e4 e7e5 g1f3 d7d6 d2d4 b8d7 f1c4 c7c6 f3g5",
+"C41",
+"Philidor Defense: Hanham, Kmoch Variation"
+],
+[
+"g2g3",
+"A00",
+"Hungarian Opening"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 b7b6 g2g3 c8a6 b2b3",
+"E15",
+"Queen's Indian Defense: Fianchetto Variation, Nimzowitsch Variation, Quiet Line"
+],
+[
+"e2e4 c7c5 g1f3 e7e6 d2d4 c5d4 f3d4 b8c6 b1c3 d8c7 f1e2 a7a6 e1g1 g8f6 g1h1 f8e7 f2f4 d7d6 a2a4",
+"B85",
+"Sicilian Defense: Scheveningen Variation, Classical Variation, Paulsen Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 c8b7",
+"C88",
+"Ruy Lopez: Closed, Trajkovic Counterattack"
+],
+[
+"e2e4 b7b6 d2d4 c8b7 g1f3",
+"B00",
+"Owen Defense: Smith Gambit"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8b4 e4d5 d8d5 g5f6 g7f6 d1d2 d5a5",
+"C12",
+"French Defense: McCutcheon Variation, Bogoljubow Variation"
+],
+[
+"d2d4 d7d5 g1f3 g8f6 e2e3 c8f5",
+"D04",
+"Queen's Pawn Game: Colle System, Anti-Colle"
+],
+[
+"b1c3 g7g6 h2h4",
+"A00",
+"Van Geet Opening: Myers Attack"
+],
+[
+"e2e4 e7e5 g1f3 d7d5 e4d5 f8d6",
+"C40",
+"Elephant Gambit: Maróczy Gambit"
+],
+[
+"e2e4 d7d5 e4d5 d8d5 b1c3 d5a5 d2d4 e7e5",
+"B01",
+"Scandinavian Defense: Anderssen Counterattack"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 e1g1 b8c6 d4d5 c6e7 f3e1",
+"E98",
+"King's Indian Defense: Orthodox Variation, Classical System"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3 d8c7",
+"C18",
+"French Defense: Winawer Variation, Classical Variation"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 f1c4 d8h4 e1f1 b8c6",
+"C33",
+"King's Gambit Accepted: Bishop's Gambit, Boden Variation"
+],
+[
+"e2e4 e7e5 g1f3 g8f6 f3e5 d7d6 e5f3 f6e4 d2d4 d6d5 f1d3 f8d6 e1g1 e8g8 c2c4 c8g4",
+"C42",
+"Petrov's Defense: Classical Attack, Tarrasch Variation"
+],
+[
+"e2e4 g8f6 e4e5 f6g8 d2d4 f7f5",
+"B02",
+"Alekhine Defense: Brooklyn Variation, Everglades Variation"
+],
+[
+"e2e4 c7c5 g1f3 e7e6 d2d4 c5d4 f3d4 a7a6",
+"B41",
+"Sicilian Defense: Kan Variation"
+],
+[
+"e2e4 d7d5 e4d5 d8d5 b1c3 d5d6 d2d4 c7c6",
+"B01",
+"Scandinavian Defense: Schiller-Pytel Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f6e4 d2d4 e5d4",
+"C80",
+"Ruy Lopez: Open, Riga Variation"
+],
+[
+"e2e4 d7d6 f2f4",
+"B00",
+"Rat Defense: Harmonist"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 e1g1 b8c6 d4d5 c6e7 b2b4",
+"E97",
+"King's Indian Defense: Orthodox Variation, Bayonet Attack"
+],
+[
+"e2e4 e7e5 f1c4 f8c5 c2c3 d7d5 c4d5 g8f6 d2d4",
+"C23",
+"Bishop's Opening: Lewis Countergambit, Walker Variation"
+],
+[
+"e2e4 c7c6 d2d4 d7d5 b1d2 d5e4 d2e4 c8f5",
+"B18",
+"Caro-Kann Defense: Classical Variation"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 f1e2 e8g8 c1g5 b8a6 d1d2 c7c6",
+"E73",
+"King's Indian Defense: Averbakh Variation, Modern Defense, Burgess Line"
+],
+[
+"b2b4 e7e6 c1b2 g8f6 b4b5 b7b6",
+"A00",
+"Polish Opening: Queen's Indian Variation"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 b8d7 g1f3 g8f6 e4f6 d7f6 f3e5",
+"C10",
+"French Defense: Rubinstein Variation, Capablanca Line"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 g1f3 f8g7 g2g3 e8g8 f1g2 c7c6 e1g1 d7d5",
+"D78",
+"Neo-Grünfeld Defense: Classical Variation, Original Defense"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 g1f3 d7d6 g2g3 e8g8 f1g2 c7c6 e1g1 d8b6",
+"E61",
+"King's Indian Defense: Fianchetto Variation, Benjamin Defense"
+],
+[
+"e2e4 e7e5 g1f3 g8f6 f3e5 b8c6",
+"C42",
+"Petrov's Defense: Stafford Gambit"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 g1f3 f8g7 g2g3 e8g8 f1g2 d7d6 e1g1 b8d7 b1c3 e7e5",
+"E67",
+"King's Indian Defense: Fianchetto Variation, Classical Fianchetto"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 f7f6",
+"C60",
+"Ruy Lopez: Nürnberg Variation"
+],
+[
+"c2c4 e7e5 b1c3 g8f6 g2g3 f8b4",
+"A22",
+"English Opening: King's English Variation, Two Knights Variation, Smyslov System"
+],
+[
+"d2d4 f7f5 g2g4 f5g4 e2e4 d7d5 b1c3",
+"A80",
+"Dutch Defense: Krejcik Gambit, Tate Gambit"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 g8f6 e1g1 f8e7",
+"C56",
+"Italian Game: Scotch Gambit, de Riviere Defense"
+],
+[
+"d2d4 d7d5 g1f3 g8f6 c1g5 e7e6 e2e3 c7c5 c2c3 b8d7 b1d2 f8e7",
+"D03",
+"Queen's Pawn Game: Torre Attack"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g2g3 d7d5 f1g2 f8e7 g1f3 e8g8 e1g1 b8d7 d1c2 c7c6 b2b3 b7b6",
+"E08",
+"Catalan Opening: Closed"
+],
+[
+"e2e4 c7c5 b2b4",
+"B20",
+"Sicilian Defense: Wing Gambit"
+],
+[
+"d2d4 b7b6",
+"A40",
+"English Defense"
+],
+[
+"d2d4 d7d5 g1f3 g8f6 g2g3 c7c6 f1g2 c8g4 e1g1 b8d7 c2c4",
+"D11",
+"Slav Defense: Modern Line"
+],
+[
+"e2e4 c7c5 g1f3 b8c6 f1b5 g7g6 e1g1 f8g7 c2c3 g8f6 d2d4",
+"B31",
+"Sicilian Defense: Nyezhmetdinov-Rossolimo Attack, Fianchetto Variation, Lutikov Gambit"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 d1c2 b8c6",
+"E33",
+"Nimzo-Indian Defense: Classical Variation, Zurich Variation"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 c1e3",
+"E90",
+"King's Indian Defense: Larsen Variation"
+],
+[
+"d2d4 d7d5 b1c3 e7e6",
+"D00",
+"Queen's Pawn Game: Chigorin Variation"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 f1c4 g8f6 b1c3 f8b4 e4e5",
+"C33",
+"King's Gambit Accepted: Bishop's Gambit, Paulsen Attack"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 f2f3 e8g8 g1e2",
+"E81",
+"King's Indian Defense: Sämisch Variation, Bobotsov-Korchnoi-Petrosian Variation"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 g1f3 g8f6",
+"C34",
+"King's Gambit Accepted: Schallopp Defense"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 d7d5 b1c3 f8e7 c1g5 e8g8 e2e3 b8d7 a1c1 c7c6 d1c2",
+"D64",
+"Queen's Gambit Declined: Orthodox Defense, Rubinstein Attack"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 e2e3 e8g8 f1d3 d7d5 g1f3 c7c5 e1g1 b7b6",
+"E53",
+"Nimzo-Indian Defense: Normal Variation, Gligoric System, Keres Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 g7g6",
+"C78",
+"Ruy Lopez: Brix Variation"
+],
+[
+"d2d4 f7f5 e2e4",
+"A82",
+"Dutch Defense: Staunton Gambit"
+],
+[
+"e2e4 c7c5 d2d4 c5d4 c2c3 d4c3 b1c3 g7g6",
+"B21",
+"Sicilian Defense: Smith-Morra Gambit Accepted, Fianchetto Defense"
+],
+[
+"e2e4 c7c6 d2d4 d7d5 b1c3",
+"B15",
+"Caro-Kann Defense"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f1b5 a7a6 b5c6",
+"C48",
+"Four Knights Game: Spanish Variation, Ranken Variation"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 b7b6 g2g3 c8b7 f1g2 f8b4",
+"E16",
+"Queen's Indian Defense: Capablanca Variation"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 f1c4 b7b5",
+"C33",
+"King's Gambit Accepted: Bishop's Gambit, Kieseritzky Gambit"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 c4d5 f6d5 e2e4 d5c3 b2c3 f8g7 f1c4 e8g8 g1e2 b7b6",
+"D86",
+"Grünfeld Defense: Exchange Variation, Simagin's Lesser Variation"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 g1f3 h7h6",
+"C34",
+"King's Gambit Accepted: Becker Defense"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 g1f3 d5e4 f3e5",
+"C00",
+"French Defense: Carlson Gambit"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f1b5 c6d4 b5a4 f8c5 f3e5 e8g8",
+"C48",
+"Four Knights Game: Spanish Variation, Rubinstein Variation, Marshall Gambit"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 g1f3 f8g7 d1b3 d5c4 b3c4 e8g8 e2e4 c8g4",
+"D98",
+"Grünfeld Defense: Russian Variation, Smyslov Variation"
+],
+[
+"a2a4 a7a5",
+"A00",
+"Ware Opening: Symmetric Variation"
+],
+[
+"e2e4 e7e5 b1c3 g8f6 f2f4 d7d5 f4e5 f6e4 d2d3 d8h4 g2g3 e4g3 g1f3 h4h5 c3d5",
+"C29",
+"Vienna Game: Vienna Gambit, Wurzburger Trap"
+],
+[
+"e2e4 g8f6 e4e5 f6d5 d2d4 d7d6 c2c4 d5b6 c4c5",
+"B03",
+"Alekhine Defense: Hunt Variation"
+],
+[
+"d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 e2e3 c8f5 c4d5 c6d5 b1c3 e7e6 f3e5 f6d7",
+"D12",
+"Slav Defense: Quiet Variation, Amsterdam Variation"
+],
+[
+"d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 g1f3 c7c5 c4d5 f6d5 e2e4 d5c3 b2c3 c5d4 c3d4 f8b4 c1d2 b4d2 d1d2 e8g8 f1b5",
+"D41",
+"Queen's Gambit Declined: Semi-Tarrasch Defense, Kmoch Variation"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 e4e5 c7c5 c2c3",
+"C02",
+"French Defense: Advance Variation"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 b1d2 c7c5 e4d5 e6d5 g1f3 b8c6",
+"C09",
+"French Defense: Tarrasch Variation, Open System, Main Line"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 f7f5 e4f5",
+"C70",
+"Ruy Lopez: Morphy Defense, Schliemann Defense Deferred, Jaenisch Gambit Deferred"
+],
+[
+"d2d4 g8f6 c2c4 c7c5 d4d5 b7b5 c4b5 a7a6 b5a6 g7g6 b1c3 c8a6 e2e4 a6f1 e1f1 d7d6 g2g3",
+"A59",
+"Benko Gambit"
+],
+[
+"e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 g7g6",
+"B70",
+"Sicilian Defense: Dragon Variation"
+],
+[
+"e2e4 e7e5 g1f3 g8f6 f3e5 d7d6 e5f3",
+"C42",
+"Petrov's Defense"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 b7b6 g2g3 c8b7 f1g2 f8b4 b1d2 e8g8 e1g1",
+"E16",
+"Queen's Indian Defense: Capablanca Variation"
+],
+[
+"d2d4 d7d5 e2e4 d5e4 b1c3 g8f6 f2f3 c7c5",
+"D00",
+"Blackmar-Diemer Gambit Declined: Brombacher Countergambit"
+],
+[
+"d2d4 d7d5 c2c4 e7e6 b1c3 c7c6 g1f3 d5c4 c1g5",
+"D31",
+"Semi-Slav Defense: Noteboom Variation, Anti-Noteboom Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f6e4 d2d4 b7b5 a4b3 d7d5 d4e5",
+"C80",
+"Ruy Lopez: Open"
+],
+[
+"d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 e2e4",
+"D08",
+"Queen's Gambit Declined: Albin Countergambit, Spassky Variation"
+],
+[
+"e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 g7g6 c1e3 f8g7 f2f3 e8g8 d1d2 b8c6 f1c4",
+"B77",
+"Sicilian Defense: Dragon Variation, Yugoslav Attack, Main Line"
+],
+[
+"g1f3 d7d5 g2g3 g8f6 f1g2 e7e6 e1g1 f8e7 c2c4 e8g8 b2b3 c7c5 e2e3 b8c6",
+"A14",
+"English Opening: Agincourt Defense, Neo-Catalan Declined"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3 g8e7 d1g4 c5d4 g4g7 h8g8 g7h7 b8c6",
+"C18",
+"French Defense: Winawer Variation, Poisoned Pawn Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 b7b5 a4b3 f8c5",
+"C70",
+"Ruy Lopez: Morphy Defense, Graz Variation"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 g1f3 f8e7",
+"C35",
+"King's Gambit Accepted: Cunningham Defense"
+],
+[
+"c2c4 e7e5 g2g3 g8f6 f1g2 d7d5 c4d5 f6d5 g1f3 b8c6 d2d3",
+"A29",
+"English Opening: King's English Variation, Four Knights Variation, Fianchetto Line"
+],
+[
+"c2c4 c7c5 g1f3 b8c6 b1c3 g8f6 e2e3 e7e6 d2d4 d7d5 c4d5 e6d5",
+"D32",
+"Tarrasch Defense: Symmetrical Variation"
+],
+[
+"d2d4 g8f6 c2c4 d7d6 b1c3 c7c6",
+"A53",
+"Old Indian Defense: Czech Variation, with Nc3"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 h2h4 g5g4 f3g5 h7h6 g5f7 e8f7 b1c3",
+"C39",
+"King's Gambit Accepted: Allgaier, Blackburne Gambit"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 g2g3 d7d5 f1g2 f8g7 g1f3 e8g8 e1g1 c7c6 c4d5 c6d5 f3e5 f6g4",
+"D79",
+"Neo-Grünfeld Defense: Ultra-Delayed Exchange Variation"
+],
+[
+"e2e4 e7e6 f1b5",
+"C00",
+"French Defense: Bird Invitation"
+],
+[
+"e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g7g6 b1c3 f8g7 c1e3 g8f6 f1e2 e8g8 e1g1 d7d6 d4b3 a7a5",
+"B74",
+"Sicilian Defense: Dragon Variation, Classical Variation, Alekhine Line"
+],
+[
+"e2e4 e7e5 b1c3 g8f6 f2f4 d7d5 e4d5 e5e4 d2d3 f8b4 c1d2 e4e3",
+"C31",
+"King's Gambit Declined: Falkbeer Countergambit, Charousek Gambit, Morphy Defense"
+],
+[
+"d2d4 d7d5 c2c4 g8f6 c4d5 c7c6",
+"D06",
+"Queen's Gambit Declined: Marshall Defense, Tan Gambit"
+],
+[
+"b1c3 e7e5 f2f4 e5f4 e2e4",
+"A00",
+"Van Geet Opening: Nowokunski Gambit"
+],
+[
+"e2e4 e7e5 b1c3",
+"C25",
+"Vienna Game"
+],
+[
+"f2f4 d7d5",
+"A03",
+"Bird Opening: Dutch Variation"
+],
+[
+"e2e4 c7c5 d2d4 c5d4 c2c3 d8a5",
+"B21",
+"Sicilian Defense: Smith-Morra Gambit Declined, Wing Formation"
+],
+[
+"d2d4 d7d5 e2e4 d5e4 b1c3 g8f6 f2f3 a7a6",
+"D00",
+"Blackmar-Diemer Gambit Declined: Gedult Defense"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 g1f3 f8g7",
+"D90",
+"Grünfeld Defense: Three Knights Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 d2d3 h7h6 c2c3",
+"C54",
+"Italian Game: Classical Variation, Giuoco Pianissimo"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f1b5 f8b4 e1g1 e8g8 d2d3 d7d6 c1g5 b4c3 b2c3 d8e7",
+"C49",
+"Four Knights Game: Spanish Variation, Symmetrical Variation, Metger Unpin"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 d8h4 d4f5",
+"C45",
+"Scotch Game: Paulsen Variation"
+],
+[
+"e2e4 e7e6 d1e2",
+"C00",
+"French Defense: Chigorin Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 f7f5 b1c3 f5e4 c3e4 f8e7",
+"C63",
+"Ruy Lopez: Schliemann Defense, Kostić Defense"
+],
+[
+"d2d4 g8f6 c2c4 c7c5 d4d5 b7b5 b1d2",
+"A57",
+"Benko Gambit Declined: Quiet Line"
+],
+[
+"d2d4 g8f6 c2c4 c7c5 d4d5 b7b5 c4b5 a7a6 f2f3",
+"A57",
+"Benko Gambit Accepted: Dlugy Variation"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 g2g3",
+"C33",
+"King's Gambit Accepted: Gaga Gambit"
+],
+[
+"e2e4 d7d5 e4d5 g8f6",
+"B01",
+"Scandinavian Defense: Modern Variation"
+],
+[
+"g2g3 e7e5 g1f3 e5e4 f3h4",
+"A00",
+"Hungarian Opening: Reversed Norwegian Defense"
+],
+[
+"d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 e2e3 e7e6 b1d2",
+"D30",
+"Semi-Slav Defense: Quiet Variation"
+],
+[
+"d2d4 f7f5 c2c4 g8f6 g2g3 e7e6 f1g2 f8e7 g1f3 e8g8 e1g1 d7d6 b1c3 a7a5",
+"A96",
+"Dutch Defense: Classical Variation, Buenos Aires Variation"
+],
+[
+"e2e4 e7e5 g1f3 d7d6 d2d4 e5d4 f3d4 g8f6",
+"C41",
+"Philidor Defense: Exchange Variation"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g2g3 d7d5 f1g2 f8e7 g1f3 e8g8 e1g1 c7c6 d1c2 b7b6 f1d1 b8d7 c1f4",
+"E08",
+"Catalan Opening: Closed"
+],
+[
+"e2e4 e7e5 g1f3 g8f6 f3e5",
+"C42",
+"Petrov's Defense"
+],
+[
+"e2e4 d7d5 b2b4",
+"B01",
+"Scandinavian Defense: Zilbermints Gambit"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 e4e5 c7c5 c2c3 b8c6",
+"C02",
+"French Defense: Advance Variation"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 f1c4 d7d6 e1g1 c8g4 h2h3 h7h5 h3g4 h5g4",
+"C37",
+"King's Gambit Accepted: Middleton Countergambit"
+],
+[
+"e2e4 c7c5 g1f3 e7e6 d2d4 d7d5",
+"B40",
+"Sicilian Defense: Marshall Counterattack"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 e1g1 b8c6 d4d5 c6e7 f3e1 f6d7 c1e3",
+"E98",
+"King's Indian Defense: Orthodox Variation, Classical System, Neo-Classical Line"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 d8h4 b1c3 f8b4",
+"C45",
+"Scotch Game: Modern Defense"
+],
+[
+"e2e4 c7c5 g1f3 d7d6 c2c3 g8f6 f1e2 b8c6 d2d4 c5d4 c3d4 f6e4",
+"B50",
+"Sicilian Defense: Delayed Alapin Variation, Basman-Palatnik Gambit"
+],
+[
+"e2e4 e7e5 f1c4 f8c5 c2c3 d7d5",
+"C23",
+"Bishop's Opening: Lewis Countergambit"
+],
+[
+"e2e4 c7c6 b1c3 d7d5 g1f3 d5e4 f3g5",
+"B10",
+"Caro-Kann Defense: Hector Gambit"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5c6",
+"C68",
+"Ruy Lopez: Exchange Variation"
+],
+[
+"e2e4 e7e5 g1f3 g8f6",
+"C42",
+"Petrov's Defense"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b4 c2c3 b4a5 d2d4 d7d6 d1b3 d8d7 d4e5 d6e5 e1g1 a5b6 c1a3 c6a5 f3e5",
+"C52",
+"Italian Game: Evans Gambit, Levenfish Variation"
+],
+[
+"d2d4 d7d5 g1f3 g8f6 e2e3 e7e6 f1d3 f8d6 e1g1 e8g8 b2b3 b8d7 c1b2",
+"D05",
+"Rubinstein Opening: Semi-Slav Defense"
+],
+[
+"g2g4 d7d5 f1g2 h7h5 g4h5",
+"A00",
+"Grob Opening: Grob Gambit, Basman Gambit"
+],
+[
+"e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 g2g4",
+"B90",
+"Sicilian Defense: Najdorf Variation, Dekker Gambit"
+],
+[
+"d2d4 d7d5 c2c4 e7e6 b1c3 c7c5 c4d5 e6d5 g1f3 b8c6 g2g3 g8f6 f1g2 f8e7 e1g1 e8g8 c1g5 c5d4 f3d4 h7h6 g5e3 c8g4",
+"D34",
+"Tarrasch Defense: Classical Variation, Spassky Variation"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 d7d5 g2g3 c7c6 f1g2 d5c4",
+"E04",
+"Catalan Opening: Open Defense"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 d7d5 b1c3 f8e7 c1g5 h7h6 g5f6 e7f6 e2e3 e8g8 a1c1 c7c6 f1d3 b8d7 e1g1 d5c4 d3c4",
+"D55",
+"Queen's Gambit Declined: Anti-Tartakower Variation, Petrosian Variation"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 b7b6 g2g3 c8b7 f1g2 f8e7",
+"E17",
+"Queen's Indian Defense: Traditional Variation"
+],
+[
+"d2d4 d7d5 c2c4 c7c6 c4d5",
+"D10",
+"Slav Defense: Exchange Variation"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 f1c4",
+"C37",
+"King's Gambit Accepted: King's Knight's Gambit"
+],
+[
+"d2d4 d7d5 c2c4 c7c6 b1c3 g8f6 e2e3 e7e6 g1f3 b8d7 f1d3 d5c4 d3c4 b7b5 c4d3 a7a6",
+"D48",
+"Semi-Slav Defense: Meran Variation"
+],
+[
+"d2d4 b7b5",
+"A40",
+"Polish Defense"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 f1c4 f8g7 h2h4 h7h6 d2d4 d7d6 b1c3 c7c6 h4g5 h6g5 h1h8 g7h8 f3e5",
+"C38",
+"King's Gambit Accepted: Greco Gambit"
+],
+[
+"d2d4 d7d5 c2c4 e7e6 b1c3 c7c5 c4d5 e6d5 g1f3 b8c6 d4c5 d5d4 c3a4 b7b5",
+"D32",
+"Tarrasch Defense: Grünfeld Gambit"
+],
+[
+"e2e4 e7e5 g1f3 b8c6",
+"C44",
+"King's Knight Opening: Normal Variation"
+],
+[
+"e2e4 b8c6 b1c3 g8f6 d2d4 e7e5",
+"B00",
+"Nimzowitsch Defense: Breyer Variation"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 d5e4",
+"C13",
+"French Defense: Classical Variation, Burn Variation"
+],
+[
+"g1f3 g8f6 e2e3",
+"A05",
+"Zukertort Opening: Quiet System"
+],
+[
+"e2e4 e7e5 f2f4 f8c5 g1f3 d7d6 c2c3",
+"C30",
+"King's Gambit Declined: Classical Variation"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 b7b6 b1c3 c8b7 c1g5 h7h6 g5h4 g7g5 h4g3 f6h5",
+"E12",
+"Queen's Indian Defense: Kasparov Variation, Botvinnik Attack"
+],
+[
+"e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 b8c6 c1g5 e7e6 d1d2 d8b6",
+"B63",
+"Sicilian Defense: Richter-Rauzer Variation, Ivanov Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 f8c5",
+"C44",
+"Scotch Game: Haxo Gambit"
+],
+[
+"e2e4 e7e5 g1f3 g8f6 f3e5 f6e4 d1e2 d8e7",
+"C42",
+"Petrov's Defense: Damiano Variation, Kholmov Gambit"
+],
+[
+"d2d4 f7f5 c2c4 g8f6 g2g3 e7e6 f1g2 f8e7 g1f3 e8g8 e1g1 d7d6 b1c3 f6e4",
+"A96",
+"Dutch Defense: Classical Variation, Huisl Variation"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 e1f2",
+"C33",
+"King's Gambit Accepted: Tumbleweed"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 b1d2 c7c5 e4d5 g8f6",
+"C07",
+"French Defense: Tarrasch Variation, Open System, Shaposhnikov Gambit"
+],
+[
+"e2e4 e7e5 f2f4 d8f6 b1c3 f6f4 g1f3 f8b4 f1c4",
+"C30",
+"King's Gambit Declined: Norwalde Variation, Bücker Gambit"
+],
+[
+"d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 c7c5 c4d5 d8b6",
+"D50",
+"Queen's Gambit Declined: Pseudo-Tarrasch Variation, Canal Variation"
+],
+[
+"e2e4 c7c5 g1f3 d7d6 f1b5 c8d7 b5d7 d8d7 c2c4",
+"B52",
+"Sicilian Defense: Moscow Variation, Sokolsky Variation"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 g1f3 d7d6 c1g5",
+"E61",
+"King's Indian Defense: Smyslov Variation"
+],
+[
+"e2e4 c7c5 g1f3 e7e6 d2d4 c5d4 f3d4 a7a6 c2c4 g8f6 b1c3 f8b4 f1d3 b8c6 d3c2",
+"B41",
+"Sicilian Defense: Kan Variation, Maróczy Bind, Bronstein Variation"
+],
+[
+"f2f3",
+"A00",
+"Barnes Opening"
+],
+[
+"e2e4 e7e5 g1f3 d7d6 d2d4 e5d4 f3d4 g8f6 b1c3 f8e7 f1e2 e8g8 e1g1 c7c5 d4f3 b8c6 c1g5 c8e6 f1e1",
+"C41",
+"Philidor Defense: Berger Variation"
+],
+[
+"e2e4 e7e5 g1f3 d7d6 d2d4 b8d7 f1c4 c7c6 c2c3",
+"C41",
+"Philidor Defense: Hanham Variation, Delmar Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 e1g1 f8c5 d2d4 c5d4 f3d4 c6d4 c1g5 d7d6 f2f4 d8e7 f4e5 d6e5 b1c3",
+"C54",
+"Italian Game: Giuoco Piano, Holzhausen Attack"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 d7d5 b1c3 b8d7 c4d5 e6d5 c1f4",
+"D35",
+"Queen's Gambit Declined: Exchange Variation, Sämisch Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 d8e7 d2d4 c5b6 d4d5 c6b8 d5d6",
+"C53",
+"Italian Game: Classical Variation, Eisinger Variation"
+],
+[
+"e2e4 c7c5 g1f3 b8c6 f1b5 c6b8",
+"B30",
+"Sicilian Defense: Nyezhmetdinov-Rossolimo Attack, Brooklyn Retreat Defense"
+],
+[
+"e2e4 e7e5 f1c4 f7f5",
+"C23",
+"Bishop's Opening: Calabrese Countergambit"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b6 a2a4",
+"C51",
+"Italian Game: Evans Gambit Declined"
+],
+[
+"b1c3 f7f5 e2e4 f5e4 d2d3",
+"A00",
+"Van Geet Opening: Kluever Gambit"
+],
+[
+"d2d4 d7d5 g1f3 g8f6 c2c4 c7c6 b1c3 e7e6 e2e3 f6e4 f1d3 f7f5",
+"D45",
+"Semi-Slav Defense: Stonewall Defense"
+],
+[
+"e2e4 d7d5 e4d5 g8f6 d2d4 c8g4 f1b5 b8d7 b5e2",
+"B01",
+"Scandinavian Defense: Portuguese Gambit, Lusophobe Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 f8c5 c4f7 e8e7 d2d4",
+"C57",
+"Italian Game: Two Knights Defense, Traxler Variation, Trencianske-Teplice Gambit"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 f2f3 e8g8 c1g5 c7c5 d4d5",
+"A65",
+"Benoni Defense: King's Pawn Line, with Bg5"
+],
+[
+"e2e4 e7e5 g1f3 g8f6 f3e5 d7d6 e5f3 f6e4 d2d4 d6d5 f1d3 b8c6 e1g1 f8e7 c2c4",
+"C42",
+"Petrov's Defense: Classical Attack, Jaenisch Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 c3d5",
+"C47",
+"Four Knights Game: Naroditsky Variation"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 c7c5 d4d5 e6d5 c4d5 d7d6 b1c3 g7g6 e2e4 f8g7 h2h3",
+"A70",
+"Benoni Defense: Classical Variation, New York Variation"
+],
+[
+"d2d4 e7e6 c2c4 g8f6 g1f3 d7d5 g2g3 f8e7 f1g2 e8g8 e1g1 b8d7 d1c2 c7c6 f1d1 b7b6 a2a4",
+"E08",
+"Catalan Opening: Closed, Zagoryansky Variation"
+],
+[
+"c2c4 g8f6 b1c3 d7d5",
+"A16",
+"English Opening: Anglo-Grünfeld Defense"
+],
+[
+"d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 e7e6",
+"D43",
+"Semi-Slav Defense"
+],
+[
+"e2e4 e7e5 g1f3 g8f6 f3e5 d7d6 e5f3 f6e4 d2d4 d6d5 f1d3 f8d6 e1g1 e8g8 c2c4 c8g4 c4d5 f7f5 f1e1 d6h2",
+"C42",
+"Petrov's Defense: Classical Attack, Marshall Trap"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 d7d5 b1c3 c7c5 c4d5 f6d5 e2e4",
+"D41",
+"Queen's Gambit Declined: Semi-Tarrasch Defense, Exchange Variation"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 g1f3 f8g7 e2e3 e8g8 d1b3",
+"D95",
+"Grünfeld Defense: Three Knights Variation, Vienna Variation"
+],
+[
+"d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 b8d7 e2e3 c7c6 g1f3 d8a5 f3d2 f8b4 d1c2 e8g8 g5h4",
+"D52",
+"Queen's Gambit Declined: Cambridge Springs Defense, Argentine Variation"
+],
+[
+"e2e4 g7g6 d2d4 f8g7 b1c3 c7c5 d4c5 d8a5",
+"B06",
+"Pterodactyl Defense: Eastern, Rhamphorhynchus"
+],
+[
+"e2e3",
+"A00",
+"Van't Kruijs Opening"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 h2h4",
+"D80",
+"Grünfeld Defense: Zaitsev Gambit"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 d7d6 a4c6 b7c6 d2d4 c8g4",
+"C79",
+"Ruy Lopez: Steinitz Defense Deferred, Lipnitsky Variation"
+],
+[
+"c2c4 d7d5 c4d5 e7e6",
+"A10",
+"English Opening: Anglo-Scandinavian Defense, Löhn Gambit"
+],
+[
+"c2c4 e7e6 g1f3 g8f6 g2g3 d7d5 f1g2 d5c4",
+"A13",
+"English Opening: Agincourt Defense, Catalan Defense Accepted"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g2g3 f8b4 c1d2 b4e7 f1g2 d7d5 g1f3 b8d7 e1g1 e8g8 d1c2 c7c6 f1d1",
+"E11",
+"Bogo-Indian Defense: Retreat Variation"
+],
+[
+"d2d3 e7e5",
+"A00",
+"Mieses Opening: Reversed Rat"
+],
+[
+"e2e4 e7e5 d2d4 e5d4 g1f3 f8c5 c2c3 d4c3 f1c4",
+"C21",
+"Center Game: Lanc-Arnold Gambit, Schippler Gambit"
+],
+[
+"h2h4 c7c5 b2b4",
+"A00",
+"Kádas Opening: Kádas Gambit"
+],
+[
+"d2d4 d7d5 c2c4 d5c4 e2e4 c7c5",
+"D20",
+"Queen's Gambit Accepted: Central Variation, Rubinstein Defense"
+],
+[
+"d2d4 d7d5 c2c4 d5c4 e2e3 e7e5 f1c4 e5d4 d1b3 d8e7 e1f1",
+"D20",
+"Queen's Gambit Accepted: Old Variation, Korchnoi Gambit"
+],
+[
+"e2e4 c7c6 d2d4 d7d5 e4d5 c6d5 c2c4 g8f6 b1c3 b8c6 c1g5 e7e6",
+"B13",
+"Caro-Kann Defense: Panov Attack, Modern Defense, Carlsbad Line"
+],
+[
+"e2e4 g7g6 d2d4 g8f6",
+"B06",
+"Modern Defense: Norwegian Defense"
+],
+[
+"e2e4 c7c6 b2b3",
+"B10",
+"Caro-Kann Defense: Euwe Attack"
+],
+[
+"c2c4 e7e5 b1c3 g8f6 g1f3 b8c6 g2g3 f8c5 d2d3 d7d6 f1g2 a7a6",
+"A29",
+"English Opening: King's English Variation, Four Knights Variation, Fianchetto Line, with .. d6, a6"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 d7d5 b1c3 c7c5 c4d5 f6d5 e2e4 d5c3 b2c3",
+"D41",
+"Queen's Gambit Declined: Semi-Tarrasch Defense, Exchange Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 e1g1 f8c5 d2d4 c5d4 f3d4 c6d4 c1g5 d7d6",
+"C55",
+"Italian Game: Two Knights Defense"
+],
+[
+"d2d4 f7f5 c1g5",
+"A80",
+"Dutch Defense: Hopton Attack"
+],
+[
+"e2e4 c7c5 g1f3 e7e6 d2d4 c5d4 f3d4 g8f6 b1c3 f8b4",
+"B40",
+"Sicilian Defense: Pin Variation"
+],
+[
+"e2e4 c7c6 d2d4 d7d5 b1d2 d5e4 d2e4 c8f5 e4g3 f5g6 f2f4",
+"B18",
+"Caro-Kann Defense: Classical Variation, Maróczy Attack"
+],
+[
+"c2c4 f7f5 g1f3 d7d6 e2e4",
+"A10",
+"English Opening: Anglo-Dutch Variation, Chabanon Gambit"
+],
+[
+"d2d4 g8f6 c2c4 c7c5 d4c5 e7e6",
+"A56",
+"Benoni Defense: Weenink Variation"
+],
+[
+"d2d4 g8f6 c2c4 b8c6",
+"A50",
+"Mexican Defense"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 d1b3 c7c5 d4c5 b8c6 g1f3 f6e4 c1d2 e4d2",
+"E23",
+"Nimzo-Indian Defense: Spielmann Variation, Carlsbad Variation"
+],
+[
+"e2e4 e7e5 g1f3 d7d5",
+"C40",
+"Elephant Gambit"
+],
+[
+"d2d4 g8f6 c2c4 c7c5 d4d5 b7b5",
+"A57",
+"Benko Gambit"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 e1g1 f6e4 d2d4 f8e7",
+"C67",
+"Ruy Lopez: Berlin Defense, Rio de Janeiro Variation"
+],
+[
+"e2e4 c7c6 d2d4",
+"B12",
+"Caro-Kann Defense"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 f8c5 c2c3 d8e7",
+"C64",
+"Ruy Lopez: Classical Defense, Boden Variation"
+],
+[
+"d2d4 d7d5 b1c3 c8f5",
+"D00",
+"Queen's Pawn Game: Chigorin Variation, Alburt Defense"
+],
+[
+"e2e4 c7c5 e1e2",
+"B20",
+"Sicilian Defense: King David's Opening"
+],
+[
+"e2e4 e7e5 d2d4 e5d4 c2c3 d4c3 f1c4 c3b2 c1b2 f8b4",
+"C21",
+"Danish Gambit Accepted: Copenhagen Defense"
+],
+[
+"d2d4 d7d5 e2e4 d5e4 b1c3 g8f6 f2f3 e4f3 g1f3 c8g4 h2h3 g4f3 d1f3 c7c6 g2g4",
+"D00",
+"Blackmar-Diemer Gambit Accepted: Teichmann Defense, Seidel-Hall Attack"
+],
+[
+"e2e4 c7c5 g1f3 g7g6 d2d4",
+"B27",
+"Sicilian Defense: Hyperaccelerated Dragon"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 f1c4 d7d5 c4d5 d8h4 e1f1 f8d6",
+"C33",
+"King's Gambit Accepted: Bishop's Gambit, Boren-Svenonius Variation"
+],
+[
+"e2e4 e7e5 b1c3 g8f6",
+"C26",
+"Vienna Game: Falkbeer Variation"
+],
+[
+"c2c4 c7c5 g1f3 g8f6 b1c3 d7d5 c4d5 f6d5 g2g3 b8c6 f1g2 d5c7",
+"A34",
+"English Opening: Symmetrical Variation, Rubinstein Variation"
+],
+[
+"c2c3",
+"A00",
+"Saragossa Opening"
+],
+[
+"e2e4 c7c5 g1f3 e7e6 c2c3 d7d5 e4d5 e6d5 f1b5 b8c6 e1g1 f8d6 d2d4",
+"B22",
+"Sicilian Defense: Delayed Alapin Variation"
+],
+[
+"e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1e3 e7e6 f2f3",
+"B90",
+"Sicilian Defense: Scheveningen Variation, English Attack, with f3"
+],
+[
+"e2e4 c7c5 g1f3 e7e6 c2c4",
+"B40",
+"Sicilian Defense: Kramnik Variation"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5",
+"C12",
+"French Defense: Classical, 4. Bg5"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 d7d5 b1c3 c7c5 c4d5 f6d5 g2g3",
+"D41",
+"Queen's Gambit Declined: Semi-Tarrasch Defense"
+],
+[
+"d2d4 f7f5 b1c3 d7d5",
+"A80",
+"Queen's Pawn Game: Veresov Attack, Dutch System"
+],
+[
+"e2e4 d7d6 d2d4 g8f6 b1c3 b8d7 f2f4 e7e5 g1f3 e5d4 d1d4 c7c6 f1c4 d6d5",
+"B07",
+"Lion Defense: Anti-Philidor, Lion's Cave, Lion Claw Gambit"
+],
+[
+"c2c4 e7e5 b1c3 g8f6 g1f3 b8c6 g2g3 f8c5 d2d3 d7d6 f1g2",
+"A29",
+"English Opening: King's English Variation, Four Knights Variation, Fianchetto Line, with .. d6"
+],
+[
+"e2e4 g7g6 d2d4 f8g7 c2c4 c7c5 d4d5 d7d6 b1c3 d8a5",
+"B06",
+"Pterodactyl Defense: Central, Benoni Quetzalcoatlus"
+],
+[
+"d2d4 d7d5 c2c4",
+"D06",
+"Queen's Gambit"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 g1f3 d7d5 e4d5",
+"C36",
+"King's Gambit Accepted: Modern Defense"
+],
+[
+"e2e4 b8c6 d2d4 e7e5 d4e5 c6e5 b1c3",
+"B00",
+"Nimzowitsch Defense: Kennedy Variation, Keres Attack"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b4 c2c3 b4d6",
+"C51",
+"Italian Game: Evans Gambit, Stone-Ware Variation"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4d5",
+"C15",
+"French Defense: Winawer Variation, Delayed Exchange Variation"
+],
+[
+"d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 b8d7 e2e3 c7c6 g1f3 d8a5 g5f6",
+"D52",
+"Queen's Gambit Declined: Cambridge Springs Defense, Capablanca Variation"
+],
+[
+"b2b4 d7d5 c1b2 c7c6 a2a4",
+"A00",
+"Polish Opening: Myers Variation"
+],
+[
+"e2e4 d7d5 e4d5 d8d5 b1c3 d5a5 d2d4 g8f6 g1f3 c8g4 h2h3",
+"B01",
+"Scandinavian Defense: Lasker Variation"
+],
+[
+"b2b4 d7d5 c1b2 c8f5",
+"A00",
+"Polish Opening: Baltic Defense"
+],
+[
+"e2e4 e7e6 d2d4 g8f6",
+"C00",
+"French Defense: Mediterranean Defense"
+],
+[
+"d2d4 g8f6 g2g3",
+"A45",
+"Indian Defense: Tartakower Attack"
+],
+[
+"b2b3",
+"A01",
+"Nimzo-Larsen Attack"
+],
+[
+"d2d4 d7d5 g1f3 c7c6 c1g5 h7h6 g5h4 d8b6",
+"D02",
+"Queen's Pawn Game: Levitsky Attack, Euwe Variation, Modern Line"
+],
+[
+"d2d4 g8f6 c2c4 c7c6",
+"A50",
+"Slav Indian"
+],
+[
+"e2e4 e7e5 d2d3 f7f5",
+"C20",
+"King's Pawn Game: Clam Variation, King's Gambit Reversed"
+],
+[
+"d2d4 d7d5 e2e4 d5e4 b1c3 g8f6 f2f3 e7e6",
+"D00",
+"Blackmar-Diemer Gambit Declined: Weinsbach Defense"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 g1f3 d7d6 d2d4 g8f6 f1d3",
+"C34",
+"King's Gambit Accepted: Fischer Defense, Spanish Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f6e4 d2d4 b7b5 a4b3 d7d5 d4e5 c8e6 d1e2 f8e7 c2c4",
+"C81",
+"Ruy Lopez: Open, Howell Attack"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 d5e4 c3e4 f8e7 g5f6 g7f6",
+"C13",
+"French Defense: Classical Variation, Burn Variation, Morozevich Line"
+],
+[
+"e2e4 e7e5 g1f3 d7d6 d2d4 g8f6 d4e5",
+"C41",
+"Philidor Defense: Nimzowitsch Variation"
+],
+[
+"d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8 g1f3 b8d7 a1c1 c7c6 f1d3 d5c4 d3c4 f6d5 g5e7 d8e7",
+"D67",
+"Queen's Gambit Declined: Orthodox Defense, Bd3 Line"
+],
+[
+"e2e4 b8c6 d2d4 d7d5 b1c3 d5e4 d4d5",
+"B00",
+"Van Geet Opening: Berlin Gambit"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 f8c5 e1g1 g8f6 e4e5 d7d5 e5f6 d5c4 f1e1 c8e6 f3g5 g7g6",
+"C56",
+"Italian Game: Two Knights Defense, Max Lange Attack, Loman Defense"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 d7d5 b1c3 c7c5 c4d5 f6d5 e2e3",
+"D41",
+"Queen's Gambit Declined: Semi-Tarrasch Defense, Pillsbury Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8 h2h3 c6a5 b3c2 c7c5 d2d4 f6d7",
+"C96",
+"Ruy Lopez: Closed, Keres Defense"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 d2d4 g5g4 c1f4",
+"C37",
+"King's Gambit Accepted: Rosentreter Gambit, Testa Variation"
+],
+[
+"e2e4 e7e5 f1b5 g8f6 d2d4",
+"C20",
+"Portuguese Opening: Portuguese Gambit"
+],
+[
+"e2e4 d7d5 e4d5 e7e5 d5e6 c8e6",
+"B01",
+"Scandinavian Defense: Boehnke Gambit"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 h2h4 g5g4 f3e5 d7d5 d2d4 g8f6 c1f4",
+"C39",
+"King's Gambit Accepted: Kieseritzky Gambit, Brentano Defense"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 f8c5 e1g1 c6d4 b2b4",
+"C64",
+"Ruy Lopez: Classical Defense, Zaitsev Variation"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 f2f3 e8g8 c1e3 e7e5",
+"E85",
+"King's Indian Defense: Sämisch Variation, Orthodox Variation"
+],
+[
+"e2e4 e7e6 d2d4 c7c5",
+"C00",
+"French Defense: Franco-Sicilian Defense"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f6e4 d2d4 b7b5 a4b3 d7d5 d4e5 c8e6 b1d2",
+"C80",
+"Ruy Lopez: Open, Bernstein Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 d8h4 d4f3",
+"C45",
+"Scotch Game: Fraser Variation"
+],
+[
+"d2d4 d7d5 g1f3 g8f6 c2c4 c7c6 e2e3 e7e6 b1c3 b8d7 d1c2 f8d6 b2b3",
+"D45",
+"Semi-Slav Defense: Stoltz Variation"
+],
+[
+"e2e4 c7c5 g1f3 f7f5 e4f5 g8h6",
+"B27",
+"Sicilian Defense: Double-Dutch Gambit"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5c6 d7c6 b1c3",
+"C68",
+"Ruy Lopez: Exchange Variation, Keres Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d4 e5d4 e1g1 f8c5 e4e5 d7d5 e5f6 d5c4 f1e1 c8e6 f3g5 d8d5 b1c3 d5f5 c3e4 c5f8",
+"C56",
+"Italian Game: Two Knights Defense, Max Lange Attack, Rubinstein Variation"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 d5e4 c3e4 f8e7 g5f6 e7f6 g1f3 e8g8",
+"C13",
+"French Defense: Classical Variation, Burn Variation, Main Line"
+],
+[
+"e2e4 d7d5 g1f3",
+"A06",
+"Zukertort Opening: Tennison Gambit"
+],
+[
+"d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 e2e3 f8b4 c1d2 d4e3",
+"D08",
+"Queen's Gambit Declined: Albin Countergambit, Lasker Trap"
+],
+[
+"e2e4 c7c5 d2d4 c5d4 d1d4 b8c6 d4d1 g8f6 f1c4",
+"B21",
+"Sicilian Defense: Coles Sicilian Gambit"
+],
+[
+"d2d4 e7e5 d4e5 f7f6",
+"A40",
+"Englund Gambit: Soller Gambit"
+],
+[
+"e2e4 b8c6 d2d4 d7d5 e4e5",
+"B00",
+"Nimzowitsch Defense: Scandinavian Variation, Advance Variation"
+],
+[
+"g1f3 f7f6 e2e4 g8h6 d2d4 h6f7",
+"A04",
+"Zukertort Opening: Arctic Defense, Drunken Knight Variation"
+],
+[
+"e2e4 c7c5 d2d4 c5d4 c2c3 d4c3 b1c3 b8c6 g1f3 e7e6 f1c4 d8c7",
+"B21",
+"Sicilian Defense: Smith-Morra Gambit Accepted, Siberian Variation"
+],
+[
+"c2c4 d7d5 c4d5 d8d5 b1c3 d5a5",
+"A10",
+"English Opening: Anglo-Scandinavian Defense, Malvinas Variation"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 d7d5 g2g3 f8b4 c1d2 b4e7 f1g2 e8g8 e1g1 c7c6 d2f4 b7b6",
+"E06",
+"Catalan Opening: Closed"
+],
+[
+"g1f3 d7d5 c2c4 c7c6 b2b3",
+"A12",
+"Réti Opening: Anglo-Slav Variation, Bogoljubow Variation"
+],
+[
+"e2e4 c7c5 c2c3 d7d5 e4d5 d8d5 d2d4 b8c6 g1f3 c5d4 c3d4 e7e5 b1c3 f8b4 f1e2",
+"B22",
+"Sicilian Defense: Alapin Variation, Barmen Defense, Milner-Barry Attack"
+],
+[
+"e2e4 c7c5 b2b4 c5b4 a2a3 d7d5 e4d5 d8d5 g1f3 e7e5 c1b2 b8c6 c2c4 d5e6",
+"B20",
+"Sicilian Defense: Wing Gambit, Romanian Defense"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 g1f3 f8g7 g2g3 e8g8 f1g2 d7d6 e1g1 c7c6 b1c3 d8a5",
+"E62",
+"King's Indian Defense: Fianchetto Variation, Kavalek Defense"
+],
+[
+"d2d4 g8f6 g1f3 g7g6 c1g5 f8g7 b1d2 c7c5",
+"A48",
+"Torre Attack: Fianchetto Defense, Euwe Variation"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 f1e2 e8g8 c1e3",
+"E73",
+"King's Indian Defense: Semi-Averbakh System"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 c2c3 g8f6 d2d3 d7d5 b1d2",
+"C44",
+"Ponziani Opening: Jaenisch Counterattack"
+],
+[
+"e2e4 g7g6 d2d4 f8g7 f1d3",
+"B06",
+"Modern Defense: Wind Gambit"
+],
+[
+"d2d4 g7g6 c2c4 f8g7 b1c3 c7c5 d4d5 g7c3 b2c3 d8a5",
+"A40",
+"Pterodactyl Defense: Fianchetto, Queen Pteranodon"
+],
+[
+"g2g4 d7d5 e2e4 d5e4 b1c3",
+"A00",
+"Grob Opening: Zilbermints Gambit"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 c2c4 g8f6 f3e5",
+"C44",
+"Dresden Opening: The Goblin"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 g1f3 f8g7 e2e3 e8g8 f1d3",
+"D94",
+"Grünfeld Defense: Three Knights Variation, Paris Variation"
+],
+[
+"b2b3 b7b5",
+"A01",
+"Nimzo-Larsen Attack: Polish Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f1b5 f8b4 e1g1 e8g8 d2d3",
+"C49",
+"Four Knights Game: Spanish Variation, Double Spanish"
+],
+[
+"d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 g5f6",
+"D53",
+"Queen's Gambit Declined: Modern Variation, Heral Variation"
+],
+[
+"e2e4 d7d6 d2d4",
+"B00",
+"Pirc Defense"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 d2d4 c6d4",
+"C44",
+"Scotch Game: Lolli Variation"
+],
+[
+"e2e4 e7e5 f1c4 f8c5 d1e2 g8f6 f2f4",
+"C23",
+"Bishop's Opening: Lopez Variation, Lopez Gambit"
+],
+[
+"d2d4 g8f6 c2c4 c7c5 d4d5 b7b5 c4b5 a7a6 b1c3 a6b5 e2e4 b5b4 c3b5",
+"A57",
+"Benko Gambit: Zaitsev Variation, Nescafe Frappe Attack"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 g1f3 d7d5 b1c3 f8e7 c1g5 e8g8 e2e3 b8d7 a1c1 a7a6 c4c5 c7c6",
+"D63",
+"Queen's Gambit Declined: Orthodox Defense, Henneberger Variation"
+],
+[
+"d2d4 d7d5 c2c4 e7e6 b1c3 c7c5 c4d5 e6d5 g1f3 b8c6 g2g3",
+"D33",
+"Tarrasch Defense: Rubinstein System"
+],
+[
+"d2d4 d7d5 e2e4 d5e4 b1c3 g8f6 f2f3 e4e3",
+"D00",
+"Blackmar-Diemer Gambit Declined: Langeheinicke Defense"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 e5d4 c3d4 c5b4 e1f1",
+"C54",
+"Italian Game: Giuoco Piano, Cracow Variation"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 g1f3 f8e7 f1c4 e7h4 g2g3 f4g3 e1g1 g3h2 g1h1",
+"C35",
+"King's Gambit Accepted: Cunningham Defense, Bertin Gambit"
+],
+[
+"b2b3 e7e5 c1b2 b8c6 c2c4 g8f6",
+"A01",
+"Nimzo-Larsen Attack: Modern Variation"
+],
+[
+"e2e4 c7c5 g1f3 e7e6 d2d4 c5d4 f3d4 g8f6 b1c3 d7d6 g2g4",
+"B81",
+"Sicilian Defense: Scheveningen Variation, Keres Attack"
+],
+[
+"d2d4 f7f5 c2c4 g8f6 g2g3 e7e6 f1g2 f8e7 g1f3 e8g8 e1g1 d7d6 b1c3 d8e8 f1e1",
+"A97",
+"Dutch Defense: Classical Variation, Ilyin-Zhenevsky Variation, Winter Variation"
+],
+[
+"e2e4 c7c5 g1f3 e7e6 d2d4 c5d4 f3d4 a7a6 f1d3",
+"B42",
+"Sicilian Defense: Kan Variation, Modern Variation"
+],
+[
+"c2c4 e7e5 b1c3 g8f6 g1f3 e5e4 f3g5 c7c6",
+"A22",
+"English Opening: King's English Variation, Adhiban Gambit"
+],
+[
+"e2e4 b8c6 g1f3 f7f5",
+"B00",
+"Nimzowitsch Defense: Colorado Countergambit"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 f8c5 f3g5 g8h6 d1h5",
+"C44",
+"Scotch Game: Vitzthum Attack"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f6e4 d2d4 b7b5 a4b3",
+"C80",
+"Ruy Lopez: Open"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 c1d2 g8e7 c3b1",
+"C15",
+"French Defense: Winawer Variation, Fingerslip Variation, Schwarz's Line"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f1b5 f8b4 e1g1 e8g8 b5c6",
+"C49",
+"Four Knights Game: Spanish Variation, Nimzowitsch Variation"
+],
+[
+"d2d4 f7f5 c2c4 g8f6 g2g3",
+"A86",
+"Dutch Defense: Fianchetto Variation"
+],
+[
+"e2e4 e7e5 f2f4 d7d5 e4d5 e5e4 d2d3 g8f6 d3e4 f6e4 d1e2",
+"C32",
+"King's Gambit Declined: Falkbeer Countergambit, Charousek Gambit"
+],
+[
+"c2c4 e7e5 b1c3 b8c6 g2g3 g7g6 f1g2 f8g7 d2d3 d7d6",
+"A26",
+"English Opening: King's English Variation, Closed System, Full Symmetry"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 d7d6 e1g1 c8d7 c2c3 g8f6 d2d4 f8e7 b1d2 e8g8 f1e1 d7e8",
+"C72",
+"Ruy Lopez: Closed, Kecskemet Variation"
+],
+[
+"e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1g5 e7e6 f2f4 d8b6 d1d2 b6b2 a1b1 b2a3",
+"B97",
+"Sicilian Defense: Najdorf Variation, Poisoned Pawn Accepted"
+],
+[
+"e2e4 c7c5 h2h4",
+"B20",
+"Sicilian Defense: Myers Attack, with h4"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 h2h4",
+"C33",
+"King's Gambit Accepted: Stamma Gambit"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 f1c4 d8h4 e1f1 g7g5",
+"C33",
+"King's Gambit Accepted: Bishop's Gambit, Lopez Variation"
+],
+[
+"b2b4",
+"A00",
+"Polish Opening"
+],
+[
+"e2e4 c7c5 g1f3 a7a6 d2d4",
+"B28",
+"Sicilian Defense: O'Kelly Variation, Normal System"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 d8e7",
+"C53",
+"Italian Game: Classical Variation, Closed Variation"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 e4d5",
+"C01",
+"French Defense: Exchange Variation"
+],
+[
+"e2e4 c7c6 d2d4 d7d5 e4d5 c6d5 c2c4 g8f6 b1c3 b8c6 c1g5 d8a5",
+"B13",
+"Caro-Kann Defense: Panov Attack, Modern Defense, Czerniak Line"
+],
+[
+"b2b4 c7c5",
+"A00",
+"Polish Opening: Birmingham Gambit"
+],
+[
+"d2d4 g8f6 g1f3 g7g6 b1c3 d7d5 c1f4",
+"A48",
+"Queen's Pawn Game: Barry Attack"
+],
+[
+"d2d4 f7f5 c2c4 g8f6 g2g3 e7e6 f1g2 f8e7 g1f3 e8g8 e1g1 d7d6 b1c3 d8e8 b2b3",
+"A99",
+"Dutch Defense: Classical Variation, Ilyin-Zhenevsky Variation, Modern Main Line"
+],
+[
+"e2e4 c7c5 g1f3 a7a6 c2c3 b7b5",
+"B28",
+"Sicilian Defense: O'Kelly Variation, Venice System, Ljubojevic Line"
+],
+[
+"d2d4 d7d5 c2c4 c7c6 b1c3 g8f6 e2e3 e7e6 g1f3 b8d7 f1d3 d5c4 d3c4 b7b5 c4d3 a7a6 e3e4 c6c5 e4e5 c5d4 c3b5",
+"D49",
+"Semi-Slav Defense: Meran Variation, Blumenfeld Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 d2d3 f7f5 e4f5",
+"C44",
+"Latvian Gambit: Clam Gambit"
+],
+[
+"d2d4 d7d5 c2c4 e7e6 b1c3 c7c5 c4d5 e6d5 g1f3 b8c6 g2g3 g8f6 f1g2 f8e7 e1g1 e8g8 c1g5 c8e6",
+"D34",
+"Tarrasch Defense: Classical Variation, Endgame Variation"
+],
+[
+"d2d4 g7g6 c2c4 f8g7 b1c3 d7d6 e2e4",
+"A42",
+"Modern Defense: Averbakh System"
+],
+[
+"e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g7g6 b1c3",
+"B34",
+"Sicilian Defense: Accelerated Dragon, Modern Variation"
+],
+[
+"e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5 f6d7 g5e7 d8e7 d1d2",
+"C14",
+"French Defense: Classical Variation, Rubinstein Variation"
+],
+[
+"e2e4 b8c6 d2d4 d7d5 b1c3 g7g6",
+"B00",
+"Nimzowitsch Defense: Scandinavian Variation, Bogoljubow Variation, Erben Gambit"
+],
+[
+"e2e4 c7c6 c2c4 e7e5",
+"B10",
+"Caro-Kann Defense: Accelerated Panov Attack, Open Variation"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 g1f3 e8g8 e2e3 d7d6 f1e2 c7c6",
+"E60",
+"King's Indian Defense: Semi-Classical Variation, Benoni Variation"
+],
+[
+"c2c4 e7e5",
+"A20",
+"English Opening: King's English Variation"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 g1f3 f8g7 g2g3 e8g8 f1g2 c7c6 e1g1 d7d5 c4d5 c6d5",
+"D79",
+"Neo-Grünfeld Defense: Ultra-Delayed Exchange Variation"
+],
+[
+"e2e4 c7c5 g1f3 e7e6 d2d4 c5d4 f3d4 g8f6 b1c3 d7d6 f1e2 f8e7 e1g1 e8g8 f2f4 b8c6 c1e3",
+"B83",
+"Sicilian Defense: Scheveningen Variation, Modern Variation"
+],
+[
+"e2e4 e7e5 g1f3 d7d6 f1c4 f8e7 c2c3",
+"C41",
+"Philidor Defense: Steinitz Variation"
+],
+[
+"d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 e2e3 b7b6 g1e2 c7c5 a2a3 b4a5",
+"E44",
+"Nimzo-Indian Defense: St. Petersburg Variation, Romanishin-Psakhis Variation"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 g1f3 f8g7 d1b3 d5c4 b3c4 e8g8 e2e4 b8c6",
+"D97",
+"Grünfeld Defense: Russian Variation, Byrne Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 e8g8 c2c3 d7d5 e4d5 f6d5 a2a4 c8b7",
+"C89",
+"Ruy Lopez: Marshall Attack"
+],
+[
+"e2e4 e7e5 g1f3 f7f5 c2c4",
+"C40",
+"Latvian Gambit: Diepstraten Countergambit"
+],
+[
+"e2e4 e7e5 f2f4 b8c6 g1f3 f7f5",
+"C30",
+"King's Gambit Declined: Miles Defense"
+],
+[
+"d2d4 d7d5 c2c4 e7e6 g1f3 c7c6 d1c2 d5c4 c2c4 g8f6 g2g3",
+"D30",
+"Queen's Gambit Declined"
+],
+[
+"e2e4 e7e5 g1f3 f7f5 f3e5 d8f6 e5c4",
+"C40",
+"Latvian Gambit Accepted: Foltys-Leonhardt Variation"
+],
+[
+"e2e4 g8f6 f1c4 f6e4 c4f7",
+"B02",
+"Alekhine Defense: Krejcik Variation, Krejcik Gambit"
+],
+[
+"g1f3 d7d5 g2g3 c7c5 f1g2 b8c6 d2d4 g8f6",
+"A08",
+"Zukertort Opening: Reversed Grünfeld"
+],
+[
+"d2d4 d7d5 g1f3 g8f6 c1g5 g7g6 e2e3",
+"D03",
+"Queen's Pawn Game: Torre Attack, Grünfeld Variation"
+],
+[
+"f2f4 e7e5 f4e5 d7d6 e5d6 f8d6 g1f3 g7g5",
+"A02",
+"Bird Opening: From's Gambit, Lasker Variation"
+],
+[
+"c2c4 e7e6 g1f3 d7d5 g2g3 g8f6 f1g2 f8e7",
+"A13",
+"English Opening: Neo-Catalan Declined"
+],
+[
+"d2d4 d7d6 c2c4",
+"A41",
+"Old Indian Defense"
+],
+[
+"d2d4 g8f6 c2c4 c7c5 d4d5 b7b5 g1f3",
+"A57",
+"Benko Gambit Declined: Main Line"
+],
+[
+"d2d4 g8f6 c2c4 c7c5 d4d5 e7e5",
+"A56",
+"Benoni Defense: Czech Benoni Defense"
+],
+[
+"e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 b8d7",
+"C41",
+"Philidor Defense: Albin-Blackburne Gambit"
+],
+[
+"d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 g1f3 f8g7 d1b3 d5c4 b3c4 e8g8 e2e4 c7c6",
+"D97",
+"Grünfeld Defense: Russian Variation, Szabo Variation"
+],
+[
+"e2e4 c7c6 g1f3 d7d5 d2d3 d5e4 f3g5",
+"B10",
+"Caro-Kann Defense: Dinic Gambit"
+],
+[
+"d2d4 d7d5 c2c4 d5c4 g1f3 g8f6 d1a4 c7c6 a4c4",
+"D23",
+"Queen's Gambit Accepted: Mannheim Variation"
+],
+[
+"e2e4 c7c5 g1f3 b8c6 f1b5 g7g6",
+"B31",
+"Sicilian Defense: Nyezhmetdinov-Rossolimo Attack, Fianchetto Variation"
+],
+[
+"e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b6 c1b2",
+"C51",
+"Italian Game: Evans Gambit Declined, Cordel Variation"
+],
+[
+"e2e4 e7e5 f2f4 e5f4 g1f3 d7d6 b2b4",
+"C34",
+"King's Gambit Accepted: Fischer Defense, Schulder Gambit"
+]
+]

@@ -67,6 +67,10 @@ public final class BoardController {
     public private(set) var cursor: Square?
     public private(set) var feedback: Feedback?
     public private(set) var announcement: Announcement?
+    /// The sides whose pieces can be moved here: both on a board for two, yours in a game.
+    public var movers: Set<Side> = [.white, .black]
+    /// Told about every move made on this board, once it's shown.
+    @ObservationIgnored public var onPlay: ((Move) -> Void)?
 
     private var tokens: PieceTokens
     @ObservationIgnored private var touch: Touch?
@@ -203,10 +207,34 @@ public final class BoardController {
         announcement = nil
     }
 
+    // MARK: Following
+
+    /// Shows the game as something else has it: the next move, a takeback, an end or any earlier position.
+    public func follow(_ other: Game) {
+        guard other.start != game.start || other.moves != game.moves || other.outcome != game.outcome else { return }
+        cancelTouch()
+        promotion = nil
+        deselect()
+        if other.start == game.start, other.moves.count == game.moves.count + 1, other.moves.starts(with: game.moves) {
+            show(other.moves.last!, in: other, dragged: false)
+        } else if other.start == game.start, other.moves == game.moves {
+            game = other
+            if other.outcome != nil { send(.gameOver) }
+        } else {
+            game = other
+            slideDuration = 0.25
+            tokens.match(other.position)
+            lastMove = other.moves.last
+            announcement = nil
+            feedback = nil
+        }
+    }
+
     // MARK: Moving
 
     private func canPickUp(_ square: Square) -> Bool {
-        game.outcome == nil && game.position.piece(on: square)?.side == game.position.sideToMove
+        guard game.outcome == nil, movers.contains(game.position.sideToMove) else { return false }
+        return game.position.piece(on: square)?.side == game.position.sideToMove
     }
 
     private func select(_ square: Square) {
@@ -233,9 +261,24 @@ public final class BoardController {
     }
 
     private func play(_ move: Move, dragged: Bool) {
+        var after = game
+        guard (try? after.play(move)) != nil else { return }
+        show(move, in: after, dragged: dragged)
+        onPlay?(move)
+    }
+
+    /// Plays a move from anywhere but the squares, such as a typed one.
+    public func play(_ move: Move) {
+        guard movers.contains(game.position.sideToMove) else { return }
+        promotion = nil
+        play(move, dragged: false)
+    }
+
+    /// `after` is the game with the move in it.
+    private func show(_ move: Move, in after: Game, dragged: Bool) {
         let before = game.position
         let captures = before.capturedSquare(by: move) != nil
-        guard (try? game.play(move)) != nil else { return }
+        game = after
         // A dragged piece is already there and only has to land.
         let distance = hypot(Double(move.to.file - move.from.file), Double(move.to.rank - move.from.rank))
         slideDuration = dragged ? 0.1 : 0.2 + 0.15 * min(max(distance - 1, 0) / 6, 1)
