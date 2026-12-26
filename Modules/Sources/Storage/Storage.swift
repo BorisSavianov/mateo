@@ -1,1 +1,1 @@
-/// Database, search, the puzzle collection and sync. Built from milestone 3 on.
+/// Keeps your records: iCloud sync from milestone 2, the database from milestone 3.

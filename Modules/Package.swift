@@ -34,6 +34,7 @@ let package = Package(
         .testTarget(name: "BoardUITests", dependencies: ["BoardUI"]),
         .testTarget(name: "EnginesTests", dependencies: ["Engines"]),
         .testTarget(name: "DeviceLinkTests", dependencies: ["DeviceLink"]),
+        .testTarget(name: "StorageTests", dependencies: ["Storage"]),
         .testTarget(name: "ArchitectureTests"),
     ],
     cxxLanguageStandard: .cxx17
