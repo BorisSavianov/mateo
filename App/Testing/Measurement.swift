@@ -12,8 +12,10 @@ struct Measurement {
     private let ticks = DisplayTicks()
 
     static var wanted: Bool { ProcessInfo.processInfo.arguments.contains("-measure") }
-    /// -measure start: only the start time, for repeated launches.
+    /// Only the start time, for repeated launches.
     private static var startOnly: Bool { ProcessInfo.processInfo.arguments.contains("-start-only") }
+    /// Only the sliding pieces, while working on their cost.
+    private static var slideOnly: Bool { ProcessInfo.processInfo.arguments.contains("-slide-only") }
 
     func run() async {
         #if os(iOS)
@@ -25,17 +27,7 @@ struct Measurement {
         ticks.stop()
         if Self.startOnly { finish() }
 
-        try? await Task.sleep(for: .seconds(3))
-        print("M|memory, first screen MB|\(Self.number(Self.memory))")
-        // Second by second, to tell a steady cost from one burst.
-        var seconds: [Double] = []
-        for _ in 0..<10 {
-            let before = Self.processor
-            try? await Task.sleep(for: .seconds(1))
-            seconds.append((Self.processor - before) * 100)
-        }
-        print("M|processor, board still %|\(Self.number(seconds.reduce(0, +) / 10))")
-        print("M|processor, board still, busiest second %|\(Self.number(seconds.max() ?? 0))")
+        if !Self.slideOnly { await still() }
 
         await watch("sliding") {
             var random = SplitMix64(seed: 1)
@@ -48,6 +40,8 @@ struct Measurement {
                 try? await Task.sleep(for: .seconds(0.3))
             }
         }
+
+        if Self.slideOnly { finish() }
 
         model.board.restart()
         await watch("dragging") {
@@ -78,6 +72,21 @@ struct Measurement {
         print("M|button to screen, longest ms|\(Self.number(reactions.max() ?? 0))")
         print("M|memory after all of it MB|\(Self.number(Self.memory))")
         finish()
+    }
+
+    /// Memory and processor use with nothing happening.
+    private func still() async {
+        try? await Task.sleep(for: .seconds(3))
+        print("M|memory, first screen MB|\(Self.number(Self.memory))")
+        // Second by second, to tell a steady cost from one burst.
+        var seconds: [Double] = []
+        for _ in 0..<10 {
+            let before = Self.processor
+            try? await Task.sleep(for: .seconds(1))
+            seconds.append((Self.processor - before) * 100)
+        }
+        print("M|processor, board still %|\(Self.number(seconds.reduce(0, +) / 10))")
+        print("M|processor, board still, busiest second %|\(Self.number(seconds.max() ?? 0))")
     }
 
     /// Frames and processor use while something moves.

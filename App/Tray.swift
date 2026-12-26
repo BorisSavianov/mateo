@@ -41,13 +41,15 @@ struct Tray: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, minHeight: 70)
-        .background(fill)
-        .overlay(alignment: boardEdge == .top ? .top : .bottom) {
-            if active, boardEdge != nil {
-                Rectangle().fill(Theme.brassLine(scheme)).frame(height: 3)
-            }
+        // Only the colour and the line fade. Animating the words too would redraw them on every frame.
+        .background {
+            Rectangle().fill(fill).animation(.easeInOut(duration: 0.35), value: active)
         }
-        .animation(.easeInOut(duration: 0.35), value: active)
+        .overlay(alignment: boardEdge == .top ? .top : .bottom) {
+            Rectangle().fill(Theme.brassLine(scheme)).frame(height: 3)
+                .opacity(active && boardEdge != nil ? 1 : 0)
+                .animation(.easeInOut(duration: 0.35), value: active)
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: spoken))
         .accessibilityIdentifier("tray-\(side == .white ? "white" : "black")")
