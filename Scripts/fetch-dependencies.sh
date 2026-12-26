@@ -4,6 +4,7 @@
 #
 # Now: Stockfish 19 (GPL v3) and its network. The app builds its source and includes the network;
 # the tests also use it, built as a program, as a second opinion on the rules. Run this once before building.
+# Then Maia-3's weights (AGPL v3), the opponent. Scripts/maia/convert.py turns them into the model the app uses.
 set -euo pipefail
 
 vendor=${0:A:h:h}/Vendor
@@ -28,6 +29,8 @@ fetch https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_19.ta
   519b653d0d1ffb96531d982ccbe5c6a19425e8388e0e3c2f70f34b424ab32d76 stockfish-19.tar.gz
 fetch https://tests.stockfishchess.org/api/nn/$network \
   1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2 $network
+fetch https://huggingface.co/UofTCSSLab/Maia3-23M/resolve/51a0145a8178046f7de23119160b136672deeb2b/maia3-23m.pt \
+  bce6cd1af5f0399ac7eed33fabb7a6a2ef6193662c2740f262bf93af7bfb3569 maia3-23m.pt
 
 src=$vendor/build/Stockfish-sf_19/src
 # The package compiles this source (Modules/Sources/CStockfish/stockfish points here).
@@ -43,3 +46,4 @@ if [[ ! -x $vendor/stockfish ]]; then
   make -C $src objclean > /dev/null 2>&1
 fi
 print "Ready: $vendor/stockfish"
+[[ -d $vendor/maia/Maia3.mlpackage ]] || print "Still needed: the opponent. See Scripts/maia/convert.py."

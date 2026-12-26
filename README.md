@@ -2,16 +2,30 @@
 
 A chess app for Mac and iPhone. It is being built in milestones; see the [roadmap](docs/plans/chess-roadmap.md).
 
-So far: a board on which you move both sides by the rules. There is no opponent and nothing is saved yet. The test version also tries the parts that were uncertain: Stockfish, the link between Mac and iPhone, and iCloud.
+So far: a board on which you move both sides by the rules. The opponent and the rules of a whole game exist as code with tests, but not on a screen, and nothing is saved yet. The test version also tries the parts that were uncertain: Stockfish, the link between Mac and iPhone, and iCloud.
 
 ## Build
 
 You need Xcode 27 and, to change the project file, [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
-Before the first build of the tests or the test version, fetch Stockfish and its network (about 99 MB):
+Before the first build of the tests or the test version, fetch Stockfish with its network (about 99 MB) and the weights of Maia-3, the opponent (92 MB):
 
 ```bash
 Scripts/fetch-dependencies.sh
+```
+
+Then convert the weights once. This needs Python and a few packages of its own (PyTorch and Apple's converter):
+
+```bash
+python3 -m venv Vendor/venv
+```
+
+```bash
+Vendor/venv/bin/pip install torch==2.16.0 coremltools==9.0 chess==2.0.0
+```
+
+```bash
+Vendor/venv/bin/python Scripts/maia/convert.py
 ```
 
 Open `Mateo.xcodeproj` and run the `Mateo` scheme. It builds for the Mac and the simulator as it is. For your own devices, copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and fill in your team.
@@ -34,7 +48,11 @@ The app and its screens, in a simulator:
 xcodebuild -project Mateo.xcodeproj -scheme MateoTest -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
-One test compares the legal moves with the Stockfish program on 100,000 positions, and is skipped if the script could not build it.
+One test compares the legal moves with the Stockfish program on 100,000 positions, and is skipped if the script could not build it. The tests of Maia-3 are skipped until its weights are converted. Two more play 2,000 whole games, take several minutes and run only when asked:
+
+```bash
+cd Modules && MATEO_LONG=1 swift test -c release --filter WholeGameTests
+```
 
 ## The test version
 
