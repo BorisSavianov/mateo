@@ -96,7 +96,9 @@ Other sessions build parts of later milestones on their own branches, cut from t
 - **Everything on a real iPhone:** Maia-3's speed, memory and answers there, haptics, the screen staying on, and a phone call during a game
 - **Every measurement of the app itself:** memory while playing, the running clock, saving when you leave, and coming back
 - **The messages for a full device and a damaged file** were tested without their screens.
-- Your check
+- **The rest of your check:** a game on the iPhone with the phone locked in the middle and a call, and on each device a game left, continued and finished
+
+**Your check so far:** the version of 27 December 2026 is installed on your Mac. The computer's natural pace feels right to you there, so it stays as it is.
 
 **Found by the PGN work, for later:** the game session can't restore some imported games, such as one played past a third repetition. And `Position(fen:)` accepts move counters so large that they later crash, so pasting a position needs a limit first.
 
