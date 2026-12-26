@@ -71,8 +71,9 @@ public struct Position: Sendable, Hashable {
             castling.remove(entry.right)
         }
 
-        guard let halfmoves = Int(fields[4]), halfmoves >= 0,
-              let fullmoves = Int(fields[5]), fullmoves >= 1 else { throw .counter }
+        // No game comes near the limit, and counting on from a huge number would overflow.
+        guard let halfmoves = Int(fields[4]), (0...100_000).contains(halfmoves),
+              let fullmoves = Int(fields[5]), (1...100_000).contains(fullmoves) else { throw .counter }
         halfmoveClock = halfmoves
         fullmoveNumber = fullmoves
 

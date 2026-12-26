@@ -48,7 +48,9 @@ public struct GameRecord: Sendable, Equatable {
     public init(_ data: Data) throws { try self.init(JSON(data)) }
 
     init(_ json: JSON) throws {
-        guard case .object = json, json["v"]?.int != nil, let id = json["id"]?.string, json["log"]?.string != nil else { throw Unreadable() }
+        // An emptied game keeps only a trace, without a log (section 3).
+        guard case .object = json, json["v"]?.int != nil, let id = json["id"]?.string,
+              json["log"]?.string != nil || json["gone"]?.bool == true else { throw Unreadable() }
         self.json = json
         self.id = id
     }
