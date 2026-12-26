@@ -19,6 +19,7 @@
 		33388EEFBC278E21EDD388E4 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94BA4E3AC38791FC2CF749AB /* Theme.swift */; };
 		3471684D0D992D02447490B0 /* nn-1a298aa575a0.nnue in Resources */ = {isa = PBXBuildFile; fileRef = 6B980D5C39D8C80970980A59 /* nn-1a298aa575a0.nnue */; };
 		38B61A2F28A258004EC354A8 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28D40D0F68EC2FFF6AFCBA9 /* AppModel.swift */; };
+		3B1546D7331113773B98CE4A /* EngineMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F228A36E502962F5A495BD78 /* EngineMemory.swift */; };
 		3D2028C53F819C05806DCE72 /* DeviceTrialScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B278ABEB410C2C1529C286D /* DeviceTrialScreen.swift */; };
 		46C6BA7D3A6972948D7EBA45 /* TrialLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 376174903CA4E30CAB51574A /* TrialLog.swift */; };
 		47EF32EC1690A22D05785AD7 /* TestHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF7BA98263A8486ED31FA402 /* TestHooks.swift */; };
@@ -60,6 +61,7 @@
 		C9EDA1172ECFE8260C2A68FD /* TestHooksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20AAC86CCF853F1AD7BB2A74 /* TestHooksTests.swift */; };
 		CAF882DFCDC0770D79BC2DE4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 19FF23C8DC24FDA86019A2CA /* Assets.xcassets */; };
 		CE4E5F7AEB13D641D2A1C11B /* TrayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A6D8C9239595D65A376065 /* TrayTests.swift */; };
+		E0BC0D8182D370DCCB2223EF /* EngineMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F228A36E502962F5A495BD78 /* EngineMemory.swift */; };
 		E17E69EC36B4B0C98EDCCF74 /* ContrastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59D0C5FE15136057A0F762A3 /* ContrastTests.swift */; };
 		E24DFAB412F15E3F1F9A7BFA /* StatusWordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 684EE532F10B4D16E323EED6 /* StatusWordingTests.swift */; };
 		E31603196AAB4DA9F8E441CA /* TrialLane.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCB5BFF95C499756E3C0A0D2 /* TrialLane.swift */; };
@@ -125,6 +127,7 @@
 		DF7BA98263A8486ED31FA402 /* TestHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestHooks.swift; sourceTree = "<group>"; };
 		E0905F3ADEDB95381F2E0997 /* MateoTest.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MateoTest.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EAC132DDF9E295BC81602AC9 /* CheckScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckScreens.swift; sourceTree = "<group>"; };
+		F228A36E502962F5A495BD78 /* EngineMemory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineMemory.swift; sourceTree = "<group>"; };
 		F2A6D8C9239595D65A376065 /* TrayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrayTests.swift; sourceTree = "<group>"; };
 		F9C9DC9D32551B3D944C5C99 /* Modules */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Modules; path = Modules; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
@@ -251,6 +254,7 @@
 				1B278ABEB410C2C1529C286D /* DeviceTrialScreen.swift */,
 				225FD1C05FF39F222FDC73C9 /* DisplayTicks.swift */,
 				7C26195B53E5679C822FD617 /* DragMeter.swift */,
+				F228A36E502962F5A495BD78 /* EngineMemory.swift */,
 				B9723281F6EDBD3752F84423 /* MeasureMath.swift */,
 				2FF6118396273D3ADDC26DBB /* Measurement.swift */,
 				25C178DFA0D3F839A8410E10 /* PieceCheck.swift */,
@@ -453,6 +457,7 @@
 				3D2028C53F819C05806DCE72 /* DeviceTrialScreen.swift in Sources */,
 				49BAB966463E5CBE4135F81F /* DisplayTicks.swift in Sources */,
 				A471219DF2894924F97BF0EA /* DragMeter.swift in Sources */,
+				3B1546D7331113773B98CE4A /* EngineMemory.swift in Sources */,
 				8FD5E3FD91D6D70E81345291 /* MateoApp.swift in Sources */,
 				C2FFDEED3C2157B4A2C417D4 /* MeasureMath.swift in Sources */,
 				83FA5F42BDD8791021E04E87 /* Measurement.swift in Sources */,
@@ -497,6 +502,7 @@
 				8217ED6EB5C3D779C85E63D2 /* DeviceTrialScreen.swift in Sources */,
 				A776D75F9BFE3B4A4BA9BD2F /* DisplayTicks.swift in Sources */,
 				144CBF857398A5DB59FE4746 /* DragMeter.swift in Sources */,
+				E0BC0D8182D370DCCB2223EF /* EngineMemory.swift in Sources */,
 				C3BF181DF757669953430B3D /* MateoApp.swift in Sources */,
 				C3AF301DB80D63281E671CAF /* MeasureMath.swift in Sources */,
 				60B4751720BCF9E2A64990C5 /* Measurement.swift in Sources */,

@@ -36,6 +36,9 @@ public actor Stockfish {
     /// Megabytes of table for each search.
     static let tableSize: Int32 = 16
 
+    /// For the memory measurement only: whether closing gives the large blocks back to the system.
+    public static func setGivesMemoryBack(_ on: Bool) { msf_set_giveback(on) }
+
     /// One of Stockfish's searches, with a queue of its own, because a search blocks its thread until done.
     private final class Searcher: @unchecked Sendable {
         let handle: UnsafeMutableRawPointer

@@ -138,7 +138,7 @@ struct Measurement {
     }
 
     /// The memory the system counts against the app.
-    private static var memory: Double {
+    static var memory: Double {
         var info = task_vm_info_data_t()
         var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
         let result = withUnsafeMutablePointer(to: &info) {
@@ -166,6 +166,7 @@ private struct Measured: ViewModifier {
             .onGeometryChange(for: CGFloat.self) { min($0.size.width, $0.size.height) } action: { side = $0 }
             .task {
                 if Measurement.wanted { await Measurement(model: model, side: side).run() }
+                if EngineMemory.wanted { await EngineMemory.run() }
                 #if os(macOS)
                 if Snapshot.wanted { await Snapshot.take() }
                 #endif
