@@ -9,10 +9,13 @@ let package = Package(
     defaultLocalization: "en",
     platforms: [.iOS("27.0"), .macOS("27.0")],
     products: modules.map { .library(name: $0, targets: [$0]) },
+    dependencies: [.package(path: "../Vendor/GRDB.swift")], // GRDB 7.12.1 (Scripts/fetch-dependencies.sh)
     targets: modules.map { name -> Target in
         .target(
             name: name,
-            dependencies: name == "ChessCore" ? [] : name == "Engines" ? ["ChessCore", "CStockfish"] : ["ChessCore"],
+            dependencies: name == "ChessCore" ? []
+                : name == "Engines" ? ["ChessCore", "CStockfish"]
+                : name == "Storage" ? ["ChessCore", .product(name: "GRDB", package: "GRDB.swift")] : ["ChessCore"],
             resources: name == "BoardUI" ? [.process("Resources")] : nil
         )
     } + [
@@ -35,7 +38,9 @@ let package = Package(
         .testTarget(name: "GameSessionTests", dependencies: ["GameSession"]),
         .testTarget(name: "EnginesTests", dependencies: ["Engines", "GameSession"], resources: [.copy("Fixtures")]),
         .testTarget(name: "DeviceLinkTests", dependencies: ["DeviceLink"]),
-        .testTarget(name: "StorageTests", dependencies: ["Storage"]),
+        .testTarget(name: "StorageTests", dependencies: ["Storage", "SaveUntilKilled"]),
+        // Saves moves until the test closes it by force.
+        .executableTarget(name: "SaveUntilKilled", dependencies: ["Storage"], path: "Tests/SaveUntilKilled"),
         .testTarget(name: "ReviewTests", dependencies: ["Review"]),
         .testTarget(name: "TrainingTests", dependencies: ["Training"]),
         .testTarget(name: "ArchitectureTests"),

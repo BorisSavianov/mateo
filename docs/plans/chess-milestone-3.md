@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-3-a-whole-game), [architecture](chess-architecture.md), [data reference](chess-data-reference.md).
 
-**Status: the game logic and the opponent exist as tested code.** The work was started on 26 December 2026, while a long iCloud measurement of milestone 2 was running. It's on the branch `milestone-3`, cut from `milestone-2`, which isn't accepted yet. Nothing here is on a screen, and the app doesn't use it yet.
+**Status: the game logic, the opponent and the database exist as tested code.** The work was started on 26 December 2026, while a long iCloud measurement of milestone 2 was running. It's on the branch `milestone-3`, cut from `milestone-2`, which isn't accepted yet. Nothing here is on a screen, and the app doesn't use it yet.
 
 ## Built
 
@@ -16,9 +16,11 @@
 | `GameSession` | Turns, saving before the reply is asked for, pace, takebacks, resigning, leaving and coming back, time running out |
 | `Maia` | Loads the converted Maia-3 and gives every legal move its chance |
 | `ComputerOpponent` | Follows the chosen opening, applies the rule for when it's far ahead, and draws the move |
+| `GameDatabase` | Your file, with the layout of the data reference: saving a game, unfinished games, "Start again", Recently Deleted, settings, a copy before a new layout, and what to do with a damaged file |
+| `GameRecord`, `JSON` | A game as it's kept and synced, with its exact text and fingerprints |
 | `Scripts/maia/` | Converts the published weights, and makes the test values from them |
 
-The database is only an interface so far, and the app doesn't connect the game session and the opponent yet.
+The app doesn't connect these parts yet.
 
 ## Measured on the Mac
 
@@ -31,6 +33,18 @@ The database is only an interface so far, and the app doesn't connect the game s
 
 The 1,000 games were played at settings 600, 1000, 1600 and 2200, instantly and without takebacks. The won positions come from real Lichess games between players rated 1000 to 1280.
 
+**The database,** tested on the Mac:
+
+| What | Result | Needed |
+|---|---|---|
+| Closed by force while saving, 200 times | No saved move lost. Every file opened, and every log was a legal game. | 200 without loss |
+| Saving a move, 600 times | 0.4 ms in the middle, 3.3 ms at worst | 5 ms, 20 at worst |
+| Device full | The save fails, the game as last saved stays, and saving works again once there's room | The same |
+| Damaged file | Reported, set aside without deleting anything. The last copy or a new file takes its place. | The same |
+| A new layout that fails | The database is as it was, also the second time | The same |
+
+A full device was imitated with a size limit on the file. A power cut was not tested.
+
 ## Choices made while building
 
 The documents leave these open. They stand unless you object.
@@ -42,20 +56,24 @@ The documents leave these open. They stand unless you object.
 - **A move from the chosen opening comes after 0.7 seconds,** the shortest natural wait.
 - **If the computer gives no legal move,** the game says so and can ask again.
 
+- **A saved game only ever gets longer.** The database refuses a log that doesn't begin with the saved one.
+- **After a failed update the copy becomes the database again,** and the next try makes a new copy. Otherwise a second failure could bring back an older state.
+
+**Still open:** search as the data reference describes it also finds lost games under "won", because their words include "Black won". This matters when search is built.
+
 ## Built at the same time
 
-Other sessions build parts of later milestones on their own branches, cut from this one: reading and writing PGN files (5), move labels and accuracy (7), and the puzzle rating (9). None is merged yet.
+Other sessions build parts of later milestones on their own branches, cut from this one: reading and writing PGN files (5), move labels and accuracy (7), the puzzle rating (9), and the reasons for moves (8). The labels and accuracy are merged into this branch. The others aren't yet.
 
 ## Not started
 
 - Maia-3 inside the app, and its speed, memory and answers on the iPhone
-- The database, with its copies, a full device and a damaged file
+- The database inside the app: its folder, the device's ID in the Keychain, and the messages for a full device and a damaged file
 - The list of opening names
 - All screens, and Settings
-- "Start again" and the list of unfinished games, which need the database
 - Every measurement and your check
 
 ## Waits for milestone 2
 
 - **Leaving the app with the engines open:** the memory remedy works on the iPhone, but you haven't decided on its limits yet.
-- **The parts of the database that sync:** the permanent area is not measured yet.
+- **Sync:** the database has the columns for it, but receiving, merging and emptying belong to milestone 6.
