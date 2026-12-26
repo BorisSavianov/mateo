@@ -6,7 +6,8 @@ public enum LinkService {
     public static let type = "_mateolink._tcp"
 }
 
-/// The Mac's side: announces itself and accepts devices whose key it trusts.
+/// The side that is called, the iPhone: announces itself and accepts devices whose key it trusts. Without a
+/// network an iPhone's call to a Mac never got its answer over the direct radio, so the Mac does the calling.
 public final class LinkHost: @unchecked Sendable {
     /// Connections whose other end has proved a trusted key.
     public let connections: AsyncStream<LinkConnection>
@@ -64,7 +65,7 @@ public final class LinkHost: @unchecked Sendable {
     }
 }
 
-/// The iPhone's side: looks for the Mac.
+/// The side that calls, the Mac: looks for the iPhone.
 public final class LinkBrowser: @unchecked Sendable {
     public struct Found: Sendable {
         public let name: String
