@@ -51,12 +51,14 @@ public struct BoardView: View {
         let position = controller.game.position
         let targets = controller.targets.mapValues { position.capturedSquare(by: $0[0]) == $0[0].to }
         return ZStack {
-            SquaresLayer(geometry: geometry, palette: palette, showsCoordinates: style == .plain)
+            SquaresLayer(geometry: geometry, palette: palette)
             MarksLayer(geometry: geometry, palette: palette, lastMove: controller.lastMove, selected: controller.selected,
                        targets: targets, hover: controller.drag?.over, checked: controller.checkedKing, cursor: controller.cursor)
+            if style == .plain { CoordinatesLayer(geometry: geometry, palette: palette, marks: tints) }
             PiecesLayer(geometry: geometry, pieces: controller.pieces, selected: controller.selected,
                         dragged: controller.drag?.from, beatenKing: controller.beatenKing, movedTo: controller.lastMove?.to,
                         slide: controller.slideDuration, outlined: palette.highContrast)
+                .accessibilityHidden(true) // the squares of the layer above speak for the pieces
             AccessibilityLayer(controller: controller, geometry: geometry)
         }
         .frame(width: geometry.side, height: geometry.side)
@@ -81,6 +83,16 @@ public struct BoardView: View {
         #if os(macOS)
         .onAppear { focused = true }
         #endif
+    }
+
+    /// The squares that carry a tint, and which: later entries lie on top.
+    private var tints: [Square: BoardPalette.Mark] {
+        var tints: [Square: BoardPalette.Mark] = [:]
+        if let move = controller.lastMove { tints[move.from] = .lastMove; tints[move.to] = .lastMove }
+        if let square = controller.selected { tints[square] = .selected }
+        if let square = controller.checkedKing { tints[square] = .check }
+        if let square = controller.drag?.over, controller.targets[square] != nil { tints[square] = .selected }
+        return tints
     }
 
     private func touches(_ geometry: BoardGeometry) -> some Gesture {

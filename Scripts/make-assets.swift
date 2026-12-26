@@ -102,8 +102,8 @@ let tile = 512
 var grain = [UInt8](repeating: 255, count: tile * tile * 4)
 for y in 0..<tile {
     for x in 0..<tile {
-        let fine = noise(Double(x) / 4, Double(y) / 4, period: tile / 4, seed: 7)
-        let coarse = noise(Double(x) / 16, Double(y) / 16, period: tile / 16, seed: 11)
+        let fine = noise(Double(x) / 2, Double(y) / 2, period: tile / 2, seed: 7)
+        let coarse = noise(Double(x) / 8, Double(y) / 8, period: tile / 8, seed: 11)
         let level = UInt8(max(0, min(255, 128 + (fine - 0.5) * 70 + (coarse - 0.5) * 36)))
         for channel in 0..<3 { grain[(y * tile + x) * 4 + channel] = level }
     }

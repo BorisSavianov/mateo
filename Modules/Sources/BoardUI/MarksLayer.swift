@@ -18,16 +18,16 @@ struct MarksLayer: View {
         ZStack {
             if let lastMove {
                 ForEach([lastMove.from, lastMove.to], id: \.self) { square in
-                    Rectangle().fill(palette.brass.opacity(palette.highContrast ? 0.7 : 0.42))
+                    Rectangle().fill(palette.fill(.lastMove))
                         .overlay { Rectangle().strokeBorder(palette.brass, lineWidth: square == lastMove.from ? size * 0.05 : 0) }
                         .placed(on: square, geometry)
                 }
             }
             if let selected {
-                Rectangle().fill(palette.brass.opacity(0.85)).placed(on: selected, geometry)
+                Rectangle().fill(palette.fill(.selected)).placed(on: selected, geometry)
             }
             if let checked {
-                Rectangle().fill(palette.check)
+                Rectangle().fill(palette.fill(.check))
                     .overlay { Rectangle().strokeBorder(palette.checkLine, lineWidth: max(1.5, size * 0.025)).padding(size * 0.07) }
                     .placed(on: checked, geometry)
             }

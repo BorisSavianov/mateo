@@ -1,0 +1,109 @@
+# The Xcode project is generated from this file with XcodeGen (`xcodegen generate`) and committed,
+# so building needs only Xcode.
+name: Mateo
+options:
+  deploymentTarget:
+    iOS: "27.0"
+    macOS: "27.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: 1
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+packages:
+  Modules:
+    path: Modules
+targetTemplates:
+  App:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources: [App]
+    dependencies:
+      - package: Modules
+        product: ChessCore
+      - package: Modules
+        product: BoardUI
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: $(DISPLAY_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.board-games
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: Page
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_HARDENED_RUNTIME: YES
+targets:
+  Mateo:
+    templates: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.mateo.chess
+        DISPLAY_NAME: Mateo
+  # The second copy, for tests and measurements: its own identifier, so its own data.
+  MateoTest:
+    templates: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.mateo.chess.test
+        DISPLAY_NAME: Mateo Test
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) MATEO_TEST
+        ENABLE_TESTABILITY: YES
+  MateoTests:
+    type: bundle.unit-test
+    supportedDestinations: [iOS, macOS]
+    sources: [Tests/AppTests]
+    dependencies:
+      - target: MateoTest
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.mateo.chess.test.unit
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/MateoTest.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MateoTest
+        BUNDLE_LOADER: $(TEST_HOST)
+  MateoUITests:
+    type: bundle.ui-testing
+    supportedDestinations: [iOS]
+    sources: [Tests/UITests]
+    dependencies:
+      - target: MateoTest
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.mateo.chess.test.ui
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: MateoTest
+schemes:
+  Mateo:
+    build:
+      targets:
+        Mateo: all
+    run:
+      config: Debug
+  MateoTest:
+    build:
+      targets:
+        MateoTest: all
+    run:
+      config: Release
+    test:
+      config: Debug
+      targets: [MateoTests, MateoUITests]

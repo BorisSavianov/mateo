@@ -5,7 +5,6 @@ import SwiftUI
 struct SquaresLayer: View {
     let geometry: BoardGeometry
     let palette: BoardPalette
-    let showsCoordinates: Bool
 
     var body: some View {
         ZStack {
@@ -18,29 +17,37 @@ struct SquaresLayer: View {
                 Image(decorative: "grain", bundle: #bundle)
                     .resizable(resizingMode: .tile)
                     .blendMode(.softLight)
-                    .opacity(0.6)
+                    .opacity(0.45)
             }
-            if showsCoordinates { coordinates }
         }
         .frame(width: geometry.side, height: geometry.side)
         .compositingGroup()
     }
+}
 
-    /// Rank numbers at the top left of the left column, file letters at the bottom right of the bottom row.
-    private var coordinates: some View {
-        let size = geometry.squareSize * 0.2
-        return ForEach(0..<8, id: \.self) { index in
-            let left = geometry.square(column: 0, row: index), bottom = geometry.square(column: index, row: 7)
-            Text(verbatim: String(left.rank + 1))
-                .foregroundStyle(palette.ink(onDark: left.isDark))
-                .frame(width: geometry.squareSize - 6, height: geometry.squareSize - 4, alignment: .topLeading)
-                .position(geometry.center(of: left))
-            Text(verbatim: String(bottom.name.prefix(1)))
-                .foregroundStyle(palette.ink(onDark: bottom.isDark))
-                .frame(width: geometry.squareSize - 6, height: geometry.squareSize - 2, alignment: .bottomTrailing)
-                .position(geometry.center(of: bottom))
+/// Rank numbers at the top left of the left column, file letters at the bottom right of the bottom row.
+/// They lie above the marks, so their ink follows what is under them. They are drawn, not laid out as
+/// words: VoiceOver already hears each square's name.
+struct CoordinatesLayer: View {
+    let geometry: BoardGeometry
+    let palette: BoardPalette
+    let marks: [Square: BoardPalette.Mark]
+
+    var body: some View {
+        Canvas { context, _ in
+            let font = Font.custom("Futura-Medium", fixedSize: geometry.squareSize * 0.2)
+            func ink(_ square: Square) -> Color {
+                marks[square].map { palette.ink(onDark: square.isDark, mark: $0) } ?? palette.ink(onDark: square.isDark)
+            }
+            for index in 0..<8 {
+                let left = geometry.square(column: 0, row: index), bottom = geometry.square(column: index, row: 7)
+                let top = geometry.frame(of: left), low = geometry.frame(of: bottom)
+                context.draw(Text(verbatim: String(left.rank + 1)).font(font).foregroundStyle(ink(left)),
+                             at: CGPoint(x: top.minX + 3, y: top.minY + 2), anchor: .topLeading)
+                context.draw(Text(verbatim: String(bottom.name.prefix(1))).font(font).foregroundStyle(ink(bottom)),
+                             at: CGPoint(x: low.maxX - 3, y: low.maxY - 1), anchor: .bottomTrailing)
+            }
         }
-        .font(.custom("Futura-Medium", fixedSize: size))
-        .opacity(palette.highContrast ? 1 : 0.75)
+        .frame(width: geometry.side, height: geometry.side)
     }
 }

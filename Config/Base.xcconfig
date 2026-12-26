@@ -1,0 +1,6 @@
+// Settings shared by everything. Account names don't belong here: they go in Local.xcconfig,
+// which is not committed. Without that file the app still builds for the simulator and for your own Mac.
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = -
+
+#include? "Local.xcconfig"
