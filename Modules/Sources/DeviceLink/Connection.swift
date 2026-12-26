@@ -4,10 +4,14 @@ import Network
 public struct LinkTiming: Sendable {
     public var ping: Duration
     public var silence: Duration
+    /// How long an attempt may take. The direct radio path is slower to set up than a lost connection
+    /// may stay unnoticed.
+    public var connect: Duration
 
-    public init(ping: Duration = .seconds(2), silence: Duration = .seconds(6)) {
+    public init(ping: Duration = .seconds(2), silence: Duration = .seconds(6), connect: Duration = .seconds(20)) {
         self.ping = ping
         self.silence = silence
+        self.connect = connect
     }
 }
 
@@ -123,6 +127,7 @@ public final class LinkConnection: @unchecked Sendable {
         switch state {
         case .ready:
             ready = true
+            lastHeard = .now // silence counts from here
             write(try? Frames.frame(Self.sign))
             receive()
         case .failed(let error): end("failed: \(error)")
@@ -165,7 +170,8 @@ public final class LinkConnection: @unchecked Sendable {
 
     private func tick() {
         // An attempt that never got through says where it stood, such as waiting for a network.
-        if ContinuousClock.now - lastHeard > timing.silence { return end(ready ? "silent" : "no answer, \(connection.state)") }
+        let limit = ready ? timing.silence : timing.connect
+        if ContinuousClock.now - lastHeard > limit { return end(ready ? "silent" : "no answer, \(connection.state)") }
         if ready { write(try? Frames.frame(Self.sign)) }
     }
 

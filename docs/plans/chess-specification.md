@@ -456,14 +456,14 @@ Puzzle, its rating at that moment, solved or not, first wrong move, time taken, 
 
 - **You're never asked to choose** between versions, and nothing disappears silently.
 - **When changes are sent:** finished ones at once. An unfinished game when you leave the app, when it ends, and at most once a minute in between.
-- **When changes arrive:** when iCloud announces them, and whenever you open the app.
+- **When changes arrive:** when iCloud announces them, whenever you open the app, and every 30 seconds while it's open if nothing was announced.
 - **Deleted games** wait thirty days. Then the contents go and a tiny marker stays, so that a device that was off for months doesn't bring them back.
 - **Signed out, full, emptied, or another account:** the device keeps everything, says so in one line, and uploads nothing again without asking.
 - **Apple's permanent storage layout can't be changed later** (R-010). So it has one general kind of record, and the app decides what's inside.
 
 **Between your devices, directly:** the Mac keeps the official game. Each device measures the time of its own player, so a slow connection costs nobody time. After six seconds of silence the clocks stop. After every new connection, the devices compare the whole game before the board opens.
 
-**Tested so far:** 18,000 simulated sync histories with two devices, and 200,000 simulated games over the link. None ended with a difference. One kind of loss is possible: a last move that a power cut wiped before the other device had it. Nothing has run in the real iCloud yet. That happens in milestone 2.
+**Tested so far:** 18,000 simulated sync histories with two devices, and 200,000 simulated games over the link. None ended with a difference. One kind of loss is possible: a last move that a power cut wiped before the other device had it. Milestone 2 sent general records through the real iCloud and connected the devices without a network. The sync rules haven't run in the real iCloud.
 
 ## 13. Chess-engine strategy
 
@@ -586,7 +586,7 @@ Each goal has a **target** and a **limit**. A milestone isn't finished while a l
 | One review, battery | 0.35% | 0.5% | About 0.3% |
 | Saving a move | 5 ms | 20 ms | 0.04 ms, at worst 12 |
 | Search in 20,000 games | 50 ms | 100 ms | Under 1 ms, the first one 22 |
-| A change appears on the other device | 30 s | None, Apple decides | Not measured |
+| A change appears on the other device | 30 s | None, Apple decides | 2 s announced, 11 s asking every 10 s |
 | A move to the other device and back | 150 ms | 300 ms | 92 ms, usually 6 |
 
 - **Measured** means a throwaway test app without the real screens. The finished app will need more.
@@ -716,8 +716,8 @@ This is the short form. The "Complete when" lists in the [roadmap](chess-roadmap
 
 | Risk | What happens if it comes true | What's done about it |
 |---|---|---|
-| No direct connection without a Wi-Fi network (R-006) | F12 needs another way, such as the iPhone's hotspot, or your decision | Tried in milestone 2 |
-| iCloud behaves differently from the simulation (R-011) | Changes arrive late | Tried in milestone 2. The app also asks when opened. |
+| No direct connection without a Wi-Fi network (R-006) | F12 needs another way, such as the iPhone's hotspot, or your decision | Tried in milestone 2: it works when the Mac calls the iPhone (D-055) |
+| iCloud behaves differently from the simulation (R-011) | Changes arrive late | Tried in milestone 2. The app also asks when opened, and every 30 seconds while open (D-056). |
 | Stockfish's memory isn't given back on the iPhone (R-003) | iOS closes the app more often in the background | Tried in milestone 2 |
 | Modelled pieces are hard to tell apart (R-007) | Sharper outlines | Tested with you in milestone 1 |
 | Ratings are far off (R-004) | Opponents feel too strong or weak | "About", and your Chess.com rating |

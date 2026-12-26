@@ -59,6 +59,7 @@ final class AppModel {
     @ObservationIgnored private let keeper: DeviceIDKeeper
     @ObservationIgnored private var keptChoice: JSON?
     @ObservationIgnored private var reading = false
+    @ObservationIgnored private var keeping: Task<Void, Never>?
 
     init(folder: URL = TestHooks.folder, keeper: DeviceIDKeeper = TestHooks.keeper,
          opponent: @escaping (GameRecord, MaiaLoader) -> any Opponent = TestHooks.opponent) {
@@ -148,8 +149,15 @@ final class AppModel {
 
     private func keep(_ change: @escaping @Sendable (GameDatabase) async throws -> Void) {
         guard !reading, let database else { return }
-        Task { try? await change(database) }
+        // One after the other, so that an older choice never replaces a newer one.
+        keeping = Task { [previous = keeping] in
+            await previous?.value
+            try? await change(database)
+        }
     }
+
+    /// Returns once every change of a setting so far is saved.
+    func finishKeeping() async { await keeping?.value }
 
     // MARK: Going places
 

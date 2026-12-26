@@ -413,6 +413,54 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Rationale:** Your two checks on the iPhone passed, and you answered "Yes, finish it" when asked whether the Mac was right too.
 - **What it changes:** nothing in the scope. Milestone 2 starts only when you ask. One check is listed as a known limit: in a full run on the iPhone SE simulator, Apple's contrast check faults "Copy position" in Dark ([results](chess-milestone-1.md#results)).
 
+### D-053: The iCloud container is iCloud.app.mateo.chess
+
+- **Date:** 2026-12-26
+- **Decision:** The app and its test version share the container iCloud.app.mateo.chess.
+- **Alternatives considered:** the neutral iCloud.app.quietboard.chess (A-033).
+- **Rationale:** You answered "Yes, create it" to the name that matches the app's identifier (D-050).
+- **What it changes:** the container exists and can never be deleted. It replaces the neutral name of A-033.
+
+### D-054: The iCloud layout is permanent
+
+- **Date:** 2026-12-26
+- **Decision:** The permanent area holds one record type, `Item`, with a plain number `v` and encrypted `body`. It has no indexes and no permissions for the public database.
+- **Alternatives considered:** deploying it as Apple's tools generated it, with two indexes on `v` and the default permissions for the public database.
+- **Rationale:** You answered "Yes, make it permanent", and then "Remove, then deploy" for the extras the app has no use for.
+- **What it changes:** fields can be added later but never changed or removed (R-010).
+
+### D-055: The iPhone announces itself and the Mac calls
+
+- **Date:** 2026-12-27
+- **Decision:** For games between your devices, the iPhone announces itself and the Mac looks for it and connects. Either side can still invite, and the Mac still keeps the official game.
+- **Alternatives considered:** the Mac announcing and the iPhone calling, as the architecture had it.
+- **Rationale:** measured in milestone 2: without a network, the iPhone's call to the Mac never got an answer, and the Mac's call to the iPhone connected in under a second. You accepted Claude's recommendation.
+- **What it changes:** who looks and who connects again, in the architecture and the message reference.
+
+### D-056: The app asks iCloud every 30 seconds while it's open
+
+- **Date:** 2026-12-27
+- **Decision:** The app asks iCloud when you open it, and every 30 seconds while it's open if nothing was announced.
+- **Alternatives considered:** asking only when the app opens, and otherwise waiting for announcements.
+- **Rationale:** in milestone 2 the Mac was told of 2 changes in about 100. You accepted Claude's recommendation.
+- **What it changes:** when changes arrive, in the specification, architecture, data design and roadmap.
+
+### D-057: The app uploads its key again if the other device doesn't appear
+
+- **Date:** 2026-12-27
+- **Decision:** If the other device's key, or the device itself, hasn't appeared after a minute, the app uploads its own key again. The six-digit code stays as the other way.
+- **Alternatives considered:** waiting, and going straight to the code.
+- **Rationale:** in milestone 2 one upload from the iPhone had not reached the Mac after 20 minutes. Uploaded again, it arrived in 4 seconds. You accepted Claude's recommendation.
+- **What it changes:** pairing, in the architecture, message reference and roadmap.
+
+### D-058: Milestone 2 is finished
+
+- **Date:** 2026-12-27
+- **Decision:** Milestone 2 (the three uncertain parts) is finished. It is merged into `main` and marked with the tag `m2-uncertain-parts`.
+- **Alternatives considered:** trying the untested case first.
+- **Rationale:** all three questions have a measured answer, you accepted the three changes that follow (D-055 to D-057), and you answered "I accept it".
+- **What it changes:** nothing in the scope. Milestone 3 starts only when you ask. One case is left untested and filed as issue #1: a connection made while both devices are already off every network.
+
 ### D-059: The puzzle rating may be further off after 30 puzzles
 
 - **Date:** 2026-12-26
@@ -430,8 +478,10 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - Apple deprecated Multipeer Connectivity, which the brief suggests, in the iOS 27 and macOS 27 SDKs. Its replacement is Network framework.
 - Xcode on your Mac is signed in to a paid individual developer team, so iCloud sync and installing on your iPhone are possible without a new membership.
 - Stockfish's memory on your iPhone comes back with the remedy: the app holds 153 MB after closing the engines, against 314 MB without it (2026-12-26, [results](chess-milestone-2.md#results)).
-- Over your Wi-Fi, the test version made 200 moves over the encrypted link without losing or doubling one, usually 20 to 31 ms there and back. An unknown key was refused. Without a network it is not measured yet (2026-12-26).
+- Over your Wi-Fi, the test version made 200 moves over the encrypted link without losing or doubling one, usually 20 to 31 ms there and back. An unknown key was refused (2026-12-26, [results](chess-milestone-2.md#results)).
+- Without a network the devices connect directly when the Mac calls the iPhone, usually 19 to 34 ms there and back. When the iPhone called the Mac, it saw the Mac and never got its address, so no connection was made (2026-12-27, [results](chess-milestone-2.md#results)).
 - iCloud Keychain passed the devices' keys, but one upload from the iPhone had not reached the Mac after 20 minutes. Uploaded again, it arrived in 4 seconds, and three new keys arrived in 3 to 29 seconds (2026-12-26).
+- iCloud carried about 100 changes each way in both of Apple's areas and lost none. Saving took about 1.2 s. The iPhone was told of 94 changes in about 100 within 4 s. The Mac was told of 2 and got the rest by asking. Apple's engine does not fetch on demand without such an announcement, so the app asks iCloud's database itself (2026-12-26, [results](chess-milestone-2.md#results)).
 
 ## Assumptions
 
@@ -525,6 +575,7 @@ Closed: Q-001 and Q-003 (pricing) by D-002, Q-002 by D-003, Q-004 by D-027, Q-00
 
 ### R-006: The Mac-to-iPhone link is untested without Wi-Fi
 
+- **Measured in milestone 2:** it works when the Mac calls the iPhone, and failed when the iPhone called the Mac. So the iPhone announces and the Mac calls (D-055). A connection made with both already off every network is still to be tried (issue #1).
 - **Concern:** Apple documents direct connections between its devices without a shared Wi-Fi network, but this hasn't been tried with your two. A locked iPhone will probably drop the link.
 - **So far:** over your Wi-Fi, your iPhone and Mac connected in 0.03 to 0.13 seconds, and a message usually took 6 milliseconds there and back. The connection was encrypted. The rules for broken connections held up in 200,000 simulated games.
 - **Mitigation:** Prototype it early, and design every game to resume after a break.
@@ -547,16 +598,19 @@ Closed: Q-001 and Q-003 (pricing) by D-002, Q-002 by D-003, Q-004 by D-027, Q-00
 
 ### R-010: The iCloud layout can't be changed later
 
+- **Deployed on 2026-12-26** (D-054).
 - **Concern:** Apple's permanent iCloud area lets an app add fields but never change or remove them.
 - **Mitigation:** The layout is a single general kind of record with one encrypted field, and the app decides what goes inside. So it should never have to change. It's still tried out in the development area before it becomes permanent, both in milestone 2 (A-031).
 
 ### R-011: Sync has only been simulated
 
 - **Concern:** In 36,000 simulated histories the rules lost nothing, but they haven't run in the real iCloud. It's also unknown whether iCloud announces changes to builds you start from Xcode when they use the permanent area.
-- **Mitigation:** Milestone 2 tries a small version on both devices, also in the permanent area. The app also checks for changes whenever you open it.
+- **Measured in milestone 2, both areas:** nothing was lost. Builds from Xcode are told about changes, but the Mac mostly is not, so asking iCloud is needed and not only a precaution.
+- **Mitigation:** The app asks iCloud's database when you open it, and every 30 seconds while it's open (D-056).
 
 ### R-012: The iCloud container can't be deleted
 
+- **Created on 2026-12-26** (D-053).
 - **Concern:** Apple's help says a container can never be deleted, so its name should be chosen carefully. A mistake would stay in your developer account.
 - **Mitigation:** It gets a neutral name (A-033). Claude creates it only in milestone 2, after you've seen the name and said yes.
 

@@ -147,7 +147,7 @@ Clocks show whole seconds, and tenths only in the last 20 seconds.
 | Search in 20,000 games | 50 ms | 100 ms | Under 1 ms, the first one 22 | Under 1 ms, the first one 19 |
 | 200 games arrive from iCloud and are saved | 0.2 s | 0.5 s | 0.04 s | 0.04 s |
 | A finished change is handed to Apple's sync | At once | 1 s | Not measured | Not measured |
-| It appears on the other device, both apps open | 30 s | None | Not measured | Not measured |
+| It appears on the other device, both apps open | 30 s | None | Not measured | 2 s announced, 11 s asking every 10 s |
 
 - The last line has no limit, because Apple decides when to send. Its documentation says "relatively quickly" under good conditions and names no time. The sync milestone measures it on your devices.
 - An unfinished game still waits up to a minute, as in the [data design](chess-data-design.md).

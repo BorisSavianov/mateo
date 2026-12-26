@@ -168,10 +168,10 @@ final class DeviceTrial {
         Task { await watchForKey(keys) }
         Task { await watchSyncedKeys(keys) }
         Task { await reportLink() }
-        #if os(macOS)
+        #if os(iOS)
         await host(keys, device)
         #else
-        await join(keys, device)
+        await join(keys, device) // the Mac calls: the other way round fails without a network
         #endif
     }
 
@@ -207,7 +207,7 @@ final class DeviceTrial {
         }
     }
 
-    #if os(macOS)
+    #if os(iOS)
     private func host(_ keys: LinkKeychain, _ device: (id: String, identity: LinkIdentity)) async {
         while !Task.isCancelled {
             let host = LinkHost(identity: device.identity, trusted: { keys.trusted() }, serviceName: "chess-\(device.id)")
@@ -219,7 +219,7 @@ final class DeviceTrial {
                 try? await Task.sleep(for: .seconds(5))
                 continue
             }
-            linkStatus = "Waiting for the iPhone"
+            linkStatus = "Waiting for the Mac"
             // Networks come and go: announce afresh when nobody has been connected for a while.
             let renew = Task {
                 while !Task.isCancelled {
@@ -238,7 +238,7 @@ final class DeviceTrial {
     #else
     private func join(_ keys: LinkKeychain, _ device: (id: String, identity: LinkIdentity)) async {
         while !Task.isCancelled {
-            linkStatus = "Looking for the Mac"
+            linkStatus = "Looking for the iPhone"
             let start = ContinuousClock.now
             guard let found = await find(keys) else { continue }
             log.write("found", ["ms": (ContinuousClock.now - start).seconds * 1000, "on": found.interfaces])
@@ -327,6 +327,7 @@ final class DeviceTrial {
             guard linkRunning, connection != nil, link.moveByItself(using: &random) else { return }
             sendGame()
             if shown == .link { show(link.game) }
+            if link.mustGoOn { scheduleLinkMove(after: pause) }
             if linkTarget > 0 && linkMoves.sent >= linkTarget {
                 linkRunning = false
                 try? await Task.sleep(for: .seconds(2)) // the last acknowledgement
@@ -454,6 +455,7 @@ final class DeviceTrial {
             guard cloudRunning, sync != nil, cloud.moveByItself(using: &random) else { return }
             saveGame()
             if shown == .cloud { show(cloud.game) }
+            if cloud.mustGoOn { scheduleCloudMove(after: pause) }
             if cloudTarget > 0 && cloudMoves.sent >= cloudTarget {
                 cloudRunning = false
                 log.write("cloud run done", ["sent": cloudMoves.sent, "received": cloudMoves.received, "times": cloudTimes])

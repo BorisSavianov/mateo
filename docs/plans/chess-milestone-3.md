@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-3-a-whole-game), [architecture](chess-architecture.md), [data reference](chess-data-reference.md).
 
-**Status: the app plays whole games on the Mac and in the iPhone simulator.** The work was started on 26 December 2026, while a long iCloud measurement of milestone 2 was running. It's on the branch `milestone-3`, cut from `milestone-2`, which isn't accepted yet. It hasn't run on a real iPhone, and its speed and memory haven't been measured.
+**Status: the app plays whole games on the Mac and in the iPhone simulator.** The work was started on 26 December 2026, while a long iCloud measurement of milestone 2 was running. It's on the branch `milestone-3`, which holds everything from milestone 2 (finished on 27 December, D-058). It hasn't run on a real iPhone, and its speed and memory haven't been measured.
 
 ## Built
 
@@ -102,7 +102,7 @@ Other sessions build parts of later milestones on their own branches, cut from t
 
 **Found by the PGN work, for later:** the game session can't restore some imported games, such as one played past a third repetition. And `Position(fen:)` accepts move counters so large that they later crash, so pasting a position needs a limit first.
 
-## Waits for milestone 2
+## From milestone 2
 
-- **Leaving the app with the engines open:** the memory remedy works on the iPhone, but you haven't decided on its limits yet.
+- **Leaving the app with the engines open:** the memory remedy works on the iPhone. 153 MB stays, against a target of 200 MB, so nothing has to change.
 - **Sync:** the database has the columns for it, but receiving, merging and emptying belong to milestone 6.

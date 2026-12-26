@@ -149,17 +149,22 @@ import Testing
         first.choice.strength = 1500
         first.haptics = false
         first.highContrast = true
-        let database = try #require(first.database)
-        var kept = false
-        for _ in 0..<200 where !kept {
-            try await Task.sleep(for: .milliseconds(10))
-            let new = try await database.setting("new"), contrast = try await database.local("contrast"), pace = try await database.setting("pace")
-            kept = new?["strength"]?.int == 1500 && new?["side"]?.string == "w" && contrast?.bool == true && pace?.string == "instant"
-        }
+        await first.finishKeeping()
         let second = AppModel(folder: folder, keeper: DeviceIDKeeper(service: "app.mateo.device.unit-test")) { _, _ in ScriptedOpponent("") }
         await second.open()
         #expect(second.choice.strength == 1500 && second.choice.side == .white && second.pace == .instant)
         #expect(!second.haptics && second.highContrast)
+    }
+
+    /// Dragging along the ruler changes the strength many times in a moment. The last one counts.
+    @Test func theLastOfManyQuickChangesCounts() async throws {
+        let app = await app()
+        for round in 0..<20 {
+            for strength in stride(from: 600, through: 2050, by: 50) { app.choice.strength = strength }
+            app.choice.strength = 700 + 50 * round
+            await app.finishKeeping()
+            #expect(try await app.database?.setting("new")?["strength"]?.int == 700 + 50 * round)
+        }
     }
 
     @Test func aDamagedFileIsKeptAndTheAppGoesOn() async throws {

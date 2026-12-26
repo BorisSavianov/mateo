@@ -5,7 +5,7 @@ import Testing
 
 /// Real TLS over this Mac's loopback: what gets through, what is refused, and what silence does.
 @Suite(.serialized) struct LinkTests {
-    private static let quick = LinkTiming(ping: .milliseconds(100), silence: .milliseconds(600))
+    private static let quick = LinkTiming(ping: .milliseconds(100), silence: .milliseconds(600), connect: .seconds(2))
 
     /// The first `count` events of a connection, or as many as arrive within ten seconds.
     private func events(_ connection: LinkConnection, until done: @escaping @Sendable ([LinkEvent]) -> Bool) async -> [LinkEvent] {
@@ -85,6 +85,26 @@ import Testing
         #expect(seen == [.closed("silent")])
         #expect(ContinuousClock.now - began < .seconds(3))
         listener.stop()
+    }
+
+    /// Setting up the direct radio path can take longer than a lost connection may go unnoticed, so an
+    /// attempt has a limit of its own.
+    @Test func anAttemptIsGivenLongerThanSilence() async throws {
+        let slow = LinkTiming(ping: .milliseconds(100), silence: .milliseconds(300), connect: .milliseconds(1500))
+        let deaf = try NWListener(using: .tcp) // takes the call and never says a word
+        nonisolated(unsafe) var held: [NWConnection] = []
+        deaf.newConnectionHandler = { held.append($0); $0.start(queue: .global()) }
+        let port = try await withCheckedThrowingContinuation { done in
+            deaf.stateUpdateHandler = { if case .ready = $0 { done.resume(returning: deaf.port ?? .any) } }
+            deaf.start(queue: .global())
+        }
+        let phone = try LinkIdentity()
+        let began = ContinuousClock.now
+        let client = LinkConnection(to: .hostPort(host: "127.0.0.1", port: port), identity: phone, trusted: { [] }, timing: slow)
+        let seen = await events(client) { $0.contains { if case .closed = $0 { true } else { false } } }
+        #expect(seen.count == 1)
+        #expect(ContinuousClock.now - began > .milliseconds(1400))
+        deaf.cancel()
     }
 
     @Test func nobodyThereEndsTheAttempt() async throws {

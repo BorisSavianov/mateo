@@ -60,6 +60,16 @@ import Testing
         #expect(lane.game == game("a", "e2e4"))
     }
 
+    /// White begins the next game when it's asked to move. If its own move ended this one, nothing will ask.
+    @Test func aGameEndedByItsOwnMoveNeedsAnotherAsking() {
+        let mated = game("a", "e2e4 f7f6 d2d4 g7g5 d1h5")
+        #expect(TrialLane(plays: .white, game: mated).mustGoOn)
+        #expect(!TrialLane(plays: .black, game: mated).mustGoOn) // white is the one who begins again
+        #expect(!TrialLane(plays: .white, game: game("a", "e2e4")).mustGoOn)
+        // Black gave mate: its board reaches white, which is asked then.
+        #expect(!TrialLane(plays: .white, game: game("a", "f2f3 e7e5 g2g4 d8h4")).mustGoOn)
+    }
+
     @Test func itMovesByItselfOnlyOnItsOwnTurn() {
         var white = TrialLane(plays: .white, game: game("a"))
         var black = TrialLane(plays: .black, game: game("a"))
