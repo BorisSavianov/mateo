@@ -82,7 +82,12 @@ struct PlayScreen: View {
             switch app.library {
             case .opening: ProgressView().frame(maxWidth: .infinity, minHeight: 54)
             case .failed(let problem): ProblemNote(app: app, problem: problem)
-            case .ready: games
+            case .ready:
+                games
+                #if os(iOS)
+                Divider()
+                PlaceRow(title: "Chess clock", symbol: "timer") { app.openClock() }.accessibilityIdentifier("chess-clock")
+                #endif
             }
             #if MATEO_TEST && os(iOS)
             Divider()

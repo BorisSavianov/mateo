@@ -66,11 +66,17 @@ enum TestHooks {
     /// The checks and the measurements use the board for two.
     static var startsOnBoard: Bool { ["-board", "-measure", "-devices", "-position"].contains { arguments.contains($0) } }
 
-    /// -show new, stockfish, game, back, hint or over goes there first, for a picture. It takes the latest game.
+    /// -show clock, new, stockfish, game, back, hint or over goes there first, for a picture. It takes the latest game.
     @MainActor static func show(_ app: AppModel) async {
         guard let place = UserDefaults.standard.string(forKey: "show") else { return }
         while app.database == nil { try? await Task.sleep(for: .milliseconds(50)) }
         if place == "stockfish" { app.choice.strength = .stockfish }
+        if place == "clock" {
+            app.openClock()
+            while app.chessClock == nil { try? await Task.sleep(for: .milliseconds(20)) }
+            app.chessClock?.press(.far)
+            return
+        }
         if place == "new" || place == "stockfish" { app.chooseNewGame() } else if let latest = app.unfinished.first { app.resume(latest) }
         try? await Task.sleep(for: .seconds(1))
         if place == "back" { app.game?.step(-3) }

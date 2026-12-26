@@ -182,6 +182,40 @@ final class PlayTests: XCTestCase {
         press("try-again")
     }
 
+    func testTheChessClock() throws {
+        launch()
+        func reads(_ element: XCUIElement, _ words: String, line: UInt = #line) {
+            let read = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value CONTAINS %@", words), object: element)
+            XCTAssertEqual(XCTWaiter.wait(for: [read], timeout: 5), .completed, "\(element.value ?? "nothing")", line: line)
+        }
+        press("chess-clock")
+        let near = element("clock-near"), far = element("clock-far")
+        XCTAssertTrue(near.waitForExistence(timeout: 5))
+        try audit()
+        far.tap() // starts the near side
+        near.tap()
+        far.tap()
+        press("pause-clock")
+        reads(near, "Paused")
+        XCTAssertTrue((far.value as? String)?.contains("1 moves") == false, "a single move is one move")
+        // Leaving the app keeps it paused, and closing keeps the times.
+        near.tap()
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssertTrue(near.waitForExistence(timeout: 5))
+        reads(near, "Paused")
+        press("close-clock")
+        press("chess-clock")
+        reads(near, "Paused")
+        press("reset-clock")
+        press("confirm-reset")
+        reads(near, "start")
+        press("clock-times")
+        press("3 min")
+        press("use-times")
+        reads(near, "3 minutes")
+    }
+
     func testDeletingAGame() {
         launch(games: Self.games)
         XCTAssertTrue(app.staticTexts["Other unfinished games"].waitForExistence(timeout: 5))

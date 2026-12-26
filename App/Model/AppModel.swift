@@ -27,7 +27,7 @@ struct UnfinishedGame: Identifiable {
 @MainActor
 @Observable
 final class AppModel {
-    enum Place { case play, newGame, game }
+    enum Place { case play, newGame, game, clock }
     enum Library {
         case opening, ready(GameDatabase), failed(DatabaseProblem)
     }
@@ -261,6 +261,30 @@ final class AppModel {
         self.game = nil
         await engines.stockfish.release()
         await refresh()
+    }
+
+    // MARK: The chess clock
+
+    private(set) var chessClock: ClockModel?
+
+    func openClock() {
+        guard let database, chessClock == nil else { return }
+        Task {
+            let model = ClockModel((try? await database.local("clock")).flatMap(ClockModel.clock) ?? ChessClock(control: .preselected))
+            model.hear = { [weak self] in self?.hear($0) }
+            model.onChange = { [weak self, weak model] in
+                guard let self, let model else { return }
+                keep { [json = model.json] in try await $0.setLocal("clock", json) }
+            }
+            if sounds { await player.prepare() }
+            chessClock = model
+            place = .clock
+        }
+    }
+
+    func closeClock() {
+        chessClock = nil
+        place = .play
     }
 
     // MARK: Leaving the app

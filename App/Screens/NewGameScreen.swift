@@ -110,6 +110,7 @@ struct NewGameScreen: View {
 /// Three usual times, and the rest under Other (A-037).
 struct TimeChoice: View {
     @Binding var clock: TimeControl?
+    var offersNone = true
     /// More choices have come in below, and may need scrolling to.
     let grew: () -> Void
     /// Other stays open once it was pressed, also while one of the usual times is chosen.
@@ -142,7 +143,7 @@ struct TimeChoice: View {
                     ForEach(TimeControl.other, id: \.self) { control in
                         chip(GameWording.time(control), chosen: !isCustom && clock == control) { custom = false; clock = control }
                     }
-                    chip(String(localized: "No clock"), chosen: clock == nil) { custom = false; clock = nil }
+                    if offersNone { chip(String(localized: "No clock"), chosen: clock == nil) { custom = false; clock = nil } }
                     chip(String(localized: "Custom"), chosen: isCustom) { custom = true; if clock == nil { clock = .preselected } }
                 }
                 if isCustom, let clock { CustomTime(control: clock) { self.clock = $0 } }

@@ -31,6 +31,7 @@ struct RootView: View {
                 switch app.place {
                 case .play: PlayScreen(app: app, board: board)
                 case .newGame: NewGameScreen(app: app)
+                case .clock: EmptyView() // the iPhone's
                 case .game: if let game = app.game { GameScreen(app: app, game: game, board: board).id(ObjectIdentifier(game)) }
                 }
             }
@@ -55,6 +56,8 @@ struct RootView: View {
                 NewGameScreen(app: app).padding(.horizontal, 16).frame(maxWidth: 560).transition(.opacity)
             case .game:
                 if let game = app.game { GameScreen(app: app, game: game, board: board).id(ObjectIdentifier(game)).transition(.opacity) }
+            case .clock:
+                if let clock = app.chessClock { ClockScreen(app: app, model: clock).transition(.opacity) }
             }
         }
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.35), value: app.place)
