@@ -24,6 +24,8 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.board-games</string>
+	<key>MateoAccount</key>
+	<string>$(MATEO_ACCOUNT)</string>
 	<key>MateoICloudContainer</key>
 	<string>$(ICLOUD_CONTAINER)</string>
 	<key>MateoICloudEnvironment</key>

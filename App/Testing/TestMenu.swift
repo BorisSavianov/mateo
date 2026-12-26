@@ -8,7 +8,7 @@ struct TestMenu: View {
     @State private var check: Check?
 
     private enum Check: String, Identifiable {
-        case pieces, drag
+        case pieces, drag, devices
         var id: Self { self }
     }
 
@@ -16,6 +16,7 @@ struct TestMenu: View {
         Menu {
             Button { check = .pieces } label: { Text(verbatim: "Piece check") }
             Button { check = .drag } label: { Text(verbatim: "Drag check") }
+            Button { check = .devices } label: { Text(verbatim: "Devices") }
         } label: {
             ActionLabel(title: "Checks", symbol: "checklist")
                 .foregroundStyle(Theme.text(scheme))
@@ -24,10 +25,12 @@ struct TestMenu: View {
                 .contentShape(.rect)
         }
         .accessibilityIdentifier("checks")
+        .onAppear { if TrialOptions.open { check = .devices } }
         .fullScreenCover(item: $check) { check in
             switch check {
             case .pieces: PieceCheckScreen()
             case .drag: DragCheckScreen()
+            case .devices: DeviceTrialScreen { self.check = nil }
             }
         }
     }

@@ -82,6 +82,7 @@ targets:
         NSLocalNetworkUsageDescription: Mateo connects to your other device to play on both.
         NSBonjourServices: [_mateolink._tcp]
         UIBackgroundModes: [remote-notification]
+        MateoAccount: $(MATEO_ACCOUNT)
         MateoICloudContainer: $(ICLOUD_CONTAINER)
         MateoICloudEnvironment: $(ICLOUD_ENVIRONMENT)
     settings:
