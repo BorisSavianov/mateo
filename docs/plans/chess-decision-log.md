@@ -453,6 +453,14 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Rationale:** in milestone 2 one upload from the iPhone had not reached the Mac after 20 minutes. Uploaded again, it arrived in 4 seconds. You accepted Claude's recommendation.
 - **What it changes:** pairing, in the architecture, message reference and roadmap.
 
+### D-058: Milestone 2 is finished
+
+- **Date:** 2026-12-27
+- **Decision:** Milestone 2 (the three uncertain parts) is finished. It is merged into `main` and marked with the tag `m2-uncertain-parts`.
+- **Alternatives considered:** trying the untested case first.
+- **Rationale:** all three questions have a measured answer, you accepted the three changes that follow (D-055 to D-057), and you answered "I accept it".
+- **What it changes:** nothing in the scope. Milestone 3 starts only when you ask. One case is left untested and filed as issue #1: a connection made while both devices are already off every network.
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.

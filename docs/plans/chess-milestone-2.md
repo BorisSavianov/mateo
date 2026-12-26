@@ -32,7 +32,7 @@
 
 ## Results
 
-Measured on 26 and 27 December 2026 with a MacBook Air (M4) and an iPhone 16, Release builds. **Waiting for your acceptance.** A connection made while both devices are already off every network is untested (issue #1).
+Measured on 26 and 27 December 2026 with a MacBook Air (M4) and an iPhone 16, Release builds. **The milestone is finished** (D-058). A connection made while both devices are already off every network is untested (issue #1).
 
 ### Question 1: a direct link without a Wi-Fi network
 
