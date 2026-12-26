@@ -327,6 +327,7 @@ final class DeviceTrial {
             guard linkRunning, connection != nil, link.moveByItself(using: &random) else { return }
             sendGame()
             if shown == .link { show(link.game) }
+            if link.mustGoOn { scheduleLinkMove(after: pause) }
             if linkTarget > 0 && linkMoves.sent >= linkTarget {
                 linkRunning = false
                 try? await Task.sleep(for: .seconds(2)) // the last acknowledgement
@@ -454,6 +455,7 @@ final class DeviceTrial {
             guard cloudRunning, sync != nil, cloud.moveByItself(using: &random) else { return }
             saveGame()
             if shown == .cloud { show(cloud.game) }
+            if cloud.mustGoOn { scheduleCloudMove(after: pause) }
             if cloudTarget > 0 && cloudMoves.sent >= cloudTarget {
                 cloudRunning = false
                 log.write("cloud run done", ["sent": cloudMoves.sent, "received": cloudMoves.received, "times": cloudTimes])

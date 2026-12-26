@@ -48,6 +48,13 @@ struct TrialLane {
         return true
     }
 
+    /// True when this device's move ended the game. No answer will come, so white has to be asked again to
+    /// begin the next one.
+    var mustGoOn: Bool {
+        guard plays == .white, let board = game.game, board.outcome != nil else { return false }
+        return board.position.sideToMove != plays
+    }
+
     /// Makes a random move if it's this device's turn. True if it did.
     mutating func moveByItself(using random: inout some RandomNumberGenerator) -> Bool {
         var board = game.game ?? Game()
