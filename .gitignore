@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcresult
+# Team and other account names stay on this Mac
+Config/Local.xcconfig
+# Downloaded at fixed versions by Scripts/fetch-dependencies.sh
+Vendor/
