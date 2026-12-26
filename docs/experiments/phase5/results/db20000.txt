@@ -1,0 +1,18 @@
+20000 games written in 81.6 s; file 726 MB
+game record: middle, 1 in 100, largest (1117, 2189, 2723) compressed (571, 968, 1182)
+review record: (5846, 11173, 13525) compressed (1693, 2855, 3474)
+   game 78.3 MB
+   review 160.8 MB
+   fact 11.6 MB
+   sync 467.3 MB
+   game_search_data 0.7 MB
+   game_list 1.9 MB
+  first 50 games in the list                           middle 2.28 ms, slowest 40.32 ms, 50 rows
+  50 games deep in the list                            middle 8.86 ms, slowest 30.62 ms, 50 rows
+  search "ital"                                        middle 0.27 ms, slowest 11.73 ms, 200 rows
+  search "player77 sicil"                              middle 0.22 ms, slowest 0.82 ms, 27 rows
+  open one game with its review                        middle 0.07 ms, slowest 2.08 ms, 1 rows
+  all attempts, oldest first (to work out the rating)  middle 189.86 ms, slowest 205.71 ms, 60000 rows
+  what still has to be sent                            middle 0.01 ms, slowest 0.11 ms, 0 rows
+  save one move (whole game and its unsent mark)       middle 0.31 ms, slowest 31.27 ms
+  safety copy before an update: 17.12 s

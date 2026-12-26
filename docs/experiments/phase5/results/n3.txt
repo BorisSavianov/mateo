@@ -1,0 +1,2 @@
+replaced without merging                 2 devices  6000 histories  195866 changes  15528 deletions  5258 second versions  WRONG: 48 {'older entry returned': 4, 'deletion forgotten': 1, 'moves lost': 28, 'entry lost': 24, 'devices differ': 1}  seeds [12127, 12129, 12341, 12523]
+replaced without merging                 3 devices  6000 histories  196475 changes  14086 deletions  6824 second versions  WRONG: 39 {'moves lost': 23, 'older entry returned': 2, 'deleted again': 3, 'entry lost': 16, 'deletion forgotten': 2, 'needless copy': 1}  seeds [12132, 12394, 12513, 13036]

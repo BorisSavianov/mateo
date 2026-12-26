@@ -1,0 +1,5 @@
+R|art|160 px|346.45 ms for twelve images
+BEGIN board 2026-12-26T11:39:34Z Version 27.4 (Build 26D5036l) fair Mac 
+R|frames|moves sliding|12.0 s, screen refreshes every 16.67 ms, 679 seen, 7 gaps, 56.51 ms of delay each second, longest 434 ms|12.00 s, CPU 0.95 s (8% of one core, 25% of it on fast cores), 0.21 J (fast 0.11), 18 mW, 1.49 G instructions, memory 91 MB
+R|frames|a piece moving with every refresh|10.6 s, screen refreshes every 16.67 ms, 628 seen, 1 gaps, 12.94 ms of delay each second, longest 137 ms|10.62 s, CPU 1.28 s (12% of one core, 27% of it on fast cores), 0.30 J (fast 0.18), 29 mW, 2.03 G instructions, memory 37 MB
+END board fair Mac

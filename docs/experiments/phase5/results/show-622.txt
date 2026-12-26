@@ -1,0 +1,176 @@
+A starts empty
+B starts empty
+C starts empty
+B send
+A saves game {"id":"g1","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+A fetch
+B saves game {"id":"g2","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+B fetch
+A saves game {"id":"g1","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11728155,"A"],"seen":"a683096011db3975"}}
+C saves game {"id":"g3","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+C fetch
+A send
+    cloud: game-g1 tag None -> ok v1
+B saves game {"id":"g2","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11728250,"B"],"seen":"a683096011db3975"}}
+C saves game {"id":"g3","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11645735,"C"],"seen":"a683096011db3975"}}
+C saves game {"id":"g4","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+A saves game {"id":"g5","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+A send
+    cloud: game-g5 tag None -> ok v2
+A saves game {"id":"g5","of":null,"log":["c"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game {"id":"g6","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+C send (interrupted)
+    cloud: game-g3 tag None -> ok v3
+C saves game {"id":"g4","of":null,"log":["e"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+    cloud: game-g4 tag None -> ok v4
+A saves settings {"id":"settings","v":{"p":[56,[13463630,"A"]]}}
+A fetch (interrupted)
+A   gets game-g1 v1 (clean) {"id":"g1","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11728155,"A"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g1","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11728155,"A"],"seen":"a683096011db3975"}}
+A   gets game-g5 v2 (unsent change) {"id":"g5","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=True {"id":"g5","of":null,"log":["c"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+A   gets game-g3 v3 (new) {"id":"g3","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11645735,"C"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g3","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11645735,"C"],"seen":"a683096011db3975"}}
+A   gets game-g4 v4 (new) {"id":"g4","of":null,"log":["e"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"g4","of":null,"log":["e"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game {"id":"g6","of":null,"log":["g"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+B send
+    cloud: game-g2 tag None -> ok v5
+    cloud: game-g6 tag None -> ok v6
+B saves game {"id":"g6","of":null,"log":["g","end agreed"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+A fetch
+A   gets game-g2 v5 (new) {"id":"g2","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11728250,"B"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g2","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11728250,"B"],"seen":"a683096011db3975"}}
+A   gets game-g6 v6 (new) {"id":"g6","of":null,"log":["g"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"g6","of":null,"log":["g"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+B fetch
+B   gets game-g1 v1 (new) {"id":"g1","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11728155,"A"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g1","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11728155,"A"],"seen":"a683096011db3975"}}
+B   gets game-g5 v2 (new) {"id":"g5","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"g5","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+B   gets game-g3 v3 (new) {"id":"g3","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11645735,"C"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g3","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11645735,"C"],"seen":"a683096011db3975"}}
+B   gets game-g4 v4 (new) {"id":"g4","of":null,"log":["e"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"g4","of":null,"log":["e"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+B   gets game-g2 v5 (clean) {"id":"g2","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11728250,"B"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g2","of":null,"log":[],"lines":[],"del":{"on":true,"at":[11728250,"B"],"seen":"a683096011db3975"}}
+B   gets game-g6 v6 (unsent change) {"id":"g6","of":null,"log":["g"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=True {"id":"g6","of":null,"log":["g","end agreed"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+A saves fact {"id":"A6f20c8934e","at":[17009690,"A"]}
+C saves game {"id":"g4","of":null,"log":["e","e"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+A saves game {"id":"g4","of":null,"log":["e"],"lines":["1x","1xz"],"del":{"on":false,"at":[0,""],"seen":null}}
+C saves game {"id":"g4","of":null,"log":["e","e","a"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+A saves game {"id":"g6","of":null,"log":["g"],"lines":[],"del":{"on":true,"at":[18737810,"A"],"seen":"11c853c5196c322b"}}
+A send
+    cloud: game-g6 tag 6 -> ok v7
+A saves game {"id":"g5","of":null,"log":["c","end agreed"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+    cloud: settings-settings tag None -> ok v8
+B saves review {"id":"g6","engine":1,"size":1,"done":8}
+B saves game {"id":"g2","of":null,"purged":true,"del":{"on":true,"at":[11728250,"B"],"seen":"a683096011db3975"}}
+B saves game {"id":"g1","of":null,"purged":true,"del":{"on":true,"at":[11728155,"A"],"seen":"a683096011db3975"}}
+B saves game {"id":"g3","of":null,"purged":true,"del":{"on":true,"at":[11645735,"C"],"seen":"a683096011db3975"}}
+A saves game {"id":"g4","of":null,"log":["e","end resign b"],"lines":["1x","1xz"],"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game {"id":"g4","of":null,"log":["e","e"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game {"id":"g4","of":null,"log":["e","e"],"lines":["2y"],"del":{"on":false,"at":[0,""],"seen":null}}
+C saves game {"id":"g7","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+A saves game {"id":"g4","of":null,"log":["e","end resign b"],"lines":["1x","1xz","2y","2yz"],"del":{"on":false,"at":[0,""],"seen":null}}
+A fetch
+A   gets game-g6 v7 (clean) {"id":"g6","of":null,"log":["g"],"lines":[],"del":{"on":true,"at":[18737810,"A"],"seen":"11c853c5196c322b"}}
+        -> dirty=False {"id":"g6","of":null,"log":["g"],"lines":[],"del":{"on":true,"at":[18737810,"A"],"seen":"11c853c5196c322b"}}
+A   gets settings-settings v8 (clean) {"id":"settings","v":{"p":[56,[13463630,"A"]]}}
+        -> dirty=False {"id":"settings","v":{"p":[56,[13463630,"A"]]}}
+A send
+    cloud: game-g5 tag 2 -> ok v9
+    cloud: game-g4 tag 4 -> ok v10
+    cloud: fact-A6f20c8934e tag None -> ok v11
+B fetch
+B   gets game-g6 v7 (unsent change) {"id":"g6","of":null,"log":["g"],"lines":[],"del":{"on":true,"at":[18737810,"A"],"seen":"11c853c5196c322b"}}
+        -> dirty=True {"id":"g6","of":null,"log":["g","end agreed"],"lines":[],"del":{"on":false,"at":[18737810,"A"],"seen":null}}
+B   gets settings-settings v8 (new) {"id":"settings","v":{"p":[56,[13463630,"A"]]}}
+        -> dirty=False {"id":"settings","v":{"p":[56,[13463630,"A"]]}}
+B   gets game-g5 v9 (clean) {"id":"g5","of":null,"log":["c","end agreed"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"g5","of":null,"log":["c","end agreed"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+B   gets game-g4 v10 (unsent change) {"id":"g4","of":null,"log":["e","end resign b"],"lines":["1x","1xz","2y","2yz"],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"g4","of":null,"log":["e","end resign b"],"lines":["1x","1xz","2y","2yz"],"del":{"on":false,"at":[0,""],"seen":null}}
+B   gets fact-A6f20c8934e v11 (new) {"id":"A6f20c8934e","at":[17009690,"A"]}
+        -> dirty=False {"id":"A6f20c8934e","at":[17009690,"A"]}
+B send
+    cloud: game-g6 tag 7 -> ok v12
+    cloud: game-g3 tag 3 -> ok v13
+    cloud: game-g1 tag 1 -> ok v14
+    cloud: game-c43adf23e243 tag None -> ok v15
+    cloud: game-g2 tag 5 -> ok v16
+    cloud: review-g6 tag None -> ok v17
+C fetch
+C   gets settings-settings v8 (new) {"id":"settings","v":{"p":[56,[13463630,"A"]]}}
+        -> dirty=False {"id":"settings","v":{"p":[56,[13463630,"A"]]}}
+C   gets game-g5 v9 (new) {"id":"g5","of":null,"log":["c","end agreed"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"g5","of":null,"log":["c","end agreed"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+C   gets game-g4 v10 (unsent change) {"id":"g4","of":null,"log":["e","end resign b"],"lines":["1x","1xz","2y","2yz"],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"g4","of":null,"log":["e","end resign b"],"lines":["1x","1xz","2y","2yz"],"del":{"on":false,"at":[0,""],"seen":null}}
+C   gets fact-A6f20c8934e v11 (new) {"id":"A6f20c8934e","at":[17009690,"A"]}
+        -> dirty=False {"id":"A6f20c8934e","at":[17009690,"A"]}
+C   gets game-g6 v12 (new) {"id":"g6","of":null,"log":["g","end agreed"],"lines":[],"del":{"on":false,"at":[18737810,"A"],"seen":null}}
+        -> dirty=False {"id":"g6","of":null,"log":["g","end agreed"],"lines":[],"del":{"on":false,"at":[18737810,"A"],"seen":null}}
+C   gets game-g3 v13 (clean) {"id":"g3","of":null,"purged":true,"del":{"on":true,"at":[11645735,"C"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g3","of":null,"purged":true,"del":{"on":true,"at":[11645735,"C"],"seen":"a683096011db3975"}}
+C   gets game-g1 v14 (new) {"id":"g1","of":null,"purged":true,"del":{"on":true,"at":[11728155,"A"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g1","of":null,"purged":true,"del":{"on":true,"at":[11728155,"A"],"seen":"a683096011db3975"}}
+C   gets game-c43adf23e243 v15 (new) {"id":"c43adf23e243","of":"g4","log":["e","e"],"lines":["2y"],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"c43adf23e243","of":"g4","log":["e","e"],"lines":["2y"],"del":{"on":false,"at":[0,""],"seen":null}}
+C   gets game-g2 v16 (new) {"id":"g2","of":null,"purged":true,"del":{"on":true,"at":[11728250,"B"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g2","of":null,"purged":true,"del":{"on":true,"at":[11728250,"B"],"seen":"a683096011db3975"}}
+C   gets review-g6 v17 (new) {"id":"g6","engine":1,"size":1,"done":8}
+        -> dirty=False {"id":"g6","engine":1,"size":1,"done":8}
+C send
+    cloud: game-563ddfb51896 tag None -> ok v18
+    cloud: game-g7 tag None -> ok v19
+A fetch
+A   gets game-g5 v9 (clean) {"id":"g5","of":null,"log":["c","end agreed"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"g5","of":null,"log":["c","end agreed"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+A   gets game-g4 v10 (clean) {"id":"g4","of":null,"log":["e","end resign b"],"lines":["1x","1xz","2y","2yz"],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"g4","of":null,"log":["e","end resign b"],"lines":["1x","1xz","2y","2yz"],"del":{"on":false,"at":[0,""],"seen":null}}
+A   gets fact-A6f20c8934e v11 (clean) {"id":"A6f20c8934e","at":[17009690,"A"]}
+        -> dirty=False {"id":"A6f20c8934e","at":[17009690,"A"]}
+A   gets game-g6 v12 (clean) {"id":"g6","of":null,"log":["g","end agreed"],"lines":[],"del":{"on":false,"at":[18737810,"A"],"seen":null}}
+        -> dirty=False {"id":"g6","of":null,"log":["g","end agreed"],"lines":[],"del":{"on":false,"at":[18737810,"A"],"seen":null}}
+A   gets game-g3 v13 (clean) {"id":"g3","of":null,"purged":true,"del":{"on":true,"at":[11645735,"C"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g3","of":null,"purged":true,"del":{"on":true,"at":[11645735,"C"],"seen":"a683096011db3975"}}
+A   gets game-g1 v14 (clean) {"id":"g1","of":null,"purged":true,"del":{"on":true,"at":[11728155,"A"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g1","of":null,"purged":true,"del":{"on":true,"at":[11728155,"A"],"seen":"a683096011db3975"}}
+A   gets game-c43adf23e243 v15 (new) {"id":"c43adf23e243","of":"g4","log":["e","e"],"lines":["2y"],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"c43adf23e243","of":"g4","log":["e","e"],"lines":["2y"],"del":{"on":false,"at":[0,""],"seen":null}}
+A   gets game-g2 v16 (clean) {"id":"g2","of":null,"purged":true,"del":{"on":true,"at":[11728250,"B"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g2","of":null,"purged":true,"del":{"on":true,"at":[11728250,"B"],"seen":"a683096011db3975"}}
+A   gets review-g6 v17 (new) {"id":"g6","engine":1,"size":1,"done":8}
+        -> dirty=False {"id":"g6","engine":1,"size":1,"done":8}
+A   gets game-563ddfb51896 v18 (new) {"id":"563ddfb51896","of":"g4","log":["e","e","a"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"563ddfb51896","of":"g4","log":["e","e","a"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+A   gets game-g7 v19 (new) {"id":"g7","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"g7","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+A send
+B fetch
+B   gets game-g6 v12 (clean) {"id":"g6","of":null,"log":["g","end agreed"],"lines":[],"del":{"on":false,"at":[18737810,"A"],"seen":null}}
+        -> dirty=False {"id":"g6","of":null,"log":["g","end agreed"],"lines":[],"del":{"on":false,"at":[18737810,"A"],"seen":null}}
+B   gets game-g3 v13 (clean) {"id":"g3","of":null,"purged":true,"del":{"on":true,"at":[11645735,"C"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g3","of":null,"purged":true,"del":{"on":true,"at":[11645735,"C"],"seen":"a683096011db3975"}}
+B   gets game-g1 v14 (clean) {"id":"g1","of":null,"purged":true,"del":{"on":true,"at":[11728155,"A"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g1","of":null,"purged":true,"del":{"on":true,"at":[11728155,"A"],"seen":"a683096011db3975"}}
+B   gets game-c43adf23e243 v15 (clean) {"id":"c43adf23e243","of":"g4","log":["e","e"],"lines":["2y"],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"c43adf23e243","of":"g4","log":["e","e"],"lines":["2y"],"del":{"on":false,"at":[0,""],"seen":null}}
+B   gets game-g2 v16 (clean) {"id":"g2","of":null,"purged":true,"del":{"on":true,"at":[11728250,"B"],"seen":"a683096011db3975"}}
+        -> dirty=False {"id":"g2","of":null,"purged":true,"del":{"on":true,"at":[11728250,"B"],"seen":"a683096011db3975"}}
+B   gets review-g6 v17 (clean) {"id":"g6","engine":1,"size":1,"done":8}
+        -> dirty=False {"id":"g6","engine":1,"size":1,"done":8}
+B   gets game-563ddfb51896 v18 (new) {"id":"563ddfb51896","of":"g4","log":["e","e","a"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"563ddfb51896","of":"g4","log":["e","e","a"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+B   gets game-g7 v19 (new) {"id":"g7","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"g7","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+B send
+C fetch
+C   gets game-563ddfb51896 v18 (clean) {"id":"563ddfb51896","of":"g4","log":["e","e","a"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"563ddfb51896","of":"g4","log":["e","e","a"],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+C   gets game-g7 v19 (clean) {"id":"g7","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+        -> dirty=False {"id":"g7","of":null,"log":[],"lines":[],"del":{"on":false,"at":[0,""],"seen":null}}
+C send
+(622, ['needless copy'], 1, 2, 16, 4)

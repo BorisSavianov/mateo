@@ -1,0 +1,46 @@
+records really deleted                   2 devices  1500 histories  48925 changes  3782 deletions  825 second versions  WRONG: 54 {'entry lost': 9, 'moves lost': 23, 'devices differ': 4, 'deletion forgotten': 21}  seeds [20000, 20081, 20097, 20113]
+records really deleted                   3 devices  1500 histories  48783 changes  3409 deletions  1298 second versions  WRONG: 42 {'deletion forgotten': 13, 'moves lost': 18, 'entry lost': 14}  seeds [20022, 20131, 20141, 20215]
+random copy number                       2 devices  1500 histories  49370 changes  3875 deletions  1128 second versions  WRONG: 0 {}
+random copy number                       3 devices  1500 histories  49319 changes  3444 deletions  1625 second versions  WRONG: 13 {'needless copy': 13}  seeds [20157, 20180, 20255, 20312]
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.12/3.12.16/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.16/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/pool.py", line 48, in mapstar
+    return list(map(*args))
+           ^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/138208284990/scratchpad/tests/p5/scripts2/sim.py", line 139, in history
+    for d in D: d.check_generation(); d.fetch(False); d.send(999, False)
+                                      ^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/138208284990/scratchpad/tests/p5/scripts2/sim.py", line 67, in fetch
+    for n, t, b in ch[:stop]: s.receive(n, t, b)
+                              ^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/138208284990/scratchpad/tests/p5/scripts2/sim.py", line 42, in receive
+    g, k = merge(r['body'], theirs, 'old' if s.old and not s.F else s.F, s.rnd); same = dig(g) == dig(theirs); s.say(s.n, 'merges', n, tag, r['body'], '+', theirs, '=', g, 'copy', k)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/138208284990/scratchpad/tests/p5/scripts2/rules.py", line 41, in merge
+    if k == 'game': return join(mine, theirs, F, rnd)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/138208284990/scratchpad/tests/p5/scripts2/rules.py", line 22, in join
+    if F == 'last writer wins': return copy.deepcopy(max(mine, theirs, key=lambda g: (tuple(g['played']), dig(g)))), None
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/138208284990/scratchpad/tests/p5/scripts2/rules.py", line 22, in <lambda>
+    if F == 'last writer wins': return copy.deepcopy(max(mine, theirs, key=lambda g: (tuple(g['played']), dig(g)))), None
+                                                                                            ~^^^^^^^^^^
+KeyError: 'played'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/138208284990/scratchpad/tests/p5/scripts2/sim.py", line 179, in <module>
+    R = P.map(history, [(s, F, steps, nd) for s in range(first, first + n)], chunksize=50); B = [r for r in R if r[1]]; c = collections.Counter(x for r in B for x in r[1])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.16/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/pool.py", line 367, in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.16/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/pool.py", line 774, in get
+    raise self._value
+KeyError: 'played'

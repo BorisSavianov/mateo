@@ -1,0 +1,14 @@
+R|db|copied games20000 in 0.67 ms
+R|db 20000|open|85.07 ms|first 50 games|3.22 ms, 50 rows
+R|db 20000|first 50 games, again|middle 0.08, 95 of 100 under 0.09, slowest 0.12 ms (60)
+R|db 20000|search for ital*|middle 0.16, 95 of 100 under 0.19, slowest 18.63 ms (60)
+R|db 20000|search for player77* sicil*|middle 0.08, 95 of 100 under 0.08, slowest 5.61 ms (60)
+R|db 20000|read one game's record|middle 0.33, 95 of 100 under 1.36, slowest 1.67 ms (100)
+R|db 20000|read and decode one game with its review|middle 0.45, 95 of 100 under 1.34, slowest 1.98 ms (100)
+R|db 20000|save a move|middle 0.04, 95 of 100 under 0.05, slowest 4.52 ms (600)
+R|db 20000|600 moves saved|0.03 s, CPU 0.03 s (82% of one core, 100% of it on fast cores), 0.12 J (fast 0.12), 3677 mW, 0.42 G instructions, memory 39 MB
+R|db 20000|replay every puzzle attempt|middle 5.41, 95 of 100 under 100.92, slowest 100.92 ms (3)
+R|db 20000|read every game again to rebuild the lists|3.13 s, CPU 2.75 s (88% of one core, 100% of it on fast cores), 14.67 J (fast 14.67), 4683 mW, 62.30 G instructions, memory 39 MB
+R|db 20000|safety copy by copying the file|0.16 ms after 7.18 ms of tidying
+R|db 20000|safety copy by vacuum|784.57 ms
+R|db 20000|200 games arriving from iCloud, decoded and saved|0.04 s, CPU 0.03 s (85% of one core, 100% of it on fast cores), 0.18 J (fast 0.18), 4774 mW, 0.67 G instructions, memory 46 MB

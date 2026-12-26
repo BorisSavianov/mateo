@@ -1,0 +1,1 @@
+60000 games 10 [(5033, ['clock wrong'], (0, -3520)), (26743, ['clock wrong'], (0, -11656)), (31660, ['clock ran while apart'], (0, 0)), (35114, ['clock wrong'], (0, -23898)), (37918, ['clock ran while apart'], (0, 0)), (38817, ['clock wrong'], (0, -12480))]

@@ -1,0 +1,17 @@
+R|art|160 px|33.22 ms for twelve images
+BEGIN link 2026-12-26T12:01:19Z Version 27.4 (Build 26D5036l) nominal Mac 
+R|link|listener ready
+R|link|someone connects
+R|link|someone connects
+R|link|someone connects
+R|link|someone connects
+R|link|someone connects
+R|link|someone connects
+R|link|someone connects
+R|link|someone connects
+R|link|someone connects
+R|link|someone connects
+R|link|someone connects
+R|link|someone connects
+END link nominal Mac
+R|link|listener cancelled

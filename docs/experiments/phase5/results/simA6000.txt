@@ -1,0 +1,2 @@
+the rules as designed                    2 devices  6000 histories  197143 changes  15976 deletions  4557 second versions  WRONG: 0 {}
+the rules as designed                    3 devices  6000 histories  197248 changes  14237 deletions  6291 second versions  WRONG: 0 {}

@@ -1,0 +1,10 @@
+the rules as designed                    9000 evenings, 43919 games; WRONG 0 {} first [] {'begun': 57332, 'gone on with': 40248, 'taken over': 1330}
+invitations survive a break              9000 evenings, 43554 games; WRONG 0 {} first [] 
+withdrawn is not remembered              9000 evenings, 43259 games; WRONG 726 {'back in a game that was left': 476, 'game from a withdrawn invitation': 259, 'open game closed by itself': 11} first [26, 47, 61, 74] 
+withdrawn is forgotten at a restart      9000 evenings, 43918 games; WRONG 11 {'game from a withdrawn invitation': 3, 'back in a game that was left': 8} first [37, 463, 1792, 2214] 
+the iPhone creates games too             9000 evenings, 45207 games; WRONG 67 {'game from a withdrawn invitation': 46, 'open game closed by itself': 19, 'back in a game that was left': 2} first [22, 102, 229, 280] 
+open game not sent again                 9000 evenings, 39620 games; WRONG 2089 {'different game open': 1747, 'back in a game that was left': 1175, 'open game differs': 342, 'game from a withdrawn invitation': 101, 'only one has the game': 128} first [0, 6, 16, 19] 
+late yes still counts                    9000 evenings, 44942 games; WRONG 180 {'game from a withdrawn invitation': 180} first [40, 201, 251, 299] 
+the open game is forgotten at a restart  9000 evenings, 44333 games; WRONG 314 {'open game closed by itself': 314} first [21, 45, 61, 76] 
+the invitation is not named again        9000 evenings, 42528 games; WRONG 3188 {'open game closed by itself': 3046, 'different game open': 1847, 'back in a game that was left': 98, 'game from a withdrawn invitation': 25} first [2, 4, 7, 12] 
+a left game can be reopened by an old answer 9000 evenings, 42894 games; WRONG 473 {'back in a game that was left': 463, 'open game closed by itself': 10} first [26, 40, 47, 50] 

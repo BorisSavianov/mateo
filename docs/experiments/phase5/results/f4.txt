@@ -1,0 +1,8 @@
+copy named after all its moves           2 devices  1500 histories  49383 changes  3867 deletions  1126 second versions  WRONG: 0 {}
+copy named after all its moves           3 devices  1500 histories  49303 changes  3455 deletions  1618 second versions  WRONG: 4 {'needless copy': 4}  seeds [20157, 20363, 20535, 21188]
+old version drops unknown parts          2 devices  1500 histories  49389 changes  3869 deletions  1126 second versions  WRONG: 62 {'entry lost': 55, 'devices differ': 25}  seeds [20063, 20083, 20110, 20139]
+old version drops unknown parts          3 devices  1500 histories  49308 changes  3457 deletions  1611 second versions  WRONG: 60 {'entry lost': 37, 'devices differ': 49, 'older entry returned': 1}  seeds [20009, 20034, 20042, 20069]
+old version reads too much               2 devices  1500 histories  49412 changes  3860 deletions  1152 second versions  WRONG: 22 {'devices differ': 12, 'entry lost': 15}  seeds [20009, 20029, 20087, 20097]
+old version reads too much               3 devices  1500 histories  49306 changes  3449 deletions  1610 second versions  WRONG: 25 {'devices differ': 12, 'entry lost': 22}  seeds [20039, 20219, 20318, 20333]
+emptied before the deletion was sent     2 devices  1500 histories  49385 changes  3863 deletions  1115 second versions  WRONG: 1 {'deleted again': 1}  seeds [20426]
+emptied before the deletion was sent     3 devices  1500 histories  49308 changes  3456 deletions  1603 second versions  WRONG: 0 {}

@@ -1,0 +1,6 @@
+(version 1)
+(allow default)
+(deny file-write* (subpath "/private/tmp/stockfish-501"))
+(deny file-read* (subpath "/private/tmp/stockfish-501"))
+(deny ipc-posix-shm*)
+(deny ipc-posix-sem*)

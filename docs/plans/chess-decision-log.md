@@ -1,0 +1,559 @@
+# Chess app: decision log
+
+Last updated: 2026-12-26. Phase 1 (Product Vision) is finished. Phase 2 (Feature Discovery) is finished, and you approved the [feature scope](chess-feature-scope.md). Phase 3 (Design and User Experience) is finished: you approved the look, and the details are in the [design document](chess-design.md). Phase 4 (Technical Architecture) is finished, and you accepted the [architecture](chess-architecture.md) by starting Phase 5. Phase 5 (Data and Systems Design) is finished, and you accepted the [data design](chess-data-design.md) by starting Phase 6. Its exact rules are in the [data reference](chess-data-reference.md). Phase 6 (Performance Strategy) is finished, and you accepted the [performance strategy](chess-performance.md) by starting Phase 7. Phase 7 (Product Roadmap) is finished, and you accepted the [roadmap](chess-roadmap.md) by starting Phase 8. Phase 8 (Final Product Specification) is finished, and you approved the [specification](chess-specification.md) (D-049). Milestone 1 is under way. Sources are in the [research notes](chess-research-notes.md).
+
+Confirmed decisions are yours. Assumptions are Claude's until you confirm them. Implementation is authorized by D-049: the specification, one milestone at a time.
+
+## Vision (draft wording, yours to edit)
+
+A beautiful chess app for your Mac and iPhone that plays like a person, explains your games in plain words, and locks nothing away.
+
+## Confirmed decisions
+
+### D-001: A personal project, published as open source
+
+- **Date:** 2026-12-25, amended the same day
+- **Decision:** The source code is public. The project is still personal: success means you enjoy using it, not sales or market share.
+- **Alternatives considered:** personal first but release-ready (Claude's recommendation), strictly personal, commercial closed source.
+- **Rationale, in your words:** "Do not think of this as a product that must sell. Even open-source, this is still a personal project."
+- **What it commits us to:**
+  - The app's licence must be compatible with Stockfish's GPL v3.
+  - Every bundled piece set, sound, font and dataset must be licensed for redistribution.
+- **App Store:** the option you first chose included an App Store release. D-004 leaves that for after 1.0.
+
+### D-002: A mix of four strengths
+
+- **Date:** 2026-12-25
+- **Decision:** The app combines all four proposed directions rather than leading with one.
+- **How they fit together (Claude's reading):**
+  - *Chess on human terms* is the idea behind the opponents, reviews and puzzles.
+  - *Explaining your moves* is what the reviews are for.
+  - *The finest board on Apple devices* is the standard for everything.
+  - *Everything free, no limits* means no purchases and nothing locked.
+- **Alternatives considered:** leading with any one of the four. Claude recommended chess on human terms.
+- **Tie-breaker:** when two pull against each other, the priority order in section 2 of your brief decides: user experience and visual design come before chess functionality.
+
+### D-003: Design 1.0 around improving players
+
+- **Date:** 2026-12-25
+- **Decision:** Wording, depth and defaults fit players rated about 800 to 1800 on Chess.com's scale.
+- **Alternatives considered:** beginners below 800, advanced players from 1800, everyone equally.
+- **Rationale:** These players know the rules and lose games for reasons the app can name, such as missed tactics, loose pieces and unsafe kings. You accepted Claude's recommendation.
+
+### D-004: Version 1.0 is finished when it runs on your own devices and the code is public
+
+- **Date:** 2026-12-25
+- **Decision:** 1.0 runs on your Mac and iPhone, and anyone can read and build the code. There is no App Store or TestFlight release in 1.0.
+- **Alternatives considered:** App Store release, TestFlight for friends.
+- **Rationale:** It fits a personal project, saves the onboarding, support and App Review work, and puts off the GPL question (R-001). You accepted Claude's recommendation.
+- **What it commits us to:** someone building the code without your iCloud account must still get a working app, so sync has to be optional. Licences stay clean so that a later App Store release remains possible.
+
+### D-005: Play on the iPhone, study on the Mac
+
+- **Date:** 2026-12-25
+- **Decision:** You expect to play quick games and solve puzzles on the iPhone, and to review games on the Mac. Both get equal design attention.
+- **Alternatives considered:** Mac-led, iPhone-led, device-against-device play first.
+- **What it commits us to:**
+  - A game finished on the iPhone must be ready to review on the Mac without any manual step, so sync is core to 1.0.
+  - Every feature in the brief still exists on both devices. Only the emphasis differs.
+
+### D-006: Calm, with a tactile board
+
+- **Date:** 2026-12-25
+- **Decision:** The board has weight, texture and sound. Everything around it stays quiet, with no streak pressure or confetti.
+- **Alternatives considered:** warm and classic, sharp and competitive, playful and encouraging.
+- **Rationale:** It suits short phone games and long study sessions, and it matches your dislike of clutter. You accepted Claude's recommendation.
+- **What it leaves open:** visual design, since settled by D-020. The brief also asks to consider streaks and daily challenges, which can work against this (Q-011).
+
+### D-007: What the app does differently
+
+- **Date:** 2026-12-25
+- **Decision:** Opponents feel human, nothing clutters or interrupts the board, and nothing is limited or locked.
+- **Rationale:** These are the three annoyances you picked in the chess apps you've used.
+- **Claude's reading:** you didn't pick "reviews that don't explain", so the opponent is the feature to get right first. Reviews remain mandatory, as the brief says.
+
+### D-008: Mac-to-iPhone play supports your own two devices
+
+- **Date:** 2026-12-25
+- **Decision:** In 1.0, whoever plays you borrows your Mac or your iPhone. Friends' own devices are not supported yet.
+- **Alternatives considered:** friends' devices too.
+- **Rationale:** Both devices use your iCloud account, so pairing may not need a code. Friends would also need the app, which D-004 doesn't provide for. You accepted Claude's recommendation.
+
+### D-009: A quiet strength estimate instead of a visible rating
+
+- **Date:** 2026-12-25
+- **Decision:** The app privately estimates your strength from finished games against the computer and uses it to suggest a fair opponent. It appears in statistics and never pops up after a game.
+- **Alternatives considered:** a visible rating after every game, no rating.
+- **Rationale:** It fits D-006 (calm) and still supports fair matches. You accepted Claude's recommendation.
+
+### D-010: Real-board extras are a chess clock and board scanning
+
+- **Date:** 2026-12-25
+- **Decision:** 1.0 includes a two-sided chess clock on the iPhone, and scanning a real board with the camera to get its position.
+- **Not chosen:** a dedicated screen for entering whole games. The analysis board lets you play the moves in by hand, which is enough to review a real-board game.
+- **Rationale:** Your choice. Claude had advised leaving scanning for later, because it was hard to make reliable. That advice was out of date: see the evidence below.
+- **Evidence:** [ChessQ V6 Nano](https://huggingface.co/joelseytre/chessq-lite) has 12 million parameters and a 23 MB Core ML version. Its original model read 5,772 of 6,605 held-out board images perfectly (87%).
+- **What it commits us to:**
+  - A correction step for misread squares. You also set whose move it is and the castling rights, which a photo can't show.
+  - The model's PolyForm Noncommercial licence doesn't fit the GPL, so the app downloads the model separately, and only if you use scanning (Q-014).
+
+### D-011: Quiet puzzle history, no streaks
+
+- **Date:** 2026-12-25
+- **Decision:** A daily puzzle is available. Practice days appear in statistics. There is no streak counter and no reminder.
+- **Alternatives considered:** optional streaks, visible streaks.
+- **Rationale:** The brief asks to consider streaks and daily challenges, and this keeps the useful part without working against D-006. You accepted Claude's recommendation.
+
+### D-012: Your own mistakes become puzzles
+
+- **Date:** 2026-12-25
+- **Decision:** When a review finds a clear win or save you missed, it becomes an unrated puzzle for later.
+- **Alternatives considered:** using only the public puzzle collection in 1.0.
+- **Rationale:** It connects playing, reviewing and practising. These puzzles are unrated because a position from your own game has no measured difficulty, so rating it could inflate or deflate your score. You accepted Claude's recommendation.
+
+### D-013: English only in 1.0
+
+- **Date:** 2026-12-25
+- **Decision:** Menus and explanations are in English. The code stays ready for more languages.
+- **Alternatives considered:** English and a second language.
+- **Rationale:** Explanations have to be written and checked separately for each language. You accepted Claude's recommendation.
+
+### D-014: Opponents have a rating, an opening and a style
+
+- **Date:** 2026-12-25
+- **Decision:** Besides the rating, you can choose the opponent's opening and a style: natural, aggressive, solid or tricky.
+- **Alternatives considered:** opening only (Claude's recommendation), rating only, named characters.
+- **Rationale:** Your choice, knowing that a style makes the rating less accurate.
+- **How we handle the cost:** measure each style against the natural version and adjust its label.
+
+### D-015: Explain only what the app can prove
+
+- **Date:** 2026-12-25
+- **Decision:** A review gives a reason only when the app can verify it on the board. Otherwise it shows the better line without one.
+- **Alternatives considered:** Apple's on-device language model rewording proven facts, a language model writing freely.
+- **Rationale:** In a [2026 study](https://arxiv.org/abs/2608.04240), GPT-5.4 without tools got 22% of its claims about chess moves wrong, and Apple advises against using its on-device model for logical reasoning. You accepted Claude's recommendation.
+
+### D-016: Reviews open on a summary, then branch
+
+- **Date:** 2026-12-25
+- **Decision:** A review opens on a summary. From there you go straight to the key moments or move by move.
+- **Alternatives considered:** key moments first (Claude's recommendation), move by move first, summary first with a single path.
+- **Rationale:** Your own variation on the options.
+
+### D-017: Import is by PGN file only in 1.0
+
+- **Date:** 2026-12-25
+- **Decision:** Chess.com games come in as PGN files. There is no import by username.
+- **Alternatives considered:** import by username on request (Claude's recommendation) or automatically.
+- **Rationale:** Your choice. It matches the brief and keeps the app from contacting Chess.com.
+
+### D-018: Board scanning is the first thing to slip
+
+- **Date:** 2026-12-25
+- **Decision:** If 1.0 takes too long, scanning moves to a later version before anything else does.
+- **Alternatives considered:** opponent styles, your mistakes as puzzles, nothing.
+- **Rationale:** Nothing else depends on scanning, and its model needs a separate download. You accepted Claude's recommendation.
+
+### D-019: The 1.0 feature scope is approved
+
+- **Date:** 2026-12-25
+- **Decision:** You approved the [feature scope](chess-feature-scope.md) by starting Phase 3 with it. That includes the six changes from the brief it lists.
+- **What it settles:** iPad stays outside 1.0 (A-002). The defaults A-003 to A-009 stand unless you object later.
+
+### D-020: The look is the Pocket set, with modelled pieces
+
+- **Date:** 2026-12-25
+- **Decision:** The app looks like a travel chess set: mulberry leather, with modelled ivory and plum pieces on brass feet. The squares are plain, with no circles or wells.
+- **Alternatives considered:** Satin, Score sheet and Lecture board, each drawn for both devices.
+- **Rationale, in your words:** "Use the pieces of the pocket set, but not like coins, but just the pieces like modeled. I overall like the pocket set."
+- **What it commits us to:** the [design document](chess-design.md). Claude modelled the pieces for this app, so they meet D-001's licence rule.
+
+### D-021: Reviews pin the type of move on the board
+
+- **Date:** 2026-12-25
+- **Decision:** In a review, a pin on the move's square shows whether it was brilliant, a blunder or something between. Small numbered tabs link the reasons in the text to squares.
+- **Alternatives considered:** labels in the text only, reasons without numbers.
+- **Rationale:** You asked for a pin like Chess.com's. The shapes, brass rims and colours are our own, because the brief asks for an original look. You accepted Claude's recommendation to number the reasons.
+
+### D-022: The advantage graph shows a score, and plus means White is ahead
+
+- **Date:** 2026-12-25
+- **Decision:** The graph is filled, in the style of the Satin direction, with the score in pawns. Plus means White is ahead, even when you play Black.
+- **Alternatives considered:** plus meaning that you are ahead.
+- **Rationale:** You asked for the style and the number. The sign follows the usual chess convention, so scores match other tools. You accepted Claude's recommendation.
+
+### D-023: One board design, in light, dark and high-contrast versions
+
+- **Date:** 2026-12-25
+- **Decision:** 1.0 has no choice of board or piece themes.
+- **Alternatives considered:** several board styles.
+- **Rationale:** You accepted Claude's recommendation to finish one design properly.
+
+### D-024: The iPhone game screen stays as drawn
+
+- **Date:** 2026-12-25
+- **Decision:** It has a full-width board, a lit side for whoever is to move, a time line for each clock, captured pieces, and a ruler for looking back.
+- **Alternatives considered:** a calmer version without the ruler.
+- **Rationale:** You said the first version "lacks something" and approved the second.
+
+### D-025: The design details are accepted
+
+- **Date:** 2026-12-25
+- **Decision:** The finer details in the [design document](chess-design.md) stand (A-011), and the app's wording is US English (A-010).
+- **Alternatives considered:** changing any of them first.
+- **Rationale:** The design document said that starting Phase 4 accepts them. You started it and raised no objection.
+
+### D-026: The app needs iOS 27 and macOS 27
+
+- **Date:** 2026-12-25
+- **Decision:** Older versions aren't supported.
+- **Alternatives considered:** supporting older versions too.
+- **Rationale:** Both your devices run 27.4, so there is one version to build and test for. You accepted Claude's recommendation.
+- **What it commits us to:** anyone else who builds the app needs these versions too.
+
+### D-027: Our code is under GPL v3 or later
+
+- **Date:** 2026-12-25
+- **Decision:** Everything written or drawn for the app carries the GPL, version 3 or later.
+- **Alternatives considered:** AGPL v3 or later, the licence of Maia-3.
+- **Rationale:** Stockfish and Lichess's app use the GPL, so code can move between the projects. The GPL and AGPL each allow combining with the other. You accepted Claude's recommendation.
+- **What it commits us to:** Maia-3 keeps its AGPL licence and is listed separately. The script that converts it is published. Any code taken from Maia-3 stays under the AGPL.
+
+### D-028: Our own rules for saving and sync
+
+- **Date:** 2026-12-25
+- **Decision:** Each device keeps its own database, using the GRDB library, and our own layer on Apple's CKSyncEngine syncs them. If both devices added different moves to the same game, both versions are kept.
+- **Alternatives considered:** Apple's automatic sync (SwiftData), and our own rules without a library.
+- **Rationale:** With Apple's automatic sync the last device to save wins, so moves can disappear without warning. You accepted Claude's recommendation.
+- **What it commits us to:** more code to write and test. GRDB is the only outside library besides Stockfish.
+
+### D-029: The scanning model downloads on your first scan
+
+- **Date:** 2026-12-25
+- **Decision:** The app offers the 23 MB download the first time you scan a board, after showing the model's noncommercial licence.
+- **Alternatives considered:** including a fully free model, which misread about 15% of squares on a wooden set it hadn't seen. Leaving scanning out of 1.0.
+- **Rationale:** It keeps a noncommercial model out of a GPL app and its public code. Lichess's GPL app also downloads a model of the same family, from its own server. The GPL's authors haven't ruled on this, so a little doubt remains. You accepted Claude's recommendation.
+- **Still true:** scanning is the first thing to slip (D-018).
+
+### D-030: The pieces are ready-made images
+
+- **Date:** 2026-12-25
+- **Decision:** The app shows the approved pictures in several sizes. It doesn't draw the pieces live in 3D.
+- **Alternatives considered:** live 3D.
+- **Rationale:** The board is always seen from the same angle, so both would look the same. Images are simpler and do no 3D work while you play. You accepted Claude's recommendation.
+- **What it commits us to:** 1.0 can't tilt the board or move the light.
+
+### D-031: The architecture's other proposals are accepted
+
+- **Date:** 2026-12-26
+- **Decision:** A-012 to A-017 stand: the remaining technical choices, clocks that stop when you leave the app, no design of its own for the iPhone Duo, games that stay on the device after you sign out of iCloud, the range of opponents, and an optional field for your Chess.com rating.
+- **Alternatives considered:** changing any of them first.
+- **Rationale:** The architecture said that starting Phase 5 accepts them. You started it and raised no objection.
+- **What it changes:** the scope said that opponent labels correct themselves from your results. They now also need your Chess.com rating, which you can enter in Settings (A-017).
+
+### D-032: Repetition and fifty moves end a game on their own
+
+- **Date:** 2026-12-26
+- **Decision:** A game is drawn automatically when the same position appears for the third time, or after fifty moves each without a capture or a pawn move.
+- **Alternatives considered:** a draw you have to claim, as in tournament rules.
+- **Rationale:** Chess.com does the same, and the app has no arbiter to claim from. In 30,000 real Lichess games, where a third repetition doesn't always end the game, only three went on after one. You accepted Claude's recommendation.
+
+### D-033: Deleted games wait thirty days
+
+- **Date:** 2026-12-26
+- **Decision:** A deleted game goes to Recently Deleted for thirty days on both devices. You can bring it back until then.
+- **Alternatives considered:** deleting at once, with a warning.
+- **Rationale:** One wrong tap shouldn't cost a game, and it works the way Photos and Notes do. You accepted Claude's recommendation.
+- **What it adds:** a Recently Deleted list in Games.
+
+### D-034: Slips without a proven reason show only the better line
+
+- **Date:** 2026-12-26
+- **Decision:** D-015 stands. "Exposed king" and "weak pawn" are no longer reasons in 1.0.
+- **Alternatives considered:** careful observations such as "Your king has less cover now", worded as something to notice.
+- **Rationale:** On 120 real games at your level, the app could show a mate, or material lost or missed, for 74% of blunders and 46% of mistakes. The exposed king rule fired on 17% of the other mistakes, but also on 7% of good moves, so it proves nothing. You accepted Claude's recommendation.
+- **What it changes:** the scope and the architecture named both as reasons.
+
+### D-035: Brilliant appears about once in forty games
+
+- **Date:** 2026-12-26
+- **Decision:** Brilliant needs a sound sacrifice that is clearly the best move, and that fewer than a third of players at your level would find.
+- **Alternatives considered:** about once in 20 games, where another move may be just as good. About once in 110 games, where fewer than one player in ten would find it.
+- **Rationale:** It should feel rare and still turn up now and then. The counts come from 1,529 real games at your level. You accepted Claude's recommendation.
+
+### D-036: A setting lets the computer resign
+
+- **Date:** 2026-12-26
+- **Decision:** The computer plays on to the end by default. A switch in Settings lets it resign once it has had almost no chance for several moves.
+- **Alternatives considered:** always playing on (Claude's recommendation), always resigning when hopeless.
+- **Rationale:** Your choice. More than half of real games at your level end by resignation, but a side five pawns ahead still fails to win about one in seven.
+
+### D-037: Weaker opponents may stalemate you as often as people do
+
+- **Date:** 2026-12-26
+- **Decision:** When it's far ahead, the computer may still stalemate you by accident, about as often as people of its rating do. Around your level that's about 1 in 20 won games that are played out. Stronger opponents do it less.
+- **Alternatives considered:** never.
+- **Rationale:** It keeps a small, real chance to save a lost game. You accepted Claude's recommendation.
+- **What it changes:** A-012 said that the computer doesn't stalemate you when it's far ahead.
+
+### D-038: The data design's proposals are accepted
+
+- **Date:** 2026-12-26
+- **Decision:** A-018 to A-024 stand: the limits for labels, how the computer treats draws and styles, several unfinished games, missed puzzles, imports, the three kinds of record that sync, and the rules between your devices.
+- **Alternatives considered:** changing any of them first.
+- **Rationale:** The data design said that starting Phase 6 accepts them. You started it and raised no objection.
+- **What it changes:** a move is a blunder from 20 points of lost winning chance, not from 15 as in the architecture (A-018).
+
+### D-039: The iPhone reviews at full speed
+
+- **Date:** 2026-12-26
+- **Decision:** A review runs as fast as the iPhone allows. Measured on yours, a 40-move game takes about 20 seconds and about 0.3% of the battery. If the phone gets hot, the app switches to a slower saving mode by itself.
+- **Alternatives considered:** always the saving mode, with about 65 seconds and 0.2%. The saving mode only below 20% battery or in Low Power Mode.
+- **Rationale:** Much of the saving is lost because the screen stays on longer. You accepted Claude's recommendation.
+- **Correction:** the question gave 0.25% and 0.15%. A closer look at the same recording showed that both were too low. The comparison between the two stays about the same.
+
+### D-040: The screen stays on for five minutes while you think
+
+- **Date:** 2026-12-26
+- **Decision:** In a game against the computer, the iPhone's screen stays on while it's your turn. After five minutes without a touch, the phone may lock as usual. The game is saved and its clock stops.
+- **Alternatives considered:** always on during a game. The phone's own setting, which can go dark while you're thinking.
+- **Rationale:** A lit screen used about 5% of the battery an hour in the test, so it shouldn't stay on for a forgotten phone. You accepted Claude's recommendation.
+- **What it leaves alone:** in games between your own devices, the screen stays on throughout, as the architecture says.
+
+### D-041: The performance strategy's proposals are accepted
+
+- **Date:** 2026-12-26
+- **Decision:** A-025 to A-029 stand: a target and a limit for every performance goal, four searches side by side, the same Maia-3 on both devices, what happens when you leave the iPhone app, and a fixed test at every milestone.
+- **Alternatives considered:** changing any of them first.
+- **Rationale:** The performance strategy said that starting Phase 7 accepts them. You started it and raised no objection.
+- **What it changes:** when you leave the iPhone app, it asks for a little time to send its changes to iCloud, which the data design didn't have (A-028).
+
+### D-042: Reviews first, then puzzles, then Mac against iPhone
+
+- **Date:** 2026-12-26
+- **Decision:** Once you can play the computer, with your games saved and in iCloud, the big parts follow in this order.
+- **Alternatives considered:** puzzles first, Mac against iPhone first.
+- **Rationale:** Reviews are the largest part and supply the puzzles from your own games, so problems there should show up early. You accepted Claude's recommendation.
+- **What it leaves alone:** the connection between your devices still gets a short test early (A-031).
+
+### D-043: You check the app after every milestone
+
+- **Date:** 2026-12-26
+- **Decision:** Each milestone ends with a short check by you on both devices. The next one starts only after your yes.
+- **Alternatives considered:** four larger checks.
+- **Rationale:** You steer the look and feel while changes are still cheap. You accepted Claude's recommendation.
+
+### D-044: The code becomes public with 1.0
+
+- **Date:** 2026-12-26
+- **Decision:** The code stays private until 1.0. Before it's published, Claude checks it and its whole history for account names, and checks every licence.
+- **Alternatives considered:** public from the first day.
+- **Rationale:** Anything private that slips in would be public at once. You accepted Claude's recommendation.
+- **What it leaves alone:** 1.0 still counts as finished only once the code is public (D-004).
+
+### D-045: The roadmap's proposals are accepted
+
+- **Date:** 2026-12-26
+- **Decision:** A-030 to A-035 stand: twelve milestones and a release, the three uncertain parts in milestone 2, games kept from milestone 3 on, neutral internal names, five conditions for finishing a milestone, and a week of ordinary use before 1.0.
+- **Alternatives considered:** changing any of them first.
+- **Rationale:** The roadmap said that starting Phase 8 accepts them. You started it and raised no objection.
+
+### D-046: The app is called Mateo
+
+- **Date:** 2026-12-26
+- **Decision:** The app is named after a friend's nickname. The About page has one joking line of dedication, about his tiramisu.
+- **Alternatives considered:** Luft (Claude's first recommendation), Pocket Set, Lodestone, Brassfoot, Mateo Chess, "Your Move, Mateo", and the friend's real name.
+- **Rationale:** You asked for something personal, because this friend inspired you to play again. "Mateo" also contains "mate", for checkmate and for friend. You accepted Claude's recommendation.
+- **What was checked:** Claude found no chess app with this name on the App Store, GitHub or the web. Other apps called Mateo exist. That only matters for an App Store release, and it wasn't a trademark check.
+- **What it commits us to:** project files use only the nickname, because the code becomes public.
+
+### D-047: The chess clock pauses when you leave the app
+
+- **Date:** 2026-12-26
+- **Decision:** If you answer a call or leave the app, both times stay as they were.
+- **Alternatives considered:** running on, like a real clock.
+- **Rationale:** Games against the computer already work this way (A-013), and a call shouldn't cost anyone the game. You accepted Claude's recommendation.
+
+### D-048: The analysis board can show the engine
+
+- **Date:** 2026-12-26
+- **Decision:** A switch shows Stockfish's score and three best lines. It's off at first.
+- **Alternatives considered:** always on, or no engine.
+- **Rationale:** You can think for yourself first. The part that does this is needed for reviews anyway. You accepted Claude's recommendation.
+- **What it changes:** the scope and the design didn't say whether the analysis board has an engine.
+
+### D-049: The specification is approved
+
+- **Date:** 2026-12-26
+- **Decision:** You approved the [specification](chess-specification.md), including A-036 to A-044. Implementation may begin, one milestone at a time, and each one stops until you've tried the app.
+- **Alternatives considered:** changes first.
+- **Rationale:** You answered "Yes, I approve it" when asked. Pressing the step button wasn't treated as approval.
+
+### D-050: The app's identifier is app.mateo.chess
+
+- **Date:** 2026-12-26
+- **Decision:** The app is registered as app.mateo.chess, and the version used for tests as app.mateo.chess.test. Neither contains your name.
+- **Alternatives considered:** an identifier with your user name in it (Claude's proposal) and app.quietboard.chess.
+- **Rationale:** You asked for an identifier without your name.
+- **What it changes:** A-033 proposed a neutral name. The identifier now contains "mateo". The app can still be renamed on screen, because the identifier is never shown. The iCloud container's name is asked again in milestone 2.
+
+### D-051: The project's folder and private copy
+
+- **Date:** 2026-12-26
+- **Decision:** The project is in the folder Projects/mateo on your Mac, with a private repository on GitHub. Milestone 1 is built without helpers.
+- **Alternatives considered:** a copy on this Mac only, and three reviewers for the finished milestone.
+- **Rationale:** Your choices. You accepted the recommendation about the private copy.
+- **What it commits us to:** nothing becomes public before 1.0 (D-044). Commits use your GitHub noreply address, so your email stays out of the history.
+
+## Facts
+
+- Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.
+- You play on Chess.com and on a real board.
+- You use a MacBook Air (M4, 16 GB) and an iPhone 16. Both run version 27.4 of their system.
+- An app you install from Xcode works for 365 days with your account. Installing it again renews it.
+- Apple deprecated Multipeer Connectivity, which the brief suggests, in the iOS 27 and macOS 27 SDKs. Its replacement is Network framework.
+- Xcode on your Mac is signed in to a paid individual developer team, so iCloud sync and installing on your iPhone are possible without a new membership.
+
+## Assumptions
+
+| ID | Assumption | To settle in |
+|---|---|---|
+| A-001 | Stockfish is the analysis engine. | Tested in Phase 4, now part of A-012 |
+| A-002 | iPad is outside 1.0, because the brief names only Mac and iPhone. | Settled by D-019 |
+| A-003 | Takebacks and hints are always allowed against the computer. A game that uses them is marked and doesn't count toward the strength estimate. | Stated to you, open to objection |
+| A-004 | Time controls run from bullet to classical, plus custom times with increments and no clock. Rapid, 10 minutes, is preselected. | Stated to you, open to objection |
+| A-005 | A wrong first move counts as a puzzle miss, but you can keep trying. | Stated to you, open to objection |
+| A-006 | Missed puzzles come back after a few days until solved, without changing your rating. | Stated to you, open to objection |
+| A-007 | A puzzle session is ten puzzles with a short summary, and you can carry on from there. | Stated to you, open to objection |
+| A-008 | Opponents move at a natural pace, up to about five seconds on hard moves, with an instant option. | Stated to you, open to objection |
+| A-009 | Reviews show accuracy for both players, but no rating estimate from a single game. | Stated to you, open to objection |
+| A-010 | The app's wording is US English, as in "Philidor Defense". | Settled by D-025 |
+| A-011 | The details in the design document that you weren't asked about stand. They cover navigation, motion, sound, haptics, Mac shortcuts, hints in two steps, and no close button during an iPhone game. | Settled by D-025 |
+| A-012 | The architecture's other choices stand: our own rules module, Stockfish 19 with one thread for each position, Maia-3 with 23 million parameters on Core ML, an opponent that doesn't stalemate you when it's far ahead, Glicko-1, 150,000 puzzles, the Mac in charge of two-device games, and the split into modules. | Settled by D-031, except for stalemates (D-037) |
+| A-013 | Against the computer, the clocks stop when you leave the app. | Settled by D-031 |
+| A-014 | The iPhone Duo gets no design of its own in 1.0. When it's closed, the board shrinks so that everything fits. | Settled by D-031 |
+| A-015 | Signing out of iCloud leaves your games on the device. | Settled by D-031 |
+| A-016 | Opponents range from beginner level, below 800, to roughly 1900 on Chess.com's rapid scale, then Stockfish at full strength. The first labels are rough guesses, up to about 300 points off. | Settled by D-031 |
+| A-017 | Settings has an optional field for your Chess.com rating. Without it, opponent labels and your strength estimate can't be tied to real ratings. This changes the scope, which said that labels correct themselves from your results. | Settled by D-031 |
+| A-018 | Labels follow the rules in the data design. A move is a blunder from 20 points of lost winning chance, not 15, which matches Chess.com's published bands. **This changes the architecture you accepted.** | Settled by D-038 |
+| A-019 | The computer accepts a draw in an ending when its chances are about even or worse, and earlier only when it's clearly worse. It never offers one. If you let it resign, it waits for four hopeless turns in a row. Styles have a mild effect, and tricky is labelled 50 points higher. | Settled by D-038 |
+| A-020 | You can have several unfinished games. A takeback also puts the clocks back. A finished game never changes, and playing on from it starts a new game. Deleted games don't count toward your strength estimate. | Settled by D-038 |
+| A-021 | Missed puzzles come back after three days, until solved once. The daily puzzle comes from a fixed list rated 1000 to 1500 and counts for your puzzle rating. You choose your starting rating once, and it can't be started again. | Settled by D-038 |
+| A-022 | An import asks once which player is you and remembers the name. The same game isn't added twice. Importing a deleted game brings it back. | Settled by D-038 |
+| A-023 | Three kinds of record sync: games with their reviews, days of practice, and settings. They're merged by the rules in the data design. With another iCloud account, the app asks whether to add your games to it, or turns iCloud off. | Settled by D-038 |
+| A-024 | Between your devices, the whole game is compared after every new connection before the board opens. After a lost connection it opens again by itself. After "Finish later" it waits until one of you invites the other to go on. White's first move uses no time. | Settled by D-038 |
+| A-025 | Every performance goal has a target and a limit for your two devices, as listed in the performance strategy. A limit changes only if you agree. | Settled by D-041 |
+| A-026 | Reviews use four searches side by side and the same search size on both devices. On a very hot iPhone they pause. | Settled by D-041 |
+| A-027 | The iPhone uses the same Maia-3 as the Mac, with 23 million parameters. The opponents' starting ratings stay as they are. | Settled by D-041 |
+| A-028 | When you leave the iPhone app, it saves, asks iOS for a little time to send its changes, gives back the engines' memory and stops. **The sending is new compared with the data design.** Reviews don't go on in the background. | Settled by D-041 |
+| A-029 | A fixed performance test runs on both devices at every milestone, and a milestone isn't finished while a limit is broken. Battery and heat are measured by hand before 1.0 and whenever an engine changes. | Settled by D-041 |
+| A-030 | 1.0 is built in twelve milestones and a release, with the content and order in the roadmap. Each ends with an app that runs on both devices. | Settled by D-045 |
+| A-031 | The direct link without a Wi-Fi network, iCloud, and Stockfish's memory on the iPhone are tried in milestone 2. That includes iCloud's permanent area, once its layout has worked in the development area. If one fails, you decide what changes before milestone 3 starts. | Settled by D-045 |
+| A-032 | The games you play are kept from milestone 3 on. They stay on their device until milestone 6 sends them to iCloud. | Settled by D-045 |
+| A-033 | The iCloud container and the app's identifier get a neutral name instead of the app's, because Apple never lets a container be deleted. | Settled by D-045 |
+| A-034 | A milestone is finished only when its tests pass, no limit is broken, you've checked it, every screen is complete, and everything is written down. Only scanning may move to a later version without a new decision (D-018). | Settled by D-045 |
+| A-035 | Before 1.0 is published, you use the app as your normal chess app for a week. | Settled by D-045 |
+| A-036 | Where no lines are stored, such as on the analysis board, in variations and between key moments, the engine's three best lines come from a search of 1,000,000 positions. Target 1 second, limit 2. In 30 positions on the Mac it took 0.7 seconds, at most 0.84. The iPhone hasn't been measured. | Settled by D-049 |
+| A-037 | A new game offers 3, 10 and 30 minutes. "Other" adds 1 minute, 2+1, 3+2, 5 minutes, 15+10, 90+30, custom times up to 3 hours with up to 60 seconds a move, and no clock. | Settled by D-049 |
+| A-038 | Stockfish at full strength is the last stop on the strength ruler, without style or opening. The descriptions of the styles promise only what was measured. | Settled by D-049 |
+| A-039 | The chess clock keeps the iPhone's screen on while it runs. After a pause, the player whose turn it is presses to go on. At zero both sides stop, and the one that ran out is marked. Its settings offer the times of a new game. Reset asks once while a game is running. | Settled by D-049 |
+| A-040 | If two documents disagree, the newest entry in this log counts. After that, the specification decides what's in the app, and the detailed documents decide the exact rules and figures. | Settled by D-049 |
+| A-041 | Brilliant and strong moves get a reason by the same proof as slips: a mate, or material that the move wins or saves compared with the next best move. In a test of 108 such moves, 67 got one. Until now the rules explained only slips, although the brief and the drawn Mac screen explain good moves too. | Settled by D-049 |
+| A-042 | Play lists every unfinished game. You can delete one without a result. It waits in Recently Deleted like any other. | Settled by D-049 |
+| A-043 | The Mac app can have several windows, and the same game opens only once. Against the computer, the clock runs while any part of the game can be seen. It stops when the window is closed, minimised or fully covered, or the app is hidden. | Settled by D-049 |
+| A-044 | Choosing puzzles by theme and a list of all puzzles you've tried come after 1.0. The brief asked to consider both. Attempts are kept from the start, so a history can show them later. | Settled by D-049 |
+| A-045 | XcodeGen builds the Xcode project from `project.yml`, and the generated project is committed, so that a stranger can open it without XcodeGen. | Built in milestone 1. Change it if you prefer |
+| A-046 | Apple's accessibility check reports a contrast fault in Dark for the soft light on the page, also on a screen with nothing on it. The tests pass over that one complaint, and measure the contrast of every word and coordinate themselves. | Built in milestone 1 |
+| A-047 | A coordinate on a square marked in brass is written in dark ink, and on a king in check in white. The design did not say, and light ink on brass could not be read well. | Your check of milestone 1 |
+| A-048 | On the Mac, "Copy position" (Command-C) takes the place of the system's cut, copy and paste entries, because the app has no text to edit yet. | To settle when the app gets a text field |
+| A-049 | Where taken pieces would squeeze a tray's words, they move up beside the name and overlap more. The drawing shows them beside the words, and cut-off words would be worse. | Your check of milestone 1 |
+| A-050 | Where the trays stand beside the board (a phone on its side, an open iPhone Duo), the board takes the full height first, the trays are level with its top and bottom, and a button's words may take two lines. There is no drawing of this. | Your check of milestone 1 |
+
+## Open questions
+
+None. What can only be settled while building is listed in the [specification](chess-specification.md#still-open).
+
+Closed: Q-001 and Q-003 (pricing) by D-002, Q-002 by D-003, Q-004 by D-027, Q-005 by D-004, Q-007 by D-005, Q-008 by D-006, Q-009 by D-007, Q-011 by D-011, Q-012 by D-010, Q-013 by D-017, Q-014 by D-029, Q-015 by the estimates behind A-016, Q-016 and Q-020 by the measurements behind A-027, Q-018 by D-030, Q-019 by D-026 and A-014, Q-017 (the name) by D-046, Q-021 (the chess clock) by D-047, and Q-006 (your rating) and Q-010 (where you play) under Facts.
+
+## Risks
+
+### R-001: App Store terms may conflict with the GPL
+
+- **Not in play for 1.0**, because D-004 leaves the App Store for later.
+- **Concern:** In its GNU Go case, which involved GPL v2, the Free Software Foundation said the App Store's usage rules are "further restrictions" the GPL prohibits ([FSF post](https://www.fsf.org/blogs/licensing/more-about-the-app-store-gpl-enforcement)). Stockfish's copyright belongs to its contributors, so we can't waive this on their behalf.
+- **Precedent:** [Lichess's app](https://github.com/lichess-org/mobile) is GPL v3, bundles Stockfish and was last updated on the App Store on 2026-12-21. Its licence files contain no App Store exception that Claude could find.
+- **Weighed in Phase 4:** we can add an App Store permission for our own code, but not for Stockfish or Maia-3. Decide on it before accepting code from anyone else, because every contributor would then have to agree. Asking the Stockfish team and offering the Mac app as a direct download wait until a release is planned.
+
+### R-003: The engines on your iPhone
+
+- **Mostly settled in Phase 6.** Both engines ran on your iPhone 16. A review takes 20 seconds and Maia-3 answers in about 6 milliseconds, as accurately as on the Mac. Seven minutes of reviews without a break made the phone hot and about 40% slower, but nothing failed.
+- **What remains:** the app keeps about 300 MB after the engines are closed. The remedy works on your Mac and hasn't run on the iPhone. The real screens will also need memory and power of their own.
+- **Mitigation:** Try the remedy in the first milestone that contains Stockfish, and check the limits at every milestone (A-029).
+
+### R-004: Opponent ratings may be off by hundreds of points
+
+- **Concern:** Public Lichess bots give Maia-3's strength against people, but their pages don't say how they choose moves. Converting their ratings to Chess.com is least certain up to about 1000, which is the lower half of your range. Labels could be off by up to about 300 points.
+- **Ruled out in Phase 6:** the bots run a larger version than ours. In 4,500 games between the two, ours was level at 1000 and about 40 points weaker at 2200, so this hardly matters.
+- **Mitigation:** Say "about", and tie the labels to your Chess.com rating if you enter it (A-017).
+- **Correction:** this entry used to say that no measurement existed. The bots' ratings turned up in Phase 4.
+
+### R-005: Many moves get no written reason
+
+- **Concern:** D-015 favours trust over coverage. If too few mistakes can be explained, reviews would fall short of your brief.
+- **Measured in Phase 5:** on 120 real games at your level, 74% of blunders, 46% of mistakes and 40% of inaccuracies get a reason. You kept D-015 knowing the first two figures (D-034). This is now a known limit of 1.0.
+
+### R-006: The Mac-to-iPhone link is untested without Wi-Fi
+
+- **Concern:** Apple documents direct connections between its devices without a shared Wi-Fi network, but this hasn't been tried with your two. A locked iPhone will probably drop the link.
+- **So far:** over your Wi-Fi, your iPhone and Mac connected in 0.03 to 0.13 seconds, and a message usually took 6 milliseconds there and back. The connection was encrypted. The rules for broken connections held up in 200,000 simulated games.
+- **Mitigation:** Prototype it early, and design every game to resume after a break.
+
+### R-007: Modelled pieces may be harder to read than flat ones
+
+- **Concern:** Pieces seen from an angle can look alike at 47 points, for example a bishop and a pawn. The design has only been seen as pictures, not on a phone in the hand.
+- **Mitigation:** Build the board first once implementation is approved, test it at real size on your iPhone, and sharpen the outlines if any pieces get confused.
+
+### R-008: A failure inside Stockfish closes the whole app
+
+- **Concern:** Stockfish shuts everything down if it can't get memory or a thread. A crash can't be contained either, because it runs inside the app. A missing network file no longer does this, because our own layer refuses it.
+- **Mitigation:** Check the file before use, send it only possible positions, keep its memory small, and save every move first.
+
+### R-009: Core ML may fall behind
+
+- **Concern:** Apple now steers neural networks to its newer Core AI. Core ML still works and isn't deprecated.
+- **Mitigation:** Maia-3 sits behind one small interface, so it can move to Core AI later.
+
+### R-010: The iCloud layout can't be changed later
+
+- **Concern:** Apple's permanent iCloud area lets an app add fields but never change or remove them.
+- **Mitigation:** The layout is a single general kind of record with one encrypted field, and the app decides what goes inside. So it should never have to change. It's still tried out in the development area before it becomes permanent, both in milestone 2 (A-031).
+
+### R-011: Sync has only been simulated
+
+- **Concern:** In 36,000 simulated histories the rules lost nothing, but they haven't run in the real iCloud. It's also unknown whether iCloud announces changes to builds you start from Xcode when they use the permanent area.
+- **Mitigation:** Milestone 2 tries a small version on both devices, also in the permanent area. The app also checks for changes whenever you open it.
+
+### R-012: The iCloud container can't be deleted
+
+- **Concern:** Apple's help says a container can never be deleted, so its name should be chosen carefully. A mistake would stay in your developer account.
+- **Mitigation:** It gets a neutral name (A-033). Claude creates it only in milestone 2, after you've seen the name and said yes.
+
+### R-013: The work spans many sessions
+
+- **Concern:** Claude doesn't remember one session in the next, and your usage limit can interrupt the work at any point. Details could get lost or be decided twice.
+- **Mitigation:** Everything needed to continue is kept in the project: documents, this log, tests and results. The test programs from the planning phases were only in a temporary folder and are now in [docs/experiments](../experiments/README.md). Each milestone ends in a working state.
+
+R-002 (a close rival exists) was withdrawn, because D-001 means the app isn't competing.
+
+## Other apps, as a source of ideas
+
+From App Store listings and vendor pages on 2026-12-25. Claude has not used the apps.
+
+| App | Platforms | What it lists | Limits it lists |
+|---|---|---|---|
+| [Chessful](https://apps.apple.com/us/app/id6761336870) | iPhone, iPad, Mac | On-device Stockfish review with plain-language explanations, training from your own mistakes, 40 opponents rated 400 to 2400, 15,000 offline puzzles, iCloud sync, no account | Free plan: 2 analyses and 3 puzzles a day, 10 opponents. The rest needs Pro. |
+| [BEST CHESS](https://apps.apple.com/us/app/id6846323871) | iPhone, iPad | Unlimited free offline reviews and puzzles, move labels, evaluation graph, names missed tactics, more than 50 bots | Most lessons need a one-time purchase. |
+| [Chess.com](https://support.chess.com/en/articles/8562418-what-does-each-level-of-premium-membership-get-you) | Not checked | Game review with coach explanations | Coach explanations on every move need a paid tier. |
+| [Lichess](https://apps.apple.com/us/app/id1662361230) | iPhone, iPad; no Mac listed | Free and open source, bundles Stockfish | Not checked. |
+
+Neither the Chessful nor the BEST CHESS listing mentions playing between your own Mac and iPhone, or opponents trained on human games.

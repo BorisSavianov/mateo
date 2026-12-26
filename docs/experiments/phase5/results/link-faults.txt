@@ -1,0 +1,7 @@
+moves carry no number                  10000 games, 220210 events, 8953 finished; WRONG 1 {'clock wrong': 1} first [207705] | 
+iPhone sends before saving             10000 games, 220198 events, 8951 finished; WRONG 43 {'move lost': 40, 'resignation lost': 2, 'clock wrong': 1} first [200128, 200161, 200225, 200295] | 
+Mac answers before saving              10000 games, 220059 events, 8955 finished; WRONG 47 {'move lost': 46, 'clock wrong': 1} first [200273, 200359, 200492, 200694] | 
+no comparison after a break            10000 games, 102232 events, 5809 finished; WRONG 6325 {'games differ': 5795, 'move lost': 2103, 'resignation lost': 159, 'clocks differ': 392, 'clock wrong': 3, 'draw without a standing offer': 6} first [200000, 200002, 200004, 200005] | 
+offers carry no number                 10000 games, 218078 events, 8970 finished; WRONG 49 {'draw without a standing offer': 48, 'clock wrong': 1} first [200199, 200216, 200447, 200488] | 
+offers survive a break                 10000 games, 214484 events, 9063 finished; WRONG 28 {'draw without a standing offer': 27, 'clock wrong': 1} first [200637, 200860, 201085, 201296] | 
+the Mac measures both clocks           10000 games, 220212 events, 8955 finished; WRONG 8591 {'clock took too much': 8590, 'clock wrong': 172} first [200000, 200001, 200002, 200003] | 

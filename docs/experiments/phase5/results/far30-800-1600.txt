@@ -1,0 +1,2 @@
+setting 800, weight 0.3: 700 far-ahead positions, won 74%, {'mate': 605, 'stalemate': 56, 'fifty': 3, 'repetition': 11, 'insufficient': 25}; stalemate 8.5% of games played to mate or stalemate, 196 s
+setting 1600, weight 0.3: 700 far-ahead positions, won 83%, {'repetition': 14, 'fifty': 2, 'mate': 651, 'stalemate': 22, 'insufficient': 11}; stalemate 3.3% of games played to mate or stalemate, 139 s

@@ -1,0 +1,16 @@
+R|art|160 px|15.02 ms for twelve images
+R|memory|start|91 MB (Neural Engine 0), highest 91|
+R|memory|Maia-3 23M ready|116 MB (Neural Engine 44), highest 116|
+R|memory|plus Stockfish's network|173 MB (Neural Engine 44), highest 226|
+R|memory|plus one search, 16 MB table|256 MB (Neural Engine 44), highest 256|
+R|memory|plus 2 searches|262 MB (Neural Engine 44), highest 316|
+R|memory|plus 4 searches|348 MB (Neural Engine 44), highest 348|
+R|memory|plus 6 searches|439 MB (Neural Engine 44), highest 440|
+R|memory|searches closed|439 MB (Neural Engine 44), highest 440|
+R|memory|network closed|438 MB (Neural Engine 44), highest 440|
+R|memory|handed back|438 MB (Neural Engine 44), highest 440|
+R|memory|3 s later|438 MB (Neural Engine 44), highest 440|
+R|memory|Maia-3 closed|438 MB (Neural Engine 44), highest 440|
+R|memory|2 s later|438 MB (Neural Engine 0), highest 440|
+R|memory|Stockfish again, 4 searches|439 MB (Neural Engine 0), highest 440|
+R|memory|closed again|438 MB (Neural Engine 0), highest 440|

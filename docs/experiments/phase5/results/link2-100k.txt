@@ -1,0 +1,1 @@
+the rules as designed                  100000 games, 1540866 events, 96391 finished; WRONG 0 {} first [] | {'connections': 1141501, 'void': 1145, 'breaks': 642549, 'iPhone was ahead by one': 51362, 'restarts': 400247, 'no answer': 165625, 'iPhone was ahead by more': 2933, 'length check': 1809, 'different': 437, 'gap': 17, 'more than one of its own dropped': 4}

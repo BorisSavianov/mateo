@@ -1,0 +1,18 @@
+below 800   1561 games: steepness 0.00163 ± 0.00010 (Lichess 0.00368); a side 1, 2, 3, 5 pawns ahead scores 54, 58, 62, 69% (Lichess's formula 59, 68, 75, 86)
+            seen: 0-1 pawns 52%, 1-2 pawns 56%, 2-3 pawns 60%, 3-4 pawns 62%, 4-5 pawns 64%, 5-6 pawns 68%, 6-7 pawns 75%, 7-8 pawns 78%, 8-9 pawns 79%, 9-10 pawns 86%
+            slips per player and game: 5/10/15: inaccuracy 2.5, mistake 1.2, blunder 3.0; 5/10/20: inaccuracy 2.5, mistake 1.9, blunder 2.3; 5/12/25: inaccuracy 3.0, mistake 1.8, blunder 1.9
+800-1000     759 games: steepness 0.00180 ± 0.00013 (Lichess 0.00368); a side 1, 2, 3, 5 pawns ahead scores 54, 59, 63, 71% (Lichess's formula 59, 68, 75, 86)
+            seen: 0-1 pawns 55%, 1-2 pawns 57%, 2-3 pawns 63%, 3-4 pawns 66%, 4-5 pawns 68%, 5-6 pawns 70%, 6-7 pawns 76%, 7-8 pawns 81%, 8-9 pawns 82%, 9-10 pawns 83%
+            slips per player and game: 5/10/15: inaccuracy 2.7, mistake 1.2, blunder 2.7; 5/10/20: inaccuracy 2.7, mistake 1.9, blunder 2.0; 5/12/25: inaccuracy 3.3, mistake 1.8, blunder 1.6
+1000-1200    806 games: steepness 0.00246 ± 0.00012 (Lichess 0.00368); a side 1, 2, 3, 5 pawns ahead scores 56, 62, 68, 77% (Lichess's formula 59, 68, 75, 86)
+            seen: 0-1 pawns 55%, 1-2 pawns 64%, 2-3 pawns 66%, 3-4 pawns 69%, 4-5 pawns 74%, 5-6 pawns 79%, 6-7 pawns 79%, 7-8 pawns 86%, 8-9 pawns 91%, 9-10 pawns 94%
+            slips per player and game: 5/10/15: inaccuracy 2.7, mistake 1.2, blunder 2.6; 5/10/20: inaccuracy 2.7, mistake 1.9, blunder 1.9; 5/12/25: inaccuracy 3.3, mistake 1.7, blunder 1.4
+1200-1500    910 games: steepness 0.00237 ± 0.00018 (Lichess 0.00368); a side 1, 2, 3, 5 pawns ahead scores 56, 62, 67, 77% (Lichess's formula 59, 68, 75, 86)
+            seen: 0-1 pawns 53%, 1-2 pawns 60%, 2-3 pawns 61%, 3-4 pawns 67%, 4-5 pawns 69%, 5-6 pawns 76%, 6-7 pawns 81%, 7-8 pawns 89%, 8-9 pawns 91%, 9-10 pawns 94%
+            slips per player and game: 5/10/15: inaccuracy 2.8, mistake 1.2, blunder 2.5; 5/10/20: inaccuracy 2.8, mistake 1.9, blunder 1.8; 5/12/25: inaccuracy 3.4, mistake 1.8, blunder 1.3
+1500-1800    676 games: steepness 0.00268 ± 0.00017 (Lichess 0.00368); a side 1, 2, 3, 5 pawns ahead scores 57, 63, 69, 79% (Lichess's formula 59, 68, 75, 86)
+            seen: 0-1 pawns 55%, 1-2 pawns 62%, 2-3 pawns 67%, 3-4 pawns 70%, 4-5 pawns 75%, 5-6 pawns 79%, 6-7 pawns 82%, 7-8 pawns 89%, 8-9 pawns 94%, 9-10 pawns 95%
+            slips per player and game: 5/10/15: inaccuracy 2.9, mistake 1.2, blunder 2.2; 5/10/20: inaccuracy 2.9, mistake 1.9, blunder 1.6; 5/12/25: inaccuracy 3.5, mistake 1.7, blunder 1.1
+above 1800   356 games: steepness 0.00282 ± 0.00031 (Lichess 0.00368); a side 1, 2, 3, 5 pawns ahead scores 57, 64, 70, 80% (Lichess's formula 59, 68, 75, 86)
+            seen: 0-1 pawns 54%, 1-2 pawns 66%, 2-3 pawns 68%, 3-4 pawns 76%, 4-5 pawns 78%, 5-6 pawns 77%, 6-7 pawns 84%, 7-8 pawns 90%, 8-9 pawns 92%, 9-10 pawns 90%
+            slips per player and game: 5/10/15: inaccuracy 2.8, mistake 1.2, blunder 2.1; 5/10/20: inaccuracy 2.8, mistake 1.9, blunder 1.4; 5/12/25: inaccuracy 3.4, mistake 1.7, blunder 1.0

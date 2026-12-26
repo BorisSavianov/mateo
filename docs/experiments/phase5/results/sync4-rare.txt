@@ -1,0 +1,8 @@
+emptied before the deletion was sent     2 devices  9000 histories  292048 changes  23316 deletions  7324 second versions  WRONG: 1 {'deletion forgotten': 1}  seeds [3647]
+emptied before the deletion was sent     3 devices  9000 histories  292985 changes  20703 deletions  9754 second versions  WRONG: 1 {'deleted again': 1}  seeds [6013]
+held copy kept too long                  2 devices  9000 histories  292057 changes  23319 deletions  7361 second versions  WRONG: 0 {}
+held copy kept too long                  3 devices  9000 histories  292984 changes  20698 deletions  9788 second versions  WRONG: 2 {'devices differ': 1, 'devices differ after emptying': 1, 'emptying changed something else': 1, 'needless copy': 1, 'deleted again': 1}  seeds [1752, 6013]
+undone deletion keeps its time           2 devices  9000 histories  292188 changes  23328 deletions  7381 second versions  WRONG: 8 {'deletion forgotten': 8}  seeds [205, 2786, 2869, 6033]
+undone deletion keeps its time           3 devices  9000 histories  293029 changes  20700 deletions  9782 second versions  WRONG: 6 {'deletion forgotten': 5, 'deleted again': 1}  seeds [3056, 3871, 4435, 6013]
+copy named after all its moves           2 devices  9000 histories  292057 changes  23319 deletions  7361 second versions  WRONG: 0 {}
+copy named after all its moves           3 devices  9000 histories  292980 changes  20699 deletions  9828 second versions  WRONG: 33 {'needless copy': 32, 'deleted again': 1}  seeds [584, 1447, 1752, 2100]

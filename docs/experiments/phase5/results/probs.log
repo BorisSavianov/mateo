@@ -1,0 +1,3 @@
+8326 positions 19 s
+Maia-3 first choice = move played: 54.9%
+$T/venv/bin/python -I $T/p5/scripts/probs.py $T/scripts  $T/p5/out/lines.json  2.32s user 0.69s system 14% cpu 20.537 total

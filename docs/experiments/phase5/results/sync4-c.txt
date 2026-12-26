@@ -1,0 +1,4 @@
+thirty days counted from the stamp       2 devices  1500 histories  48667 changes  3839 deletions  1255 second versions  WRONG: 25 {'deleted game never emptied': 18, 'deleted game still in iCloud': 18, 'emptied too early': 7}  seeds [139, 234, 272, 284]
+thirty days counted from the stamp       3 devices  1500 histories  48809 changes  3543 deletions  1620 second versions  WRONG: 12 {'deleted game never emptied': 8, 'deleted game still in iCloud': 8, 'emptied too early': 4}  seeds [73, 252, 461, 518]
+random copy number                       2 devices  1500 histories  48731 changes  3772 deletions  1254 second versions  WRONG: 0 {}
+random copy number                       3 devices  1500 histories  48756 changes  3570 deletions  1624 second versions  WRONG: 24 {'needless copy': 24}  seeds [139, 328, 456, 502]

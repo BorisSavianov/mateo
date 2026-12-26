@@ -1,0 +1,26 @@
+6112 games with scores
+
+below 800 (Lichess rapid 800-1280): 1819 games, 30 moves on average, middle 28, longest 96
+  per player and game: inaccuracy 2.5, mistake 1.2, blunder 3.0 | flagged 22% of moves | 26% of moves in decided positions (above 95 or below 5), 1228 slips there
+  missed wins per player and game: had 75, still 40+: 0.89; ...and the opponent had just slipped by 10+: 0.46; ...and no worse than before that slip: 0.36; any chance given back, no worse than before: 1.10
+  resigned games 829 (46%): loser's winning chance when resigning, middle 2, a quarter below 2, a quarter above 5, a tenth above 11
+
+800-1000 (Lichess rapid 1280-1430): 847 games, 32 moves on average, middle 29, longest 100
+  per player and game: inaccuracy 2.7, mistake 1.2, blunder 2.7 | flagged 21% of moves | 19% of moves in decided positions (above 95 or below 5), 465 slips there
+  missed wins per player and game: any chance given back, no worse than before: 0.90; had 75, still 40+: 0.81; ...and the opponent had just slipped by 10+: 0.39; ...and no worse than before that slip: 0.29
+  resigned games 458 (54%): loser's winning chance when resigning, middle 3, a quarter below 2, a quarter above 6, a tenth above 10
+
+1000-1200 (Lichess rapid 1430-1580): 906 games, 32 moves on average, middle 30, longest 98
+  per player and game: inaccuracy 2.7, mistake 1.2, blunder 2.5 | flagged 20% of moves | 19% of moves in decided positions (above 95 or below 5), 396 slips there
+  missed wins per player and game: had 75, still 40+: 0.73; ...and the opponent had just slipped by 10+: 0.36; ...and no worse than before that slip: 0.28; any chance given back, no worse than before: 0.87
+  resigned games 495 (55%): loser's winning chance when resigning, middle 2, a quarter below 2, a quarter above 5, a tenth above 9
+
+1200-1500 (Lichess rapid 1580-1790): 1032 games, 34 moves on average, middle 32, longest 95
+  per player and game: inaccuracy 2.8, mistake 1.2, blunder 2.4 | flagged 19% of moves | 14% of moves in decided positions (above 95 or below 5), 361 slips there
+  missed wins per player and game: had 75, still 40+: 0.71; ...and the opponent had just slipped by 10+: 0.36; ...and no worse than before that slip: 0.27; any chance given back, no worse than before: 0.80
+  resigned games 615 (60%): loser's winning chance when resigning, middle 3, a quarter below 2, a quarter above 6, a tenth above 11
+
+1500-1800 (Lichess rapid 1790-2015): 816 games, 35 moves on average, middle 32, longest 94
+  per player and game: inaccuracy 2.9, mistake 1.2, blunder 2.2 | flagged 18% of moves | 11% of moves in decided positions (above 95 or below 5), 216 slips there
+  missed wins per player and game: had 75, still 40+: 0.67; ...and the opponent had just slipped by 10+: 0.33; ...and no worse than before that slip: 0.25; any chance given back, no worse than before: 0.73
+  resigned games 529 (65%): loser's winning chance when resigning, middle 3, a quarter below 2, a quarter above 6, a tenth above 12

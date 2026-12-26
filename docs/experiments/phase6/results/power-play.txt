@@ -1,0 +1,16 @@
+connection localNetwork
+Starting recording with the Power Profiler template. Attaching to: Bench (21571). Time limit: 190.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: phone-play-1.trace
+
+R|art|160 px|27.36 ms for twelve images
+BEGIN play 2026-12-26T12:07:28Z Version 27.4 (Build 24D5036l) nominal battery 65% unplugged 3313 MB still allowed
+R|maia load|23m on ne|0.101 s|memory 82 -> 132 MB, Neural Engine 0 MB
+R|play|start|battery 65% unplugged nominal
+R|play|60 s|battery 65% unplugged nominal|62.52 s, CPU 1.27 s (2% of one core, 1% of it on fast cores), 0.09 J (fast 0.02), 1 mW, 2.17 G instructions, memory 79 MB
+R|play|120 s|battery 65% unplugged nominal|124.78 s, CPU 2.56 s (2% of one core, 0% of it on fast cores), 0.16 J (fast 0.02), 1 mW, 4.25 G instructions, memory 79 MB
+R|play|whole run, a move every 5 s|180.60 s, CPU 3.72 s (2% of one core, 0% of it on fast cores), 0.22 J (fast 0.02), 1 mW, 6.11 G instructions, memory 79 MB|battery 65% unplugged
+END play nominal battery 65% unplugged
+

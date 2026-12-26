@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660" role="img" aria-label="Every move, whether it comes from you, the computer or your other device, goes through one game session that checks it against the rules, shows it and saves it. Reviews and puzzles read from the same storage, which can sync through iCloud." font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#6D3A4B"/></marker>
+  </defs>
+  <rect width="1000" height="660" rx="14" fill="#EFEAEC"/>
+
+  <g fill="#FBF7F8" stroke="#6D3A4B" stroke-width="1.5">
+    <rect x="40" y="200" width="200" height="64" rx="8"/>
+    <rect x="40" y="304" width="200" height="64" rx="8"/>
+    <rect x="40" y="408" width="200" height="88" rx="8"/>
+    <rect x="400" y="190" width="200" height="306" rx="8"/>
+    <rect x="760" y="200" width="200" height="118" rx="8"/>
+    <rect x="760" y="420" width="200" height="76" rx="8"/>
+    <rect x="400" y="560" width="200" height="64" rx="8"/>
+  </g>
+  <g fill="none" stroke="#6D3A4B" stroke-width="1.5" stroke-dasharray="6 5">
+    <rect x="40" y="24" width="920" height="48" rx="8"/>
+    <rect x="790" y="114" width="140" height="44" rx="22"/>
+  </g>
+  <rect x="420" y="300" width="160" height="76" rx="8" fill="#EDB650" stroke="#3A1A28" stroke-width="1.5"/>
+
+  <g fill="none" stroke="#6D3A4B" stroke-width="1.75">
+    <path d="M140 198 V74" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M242 232 H398" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M242 336 H398" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M242 440 H398" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M602 232 H758" marker-end="url(#a)"/>
+    <path d="M860 198 V160" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M860 112 V74" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M860 320 V418" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M140 498 V592 H398" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M602 592 H690 V288 H758" marker-start="url(#a)" marker-end="url(#a)"/>
+  </g>
+
+  <g fill="#2B1720" font-size="16" font-weight="600" text-anchor="middle">
+    <text x="500" y="54">Your other device, running the same app</text>
+    <text x="860" y="141">iCloud</text>
+    <text x="140" y="227">DeviceLink</text>
+    <text x="140" y="331">You, at the board</text>
+    <text x="140" y="435">Engines</text>
+    <text x="500" y="226">Game session</text>
+    <text x="500" y="334">Rules</text>
+    <text x="860" y="230">Storage</text>
+    <text x="860" y="450">Training</text>
+    <text x="500" y="587">Review</text>
+  </g>
+  <g fill="#5F4954" font-size="13" text-anchor="middle">
+    <text x="140" y="248">finds and connects</text>
+    <text x="140" y="352">BoardUI: touch, mouse, keys</text>
+    <text x="140" y="457">Maia-3: moves like a person</text>
+    <text x="140" y="477">Stockfish: scores positions</text>
+    <text x="500" y="248">asks for the next move,</text>
+    <text x="500" y="266">runs the clocks</text>
+    <text x="500" y="356" fill="#2B1720">check every move</text>
+    <text x="500" y="410">One path for every game,</text>
+    <text x="500" y="428">whoever is playing</text>
+    <text x="860" y="252">games, reviews,</text>
+    <text x="860" y="270">puzzle attempts, settings</text>
+    <text x="860" y="298">also 150,000 puzzles</text>
+    <text x="860" y="471">puzzle rating, next puzzle,</text>
+    <text x="860" y="488">strength estimate</text>
+    <text x="500" y="608">labels, reasons, summary</text>
+  </g>
+  <g fill="#5F4954" font-size="13">
+    <text x="152" y="118">direct link, encrypted,</text>
+    <text x="152" y="136">no internet needed</text>
+    <text x="320" y="222" text-anchor="middle">moves, clocks</text>
+    <text x="320" y="326" text-anchor="middle">your move</text>
+    <text x="320" y="354" text-anchor="middle">new position</text>
+    <text x="320" y="430" text-anchor="middle">position</text>
+    <text x="320" y="458" text-anchor="middle">move</text>
+    <text x="680" y="222" text-anchor="middle">every move, saved</text>
+    <text x="780" y="180" text-anchor="end">changes, both ways</text>
+    <text x="872" y="364">attempts and</text>
+    <text x="872" y="382">results</text>
+    <text x="270" y="582" text-anchor="middle">positions and scores</text>
+    <text x="702" y="560">finished game,</text>
+    <text x="702" y="578">then its review</text>
+  </g>
+</svg>

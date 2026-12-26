@@ -1,0 +1,67 @@
+A starts empty
+B starts empty
+B saves game-g1 {"kind":"game","id":"g1","of":null,"log":[],"clock":[0,0],"played":[10000060,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+A saves game-g2 {"kind":"game","id":"g2","of":null,"log":[],"clock":[0,0],"played":[10003690,"A"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+A saves game-g2 {"kind":"game","id":"g2","of":null,"log":[],"clock":[0,0],"played":[10003690,"A"],"notes":{"1zz":[60,[10003720,"A"]]},"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game-g1 {"kind":"game","id":"g1","of":null,"log":["a"],"clock":[0,0],"played":[11731750,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+A saves game-g3 {"kind":"game","id":"g3","of":null,"log":[],"clock":[0,0],"played":[13463350,"A"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game-g1 {"kind":"game","id":"g1","of":null,"log":["a","f"],"clock":[2,1],"played":[15191350,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+A saves game-g2 {"kind":"game","id":"g2","of":null,"log":[],"clock":[0,0],"played":[10003690,"A"],"notes":{"1zz":[0,[15191410,"A"]]},"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game-g1 {"kind":"game","id":"g1","of":null,"log":["a","f","h"],"clock":[4,3],"played":[15191530,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game-g1 {"kind":"game","id":"g1","of":null,"log":["a","f","h","h"],"clock":[2,3],"played":[15191590,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+B sends game-g1 from None ok 1
+B saves game-g1 {"kind":"game","id":"g1","of":null,"log":["a","f","h","h"],"clock":[2,3],"played":[15191590,"B"],"notes":{"2x":[47,[15191650,"B"]]},"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game-g1 {"kind":"game","id":"g1","of":null,"log":["a","f","h","h"],"clock":[2,3],"played":[15191590,"B"],"notes":{"2x":[47,[15191650,"B"]]},"del":{"on":true,"at":[15278080,"B"],"seen":"cce46a6395aec42a"}}
+B saves game-g4 {"kind":"game","id":"g4","of":null,"log":[],"clock":[0,0],"played":[15278085,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game-g4 {"kind":"game","id":"g4","of":null,"log":["g"],"clock":[1,4],"played":[15364575,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game-g4 {"kind":"game","id":"g4","of":null,"log":["g","h"],"clock":[2,4],"played":[17092605,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+A sends game-g3 from None ok 4
+A saves game-g3 {"kind":"game","id":"g3","of":null,"log":[],"clock":[0,0],"played":[13463350,"A"],"notes":{},"del":{"on":true,"at":[17092635,"A"],"seen":"aec8c9025ce6da5b"}}
+A sends game-g2 from None ok 6
+A saves game-g5 {"kind":"game","id":"g5","of":null,"log":[],"clock":[0,0],"played":[17092636,"A"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+A saves game-g5 {"kind":"game","id":"g5","of":null,"log":[],"clock":[0,0],"played":[17092636,"A"],"notes":{"1xx":[65,[17092695,"A"]]},"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game-g4 {"kind":"game","id":"g4","of":null,"log":["g","h","c"],"clock":[3,4],"played":[17092725,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game-g6 {"kind":"game","id":"g6","of":null,"log":[],"clock":[0,0],"played":[17092730,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+A sends game-g5 from None ok 9
+A sends game-g3 from 4 ok 10
+A saves game-g2 {"kind":"game","id":"g2","of":null,"log":["c"],"clock":[4,2],"played":[17092790,"A"],"notes":{"1zz":[0,[15191410,"A"]]},"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game-g6 {"kind":"game","id":"g6","of":null,"log":["end resign b"],"clock":[6,8],"played":[17092820,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+B saves game-g4 {"kind":"game","id":"g4","of":null,"log":["g","h","c","<2"],"clock":[8,4],"played":[17096420,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+A gets game-g1 1 new {"kind":"game","id":"g1","of":null,"log":["a","f","h","h"],"clock":[2,3],"played":[15191590,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+A sends game-g2 from 6 ok 12
+B sends game-g1 from 1 ok 14
+B saves game-g1 {"kind":"game","id":"g1","of":null,"log":["a","f","h","h"],"clock":[2,3],"played":[15191590,"B"],"notes":{"2x":[47,[15191650,"B"]]},"del":{"on":false,"at":[17096570,"B"],"seen":null}}
+B sends game-g6 from None ok 15
+B saves game-g6 {"kind":"game","id":"g6","of":null,"log":["end resign b"],"clock":[6,8],"played":[17092820,"B"],"notes":{"2xx":[33,[17096571,"B"]]},"del":{"on":false,"at":[0,""],"seen":null}}
+B sends game-g4 from None ok 17
+A saves game-g1 {"kind":"game","id":"g1","of":null,"log":["a","f","h","h"],"clock":[2,3],"played":[15191590,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null},"extra":{"e":[76,[20552690,"A"]]}}
+A saves game-g3 {"kind":"game","id":"g3","of":null,"gone":true,"del":{"on":true,"at":[17092635,"A"],"seen":"aec8c9025ce6da5b"}}
+A sends game-g3 from 10 ok 18
+A sends game-g1 from 1 changed 14
+A merges game-g1 14 {"kind":"game","id":"g1","of":null,"log":["a","f","h","h"],"clock":[2,3],"played":[15191590,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null},"extra":{"e":[76,[20552690,"A"]]}} + {"kind":"game","id":"g1","of":null,"log":["a","f","h","h"],"clock":[2,3],"played":[15191590,"B"],"notes":{"2x":[47,[15191650,"B"]]},"del":{"on":true,"at":[15278080,"B"],"seen":"cce46a6395aec42a"}} = {"kind":"game","id":"g1","of":null,"log":["a","f","h","h"],"clock":[2,3],"played":[15191590,"B"],"notes":{"2x":[4
+A sends game-g1 from 14 ok 21
+A saves game-g5 {"kind":"game","id":"g5","of":null,"log":["a"],"clock":[3,2],"played":[20552810,"A"],"notes":{"1xx":[65,[17092695,"A"]]},"del":{"on":false,"at":[0,""],"seen":null}}
+A sends game-g5 from 9 ok 22
+A stops, the answer is lost
+A saves game-g2 {"kind":"game","id":"g2","of":null,"log":["c"],"clock":[4,2],"played":[17092790,"A"],"notes":{"1zz":[0,[15191410,"A"]],"2z":[37,[20556440,"A"]]},"del":{"on":false,"at":[0,""],"seen":null}}
+A saves game-g1 {"kind":"game","id":"g1","of":null,"gone":true,"del":{"on":true,"at":[15278080,"B"],"seen":"cce46a6395aec42a"}}
+A gets game-g6 15 new {"kind":"game","id":"g6","of":null,"log":["end resign b"],"clock":[6,8],"played":[17092820,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+A gets game-g4 17 new {"kind":"game","id":"g4","of":null,"log":["g","h","c","<2"],"clock":[8,4],"played":[17096420,"B"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+A merges game-g5 22 {"kind":"game","id":"g5","of":null,"log":["a"],"clock":[3,2],"played":[20552810,"A"],"notes":{"1xx":[65,[17092695,"A"]]},"del":{"on":false,"at":[0,""],"seen":null}} + {"kind":"game","id":"g5","of":null,"log":["a"],"clock":[3,2],"played":[20552810,"A"],"notes":{"1xx":[65,[17092695,"A"]]},"del":{"on":false,"at":[0,""],"seen":null}} = {"kind":"game","id":"g5","of":null,"log":["a"],"clock":[3,2],"played":[20552810,"A"],"notes":{"1xx":[65,[17092695,"A"]]},"del":{"on":false,"at":[0,""],"seen":null}} c
+A sends game-g2 from 12 ok 23
+A sends game-g1 from 21 ok 24
+A saves game-g4 {"kind":"game","id":"g4","of":null,"log":["g","h","c","<2","d"],"clock":[4,3],"played":[24012565,"A"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+B sends game-g1 from 14 changed 24
+B merges game-g1 24 {"kind":"game","id":"g1","of":null,"log":["a","f","h","h"],"clock":[2,3],"played":[15191590,"B"],"notes":{"2x":[47,[15191650,"B"]]},"del":{"on":false,"at":[17096570,"B"],"seen":null}} + {"kind":"game","id":"g1","of":null,"gone":true,"del":{"on":true,"at":[15278080,"B"],"seen":"cce46a6395aec42a"}} = {"kind":"game","id":"g1","of":null,"log":["a","f","h","h"],"clock":[2,3],"played":[15191590,"B"],"notes":{"2x":[47,[15191650,"B"]]},"del":{"on":false,"at":[17096570,"B"],"seen":null}} copy None
+B sends game-g6 from 15 ok 25
+A saves game-g5 {"kind":"game","id":"g5","of":null,"log":["a","c"],"clock":[6,6],"played":[24012685,"A"],"notes":{"1xx":[65,[17092695,"A"]]},"del":{"on":false,"at":[0,""],"seen":null}}
+A gets game-g6 25 clean {"kind":"game","id":"g6","of":null,"log":["end resign b"],"clock":[6,8],"played":[17092820,"B"],"notes":{"2xx":[33,[17096571,"B"]]},"del":{"on":false,"at":[0,""],"seen":null}}
+A sends game-g5 from 22 ok 26
+A sends game-g4 from 17 ok 27
+B gets game-g3 18 new {"kind":"game","id":"g3","of":null,"gone":true,"del":{"on":true,"at":[17092635,"A"],"seen":"aec8c9025ce6da5b"}}
+B gets game-g2 23 new {"kind":"game","id":"g2","of":null,"log":["c"],"clock":[4,2],"played":[17092790,"A"],"notes":{"1zz":[0,[15191410,"A"]],"2z":[37,[20556440,"A"]]},"del":{"on":false,"at":[0,""],"seen":null}}
+B gets game-g5 26 new {"kind":"game","id":"g5","of":null,"log":["a","c"],"clock":[6,6],"played":[24012685,"A"],"notes":{"1xx":[65,[17092695,"A"]]},"del":{"on":false,"at":[0,""],"seen":null}}
+B gets game-g4 27 clean {"kind":"game","id":"g4","of":null,"log":["g","h","c","<2","d"],"clock":[4,3],"played":[24012565,"A"],"notes":{},"del":{"on":false,"at":[0,""],"seen":null}}
+B sends game-g1 from 24 ok 30
+A gets game-g1 30 clean {"kind":"game","id":"g1","of":null,"log":["a","f","h","h"],"clock":[2,3],"played":[15191590,"B"],"notes":{"2x":[47,[15191650,"B"]]},"del":{"on":false,"at":[17096570,"B"],"seen":null}}
+(1837, ['entry lost'], 1, 0, 32, 2)

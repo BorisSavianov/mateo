@@ -1,0 +1,18 @@
+R|art|160 px|14.07 ms for twelve images
+BEGIN memory 2026-12-26T12:14:28Z Version 27.4 (Build 26D5036l) nominal Mac 
+R|memory|start|91 MB (Neural Engine 0), highest 91|
+R|memory|Maia-3 23M ready|116 MB (Neural Engine 44), highest 116|
+R|memory|plus Stockfish's network|226 MB (Neural Engine 44), highest 226|
+R|memory|plus one search, 16 MB table|209 MB (Neural Engine 44), highest 262|
+R|memory|plus 2 searches|254 MB (Neural Engine 44), highest 262|
+R|memory|plus 4 searches|345 MB (Neural Engine 44), highest 345|
+R|memory|plus 6 searches|436 MB (Neural Engine 44), highest 436|
+R|memory|searches closed|435 MB (Neural Engine 44), highest 436|
+R|memory|network closed|435 MB (Neural Engine 44), highest 436|
+R|memory|handed back|435 MB (Neural Engine 44), highest 436|
+R|memory|3 s later|435 MB (Neural Engine 44), highest 436|
+R|memory|Maia-3 closed|435 MB (Neural Engine 44), highest 436|
+R|memory|2 s later|435 MB (Neural Engine 0), highest 436|
+R|memory|Stockfish again, 4 searches|433 MB (Neural Engine 0), highest 436|
+R|memory|closed again|433 MB (Neural Engine 0), highest 436|
+END memory nominal Mac

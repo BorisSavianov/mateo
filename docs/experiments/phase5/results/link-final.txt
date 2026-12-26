@@ -1,0 +1,13 @@
+the rules as designed                  5000 games, 107946 events, 4453 finished; WRONG 0 {} first [] | {'connections': 57011, 'void': 71, 'breaks': 32101, 'restarts': 19922, 'iPhone was ahead by one': 3549, 'no answer': 8324, 'length check': 134, 'iPhone was ahead by more': 182, 'different': 15, 'copies': 1}
+moves carry no number                  5000 games, 107901 events, 4466 finished; WRONG 42 {'move played twice': 41, 'clock took too much': 39, 'move lost': 2, 'clocks differ': 2} first [300089, 300148, 300365, 300760] | 
+iPhone sends before saving             5000 games, 107899 events, 4454 finished; WRONG 43 {'move lost': 43} first [300073, 300219, 300248, 300364] | 
+Mac answers before saving              5000 games, 107906 events, 4451 finished; WRONG 42 {'move lost': 42} first [300012, 300156, 300224, 300313] | 
+no comparison after a break            5000 games, 51389 events, 2971 finished; WRONG 3173 {'games differ': 2834, 'resignation lost': 95, 'move lost': 1324, 'clocks differ': 241, 'draw without a standing offer': 2} first [300000, 300001, 300005, 300007] | 
+offers carry no number                 5000 games, 106281 events, 4472 finished; WRONG 27 {'draw without a standing offer': 27} first [300018, 300433, 300446, 300466] | 
+offers survive a break                 5000 games, 105694 events, 4510 finished; WRONG 15 {'draw without a standing offer': 15} first [300067, 300166, 301414, 301864] | 
+the Mac measures both clocks           5000 games, 107947 events, 4454 finished; WRONG 4269 {'clock took too much': 4269, 'clock wrong': 29} first [300000, 300001, 300003, 300004] | 
+the Mac calls time for the iPhone      5000 games, 107946 events, 4453 finished; WRONG 0 {} first [] | 
+clocks run on while apart              5000 games, 107946 events, 4453 finished; WRONG 886 {'clock ran while apart': 875, 'clock wrong': 20} first [300000, 300008, 300025, 300037] | 
+resignation dropped after a break      5000 games, 108088 events, 4450 finished; WRONG 3 {'resignation lost': 3} first [300733, 302421, 303010] | 
+longer iPhone game refused             5000 games, 107620 events, 4453 finished; WRONG 156 {'move lost': 156} first [300040, 300128, 300144, 300180] | 
+old connections still count            5000 games, 107865 events, 4469 finished; WRONG 1 {'move lost': 1} first [302442] | 

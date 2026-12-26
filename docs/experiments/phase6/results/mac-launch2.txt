@@ -1,0 +1,5 @@
+R|launch|first frame 205 ms after the process started (12 ms until our code ran)|database 6.0 ms, 50 rows|CPU 137 ms, 84 MB
+R|launch|first frame 173 ms after the process started (8 ms until our code ran)|database 3.1 ms, 50 rows|CPU 116 ms, 83 MB
+R|launch|first frame 189 ms after the process started (8 ms until our code ran)|database 3.1 ms, 50 rows|CPU 118 ms, 83 MB
+R|launch|first frame 189 ms after the process started (9 ms until our code ran)|database 3.4 ms, 50 rows|CPU 120 ms, 83 MB
+R|launch|first frame 194 ms after the process started (9 ms until our code ran)|database 3.1 ms, 50 rows|CPU 125 ms, 83 MB

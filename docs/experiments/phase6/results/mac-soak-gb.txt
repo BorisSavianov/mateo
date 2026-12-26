@@ -1,0 +1,9 @@
+R|review|initiated|4 searches|first pass 4.76 s, second 7.17 s, together 11.93 s|first result after 0.25 s|211.55 J (first pass 92.76), 17.73 W|94% on fast cores|507 MB|nominal lap
+R|review|initiated|4 searches|first pass 5.07 s, second 7.53 s, together 12.60 s|first result after 0.25 s|197.10 J (first pass 86.57), 15.65 W|93% on fast cores|513 MB|nominal lap
+R|review|initiated|4 searches|first pass 5.23 s, second 7.83 s, together 13.06 s|first result after 0.28 s|188.45 J (first pass 82.31), 14.43 W|94% on fast cores|513 MB|nominal lap
+R|review|initiated|4 searches|first pass 5.83 s, second 8.29 s, together 14.12 s|first result after 0.30 s|178.16 J (first pass 77.67), 12.62 W|90% on fast cores|513 MB|nominal lap
+R|review|initiated|4 searches|first pass 5.59 s, second 7.87 s, together 13.46 s|first result after 0.27 s|175.47 J (first pass 75.73), 13.04 W|96% on fast cores|513 MB|nominal lap
+R|review|initiated|4 searches|first pass 6.01 s, second 46.39 s, together 52.41 s|first result after 0.27 s|94.22 J (first pass 75.61), 1.80 W|13% on fast cores|514 MB|nominal lap
+R|review|initiated|4 searches|first pass 21.34 s, second 7.17 s, together 28.50 s|first result after 1.56 s|157.74 J (first pass 39.22), 5.53 W|27% on fast cores|515 MB|nominal lap
+R|soak|whole run|146.87 s, CPU 501.04 s (341% of one core, 54% of it on fast cores), 1204.64 J (fast 1166.97), 8202 mW, 3944.98 G instructions, memory 151 MB|Mac
+END soak nominal Mac

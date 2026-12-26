@@ -1,0 +1,1 @@
+solid power 1.0 setting 1000: 400 games, score 51.2% = +9 (-25 to +42) | per 100 moves, style against natural: checks 13.1/10.2, captures 24.3/23.5, equal trades 4.6/3.0, hits near the king 1.7/1.4 | castled 82%/69% | length 41 moves, queens on at move 20: 42% | 235 s

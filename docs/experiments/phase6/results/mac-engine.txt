@@ -1,0 +1,17 @@
+R|art|160 px|14.03 ms for twelve images
+R|hash|run 1: 0.441 s, 1a298aa575a0
+R|hash|run 2: 0.032 s, 1a298aa575a0
+R|hash|run 3: 0.032 s, 1a298aa575a0
+R|net|ready in 0.163 s, memory 35 -> 145 MB, highest so far 145 MB, 
+R|engine|initiated|1 searches|1.19 M positions a second, 1.19 M for each search|5.07 J for each million, 6.05 W|99% on fast cores|190 MB|nominal
+R|engine|initiated|2 searches|2.38 M positions a second, 1.19 M for each search|5.20 J for each million, 12.41 W|100% on fast cores|235 MB|nominal
+R|engine|initiated|4 searches|4.18 M positions a second, 1.04 M for each search|4.60 J for each million, 19.22 W|99% on fast cores|324 MB|nominal
+R|engine|initiated|6 searches|4.61 M positions a second, 0.77 M for each search|3.84 J for each million, 17.69 W|62% on fast cores|415 MB|nominal
+R|engine|initiated|8 searches|5.23 M positions a second, 0.65 M for each search|3.45 J for each million, 18.07 W|49% on fast cores|506 MB|nominal
+R|engine|initiated|10 searches|5.28 M positions a second, 0.53 M for each search|3.29 J for each million, 17.38 W|47% on fast cores|605 MB|nominal
+R|engine|utility|4 searches|3.30 M positions a second, 0.82 M for each search|4.21 J for each million, 13.89 W|100% on fast cores|326 MB|nominal
+R|engine|utility|6 searches|2.51 M positions a second, 0.42 M for each search|2.15 J for each million, 5.39 W|57% on fast cores|418 MB|nominal
+R|engine|utility|10 searches|1.52 M positions a second, 0.15 M for each search|1.93 J for each million, 2.93 W|10% on fast cores|600 MB|nominal
+R|engine|background|4 searches|0.62 M positions a second, 0.15 M for each search|0.90 J for each million, 0.56 W|0% on fast cores|599 MB|nominal
+R|engine|background|6 searches|0.69 M positions a second, 0.11 M for each search|0.88 J for each million, 0.61 W|0% on fast cores|601 MB|nominal
+R|engine|background|10 searches|0.60 M positions a second, 0.06 M for each search|0.90 J for each million, 0.54 W|0% on fast cores|601 MB|nominal

@@ -1,0 +1,4 @@
+last writer wins                         2 devices  1500 histories  49600 changes  3828 deletions  0 second versions  WRONG: 1251 {'entry lost': 1050, 'moves lost': 712, 'older entry returned': 114, 'deleted again': 5, 'deletion forgotten': 11}  seeds [30000, 30001, 30005, 30006]
+last writer wins                         3 devices  1500 histories  49494 changes  3528 deletions  0 second versions  WRONG: 1350 {'entry lost': 1175, 'moves lost': 860, 'older entry returned': 105, 'deletion forgotten': 12, 'deleted again': 6}  seeds [30000, 30001, 30002, 30004]
+takeback shortens the log                2 devices  1500 histories  49626 changes  3841 deletions  1151 second versions  WRONG: 369 {'moves lost': 368, 'needless copy': 12}  seeds [30002, 30009, 30011, 30015]
+takeback shortens the log                3 devices  1500 histories  49571 changes  3511 deletions  1520 second versions  WRONG: 247 {'moves lost': 247, 'needless copy': 15}  seeds [30001, 30002, 30018, 30022]

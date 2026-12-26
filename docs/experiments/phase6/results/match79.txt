@@ -1,0 +1,9 @@
+1000: 23m against 79m, 500 games, scores 47.4% = -18 ± 29 (95%), average 39 moves, {'CHECKMATE': 458, 'rep': 12, 'STALEMATE': 22, 'INSUFFICIENT_MATERIAL': 7, 'fifty': 1}, 117 s
+1600: 23m against 79m, 500 games, scores 48.1% = -13 ± 29 (95%), average 45 moves, {'CHECKMATE': 461, 'rep': 13, 'STALEMATE': 18, 'INSUFFICIENT_MATERIAL': 8}, 157 s
+800: 23m against 79m, 500 games, scores 52.3% = +16 ± 28 (95%), average 37 moves, {'CHECKMATE': 437, 'rep': 12, 'STALEMATE': 37, 'INSUFFICIENT_MATERIAL': 12, 'fifty': 2}, 141 s
+1200: 23m against 79m, 500 games, scores 47.8% = -15 ± 29 (95%), average 40 moves, {'CHECKMATE': 462, 'rep': 9, 'STALEMATE': 23, 'INSUFFICIENT_MATERIAL': 5, 'fifty': 1}, 238 s
+600: 23m against 79m, 500 games, scores 53.2% = +22 ± 28 (95%), average 40 moves, {'CHECKMATE': 410, 'rep': 20, 'STALEMATE': 50, 'INSUFFICIENT_MATERIAL': 17, 'fifty': 3}, 277 s
+2000: 23m against 79m, 500 games, scores 45.4% = -32 ± 29 (95%), average 49 moves, {'CHECKMATE': 458, 'STALEMATE': 18, 'rep': 13, 'INSUFFICIENT_MATERIAL': 9, 'fifty': 2}, 264 s
+1400: 23m against 79m, 500 games, scores 45.6% = -31 ± 30 (95%), average 42 moves, {'CHECKMATE': 476, 'rep': 8, 'STALEMATE': 8, 'INSUFFICIENT_MATERIAL': 7, 'fifty': 1}, 210 s
+1800: 23m against 79m, 500 games, scores 49.4% = -4 ± 29 (95%), average 49 moves, {'CHECKMATE': 452, 'rep': 19, 'STALEMATE': 18, 'INSUFFICIENT_MATERIAL': 11}, 209 s
+2200: 23m against 79m, 500 games, scores 43.7% = -44 ± 29 (95%), average 51 moves, {'CHECKMATE': 457, 'rep': 18, 'STALEMATE': 15, 'INSUFFICIENT_MATERIAL': 9, 'fifty': 1}, 231 s

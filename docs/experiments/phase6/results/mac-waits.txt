@@ -1,0 +1,6 @@
+R|art|160 px|9.25 ms for twelve images
+R|stop|middle 0.02, 95 of 100 under 0.03, slowest 0.03 ms (20)
+R|wait|draw answer or resign check|middle 110.94, 95 of 100 under 122.84, slowest 146.53 ms (30)
+R|wait|hint|middle 220.63, 95 of 100 under 237.93, slowest 240.55 ms (30)
+R|wait|Stockfish as opponent|middle 2270.69, 95 of 100 under 2386.45, slowest 2386.45 ms (8)
+R|wait|tricky style, 16 looks of 4,000|middle 37.60, 95 of 100 under 41.52, slowest 41.52 ms (10)

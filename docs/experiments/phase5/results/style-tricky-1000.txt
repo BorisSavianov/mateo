@@ -1,0 +1,1 @@
+tricky power 1.0 setting 1000: 300 games, score 56.3% = +44 (+4 to +85) | per 100 moves, style against natural: checks 12.8/11.3, captures 24.7/23.8, equal trades 3.5/3.5, hits near the king 1.8/1.6 | castled 64%/62% | length 37 moves, queens on at move 20: 43% | 584 s

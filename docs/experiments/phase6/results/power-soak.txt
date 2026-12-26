@@ -1,0 +1,44 @@
+connection localNetwork
+Cannot find process matching name: Bench
+
+R|art|160 px|34.72 ms for twelve images
+BEGIN soak 2026-12-26T12:11:05Z Version 27.4 (Build 24D5036l) nominal battery 65% unplugged 3319 MB still allowed
+R|soak|start|battery 65% unplugged nominal
+R|net|ready in 0.184 s, memory 57 -> 244 MB, highest so far 244 MB, 3132 MB still allowed
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 7.75 s, second 12.79 s, together 20.54 s|first result after 0.34 s|96.80 J (first pass 45.66), 4.71 W|51% on fast cores|497 MB|nominal lap
+R|soak|lap 1 at 21 s|battery 65% unplugged nominal
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 8.82 s, second 12.50 s, together 21.33 s|first result after 0.44 s|84.46 J (first pass 36.47), 3.96 W|54% on fast cores|498 MB|nominal lap
+R|soak|lap 2 at 42 s|battery 65% unplugged nominal
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 9.02 s, second 12.81 s, together 21.82 s|first result after 0.45 s|81.81 J (first pass 35.13), 3.75 W|54% on fast cores|497 MB|nominal lap
+R|soak|lap 3 at 64 s|battery 65% unplugged nominal
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 9.22 s, second 13.08 s, together 22.30 s|first result after 0.46 s|80.07 J (first pass 34.29), 3.59 W|54% on fast cores|497 MB|nominal lap
+R|soak|lap 4 at 86 s|battery 65% unplugged nominal
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 10.08 s, second 14.07 s, together 24.15 s|first result after 0.47 s|75.62 J (first pass 32.34), 3.13 W|54% on fast cores|497 MB|nominal lap
+R|soak|lap 5 at 111 s|battery 65% unplugged nominal
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 10.86 s, second 14.76 s, together 25.63 s|first result after 0.45 s|72.94 J (first pass 31.04), 2.85 W|54% on fast cores|497 MB|fair lap
+R|soak|lap 6 at 136 s|battery 65% unplugged fair
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 11.06 s, second 15.18 s, together 26.24 s|first result after 0.48 s|71.21 J (first pass 30.19), 2.71 W|54% on fast cores|497 MB|fair lap
+R|soak|lap 7 at 163 s|battery 65% unplugged fair
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 11.18 s, second 15.39 s, together 26.56 s|first result after 0.50 s|70.03 J (first pass 29.64), 2.64 W|54% on fast cores|497 MB|fair lap
+R|soak|lap 8 at 189 s|battery 65% unplugged fair
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 11.47 s, second 15.42 s, together 26.89 s|first result after 0.50 s|69.82 J (first pass 29.35), 2.60 W|54% on fast cores|497 MB|fair lap
+R|soak|lap 9 at 216 s|battery 65% unplugged fair
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 11.53 s, second 15.63 s, together 27.16 s|first result after 0.50 s|69.60 J (first pass 29.33), 2.56 W|54% on fast cores|497 MB|fair lap
+R|soak|lap 10 at 243 s|battery 65% unplugged fair
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 11.70 s, second 15.96 s, together 27.66 s|first result after 0.51 s|69.32 J (first pass 29.28), 2.51 W|54% on fast cores|497 MB|serious lap
+R|soak|lap 11 at 271 s|battery 65% unplugged serious
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 11.93 s, second 16.51 s, together 28.44 s|first result after 0.51 s|68.42 J (first pass 29.08), 2.41 W|54% on fast cores|498 MB|serious lap
+R|soak|lap 12 at 300 s|battery 65% unplugged serious
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 12.21 s, second 15.93 s, together 28.14 s|first result after 0.54 s|68.84 J (first pass 28.90), 2.45 W|54% on fast cores|498 MB|serious lap
+R|soak|lap 13 at 328 s|battery 65% unplugged serious
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 11.79 s, second 15.77 s, together 27.56 s|first result after 0.53 s|69.08 J (first pass 29.10), 2.51 W|54% on fast cores|498 MB|serious lap
+R|soak|lap 14 at 356 s|battery 65% unplugged serious
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 11.69 s, second 15.86 s, together 27.55 s|first result after 0.52 s|69.19 J (first pass 29.13), 2.51 W|54% on fast cores|498 MB|serious lap
+R|soak|lap 15 at 383 s|battery 65% unplugged serious
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 11.89 s, second 16.39 s, together 28.29 s|first result after 0.51 s|68.34 J (first pass 28.97), 2.42 W|54% on fast cores|498 MB|serious lap
+R|soak|lap 16 at 412 s|battery 65% unplugged serious
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 12.18 s, second 16.86 s, together 29.03 s|first result after 0.52 s|67.35 J (first pass 28.59), 2.32 W|54% on fast cores|498 MB|serious lap
+R|soak|lap 17 at 441 s|battery 65% unplugged serious
+R|soak|whole run|440.64 s, CPU 1620.82 s (368% of one core, 54% of it on fast cores), 1254.84 J (fast 1032.80), 2848 mW, 9563.76 G instructions, memory 319 MB|battery 65% unplugged
+END soak serious battery 65% unplugged
+

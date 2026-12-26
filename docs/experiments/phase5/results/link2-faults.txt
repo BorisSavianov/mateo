@@ -1,0 +1,17 @@
+the rules as designed                  5000 games, 76746 events, 4815 finished; WRONG 0 {} first [] | {'connections': 57038, 'void': 58, 'breaks': 32329, 'iPhone was ahead by one': 2540, 'restarts': 19824, 'no answer': 8155, 'iPhone was ahead by more': 131, 'length check': 96, 'different': 26, 'gap': 1}
+moves carry no number                  5000 games, 76547 events, 4817 finished; WRONG 17 {'move played twice': 17, 'clock took too much': 16} first [352, 383, 428, 917] | 
+iPhone sends before saving             5000 games, 76744 events, 4813 finished; WRONG 20 {'move lost': 20} first [454, 911, 1136, 1948] | 
+Mac answers before saving              5000 games, 76755 events, 4815 finished; WRONG 21 {'move lost': 21} first [100, 271, 374, 550] | 
+no comparison after a break            5000 games, 41843 events, 3124 finished; WRONG 2684 {'games differ': 2442, 'move lost': 1226, 'clocks differ': 178, 'resignation lost': 83} first [0, 2, 4, 6] | 
+offers carry no number                 5000 games, 76353 events, 4817 finished; WRONG 20 {'draw without a standing offer': 20} first [67, 85, 189, 259] | 
+offers survive a break                 5000 games, 75382 events, 4830 finished; WRONG 9 {'draw without a standing offer': 9} first [142, 590, 1664, 1684] | 
+the Mac measures both clocks           5000 games, 72840 events, 4815 finished; WRONG 4138 {'clock took too much': 4138, 'clock wrong': 19, 'time called too early': 6} first [1, 2, 3, 6] | 
+the Mac calls time for the iPhone      5000 games, 75940 events, 4815 finished; WRONG 3 {'time called too early': 3} first [2029, 2268, 2367] | 
+clocks run on while apart              5000 games, 75843 events, 4815 finished; WRONG 456 {'clock ran while apart': 452, 'clock wrong': 7} first [10, 11, 19, 20] | 
+resignation dropped after a break      5000 games, 76805 events, 4814 finished; WRONG 1 {'resignation lost': 1} first [4061] | 
+longer iPhone game refused             5000 games, 76660 events, 4815 finished; WRONG 121 {'move lost': 121} first [31, 39, 64, 65] | 
+old connections still count            5000 games, 76405 events, 4817 finished; WRONG 0 {} first [] | 
+board stays open while apart           5000 games, 76698 events, 4820 finished; WRONG 0 {} first [] | 
+equal games keep the Mac's figure for the iPhone 5000 games, 77857 events, 4815 finished; WRONG 8 {'clock wrong': 8} first [749, 997, 1205, 1528] | 
+the time of the last thought is always counted 5000 games, 76746 events, 4815 finished; WRONG 18 {'clocks differ': 18} first [1, 11, 200, 677] | 
+a gap is ignored                       5000 games, 76745 events, 4815 finished; WRONG 0 {} first [] | 

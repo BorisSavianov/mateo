@@ -1,0 +1,18 @@
+R|launch|first frame 16583 ms after the process started (8 ms until our code ran)|database 16390.7 ms, 50 rows|CPU 137 ms, 84 MB
+R|launch|Maia-3 ready 1654 ms after the first frame, first answer 8 ms later
+R|launch|Stockfish ready in 185 ms|213 MB
+R|launch|first frame 266 ms after the process started (11 ms until our code ran)|database 3.3 ms, 50 rows|CPU 195 ms, 92 MB
+R|launch|Maia-3 ready 27 ms after the first frame, first answer 3 ms later
+R|launch|Stockfish ready in 172 ms|263 MB
+R|launch|first frame 211 ms after the process started (9 ms until our code ran)|database 4.2 ms, 50 rows|CPU 166 ms, 91 MB
+R|launch|Maia-3 ready 25 ms after the first frame, first answer 3 ms later
+R|launch|Stockfish ready in 129 ms|262 MB
+R|launch|first frame 223 ms after the process started (10 ms until our code ran)|database 3.5 ms, 50 rows|CPU 161 ms, 91 MB
+R|launch|Maia-3 ready 24 ms after the first frame, first answer 3 ms later
+R|launch|Stockfish ready in 126 ms|262 MB
+R|launch|first frame 209 ms after the process started (10 ms until our code ran)|database 3.7 ms, 50 rows|CPU 158 ms, 91 MB
+R|launch|Maia-3 ready 24 ms after the first frame, first answer 3 ms later
+R|launch|Stockfish ready in 125 ms|262 MB
+R|launch|first frame 219 ms after the process started (10 ms until our code ran)|database 5.4 ms, 50 rows|CPU 157 ms, 91 MB
+R|launch|Maia-3 ready 23 ms after the first frame, first answer 3 ms later
+R|launch|Stockfish ready in 124 ms|262 MB

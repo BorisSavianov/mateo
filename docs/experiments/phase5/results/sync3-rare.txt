@@ -1,0 +1,6 @@
+held copy kept too long                  2 devices  18000 histories  584377 changes  46522 deletions  14477 second versions  WRONG: 2 {'devices differ': 2}  seeds [59818, 67205]
+held copy kept too long                  3 devices  18000 histories  585340 changes  41620 deletions  19859 second versions  WRONG: 5 {'needless copy': 3, 'deleted again': 2}  seeds [53539, 54625, 57984, 62630]
+emptied before the deletion was sent     2 devices  18000 histories  584388 changes  46527 deletions  14381 second versions  WRONG: 0 {}
+emptied before the deletion was sent     3 devices  18000 histories  585337 changes  41636 deletions  19785 second versions  WRONG: 4 {'needless copy': 2, 'deleted again': 2}  seeds [53539, 54625, 62630, 66665]
+undone deletion keeps its time           2 devices  18000 histories  584584 changes  46530 deletions  14443 second versions  WRONG: 5 {'deletion forgotten': 5}  seeds [50284, 58094, 64391, 64837]
+undone deletion keeps its time           3 devices  18000 histories  585402 changes  41653 deletions  19890 second versions  WRONG: 7 {'needless copy': 2, 'deleted again': 2, 'deletion forgotten': 3}  seeds [53539, 54625, 55662, 56052]

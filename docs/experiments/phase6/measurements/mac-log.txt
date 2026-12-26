@@ -1,0 +1,82 @@
+R|art|160 px|14.03 ms for twelve images
+R|hash|run 1: 0.441 s, 1a298aa575a0
+R|hash|run 2: 0.032 s, 1a298aa575a0
+R|hash|run 3: 0.032 s, 1a298aa575a0
+R|net|ready in 0.163 s, memory 35 -> 145 MB, highest so far 145 MB, 
+R|engine|initiated|1 searches|1.19 M positions a second, 1.19 M for each search|5.07 J for each million, 6.05 W|99% on fast cores|190 MB|nominal
+R|engine|initiated|2 searches|2.38 M positions a second, 1.19 M for each search|5.20 J for each million, 12.41 W|100% on fast cores|235 MB|nominal
+R|engine|initiated|4 searches|4.18 M positions a second, 1.04 M for each search|4.60 J for each million, 19.22 W|99% on fast cores|324 MB|nominal
+R|engine|initiated|6 searches|4.61 M positions a second, 0.77 M for each search|3.84 J for each million, 17.69 W|62% on fast cores|415 MB|nominal
+R|engine|initiated|8 searches|5.23 M positions a second, 0.65 M for each search|3.45 J for each million, 18.07 W|49% on fast cores|506 MB|nominal
+R|engine|initiated|10 searches|5.28 M positions a second, 0.53 M for each search|3.29 J for each million, 17.38 W|47% on fast cores|605 MB|nominal
+R|engine|utility|4 searches|3.30 M positions a second, 0.82 M for each search|4.21 J for each million, 13.89 W|100% on fast cores|326 MB|nominal
+R|engine|utility|6 searches|2.51 M positions a second, 0.42 M for each search|2.15 J for each million, 5.39 W|57% on fast cores|418 MB|nominal
+R|engine|utility|10 searches|1.52 M positions a second, 0.15 M for each search|1.93 J for each million, 2.93 W|10% on fast cores|600 MB|nominal
+R|engine|background|4 searches|0.62 M positions a second, 0.15 M for each search|0.90 J for each million, 0.56 W|0% on fast cores|599 MB|nominal
+R|engine|background|6 searches|0.69 M positions a second, 0.11 M for each search|0.88 J for each million, 0.61 W|0% on fast cores|601 MB|nominal
+R|engine|background|10 searches|0.60 M positions a second, 0.06 M for each search|0.90 J for each million, 0.54 W|0% on fast cores|601 MB|nominal
+R|launch|first frame 16583 ms after the process started (8 ms until our code ran)|database 16390.7 ms, 50 rows|CPU 137 ms, 84 MB
+R|launch|Maia-3 ready 1654 ms after the first frame, first answer 8 ms later
+R|launch|Stockfish ready in 185 ms|213 MB
+R|launch|first frame 266 ms after the process started (11 ms until our code ran)|database 3.3 ms, 50 rows|CPU 195 ms, 92 MB
+R|launch|Maia-3 ready 27 ms after the first frame, first answer 3 ms later
+R|launch|Stockfish ready in 172 ms|263 MB
+R|launch|first frame 211 ms after the process started (9 ms until our code ran)|database 4.2 ms, 50 rows|CPU 166 ms, 91 MB
+R|launch|Maia-3 ready 25 ms after the first frame, first answer 3 ms later
+R|launch|Stockfish ready in 129 ms|262 MB
+R|launch|first frame 223 ms after the process started (10 ms until our code ran)|database 3.5 ms, 50 rows|CPU 161 ms, 91 MB
+R|launch|Maia-3 ready 24 ms after the first frame, first answer 3 ms later
+R|launch|Stockfish ready in 126 ms|262 MB
+R|launch|first frame 209 ms after the process started (10 ms until our code ran)|database 3.7 ms, 50 rows|CPU 158 ms, 91 MB
+R|launch|Maia-3 ready 24 ms after the first frame, first answer 3 ms later
+R|launch|Stockfish ready in 125 ms|262 MB
+R|launch|first frame 219 ms after the process started (10 ms until our code ran)|database 5.4 ms, 50 rows|CPU 157 ms, 91 MB
+R|launch|Maia-3 ready 23 ms after the first frame, first answer 3 ms later
+R|launch|Stockfish ready in 124 ms|262 MB
+R|launch|first frame 205 ms after the process started (12 ms until our code ran)|database 6.0 ms, 50 rows|CPU 137 ms, 84 MB
+R|launch|first frame 173 ms after the process started (8 ms until our code ran)|database 3.1 ms, 50 rows|CPU 116 ms, 83 MB
+R|launch|first frame 189 ms after the process started (8 ms until our code ran)|database 3.1 ms, 50 rows|CPU 118 ms, 83 MB
+R|launch|first frame 189 ms after the process started (9 ms until our code ran)|database 3.4 ms, 50 rows|CPU 120 ms, 83 MB
+R|launch|first frame 194 ms after the process started (9 ms until our code ran)|database 3.1 ms, 50 rows|CPU 125 ms, 83 MB
+R|art|160 px|9.25 ms for twelve images
+R|stop|middle 0.02, 95 of 100 under 0.03, slowest 0.03 ms (20)
+R|wait|draw answer or resign check|middle 110.94, 95 of 100 under 122.84, slowest 146.53 ms (30)
+R|wait|hint|middle 220.63, 95 of 100 under 237.93, slowest 240.55 ms (30)
+R|wait|Stockfish as opponent|middle 2270.69, 95 of 100 under 2386.45, slowest 2386.45 ms (8)
+R|wait|tricky style, 16 looks of 4,000|middle 37.60, 95 of 100 under 41.52, slowest 41.52 ms (10)
+R|art|160 px|15.02 ms for twelve images
+R|memory|start|91 MB (Neural Engine 0), highest 91|
+R|memory|Maia-3 23M ready|116 MB (Neural Engine 44), highest 116|
+R|memory|plus Stockfish's network|173 MB (Neural Engine 44), highest 226|
+R|memory|plus one search, 16 MB table|256 MB (Neural Engine 44), highest 256|
+R|memory|plus 2 searches|262 MB (Neural Engine 44), highest 316|
+R|memory|plus 4 searches|348 MB (Neural Engine 44), highest 348|
+R|memory|plus 6 searches|439 MB (Neural Engine 44), highest 440|
+R|memory|searches closed|439 MB (Neural Engine 44), highest 440|
+R|memory|network closed|438 MB (Neural Engine 44), highest 440|
+R|memory|handed back|438 MB (Neural Engine 44), highest 440|
+R|memory|3 s later|438 MB (Neural Engine 44), highest 440|
+R|memory|Maia-3 closed|438 MB (Neural Engine 44), highest 440|
+R|memory|2 s later|438 MB (Neural Engine 0), highest 440|
+R|memory|Stockfish again, 4 searches|439 MB (Neural Engine 0), highest 440|
+R|memory|closed again|438 MB (Neural Engine 0), highest 440|
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 4.59 s, second 7.21 s, together 11.80 s|first result after 0.24 s|201.82 J (first pass 90.57), 17.11 W|99% on fast cores|523 MB|nominal 
+R|review|initiated|8 searches|300k + 3000k|81 positions, 10 key|first pass 4.07 s, second 6.36 s, together 10.42 s|first result after 0.43 s|147.16 J (first pass 62.89), 14.12 W|51% on fast cores|881 MB|nominal 
+R|review|utility|6 searches|300k + 3000k|81 positions, 10 key|first pass 9.84 s, second 15.74 s, together 25.58 s|first result after 0.31 s|79.72 J (first pass 40.79), 3.12 W|11% on fast cores|701 MB|nominal 
+R|db|copied games20000 in 0.67 ms
+R|db 20000|open|85.07 ms|first 50 games|3.22 ms, 50 rows
+R|db 20000|first 50 games, again|middle 0.08, 95 of 100 under 0.09, slowest 0.12 ms (60)
+R|db 20000|search for ital*|middle 0.16, 95 of 100 under 0.19, slowest 18.63 ms (60)
+R|db 20000|search for player77* sicil*|middle 0.08, 95 of 100 under 0.08, slowest 5.61 ms (60)
+R|db 20000|read one game's record|middle 0.33, 95 of 100 under 1.36, slowest 1.67 ms (100)
+R|db 20000|read and decode one game with its review|middle 0.45, 95 of 100 under 1.34, slowest 1.98 ms (100)
+R|db 20000|save a move|middle 0.04, 95 of 100 under 0.05, slowest 4.52 ms (600)
+R|db 20000|600 moves saved|0.03 s, CPU 0.03 s (82% of one core, 100% of it on fast cores), 0.12 J (fast 0.12), 3677 mW, 0.42 G instructions, memory 39 MB
+R|db 20000|replay every puzzle attempt|middle 5.41, 95 of 100 under 100.92, slowest 100.92 ms (3)
+R|db 20000|read every game again to rebuild the lists|3.13 s, CPU 2.75 s (88% of one core, 100% of it on fast cores), 14.67 J (fast 14.67), 4683 mW, 62.30 G instructions, memory 39 MB
+R|db 20000|safety copy by copying the file|0.16 ms after 7.18 ms of tidying
+R|db 20000|safety copy by vacuum|784.57 ms
+R|db 20000|200 games arriving from iCloud, decoded and saved|0.04 s, CPU 0.03 s (85% of one core, 100% of it on fast cores), 0.18 J (fast 0.18), 4774 mW, 0.67 G instructions, memory 46 MB
+R|maia load|23m on ne|1.340 s|memory 110 -> 114 MB, Neural Engine 44 MB
+R|maia|23m on ne|first 4.4 ms, then middle 1.28, 95 of 100 under 1.86, slowest 2.18 ms (400)|same first choice 397 of 400, largest error in one move's chance 0.72 points, largest shift 0.83, average 0.259|CPU energy 0.63 mJ a move|memory 131 MB, Neural Engine 44 MB
+R|maia alone|23m on ne, one move every 2 s|middle 3.12, 95 of 100 under 4.56, slowest 4.56 ms (8)

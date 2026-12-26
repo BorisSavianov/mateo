@@ -1,0 +1,1 @@
+the rules as designed                  100000 games, 1538010 events, 96498 finished; WRONG 1 {'clock ran while apart': 1} first [520726] | {'connections': 1139777, 'void': 1234, 'breaks': 642758, 'restarts': 399006, 'no answer': 165162, 'iPhone was ahead by one': 51500, 'iPhone was ahead by more': 2833, 'length check': 1874, 'different': 505, 'copies': 20}

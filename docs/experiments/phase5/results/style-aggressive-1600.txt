@@ -1,0 +1,1 @@
+aggressive power 1.0 setting 1600: 400 games, score 50.2% = +2 (-32 to +35) | per 100 moves, style against natural: checks 14.3/10.0, captures 21.8/22.1, equal trades 3.9/3.7, hits near the king 1.8/1.6 | castled 82%/78% | length 44 moves, queens on at move 20: 62% | 230 s

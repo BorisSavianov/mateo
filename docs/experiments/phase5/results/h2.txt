@@ -1,0 +1,4 @@
+undone deletion keeps its time           2 devices  5000 histories  165183 changes  13026 deletions  3871 second versions  WRONG: 1 {'deletion forgotten': 1}  seeds [32601]
+undone deletion keeps its time           3 devices  5000 histories  164881 changes  11846 deletions  5311 second versions  WRONG: 3 {'needless copy': 1, 'deletion forgotten': 2}  seeds [30531, 32510, 34513]
+old answer accepted                      2 devices  5000 histories  165116 changes  13012 deletions  3868 second versions  WRONG: 0 {}
+old answer accepted                      3 devices  5000 histories  164872 changes  11851 deletions  5310 second versions  WRONG: 1 {'devices differ': 1}  seeds [30630]

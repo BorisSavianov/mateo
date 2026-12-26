@@ -1,0 +1,1 @@
+old connections still count            60000 games, 923353 events, 57865 finished; WRONG 6 {'move lost': 6} first [16720, 33074, 33859, 34501] | 

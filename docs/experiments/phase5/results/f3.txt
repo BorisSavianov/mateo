@@ -1,0 +1,8 @@
+undone deletion keeps its time           2 devices  1500 histories  49394 changes  3865 deletions  1120 second versions  WRONG: 0 {}
+undone deletion keeps its time           3 devices  1500 histories  49323 changes  3454 deletions  1616 second versions  WRONG: 1 {'deletion forgotten': 1}  seeds [20925]
+old answer accepted                      2 devices  1500 histories  49379 changes  3865 deletions  1123 second versions  WRONG: 0 {}
+old answer accepted                      3 devices  1500 histories  49306 changes  3453 deletions  1615 second versions  WRONG: 1 {'devices differ': 1}  seeds [20127]
+only Apple remembers unsent              2 devices  1500 histories  48559 changes  3777 deletions  1049 second versions  WRONG: 1181 {'devices differ': 1162, 'never finished': 1181, 'puzzle result lost': 370, 'entry lost': 278, 'moves lost': 333, 'deleted again': 27, 'deletion forgotten': 19, 'older entry returned': 55}  seeds [20002, 20004, 20005, 20006]
+only Apple remembers unsent              3 devices  1500 histories  48699 changes  3389 deletions  1464 second versions  WRONG: 1136 {'devices differ': 1131, 'never finished': 1136, 'puzzle result lost': 400, 'entry lost': 332, 'moves lost': 460, 'deletion forgotten': 11, 'deleted again': 13, 'older entry returned': 50}  seeds [20000, 20001, 20003, 20004]
+plain clock time                         2 devices  1500 histories  49383 changes  3867 deletions  1126 second versions  WRONG: 10 {'older entry returned': 10}  seeds [20104, 20162, 20248, 20305]
+plain clock time                         3 devices  1500 histories  49304 changes  3455 deletions  1611 second versions  WRONG: 10 {'entry lost': 1, 'older entry returned': 9}  seeds [20034, 20197, 20429, 20727]

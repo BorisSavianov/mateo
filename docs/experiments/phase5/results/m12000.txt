@@ -1,0 +1,2 @@
+the rules as designed                    2 devices  6000 histories  196215 changes  15520 deletions  5024 second versions  WRONG: 0 {}
+the rules as designed                    3 devices  6000 histories  196565 changes  14099 deletions  6610 second versions  WRONG: 2 {'deleted again': 1, 'needless copy': 1}  seeds [12513, 14668]

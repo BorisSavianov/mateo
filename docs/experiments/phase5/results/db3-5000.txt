@@ -1,0 +1,13 @@
+5000 games, 15000 attempts, 4.0 s to write; file 45 MB
+game with its review: middle, 1 in 100, largest (6618, 12718, 14839) ; without (1131, 2247, 2587) ; day of 12 attempts (1693, 1693, 1693)
+   record 41.4 MB   library 1.0 MB   attempt 0.8 MB   search_data 0.2 MB
+  first 50 games                                 middle 0.22 ms, slowest 4.06 ms, 50 rows
+  50 games further down                          middle 0.20 ms, slowest 0.52 ms, 50 rows
+  search "ital"                                  middle 0.44 ms, slowest 3.47 ms, 200 rows
+  search "player77 sicil"                        middle 0.10 ms, slowest 3.85 ms, 6 rows
+  open a game with its review                    middle 0.03 ms, slowest 0.15 ms, 1 rows
+  all attempts in order                          middle 30.04 ms, slowest 37.12 ms, 15000 rows
+  what is unsent                                 middle 0.00 ms, slowest 0.08 ms, 0 rows
+  save one move                                  middle 0.32 ms, slowest 42.37 ms
+  safety copy before an update: 2.11 s
+  read every game again to rebuild the lists: 2.3 s (Python)

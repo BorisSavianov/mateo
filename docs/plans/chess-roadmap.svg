@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 446" font-family="-apple-system, Helvetica Neue, Helvetica, Arial, sans-serif" role="img" aria-label="Twelve milestones in six pairs, then the release">
+<rect width="1000" height="446" rx="14" fill="#EFEAEC"/>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6D3A4B"/></marker></defs>
+<text x="28" y="44" font-size="15" font-weight="600" fill="#6D3A4B">Foundations</text>
+<rect x="26" y="64" width="138" height="122" rx="10" fill="#FBF7F8" stroke="#C3ACB5" stroke-width="1.2"/>
+<circle cx="51" cy="89" r="13.5" fill="#6D3A4B"/><text x="51" y="94" font-size="14" font-weight="700" text-anchor="middle" fill="#FBF7F8">1</text>
+<text x="37" y="125" font-size="14" font-weight="600" fill="#3A1A28">The board</text>
+<text x="37" y="146" font-size="12.5" fill="#3A1A28">Moves by the rules,</text>
+<text x="37" y="163" font-size="12.5" fill="#3A1A28">on both devices</text>
+<rect x="26" y="212" width="138" height="122" rx="10" fill="#FBF7F8" stroke="#C3ACB5" stroke-width="1.2"/>
+<circle cx="51" cy="237" r="13.5" fill="#EDB650"/><text x="51" y="242" font-size="14" font-weight="700" text-anchor="middle" fill="#3A1A28">2</text>
+<text x="37" y="273" font-size="14" font-weight="600" fill="#3A1A28">Uncertain parts</text>
+<text x="37" y="294" font-size="12.5" fill="#3A1A28">Link without Wi-Fi,</text>
+<text x="37" y="311" font-size="12.5" fill="#3A1A28">iCloud, memory</text>
+<path d="M95.0 189V209" stroke="#6D3A4B" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M165 237H173V89H186" stroke="#6D3A4B" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="190" y="44" font-size="15" font-weight="600" fill="#6D3A4B">Playing</text>
+<rect x="188" y="64" width="138" height="122" rx="10" fill="#FBF7F8" stroke="#C3ACB5" stroke-width="1.2"/>
+<circle cx="213" cy="89" r="13.5" fill="#6D3A4B"/><text x="213" y="94" font-size="14" font-weight="700" text-anchor="middle" fill="#FBF7F8">3</text>
+<text x="199" y="125" font-size="14" font-weight="600" fill="#3A1A28">A whole game</text>
+<text x="199" y="146" font-size="12.5" fill="#3A1A28">Play the computer,</text>
+<text x="199" y="163" font-size="12.5" fill="#3A1A28">leave, come back</text>
+<rect x="188" y="212" width="138" height="122" rx="10" fill="#FBF7F8" stroke="#C3ACB5" stroke-width="1.2"/>
+<circle cx="213" cy="237" r="13.5" fill="#6D3A4B"/><text x="213" y="242" font-size="14" font-weight="700" text-anchor="middle" fill="#FBF7F8">4</text>
+<text x="199" y="273" font-size="14" font-weight="600" fill="#3A1A28">Full opponent</text>
+<text x="199" y="294" font-size="12.5" fill="#3A1A28">Styles, openings,</text>
+<text x="199" y="311" font-size="12.5" fill="#3A1A28">hints, sound</text>
+<path d="M257.0 189V209" stroke="#6D3A4B" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M327 237H335V89H348" stroke="#6D3A4B" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="352" y="44" font-size="15" font-weight="600" fill="#6D3A4B">Your games</text>
+<rect x="350" y="64" width="138" height="122" rx="10" fill="#FBF7F8" stroke="#C3ACB5" stroke-width="1.2"/>
+<circle cx="375" cy="89" r="13.5" fill="#6D3A4B"/><text x="375" y="94" font-size="14" font-weight="700" text-anchor="middle" fill="#FBF7F8">5</text>
+<text x="361" y="125" font-size="14" font-weight="600" fill="#3A1A28">Library</text>
+<text x="361" y="146" font-size="12.5" fill="#3A1A28">Search, import,</text>
+<text x="361" y="163" font-size="12.5" fill="#3A1A28">analysis board</text>
+<rect x="350" y="212" width="138" height="122" rx="10" fill="#FBF7F8" stroke="#C3ACB5" stroke-width="1.2"/>
+<circle cx="375" cy="237" r="13.5" fill="#6D3A4B"/><text x="375" y="242" font-size="14" font-weight="700" text-anchor="middle" fill="#FBF7F8">6</text>
+<text x="361" y="273" font-size="14" font-weight="600" fill="#3A1A28">iCloud</text>
+<text x="361" y="294" font-size="12.5" fill="#3A1A28">Begin on one,</text>
+<text x="361" y="311" font-size="12.5" fill="#3A1A28">finish on the other</text>
+<path d="M419.0 189V209" stroke="#6D3A4B" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M489 237H497V89H510" stroke="#6D3A4B" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="514" y="44" font-size="15" font-weight="600" fill="#6D3A4B">Reviews</text>
+<rect x="512" y="64" width="138" height="122" rx="10" fill="#FBF7F8" stroke="#C3ACB5" stroke-width="1.2"/>
+<circle cx="537" cy="89" r="13.5" fill="#6D3A4B"/><text x="537" y="94" font-size="14" font-weight="700" text-anchor="middle" fill="#FBF7F8">7</text>
+<text x="523" y="125" font-size="14" font-weight="600" fill="#3A1A28">What happened</text>
+<text x="523" y="146" font-size="12.5" fill="#3A1A28">Accuracy, labels,</text>
+<text x="523" y="163" font-size="12.5" fill="#3A1A28">graph</text>
+<rect x="512" y="212" width="138" height="122" rx="10" fill="#FBF7F8" stroke="#C3ACB5" stroke-width="1.2"/>
+<circle cx="537" cy="237" r="13.5" fill="#6D3A4B"/><text x="537" y="242" font-size="14" font-weight="700" text-anchor="middle" fill="#FBF7F8">8</text>
+<text x="523" y="273" font-size="14" font-weight="600" fill="#3A1A28">Why</text>
+<text x="523" y="294" font-size="12.5" fill="#3A1A28">Reasons, better</text>
+<text x="523" y="311" font-size="12.5" fill="#3A1A28">moves, variations</text>
+<path d="M581.0 189V209" stroke="#6D3A4B" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M651 237H659V89H672" stroke="#6D3A4B" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="676" y="44" font-size="15" font-weight="600" fill="#6D3A4B">Practice</text>
+<rect x="674" y="64" width="138" height="122" rx="10" fill="#FBF7F8" stroke="#C3ACB5" stroke-width="1.2"/>
+<circle cx="699" cy="89" r="13.5" fill="#6D3A4B"/><text x="699" y="94" font-size="14" font-weight="700" text-anchor="middle" fill="#FBF7F8">9</text>
+<text x="685" y="125" font-size="14" font-weight="600" fill="#3A1A28">Puzzles</text>
+<text x="685" y="146" font-size="12.5" fill="#3A1A28">At your level, also</text>
+<text x="685" y="163" font-size="12.5" fill="#3A1A28">from your games</text>
+<rect x="674" y="212" width="138" height="122" rx="10" fill="#FBF7F8" stroke="#C3ACB5" stroke-width="1.2"/>
+<circle cx="699" cy="237" r="13.5" fill="#6D3A4B"/><text x="699" y="242" font-size="14" font-weight="700" text-anchor="middle" fill="#FBF7F8">10</text>
+<text x="685" y="273" font-size="14" font-weight="600" fill="#3A1A28">Progress</text>
+<text x="685" y="294" font-size="12.5" fill="#3A1A28">Ratings, themes,</text>
+<text x="685" y="311" font-size="12.5" fill="#3A1A28">a fair opponent</text>
+<path d="M743.0 189V209" stroke="#6D3A4B" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M813 237H821V89H834" stroke="#6D3A4B" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="838" y="44" font-size="15" font-weight="600" fill="#6D3A4B">With people</text>
+<rect x="836" y="64" width="138" height="122" rx="10" fill="#FBF7F8" stroke="#C3ACB5" stroke-width="1.2"/>
+<circle cx="861" cy="89" r="13.5" fill="#6D3A4B"/><text x="861" y="94" font-size="14" font-weight="700" text-anchor="middle" fill="#FBF7F8">11</text>
+<text x="847" y="125" font-size="14" font-weight="600" fill="#3A1A28">Mac and iPhone</text>
+<text x="847" y="146" font-size="12.5" fill="#3A1A28">A direct game, also</text>
+<text x="847" y="163" font-size="12.5" fill="#3A1A28">without a network</text>
+<rect x="836" y="212" width="138" height="122" rx="10" fill="#FBF7F8" stroke="#C3ACB5" stroke-width="1.2" stroke-dasharray="5 4"/>
+<circle cx="861" cy="237" r="13.5" fill="#6D3A4B"/><text x="861" y="242" font-size="14" font-weight="700" text-anchor="middle" fill="#FBF7F8">12</text>
+<text x="847" y="273" font-size="14" font-weight="600" fill="#3A1A28">Real board</text>
+<text x="847" y="294" font-size="12.5" fill="#3A1A28">Chess clock, then</text>
+<text x="847" y="311" font-size="12.5" fill="#3A1A28">scanning</text>
+<path d="M905.0 189V209" stroke="#6D3A4B" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M905.0 337V367" stroke="#6D3A4B" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="26" y="370" width="948" height="48" rx="10" fill="#3A1A28"/>
+<text x="44" y="400" font-size="15" font-weight="600" fill="#FBF7F8">Release 1.0</text><text x="148" y="400" font-size="13.5" fill="#EFEAEC">All tests and limits once more, a week of ordinary use, then the code becomes public</text>
+</svg>

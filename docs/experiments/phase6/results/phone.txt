@@ -1,0 +1,193 @@
+## -t launch -db 5000 (4 s)
+R|db|copied games5000 in 179.82 ms
+R|art|160 px|23.09 ms for twelve images
+R|launch|first frame 528 ms after the process started (178 ms until our code ran)|database 208.9 ms, 50 rows|CPU 149 ms, 58 MB
+R|launch|Maia-3 ready 2041 ms after the first frame, first answer 8 ms later
+R|launch|Stockfish ready in 249 ms|354 MB
+## -t launch -db 5000 (1 s)
+R|art|160 px|17.56 ms for twelve images
+R|launch|first frame 98 ms after the process started (17 ms until our code ran)|database 7.7 ms, 50 rows|CPU 108 ms, 57 MB
+R|launch|Maia-3 ready 37 ms after the first frame, first answer 4 ms later
+R|launch|Stockfish ready in 136 ms|383 MB
+## -t launch -db 5000 (1 s)
+R|art|160 px|17.60 ms for twelve images
+R|launch|first frame 98 ms after the process started (20 ms until our code ran)|database 7.7 ms, 50 rows|CPU 108 ms, 57 MB
+R|launch|Maia-3 ready 30 ms after the first frame, first answer 3 ms later
+R|launch|Stockfish ready in 121 ms|383 MB
+## -t maia -z 23m,5m -u ne (38 s)
+R|art|160 px|24.98 ms for twelve images
+BEGIN maia 2026-12-26T11:47:55Z Version 27.4 (Build 24D5036l) nominal battery 50% charging 3314 MB still allowed
+R|maia load|23m on ne|0.076 s|memory 82 -> 131 MB, Neural Engine 0 MB
+R|maia|23m on ne|first 5.9 ms, then middle 1.36, 95 of 100 under 2.24, slowest 3.47 ms (400)|same first choice 397 of 400, largest error in one move's chance 0.72 points, largest shift 0.83, average 0.259|CPU energy 0.44 mJ a move|memory 115 MB, Neural Engine 0 MB
+R|maia alone|23m on ne, one move every 2 s|middle 5.70, 95 of 100 under 6.07, slowest 6.07 ms (8)
+R|maia load|5m on ne|1.029 s|memory 50 -> 65 MB, Neural Engine 0 MB
+R|maia|5m on ne|first 1.8 ms, then middle 0.58, 95 of 100 under 0.67, slowest 0.94 ms (400)|same first choice 398 of 400, largest error in one move's chance 0.88 points, largest shift 0.89, average 0.246|CPU energy 0.46 mJ a move|memory 72 MB, Neural Engine 0 MB
+R|maia alone|5m on ne, one move every 2 s|middle 3.78, 95 of 100 under 5.47, slowest 5.47 ms (8)
+END maia nominal battery 50% charging
+## -t memory (13 s)
+R|art|160 px|25.74 ms for twelve images
+BEGIN memory 2026-12-26T11:48:33Z Version 27.4 (Build 24D5036l) nominal battery 50% charging 3313 MB still allowed
+R|memory|start|63 MB (Neural Engine 0), highest 63|3313 MB still allowed
+R|memory|Maia-3 23M ready|132 MB (Neural Engine 0), highest 132|3244 MB still allowed
+R|memory|plus Stockfish's network|346 MB (Neural Engine 0), highest 346|3030 MB still allowed
+R|memory|plus one search, 16 MB table|351 MB (Neural Engine 0), highest 384|3025 MB still allowed
+R|memory|plus 2 searches|287 MB (Neural Engine 0), highest 397|3089 MB still allowed
+R|memory|plus 4 searches|378 MB (Neural Engine 0), highest 397|2998 MB still allowed
+R|memory|plus 6 searches|469 MB (Neural Engine 0), highest 469|2907 MB still allowed
+R|memory|searches closed|379 MB (Neural Engine 0), highest 469|2997 MB still allowed
+R|memory|network closed|363 MB (Neural Engine 0), highest 469|3013 MB still allowed
+R|memory|handed back|363 MB (Neural Engine 0), highest 469|3013 MB still allowed
+R|memory|3 s later|363 MB (Neural Engine 0), highest 469|3013 MB still allowed
+R|memory|Maia-3 closed|355 MB (Neural Engine 0), highest 469|3021 MB still allowed
+R|memory|2 s later|309 MB (Neural Engine 0), highest 469|3067 MB still allowed
+R|memory|Stockfish again, 4 searches|430 MB (Neural Engine 0), highest 469|2946 MB still allowed
+R|memory|closed again|303 MB (Neural Engine 0), highest 469|3073 MB still allowed
+END memory nominal battery 50% charging
+## -t waits (36 s)
+R|art|160 px|24.08 ms for twelve images
+BEGIN waits 2026-12-26T11:48:46Z Version 27.4 (Build 24D5036l) nominal battery 50% charging 3313 MB still allowed
+R|stop|middle 0.02, 95 of 100 under 0.03, slowest 0.03 ms (20)
+R|wait|draw answer or resign check|middle 117.75, 95 of 100 under 123.54, slowest 124.14 ms (30)
+R|wait|hint|middle 243.64, 95 of 100 under 259.45, slowest 260.34 ms (30)
+R|wait|Stockfish as opponent|middle 2702.84, 95 of 100 under 2727.06, slowest 2727.06 ms (8)
+R|wait|tricky style, 16 looks of 4,000|middle 50.78, 95 of 100 under 57.35, slowest 57.35 ms (10)
+END waits nominal battery 50% charging
+## -t engine -n 1,2,3,4,6 -q initiated -count 24 (23 s)
+R|art|160 px|26.82 ms for twelve images
+BEGIN engine 2026-12-26T11:49:24Z Version 27.4 (Build 24D5036l) nominal battery 50% charging 3313 MB still allowed
+R|hash|run 1: 0.076 s, 1a298aa575a0
+R|hash|run 2: 0.037 s, 1a298aa575a0
+R|hash|run 3: 0.035 s, 1a298aa575a0
+R|net|ready in 0.115 s, memory 63 -> 247 MB, highest so far 247 MB, 3129 MB still allowed
+R|engine|initiated|1 searches|1.06 M positions a second, 1.06 M for each search|3.29 J for each million, 3.50 W|100% on fast cores|180 MB|nominal
+R|engine|initiated|2 searches|1.66 M positions a second, 0.83 M for each search|2.55 J for each million, 4.24 W|100% on fast cores|223 MB|nominal
+R|engine|initiated|3 searches|1.95 M positions a second, 0.65 M for each search|2.12 J for each million, 4.15 W|67% on fast cores|269 MB|nominal
+R|engine|initiated|4 searches|2.23 M positions a second, 0.56 M for each search|1.86 J for each million, 4.14 W|50% on fast cores|314 MB|nominal
+R|engine|initiated|6 searches|2.70 M positions a second, 0.45 M for each search|1.59 J for each million, 4.30 W|34% on fast cores|405 MB|nominal
+END engine nominal battery 50% charging
+## -t engine -n 2,4,6 -q utility -count 24 (27 s)
+R|art|160 px|24.64 ms for twelve images
+BEGIN engine 2026-12-26T11:49:58Z Version 27.4 (Build 24D5036l) nominal battery 50% charging 3313 MB still allowed
+R|hash|run 1: 0.076 s, 1a298aa575a0
+R|hash|run 2: 0.037 s, 1a298aa575a0
+R|hash|run 3: 0.035 s, 1a298aa575a0
+R|net|ready in 0.125 s, memory 63 -> 247 MB, highest so far 247 MB, 3129 MB still allowed
+R|engine|utility|2 searches|0.63 M positions a second, 0.32 M for each search|0.93 J for each million, 0.58 W|0% on fast cores|223 MB|nominal
+R|engine|utility|4 searches|1.12 M positions a second, 0.28 M for each search|0.95 J for each million, 1.06 W|0% on fast cores|314 MB|nominal
+R|engine|utility|6 searches|1.10 M positions a second, 0.18 M for each search|0.95 J for each million, 1.05 W|0% on fast cores|405 MB|nominal
+END engine nominal battery 50% charging
+## -t engine -n 2,4,6 -q background -count 12 (31 s)
+R|art|160 px|22.09 ms for twelve images
+BEGIN engine 2026-12-26T11:50:25Z Version 27.4 (Build 24D5036l) nominal battery 50% charging 3313 MB still allowed
+R|hash|run 1: 0.078 s, 1a298aa575a0
+R|hash|run 2: 0.037 s, 1a298aa575a0
+R|hash|run 3: 0.035 s, 1a298aa575a0
+R|net|ready in 0.117 s, memory 63 -> 247 MB, highest so far 247 MB, 3129 MB still allowed
+R|engine|background|2 searches|0.23 M positions a second, 0.11 M for each search|0.55 J for each million, 0.12 W|0% on fast cores|223 MB|nominal
+R|engine|background|4 searches|0.43 M positions a second, 0.11 M for each search|0.54 J for each million, 0.23 W|0% on fast cores|314 MB|nominal
+R|engine|background|6 searches|0.42 M positions a second, 0.07 M for each search|0.55 J for each million, 0.24 W|0% on fast cores|405 MB|nominal
+END engine nominal battery 55% charging
+## -t review-speed -n 4,6 -q initiated,utility (115 s)
+R|art|160 px|26.41 ms for twelve images
+BEGIN review-speed 2026-12-26T11:50:57Z Version 27.4 (Build 24D5036l) nominal battery 55% charging 3307 MB still allowed
+R|net|ready in 0.154 s, memory 69 -> 289 MB, highest so far 289 MB, 3087 MB still allowed
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 7.77 s, second 11.91 s, together 19.68 s|first result after 0.34 s|94.92 J (first pass 44.27), 4.82 W|54% on fast cores|500 MB|nominal 
+R|review|initiated|6 searches|300k + 3000k|81 positions, 10 key|first pass 7.14 s, second 10.68 s, together 17.82 s|first result after 0.52 s|69.90 J (first pass 30.57), 3.92 W|37% on fast cores|682 MB|nominal 
+R|review|utility|4 searches|300k + 3000k|81 positions, 10 key|first pass 21.11 s, second 43.99 s, together 65.10 s|first result after 0.94 s|29.29 J (first pass 14.58), 0.45 W|0% on fast cores|500 MB|nominal 
+TIMED OUT
+## -t board (26 s)
+R|art|160 px|24.69 ms for twelve images
+BEGIN board 2026-12-26T11:53:00Z Version 27.4 (Build 24D5036l) nominal battery 55% charging 3313 MB still allowed
+R|frames|moves sliding|12.6 s, screen refreshes every 16.64 ms, 758 seen, 0 gaps, 0.00 ms of delay each second, longest 0 ms|12.61 s, CPU 0.64 s (5% of one core, 1% of it on fast cores), 0.04 J (fast 0.00), 3 mW, 0.92 G instructions, memory 62 MB
+R|frames|a piece moving with every refresh|10.5 s, screen refreshes every 16.64 ms, 635 seen, 0 gaps, 0.00 ms of delay each second, longest 0 ms|10.56 s, CPU 1.01 s (10% of one core, 0% of it on fast cores), 0.06 J (fast 0.00), 6 mW, 1.80 G instructions, memory 23 MB
+END board nominal battery 55% charging
+## -t board-review -n 4 -q initiated (26 s)
+R|art|160 px|26.60 ms for twelve images
+BEGIN board-review 2026-12-26T11:53:27Z Version 27.4 (Build 24D5036l) nominal battery 55% charging 3305 MB still allowed
+R|net|ready in 0.156 s, memory 71 -> 283 MB, highest so far 283 MB, 3093 MB still allowed
+R|frames|moves sliding, 4 searches at initiated, graph growing|12.3 s, screen refreshes every 16.64 ms, 740 seen, 0 gaps, 0.00 ms of delay each second, longest 0 ms|12.32 s, CPU 49.06 s (398% of one core, 50% of it on fast cores), 63.00 J (fast 54.14), 5115 mW, 375.27 G instructions, memory 366 MB
+R|frames|a piece moving, 4 searches at initiated, graph growing|10.0 s, screen refreshes every 16.64 ms, 602 seen, 0 gaps, 0.00 ms of delay each second, longest 0 ms|10.01 s, CPU 39.81 s (398% of one core, 50% of it on fast cores), 39.84 J (fast 32.50), 3980 mW, 275.78 G instructions, memory 358 MB
+END board-review nominal battery 55% charging
+## -t graph (15 s)
+R|art|160 px|28.56 ms for twelve images
+BEGIN graph 2026-12-26T11:53:53Z Version 27.4 (Build 24D5036l) nominal battery 55% charging 3305 MB still allowed
+R|frames|graph growing 20 times a second|12.7 s, screen refreshes every 16.64 ms, 764 seen, 0 gaps, 0.00 ms of delay each second, longest 0 ms|12.71 s, CPU 1.90 s (15% of one core, 0% of it on fast cores), 0.12 J (fast 0.00), 10 mW, 3.23 G instructions, memory 65 MB
+END graph nominal battery 55% charging
+## -t db -n 5000 (3 s)
+R|art|160 px|25.40 ms for twelve images
+BEGIN db 2026-12-26T11:54:08Z Version 27.4 (Build 24D5036l) nominal battery 55% charging 3313 MB still allowed
+R|db 5000|open|9.47 ms|first 50 games|4.78 ms, 50 rows
+R|db 5000|first 50 games, again|middle 0.21, 95 of 100 under 0.32, slowest 0.38 ms (60)
+R|db 5000|search for ital*|middle 0.28, 95 of 100 under 0.31, slowest 11.51 ms (60)
+R|db 5000|search for player77* sicil*|middle 0.05, 95 of 100 under 0.07, slowest 0.39 ms (60)
+R|db 5000|read one game's record|middle 0.21, 95 of 100 under 0.34, slowest 0.89 ms (100)
+R|db 5000|read and decode one game with its review|middle 0.33, 95 of 100 under 0.54, slowest 0.61 ms (100)
+R|db 5000|save a move|middle 0.03, 95 of 100 under 0.04, slowest 11.58 ms (600)
+R|db 5000|600 moves saved|0.03 s, CPU 0.02 s (64% of one core, 100% of it on fast cores), 0.03 J (fast 0.03), 759 mW, 0.23 G instructions, memory 58 MB
+R|db 5000|replay every puzzle attempt|middle 1.79, 95 of 100 under 38.94, slowest 38.94 ms (3)
+R|db 5000|read every game again to rebuild the lists|0.78 s, CPU 0.70 s (90% of one core, 100% of it on fast cores), 2.09 J (fast 2.09), 2676 mW, 13.62 G instructions, memory 28 MB
+R|db 5000|safety copy by copying the file|0.35 ms after 3.66 ms of tidying
+R|db 5000|safety copy by vacuum|182.96 ms
+R|db 5000|200 games arriving from iCloud, decoded and saved|0.04 s, CPU 0.03 s (90% of one core, 100% of it on fast cores), 0.09 J (fast 0.09), 2556 mW, 0.59 G instructions, memory 31 MB
+END db nominal battery 55% charging
+## -t db -n 20000 (6 s)
+R|art|160 px|28.53 ms for twelve images
+BEGIN db 2026-12-26T11:54:11Z Version 27.4 (Build 24D5036l) nominal battery 55% charging 3313 MB still allowed
+R|db|copied games20000 in 528.64 ms
+R|db 20000|open|18.48 ms|first 50 games|3.04 ms, 50 rows
+R|db 20000|first 50 games, again|middle 0.10, 95 of 100 under 0.11, slowest 0.13 ms (60)
+R|db 20000|search for ital*|middle 0.19, 95 of 100 under 0.20, slowest 22.16 ms (60)
+R|db 20000|search for player77* sicil*|middle 0.11, 95 of 100 under 0.12, slowest 2.16 ms (60)
+R|db 20000|read one game's record|middle 0.19, 95 of 100 under 0.36, slowest 0.45 ms (100)
+R|db 20000|read and decode one game with its review|middle 0.36, 95 of 100 under 0.55, slowest 0.65 ms (100)
+R|db 20000|save a move|middle 0.04, 95 of 100 under 0.04, slowest 10.89 ms (600)
+R|db 20000|600 moves saved|0.04 s, CPU 0.02 s (65% of one core, 100% of it on fast cores), 0.06 J (fast 0.06), 1543 mW, 0.29 G instructions, memory 29 MB
+R|db 20000|replay every puzzle attempt|middle 7.29, 95 of 100 under 97.84, slowest 97.84 ms (3)
+R|db 20000|read every game again to rebuild the lists|3.07 s, CPU 2.76 s (90% of one core, 100% of it on fast cores), 8.32 J (fast 8.32), 2713 mW, 54.15 G instructions, memory 26 MB
+R|db 20000|safety copy by copying the file|0.32 ms after 4.07 ms of tidying
+R|db 20000|safety copy by vacuum|638.59 ms
+R|db 20000|200 games arriving from iCloud, decoded and saved|0.04 s, CPU 0.03 s (82% of one core, 100% of it on fast cores), 0.09 J (fast 0.09), 2365 mW, 0.59 G instructions, memory 31 MB
+END db nominal battery 55% charging
+## -t drag (28 s)
+R|art|160 px|28.45 ms for twelve images
+BEGIN drag 2026-12-26T11:54:23Z Version 27.4 (Build 24D5036l) nominal battery 55% charging 3313 MB still allowed
+R|drag|from the touch to our code|none
+R|drag|from the touch to the next frame, estimated|none
+END drag nominal battery 55% charging
+## -t idle (51 s)
+R|art|160 px|26.81 ms for twelve images
+BEGIN idle 2026-12-26T11:54:52Z Version 27.4 (Build 24D5036l) nominal battery 55% charging 3313 MB still allowed
+R|idle|board, nothing running|15.46 s, CPU 0.01 s (0% of one core, 0% of it on fast cores), 0.00 J (fast 0.00), 0 mW, 0.01 G instructions, memory 22 MB
+R|idle|board and a clock that shows seconds|15.42 s, CPU 0.07 s (0% of one core, 0% of it on fast cores), 0.00 J (fast 0.00), 0 mW, 0.05 G instructions, memory 22 MB
+R|idle|board and a clock that shows tenths|15.84 s, CPU 0.35 s (2% of one core, 0% of it on fast cores), 0.02 J (fast 0.00), 1 mW, 0.37 G instructions, memory 22 MB
+END idle nominal battery 55% charging
+## -t link -k join (78 s)
+R|art|160 px|31.92 ms for twelve images
+BEGIN link 2026-12-26T12:01:18Z Version 27.4 (Build 24D5036l) nominal battery 65% charging 3312 MB still allowed
+R|link|browser ready
+R|link|found after 5273.67 ms
+R|link|browser cancelled
+R|link|round 0|connected in 5073.92 ms, first answer 6.10 ms|over en0 wifi
+R|link|there and back, ten a second|middle 6.20, 95 of 100 under 88.21, slowest 93.83 ms (150)
+R|link|there and back, one every 2 s|middle 9.74, 95 of 100 under 91.67, slowest 91.67 ms (20)
+R|link|there and back, without a pause|middle 5.03, 95 of 100 under 7.70, slowest 95.80 ms (200)
+R|link|round 1|connected in 34.38 ms, first answer 6.18 ms|over en0 wifi
+R|link|round 2|connected in 116.38 ms, first answer 5.08 ms|over en0 wifi
+R|link|round 3|connected in 27.22 ms, first answer 5.41 ms|over en0 wifi
+R|link|round 4|connected in 28.07 ms, first answer 10.95 ms|over en0 wifi
+END link nominal battery 65% charging
+## -t drag (27 s)
+R|art|160 px|29.03 ms for twelve images
+BEGIN drag 2026-12-26T12:02:36Z Version 27.4 (Build 24D5036l) nominal battery 65% charging 3313 MB still allowed
+R|drag|from the touch to our code|middle 8.74, 95 of 100 under 25.71, slowest 200.56 ms (600)
+R|drag|from the touch to the next frame, estimated|middle 28.76, 95 of 100 under 45.45, slowest 220.17 ms (600)
+END drag nominal battery 65% charging
+## -t link -k join (100 s)
+R|art|160 px|26.36 ms for twelve images
+BEGIN link 2026-12-26T12:03:13Z Version 27.4 (Build 24D5036l) nominal battery 65% charging 3313 MB still allowed
+R|link|browser ready
+R|link|found after 21.48 ms
+R|link|browser cancelled
+R|link|round 0|connected in 126.91 ms, first answer 6.67 ms|over en0 wifi
+R|link|there and back, ten a second|middle 5.93, 95 of 100 under 92.32, slowest 244.24 ms (150)
+TIMED OUT

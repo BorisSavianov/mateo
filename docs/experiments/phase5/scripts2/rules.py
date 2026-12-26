@@ -1,0 +1,44 @@
+# The merge rules, as they would go into the app. No "last shared version" is needed: every rule looks only at the two versions in front of it.
+import hashlib, json, copy
+def dig(x): return hashlib.sha256(json.dumps(x, sort_keys=True).encode()).hexdigest()[:16]
+def prefix(a, b): return len(a) <= len(b) and b[:len(a)] == a
+def seen(g): return dig({k: v for k, v in g.items() if k not in ('kind', 'id', 'of', 'needs', 'clock', 'played', 'del')})      # what a deletion remembers of the game: every part a person can change, known to this version or not
+def latest(a, b):                                                                # rule 1: a table of entries, each with its own stamp; the later change of each entry stays
+    out = dict(a)
+    for k, v in b.items():
+        if k not in out or (tuple(v[1]), str(v[0])) > (tuple(out[k][1]), str(out[k][0])): out[k] = v
+    return out
+def best(a, b): return copy.deepcopy(max((a, b), key=lambda r: (r['engine'], r['size'], r['done'], dig(r))))      # rule 2: a review; the better one stays
+def deletion(a, b, g, F):                                                        # rule 3: a deletion counts only if the device that deleted had seen everything now in the game
+    A, B = a['del'], b['del']
+    if A['on'] and B['on']: return dict(on=True, at=max(A['at'], B['at']), seen=seen(g))
+    if not A['on'] and not B['on']: return max(A, B, key=lambda d: tuple(d['at']))
+    on, off = (A, B) if A['on'] else (B, A)
+    if tuple(on['at']) < tuple(off['at']): return off                            # brought back later on purpose
+    if on['seen'] == seen(g) or F == 'deletion always wins': return on
+    return off if F != 'undone deletion keeps its time' else dict(on=False, at=on['at'], seen=None)
+def join(mine, theirs, F=None, rnd=None):
+    """Rule 4: two versions of one game. Gives the game and, if they were played on differently, a second one."""
+    if F == 'last writer wins': return copy.deepcopy(max(mine, theirs, key=lambda g: (tuple(g.get('played', [0, ''])), dig(g)))), None
+    if 'gone' in mine or 'gone' in theirs:                                       # emptied thirty days after a deletion
+        if 'gone' in mine and 'gone' in theirs: return copy.deepcopy(max(mine, theirs, key=lambda g: tuple(g['del']['at']))), None
+        live, dead = (theirs, mine) if 'gone' in mine else (mine, theirs)
+        if not live['del']['on'] and tuple(live['del']['at']) < tuple(dead['del']['at']) and seen(live) == dead['del']['seen']: return copy.deepcopy(dead), None
+        return copy.deepcopy(live), None
+    a, b = mine['log'], theirs['log']; g = copy.deepcopy(theirs)
+    for k in mine: g.setdefault(k, copy.deepcopy(mine[k]))                       # anything this version does not know stays as iCloud has it
+    if not prefix(a, b) and not prefix(b, a):
+        n = next(i for i, (x, y) in enumerate(zip(a, b)) if x != y) + 1; k = copy.deepcopy(mine); k['of'] = mine['of'] or mine['id']
+        k['id'] = {'random copy number': lambda: '%012x' % rnd.getrandbits(48), 'copy named after all its moves': lambda: dig([mine['id'], a])[:12]}.get(F, lambda: dig([mine['id'], a[:n]])[:12])()
+        return g, k
+    play = theirs if len(b) > len(a) else mine if len(a) > len(b) else max(mine, theirs, key=lambda x: (tuple(x['played']), dig(x['clock'])))
+    for f in ('log', 'clock', 'played'): g[f] = copy.deepcopy(play[f])
+    g['notes'] = latest(mine['notes'], theirs['notes']) if F != 'removed lines leave no trace' else {**mine['notes'], **theirs['notes']}
+    if 'extra' in mine and 'extra' in theirs: g['extra'] = theirs['extra'] if F == 'old' else latest(mine['extra'], theirs['extra'])
+    g['del'] = deletion(mine, theirs, g, F); return g, None
+def merge(mine, theirs, F=None, rnd=None):
+    k = theirs['kind']
+    if k == 'game': return join(mine, theirs, F, rnd)
+    if k == 'settings': return dict(theirs, v=latest(mine['v'], theirs['v'])), None
+    if k == 'review': return best(mine, theirs), None
+    return copy.deepcopy(theirs), None                                           # a fact never changes

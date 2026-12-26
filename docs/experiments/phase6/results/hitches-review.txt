@@ -1,0 +1,10 @@
+hitches 0 rows ['start', 'duration', 'process', 'is-system', 'swap-id', 'label', 'display', 'narrative-description']
+potential-hangs 0 rows ['start', 'duration', 'hang-type', 'thread', 'process']
+hitches-frame-lifetimes 880 rows ['start', 'duration', 'display', 'swap-id', 'surface-id', 'frame-color', 'layout-qualifier', 'label']
+    duration: middle 33.31 ms, 95 of 100 under 33.41, longest 33.44
+hitches-updates 877 rows ['start', 'duration', 'process', 'display', 'swap-id', 'surface-id', 'frame-color', 'containment-level', 'label']
+    duration: middle 0.51 ms, 95 of 100 under 5.94, longest 14.45
+hitches-renders 880 rows ['start', 'duration', 'display', 'offscreen-passes', 'swap-id', 'surface-id', 'frame-color', 'containment-level', 'label']
+    duration: middle 1.80 ms, 95 of 100 under 2.16, longest 4.68
+hitches-gpu 879 rows ['start', 'duration', 'display', 'swap-id', 'surface-id', 'frame-color', 'containment-level', 'label']
+    duration: middle 0.08 ms, 95 of 100 under 1.24, longest 2.19

@@ -1,0 +1,2 @@
+board stays open while apart           60000 games, 925723 events, 58060 finished; WRONG 1 {'clock ran while apart': 1} first [57029] | 
+a gap is ignored                       60000 games, 922732 events, 57856 finished; WRONG 0 {} first [] | 

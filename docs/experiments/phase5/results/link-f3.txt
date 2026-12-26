@@ -1,0 +1,3 @@
+resignation dropped after a break      10000 games, 220349 events, 8948 finished; WRONG 3 {'resignation lost': 3} first [201147, 202633, 203506] | 
+longer iPhone game refused             10000 games, 219606 events, 8952 finished; WRONG 0 {} first [] | 
+board stays open while apart           10000 games, 219387 events, 9010 finished; WRONG 0 {} first [] | 

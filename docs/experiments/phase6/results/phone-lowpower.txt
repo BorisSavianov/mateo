@@ -1,0 +1,18 @@
+## -t review-speed -n 4 -q initiated (43 s)
+R|art|160 px|31.18 ms for twelve images
+BEGIN review-speed 2026-12-26T12:19:07Z Version 27.4 (Build 24D5036l) serious + low power mode battery 65% unplugged 3348 MB still allowed
+R|net|ready in 0.269 s, memory 28 -> 248 MB, highest so far 248 MB, 3128 MB still allowed
+R|review|initiated|4 searches|300k + 3000k|81 positions, 10 key|first pass 16.44 s, second 22.94 s, together 39.38 s|first result after 0.49 s|52.30 J (first pass 21.92), 1.33 W|35% on fast cores|500 MB|serious + low power mode 
+END review-speed serious + low power mode battery 65% unplugged
+## -t board-review -n 4 -q initiated (26 s)
+R|art|160 px|32.89 ms for twelve images
+BEGIN board-review 2026-12-26T12:19:49Z Version 27.4 (Build 24D5036l) serious + low power mode battery 65% unplugged 3315 MB still allowed
+R|net|ready in 0.229 s, memory 61 -> 248 MB, highest so far 248 MB, 3128 MB still allowed
+R|frames|moves sliding, 4 searches at initiated, graph growing|12.3 s, screen refreshes every 16.64 ms, 743 seen, 0 gaps, 0.00 ms of delay each second, longest 0 ms|12.35 s, CPU 49.00 s (397% of one core, 28% of it on fast cores), 15.23 J (fast 9.04), 1233 mW, 178.57 G instructions, memory 364 MB
+R|frames|a piece moving, 4 searches at initiated, graph growing|10.0 s, screen refreshes every 16.64 ms, 602 seen, 0 gaps, 0.00 ms of delay each second, longest 0 ms|10.01 s, CPU 39.04 s (390% of one core, 28% of it on fast cores), 12.09 J (fast 7.20), 1208 mW, 139.64 G instructions, memory 360 MB
+END board-review fair + low power mode battery 60% unplugged
+## -t launch -db 5000 (1 s)
+R|art|160 px|25.07 ms for twelve images
+R|launch|first frame 152 ms after the process started (16 ms until our code ran)|database 27.5 ms, 50 rows|CPU 155 ms, 57 MB
+R|launch|Maia-3 ready 118 ms after the first frame, first answer 7 ms later
+R|launch|Stockfish ready in 236 ms|383 MB
