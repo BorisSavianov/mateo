@@ -12,6 +12,10 @@ public struct ComputerPlayer: Sendable, Equatable {
     public var opening: [String]?
     public var pace: String
 
+    /// Stockfish at full strength. It has no setting, label or style.
+    public static let stockfish = ComputerPlayer(engine: "stockfish-19", setting: 0, label: 0)
+    public var isStockfish: Bool { engine.hasPrefix("stockfish") }
+
     public init(engine: String = "maia3-23m-1", setting: Int, label: Int, style: String = "natural", opening: [String]? = nil,
                 pace: String = "natural") {
         self.engine = engine
@@ -23,13 +27,19 @@ public struct ComputerPlayer: Sendable, Equatable {
     }
 
     init?(_ json: JSON?) {
-        guard let engine = json?["engine"]?.string, let setting = json?["setting"]?.int, let label = json?["label"]?.int else { return nil }
+        guard let engine = json?["engine"]?.string else { return nil }
+        if engine.hasPrefix("stockfish") {
+            self.init(engine: engine, setting: 0, label: 0)
+            return
+        }
+        guard let setting = json?["setting"]?.int, let label = json?["label"]?.int else { return nil }
         self.init(engine: engine, setting: setting, label: label, style: json?["style"]?.string ?? "natural",
                   opening: json?["opening"]?.string?.split(separator: " ").map(String.init), pace: json?["pace"]?.string ?? "natural")
     }
 
     var json: JSON {
-        .object(["engine": .string(engine), "setting": .int(setting), "label": .int(label), "style": .string(style),
+        if isStockfish { return .object(["engine": .string(engine)]) }
+        return .object(["engine": .string(engine), "setting": .int(setting), "label": .int(label), "style": .string(style),
                  "opening": opening.map { .string($0.joined(separator: " ")) } ?? .null, "pace": .string(pace)])
     }
 }
@@ -105,6 +115,8 @@ public struct GameRecord: Sendable, Equatable {
     /// Both clocks at the last save, White's first.
     public var now: [Int]? { json["now"]?.array?.compactMap(\.int) }
     public var played: Stamp { Stamp(json["played"]) ?? .never }
+    /// For each hint, the number of events in the log when it was shown.
+    public var aids: [Int] { json["aids"]?.array?.compactMap(\.int) ?? [] }
     public var hasAids: Bool { json["aids"]?.array?.isEmpty == false }
     public var computer: ComputerPlayer? { ComputerPlayer(json["white"]) ?? ComputerPlayer(json["black"]) }
 

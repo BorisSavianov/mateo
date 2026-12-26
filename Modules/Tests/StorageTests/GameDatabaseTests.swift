@@ -72,6 +72,18 @@ func newGame(_ id: String, clock: String? = "600+0", human: Side = .white) -> Ga
         #expect(games[0].white == "You" && games[0].black == "Computer (about 1000)")
     }
 
+    /// The number of events when each hint was shown (data reference, section 3).
+    @Test func hintsAreKeptWithTheGame() async throws {
+        let database = try await open()
+        try await database.savePlay(of: newGame("a"), log: "e2e4", left: [1], now: nil, aids: [])
+        #expect(try await database.game("a")?.hasAids == false)
+        try await database.savePlay(of: newGame("a"), log: "e2e4", left: [1], now: nil, aids: [1])
+        #expect(try await database.game("a")?.aids == [1])
+        // The other device may know of hints this one doesn't. They're never lost.
+        try await database.savePlay(of: newGame("a"), log: "e2e4 e7e5", left: [1, 1], now: nil, aids: [2])
+        #expect(try await database.game("a")?.aids == [1, 2])
+    }
+
     @Test func aLongerLogIsNeverReplaced() async throws {
         let database = try await open()
         try await database.savePlay(of: newGame("a"), log: "e2e4 e7e5 g1f3", left: [1, 1, 1], now: [1, 1])

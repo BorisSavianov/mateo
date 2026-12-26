@@ -28,6 +28,17 @@ import Testing
         }
     }
 
+    /// For the choice of an opening to practise: every line can be played and leads to its own name.
+    @Test func everyLineCanBePlayedAndHasItsName() throws {
+        let all = try names.all()
+        #expect(all.count == 3865)
+        for line in all {
+            #expect(!line.moves.isEmpty)
+            #expect(try names.name(of: Self.game(line.moves.map(\.uci).joined(separator: " "))) == line.opening)
+        }
+        #expect(all.first { $0.opening.name == "Italian Game" }?.moves.map(\.uci) == ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4"])
+    }
+
     @Test func theLastKnownNameStays() throws {
         #expect(try names.name(of: Self.game("e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 a2a3 a7a6 h2h3"))?.name == "Italian Game: Two Knights Defense")
         #expect(try names.name(of: Game()) == nil)

@@ -28,18 +28,19 @@ for letter, known in KNOWN.items():
         position = board.epd(en_passant="legal")
         if position in rows:
             sys.exit(f"twice: {position}")
-        rows[position] = (row["eco"], row["name"])
-        lines.append([" ".join(m.uci() for m in game.mainline_moves()), row["eco"], row["name"]])
+        moves = " ".join(m.uci() for m in game.mainline_moves())
+        rows[position] = (row["eco"], row["name"], moves)
+        lines.append([moves, row["eco"], row["name"]])
 
 if os.path.exists(out):
     os.remove(out)
 db = sqlite3.connect(out)
 db.executescript("""
 create table info (version integer not null);
-create table opening (position text primary key, code text not null, name text not null) without rowid;
+create table opening (position text primary key, code text not null, name text not null, moves text not null) without rowid;
 """)
 db.execute("insert into info values (1)")
-db.executemany("insert into opening values (?, ?, ?)", [(p, *n) for p, n in sorted(rows.items())])
+db.executemany("insert into opening values (?, ?, ?, ?)", [(p, *n) for p, n in sorted(rows.items())])
 db.commit()
 db.execute("vacuum")
 db.close()

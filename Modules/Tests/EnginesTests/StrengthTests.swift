@@ -7,7 +7,7 @@ import Testing
     func theSettingFollowsTheTable(label: Int, setting: Int) { #expect(ComputerOpponent.setting(forLabel: label) == setting) }
 
     @Test func aHigherRatingIsAHigherSetting() {
-        let settings = ComputerOpponent.strengths.map(ComputerOpponent.setting(forLabel:))
+        let settings = ComputerOpponent.strengths.map { ComputerOpponent.setting(forLabel: $0) }
         #expect(settings.count == 30 && zip(settings, settings.dropFirst()).allSatisfy { $0 < $1 })
     }
 }

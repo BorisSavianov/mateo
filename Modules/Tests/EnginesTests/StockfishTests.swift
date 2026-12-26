@@ -11,6 +11,7 @@ private let networkFile = URL(filePath: #filePath)
 /// `Scripts/fetch-dependencies.sh` fetches its network.
 @Suite(.serialized, .enabled(if: FileManager.default.fileExists(atPath: networkFile.path))) struct StockfishTests {
     static let network = networkFile
+    static let isThere = FileManager.default.fileExists(atPath: networkFile.path)
 
     /// A copy of the network that a test may damage.
     private func copy(changedBy change: (FileHandle) throws -> Void) throws -> URL {

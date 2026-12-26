@@ -66,15 +66,26 @@ public actor Stockfish {
         idle = (0..<max(1, searches)).map { _ in Searcher(network: network) }
     }
 
-    public func search(_ position: Position, nodes: Int, priority: SearchPriority = .game) async throws -> SearchResult {
+    /// Searches so many positions, or as many as fit into `limit`.
+    public func search(_ position: Position, nodes: Int, within limit: Duration? = nil,
+                       priority: SearchPriority = .game) async throws -> SearchResult {
         guard !position.legalMoves().isEmpty else { throw EngineError.noMove }
-        return try await search(fen: position.fen, nodes: nodes, priority: priority)
+        return try await search(fen: position.fen, nodes: nodes, within: limit, priority: priority)
     }
 
     /// Below `search(_:)` so that a test can offer a position ChessCore couldn't make.
-    func search(fen: String, nodes: Int, priority: SearchPriority = .game) async throws -> SearchResult {
+    func search(fen: String, nodes: Int, within limit: Duration? = nil, priority: SearchPriority = .game) async throws -> SearchResult {
         let searcher = try await free(priority: priority)
-        defer { release(searcher) }
+        let alarm = limit.map { limit in
+            Task {
+                try await Task.sleep(for: limit)
+                ring(searcher)
+            }
+        }
+        defer {
+            alarm?.cancel()
+            release(searcher)
+        }
         let found: MSFResult? = await withCheckedContinuation { continuation in
             searcher.queue.async {
                 var result = MSFResult()
@@ -88,6 +99,11 @@ public actor Stockfish {
         guard let move = Move(uci: best) else { throw EngineError.noMove }
         return SearchResult(best: move, score: found.mate ? .mate(Int(found.score)) : .centipawns(Int(found.score)),
                             depth: Int(found.depth), nodes: Int(found.nodes))
+    }
+
+    /// Time is up for one search. If it has just ended, its searcher may already be at the next one.
+    private func ring(_ searcher: Searcher) {
+        if !Task.isCancelled { msf_searcher_stop(searcher.handle) }
     }
 
     /// Ends the running searches early. Each still answers with the best move it has.

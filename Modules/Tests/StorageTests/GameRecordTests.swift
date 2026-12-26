@@ -33,6 +33,16 @@ import Testing
         #expect(game.you == .black)
     }
 
+    /// Data reference, section 3: Stockfish has no setting, label or style.
+    @Test func stockfishIsWrittenByItsNameAlone() throws {
+        let game = GameRecord.againstComputer(begun: .now, clock: nil, human: .white, computer: .stockfish)
+        #expect(game.json["black"] == .object(["engine": .string("stockfish-19")]))
+        #expect(game.computer?.isStockfish == true)
+        #expect(game.again(begun: .now)?.computer?.isStockfish == true)
+        let maia = GameRecord.againstComputer(begun: .now, clock: nil, human: .white, computer: ComputerPlayer(setting: 1067, label: 1000))
+        #expect(maia.computer?.isStockfish == false)
+    }
+
     @Test func keepsKeysItDoesNotKnow() throws {
         var text = exampleGame
         text.replace("\"of\": null,", with: "\"of\": null, \"later\": {\"x\": [1, 2.5]},")

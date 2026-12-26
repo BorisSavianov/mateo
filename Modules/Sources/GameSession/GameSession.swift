@@ -5,6 +5,8 @@ import Observation
 @MainActor
 @Observable
 public final class GameSession {
+    public enum DrawOffer: Sendable { case none, asked, refused }
+
     public let id: String
     public let human: Side
     public private(set) var state: GameState
@@ -13,9 +15,15 @@ public final class GameSession {
     public private(set) var opponentFailed = false
     /// The last change couldn't be saved, for example because the device is full. The game goes on.
     public private(set) var isUnsaved = false
+    /// Your draw offer. A refusal stays until the next change.
+    public private(set) var drawOffer = DrawOffer.none
+    /// For each hint, the number of events in the log when it was shown.
+    public private(set) var aids: [Int]
 
     /// How long the computer waits. A change counts from its next move on.
     @ObservationIgnored public var pace: Pace
+    /// Whether the computer may give up a lost game (D-036).
+    @ObservationIgnored public var opponentMayResign = false
     /// Told after every change: a move, a takeback, the end, or the clocks stopping or going on.
     @ObservationIgnored public var onChange: (() -> Void)?
 
@@ -25,14 +33,18 @@ public final class GameSession {
     @ObservationIgnored private var thinking: Task<Void, Never>?
     @ObservationIgnored private var flag: Task<Void, Never>?
     @ObservationIgnored private var saving: Task<Void, Never>?
+    @ObservationIgnored private var asking: Task<Void, Never>?
+    /// How many half-moves the game had at the last refusal. It isn't stored.
+    private var refusedAt: Int?
 
     /// The game stands still until `enter`.
-    public init(id: String, state: GameState, human: Side, pace: Pace, opponent: any Opponent, store: any GameStore,
+    public init(id: String, state: GameState, human: Side, pace: Pace, aids: [Int] = [], opponent: any Opponent, store: any GameStore,
                 timer: any GameTimer = SystemTimer()) {
         self.id = id
         self.state = state
         self.human = human
         self.pace = pace
+        self.aids = aids
         self.opponent = opponent
         self.store = store
         self.timer = timer
@@ -41,6 +53,7 @@ public final class GameSession {
     isolated deinit {
         thinking?.cancel()
         flag?.cancel()
+        asking?.cancel()
     }
 
     /// Both clocks right now, or nil without a clock.
@@ -89,6 +102,37 @@ public final class GameSession {
         changed()
     }
 
+    /// On your turn, and after a refusal again five moves later.
+    public var canOfferDraw: Bool {
+        isYourTurn && !state.isPaused && !state.game.moves.isEmpty && drawOffer != .asked
+            && refusedAt.map { state.game.moves.count >= $0 + 10 } ?? true
+    }
+
+    public func offerDraw() {
+        guard canOfferDraw else { return }
+        drawOffer = .asked
+        asking = Task { [opponent, game = state.game, weak self] in
+            // If it can't judge the position, it plays on.
+            let accepts = (try? await opponent.acceptsDraw(in: game)) ?? false
+            // Any change in the meantime cancels this task and withdraws the offer.
+            guard !Task.isCancelled, let self else { return }
+            if accepts {
+                state.agreeDraw(at: timer.now)
+                changed()
+            } else {
+                refusedAt = state.game.moves.count
+                drawOffer = .refused
+            }
+        }
+    }
+
+    /// Notes that a hint was shown, so that the game no longer counts towards your strength. Once for a position.
+    public func noteHint() {
+        guard state.game.outcome == nil, aids.last != state.log.count else { return }
+        aids.append(state.log.count)
+        save()
+    }
+
     public func askAgain() {
         guard opponentFailed else { return }
         think()
@@ -97,6 +141,8 @@ public final class GameSession {
     private var takebackCount: Int { isYourTurn ? 2 : 1 }
 
     private func changed() {
+        asking?.cancel()
+        drawOffer = .none
         save()
         watchClock()
         think()
@@ -107,7 +153,7 @@ public final class GameSession {
     private func save() {
         // A game without a move isn't kept.
         guard state.log.contains(where: { if case .move = $0 { true } else { false } }) else { return }
-        let snapshot = GameSnapshot(id: id, log: state.logText, left: state.left, now: clocks)
+        let snapshot = GameSnapshot(id: id, log: state.logText, left: state.left, now: clocks, aids: aids)
         saving = Task { [previous = saving, store, weak self] in
             await previous?.value
             do {
@@ -140,10 +186,15 @@ public final class GameSession {
         isThinking = true
         let asked = timer.now
         let request = ReplyRequest(id: id, log: state.logText, game: state.game, remaining: clocks?[human.opposite])
-        thinking = Task { [saving, opponent, timer, pace, weak self] in
+        thinking = Task { [saving, opponent, timer, pace, opponentMayResign, weak self] in
             // Your move is safe before anyone answers it.
             await saving?.value
             guard !Task.isCancelled else { return }
+            if opponentMayResign, (try? await opponent.resigns(in: request.game)) == true {
+                try? await timer.sleep(until: asked + pace.wait(likeliest: 1, remaining: request.remaining))
+                if !Task.isCancelled { self?.giveUp() }
+                return
+            }
             let reply = try? await opponent.reply(to: request)
             if let reply {
                 try? await timer.sleep(until: asked + pace.wait(likeliest: reply.likeliest, remaining: request.remaining))
@@ -152,6 +203,11 @@ public final class GameSession {
             guard !Task.isCancelled else { return }
             self?.receive(reply)
         }
+    }
+
+    private func giveUp() {
+        state.resign(human.opposite, at: timer.now)
+        changed()
     }
 
     private func receive(_ reply: Reply?) {

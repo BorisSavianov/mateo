@@ -13,6 +13,18 @@ public struct Opening: Sendable, Equatable {
     }
 }
 
+/// An opening with the moves that lead to it.
+public struct OpeningLine: Sendable, Equatable, Identifiable {
+    public let opening: Opening
+    public let moves: [Move]
+    public var id: [Move] { moves }
+
+    public init(opening: Opening, moves: [Move]) {
+        self.opening = opening
+        self.moves = moves
+    }
+}
+
 /// The opening names in the app's own file, which never changes (Scripts/make-collection.py).
 public final class OpeningNames: Sendable {
     /// No named line is longer.
@@ -23,6 +35,16 @@ public final class OpeningNames: Sendable {
         var configuration = Configuration()
         configuration.readonly = true
         file = try DatabaseQueue(path: url.path, configuration: configuration)
+    }
+
+    /// Every named line, by name.
+    public func all() throws -> [OpeningLine] {
+        try file.read { db in
+            try Row.fetchAll(db, sql: "select code, name, moves from opening order by name").map { row in
+                let moves: String = row["moves"]
+                return OpeningLine(opening: Opening(code: row["code"], name: row["name"]), moves: moves.split(separator: " ").compactMap { Move(uci: $0) })
+            }
+        }
     }
 
     /// The last name the game reached. It goes by the positions, so another order of moves finds it too.
