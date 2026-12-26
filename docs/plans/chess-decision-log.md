@@ -468,6 +468,8 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 | A-048 | On the Mac, "Copy position" (Command-C) takes the place of the system's cut, copy and paste entries, because the app has no text to edit yet. | To settle when the app gets a text field |
 | A-049 | Where taken pieces would squeeze a tray's words, they move up beside the name and overlap more. The drawing shows them beside the words, and cut-off words would be worse. | Your check of milestone 1 |
 | A-050 | Where the trays stand beside the board (a phone on its side, an open iPhone Duo), the board takes the full height first, the trays are level with its top and bottom, and a button's words may take two lines. There is no drawing of this. | Your check of milestone 1 |
+| A-051 | With Differentiate Without Color on, both squares of the last move get a dashed outline and the chosen square a solid one. The design doesn't draw this. | Your check of milestone 1 |
+| A-052 | Where four buttons don't fit in a row (larger text, or a closed iPhone Duo held sideways), they stand two by two, and at larger text the screen scrolls rather than shrink the board. There is no drawing of this. | Your check of milestone 1 |
 
 ## Open questions
 
@@ -512,6 +514,7 @@ Closed: Q-001 and Q-003 (pricing) by D-002, Q-002 by D-003, Q-004 by D-027, Q-00
 
 - **Concern:** Pieces seen from an angle can look alike at 47 points, for example a bishop and a pawn. The design has only been seen as pictures, not on a phone in the hand.
 - **Mitigation:** Build the board first once implementation is approved, test it at real size on your iPhone, and sharpen the outlines if any pieces get confused.
+- **Tested in milestone 1:** you named all 24 pieces on your iPhone (26 December 2026).
 
 ### R-008: A failure inside Stockfish closes the whole app
 

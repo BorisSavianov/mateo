@@ -74,15 +74,16 @@ Each gets a test in task 5 or 7.
 
 ## Results
 
-26 December 2026. **The milestone is not complete:** your two checks are open.
+26 December 2026. Your two checks on the iPhone passed: the 24 pieces, and 1,000 drag samples with none over 100 ms, so the 220 ms one from Phase 6 didn't come back. **The milestone is not marked finished:** it waits for your yes on the Mac.
 
 ### Tests
 
-All passed on the final code:
+On the final code:
 
-- 60 package tests, including legal moves compared with Stockfish on the standard positions and on 100,000 random ones
-- 20 app tests on the Mac and on an iPhone 17 simulator
-- 16 screen tests on an iPhone 17 simulator
+- 63 package tests passed, including legal moves compared with Stockfish on the standard positions and on 100,000 random ones
+- 25 app tests passed on the Mac, and 27 on the iPhone simulators (two of them only make sense there)
+- 19 screen tests passed on an iPhone 17 simulator and on an iPhone Duo simulator, closed and open
+- On an iPhone SE simulator 18 of the 19 pass in a full run. Apple's contrast check faults "Copy position" in Dark there. In a picture taken at the complaint the words measure 13.8 to 1, where 4.5 to 1 is required, and the test passed three times run alone, before the last changes to the buttons' layout.
 
 Of the five inputs under review focus, the fourth, a press while a piece still slides, has no test of its own.
 
@@ -92,18 +93,18 @@ Release build on your two devices, measured by the app itself.
 
 | What | Target | Limit | iPhone 16 | MacBook Air M4 |
 |---|---|---|---|---|
-| Normal start until the first screen | 0.4 s | 0.6 s | 0.10 to 0.32 s | 0.23 s |
-| First start after a new build | 1 s | 2 s | 0.19 s | 0.59 s |
-| Board open, nothing happening | 0% | 1% of one core | 0.1% | 0.1% |
-| Processor, pieces sliding | 15% | 25% | 18% | 19% |
-| Processor, a piece being dragged | 15% | 25% | 10% | 13% |
-| Delay from late frames, sliding | 5 ms/s | 10 ms/s | 0.3 to 1.2 | 1.3 |
+| Normal start until the first screen | 0.4 s | 0.6 s | 0.10 to 0.32 s | 0.23 to 0.36 s |
+| First start after a new build | 1 s | 2 s | 0.19 to 0.30 s | 0.59 s |
+| Board open, nothing happening | 0% | 1% of one core | 0.1% | 0.1 to 0.3% |
+| Processor, pieces sliding | 15% | 25% | 18% | 17 to 19% |
+| Processor, a piece being dragged | 15% | 25% | 10% | 11 to 13% |
+| Delay from late frames, sliding | 5 ms/s | 10 ms/s | 0.3 to 1.2 | 1.3 to 1.4 |
 | Delay from late frames, dragging | 5 ms/s | 10 ms/s | 0 | 0 |
-| Longest pause, sliding | 50 ms | 100 ms | 27 to 36 ms | 42 ms |
-| Longest pause, dragging | 50 ms | 100 ms | 17 ms | 17 ms |
+| Longest pause, sliding | 50 ms | 100 ms | 27 to 36 ms | 42 to 43 ms |
+| Longest pause, dragging | 50 ms | 100 ms | 17 to 20 ms | 17 ms |
 | A button shows its reaction | 50 ms | 100 ms | 37 ms | 33 ms, longest 49 ms |
 
-- Memory was 45 MB on the iPhone and 73 MB on the Mac at the first screen, and 94 MB and 121 MB after the whole run.
+- Memory at the first screen was 45 to 63 MB on the iPhone and 65 to 73 MB on the Mac, and after the whole run 93 to 94 MB and 121 to 133 MB.
 - Sliding pieces use more of the processor than the target, within the limit. It was 32% on the iPhone until the trays stopped animating their words.
 - Earlier runs on the Mac, on earlier builds: delay 0 to 4.8 ms/s, longest pause 17 to 77 ms, processor 19 to 22%. Once the still board read 2.5%, above the limit. It didn't happen again and the cause isn't known.
 - The dragging figures come from a script that moves a piece. Your drag check is the one with a finger.
@@ -112,10 +113,18 @@ Apple's Instruments recorded 18 seconds of sliding on the iPhone: 3 late frames,
 
 ### Screens
 
-Checked in the simulator: iPhone SE both ways round; iPhone Duo closed, half open and open; iPhone 17 in Light and Dark with high contrast, a turned board and checkmate. Two faults were found there and fixed: a long status was cut off beside 15 taken pieces, and on the open Duo the board took only half the width.
+Checked in the simulator: iPhone SE both ways round; iPhone Duo closed, half open and open; iPhone 17 in Light and Dark with high contrast, a turned board and checkmate. The smallest Mac window was checked with 15 taken pieces. Faults found and fixed:
+
+- A long status was cut off beside 15 taken pieces.
+- On the open Duo the board took only half the width.
+- On the closed Duo held sideways the squares were 39 points, under the 44 required. The column beside the board is now narrower, the buttons stand two by two where four don't fit, and the board sits in the middle.
+- At larger text sizes the buttons read "Turn b…" on the iPhone SE. They now stand two by two, and the screen scrolls when it doesn't all fit under the board.
+- At the largest sizes the buttons' symbols lay over their words.
+- Bold Text didn't reach the app's own typeface.
+- Differentiate Without Color didn't change the board's marks.
 
 ### Not checked
 
-- Your check: 24 pieces named, and 1,000 drag samples. The drag samples also look for the 220 ms one from Phase 6.
+- Your look at the Mac: playing with the pointer and the keyboard
 - Haptics, VoiceOver and Voice Control on a real device
 - A touch that the system takes away mid-drag, through the screen itself. The board's logic is tested.

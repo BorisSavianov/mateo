@@ -63,7 +63,7 @@ The measured starts and reviews are single results or ranges from a few runs. Al
 
 - Apple calls up to 10 milliseconds of delay per second good, and says that people may notice a 50 millisecond lag while dragging.
 - The dragging figure is an estimate up to the next frame. The display adds a little.
-- One of 600 dragging samples took 220 milliseconds. The cause isn't known, so the first milestone with a board looks into it.
+- One of 600 dragging samples took 220 milliseconds. The cause isn't known, so the first milestone with a board looks into it. Its 1,000 samples had none over 100 ms.
 - Apple's own tool for late frames recorded the iPhone twice and found none.
 - **Your Mac missed one target:** 6.6 milliseconds per second while a piece moved during a review. That was four late frames in ten seconds, with other programs open. The first milestone with a review repeats it.
 
