@@ -1,0 +1,43 @@
+#!/bin/zsh
+# Fetches the large files Mateo needs at fixed versions and refuses any that were altered.
+# They go into Vendor/, which is not committed. Run it again any time: what is there is checked, not fetched.
+#
+# Now: Stockfish 19 (GPL v3) and its network, used only by the tests as a second opinion on the rules.
+set -euo pipefail
+
+vendor=${0:A:h:h}/Vendor
+downloads=$vendor/downloads
+network=nn-1a298aa575a0.nnue
+mkdir -p $downloads $vendor/build
+
+fetch() { # url sha256 name
+  local file=$downloads/$3
+  if [[ ! -f $file ]]; then
+    print "Downloading $3"
+    curl --fail --silent --show-error --location --proto '=https' --output $file.part $1
+    mv $file.part $file
+  fi
+  if [[ $(shasum -a 256 $file | cut -d' ' -f1) != $2 ]]; then
+    print -u2 "$file does not match its recorded SHA-256. Delete that file and run this again."
+    exit 1
+  fi
+}
+
+fetch https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_19.tar.gz \
+  519b653d0d1ffb96531d982ccbe5c6a19425e8388e0e3c2f70f34b424ab32d76 stockfish-19.tar.gz
+fetch https://tests.stockfishchess.org/api/nn/$network \
+  1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2 $network
+
+if [[ ! -x $vendor/stockfish ]]; then
+  tar -xzf $downloads/stockfish-19.tar.gz -C $vendor/build
+  src=$vendor/build/Stockfish-sf_19/src
+  ln -sf $downloads/$network $src/$network
+  print "Building Stockfish 19"
+  if ! make -C $src -j$(sysctl -n hw.ncpu) build ARCH=apple-silicon > $vendor/build/stockfish.log 2>&1; then
+    print -u2 "The build failed; see $vendor/build/stockfish.log"
+    exit 1
+  fi
+  mv $src/stockfish $vendor/stockfish
+  make -C $src objclean > /dev/null 2>&1
+fi
+print "Ready: $vendor/stockfish"

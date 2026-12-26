@@ -76,3 +76,51 @@ if len(sys.argv) > 2:
         add(chess.Board(fen))
 json.dump(out, open(sys.argv[1], "w"), separators=(",", ":"))
 print(len(out), "positions,", sum(len(p["moves"]) for p in out), "moves,", sum(p["dead"] for p in out), "dead by material")
+
+
+def judged(board):
+    """How Mateo ends a game (draws count without being claimed), in the order it checks."""
+    if board.is_checkmate():
+        return "checkmate"
+    if board.is_stalemate():
+        return "stalemate"
+    if board.is_insufficient_material():
+        return "material"
+    if board.is_repetition(3):
+        return "repetition"
+    if board.halfmove_clock >= 100:
+        return "fifty"
+    return None
+
+
+def game(start):
+    """A game in which both sides often step back, so that repetitions happen."""
+    board = chess.Board(start)
+    moves, end = [], None
+    while end is None and len(moves) < 600:
+        legal = list(board.legal_moves)
+        back = None
+        if len(board.move_stack) >= 2:
+            last = board.move_stack[-2]
+            back = chess.Move(last.to_square, last.from_square)
+        quiet = [m for m in legal if not board.is_capture(m) and board.piece_type_at(m.from_square) != chess.PAWN]
+        if back in legal and rng.random() < back_rate:
+            move = back
+        elif quiet and rng.random() < quiet_rate:
+            move = rng.choice(quiet)
+        else:
+            move = rng.choice(legal)
+        board.push(move)
+        moves.append(move.uci())
+        end = judged(board)
+    return {"start": start, "moves": " ".join(moves), "end": end, "mate": board.turn == chess.BLACK}
+
+
+games = []
+starts = [chess.STARTING_FEN, "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "4k3/2p1p1p1/8/1P1P1P2/8/8/8/4K3 b - - 0 1",
+          "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 90 60"]
+for number in range(600):
+    back_rate, quiet_rate = [(0.6, 0.9), (0.2, 0.95), (0.0, 0.99), (0.5, 0.5)][number // 4 % 4]
+    games.append(game(starts[number % 4]))
+json.dump(games, open(sys.argv[1].replace("positions", "games"), "w"), separators=(",", ":"))
+print(len(games), "games:", {end: sum(g["end"] == end for g in games) for end in sorted({str(g["end"]) for g in games} - {"None"})})
