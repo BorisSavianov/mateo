@@ -438,7 +438,8 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - Apple deprecated Multipeer Connectivity, which the brief suggests, in the iOS 27 and macOS 27 SDKs. Its replacement is Network framework.
 - Xcode on your Mac is signed in to a paid individual developer team, so iCloud sync and installing on your iPhone are possible without a new membership.
 - Stockfish's memory on your iPhone comes back with the remedy: the app holds 153 MB after closing the engines, against 314 MB without it (2026-12-26, [results](chess-milestone-2.md#results)).
-- Over your Wi-Fi, the test version made 200 moves over the encrypted link without losing or doubling one, usually 20 to 31 ms there and back. An unknown key was refused. Without a network it is not measured yet (2026-12-26).
+- Over your Wi-Fi, the test version made 200 moves over the encrypted link without losing or doubling one, usually 20 to 31 ms there and back. An unknown key was refused (2026-12-26, [results](chess-milestone-2.md#results)).
+- Without a network the devices connect directly when the Mac calls the iPhone, usually 19 to 34 ms there and back. When the iPhone called the Mac, it saw the Mac and never got its address, so no connection was made (2026-12-27, [results](chess-milestone-2.md#results)).
 - iCloud Keychain passed the devices' keys, but one upload from the iPhone had not reached the Mac after 20 minutes. Uploaded again, it arrived in 4 seconds, and three new keys arrived in 3 to 29 seconds (2026-12-26).
 - iCloud carried about 100 changes each way in both of Apple's areas and lost none. Saving took about 1.2 s. The iPhone was told of 94 changes in about 100 within 4 s. The Mac was told of 2 and got the rest by asking. Apple's engine does not fetch on demand without such an announcement, so the app asks iCloud's database itself (2026-12-26, [results](chess-milestone-2.md#results)).
 
@@ -534,6 +535,7 @@ Closed: Q-001 and Q-003 (pricing) by D-002, Q-002 by D-003, Q-004 by D-027, Q-00
 
 ### R-006: The Mac-to-iPhone link is untested without Wi-Fi
 
+- **Measured in milestone 2:** it works when the Mac calls the iPhone, and failed when the iPhone called the Mac. A connection made with both already off every network is still to be tried.
 - **Concern:** Apple documents direct connections between its devices without a shared Wi-Fi network, but this hasn't been tried with your two. A locked iPhone will probably drop the link.
 - **So far:** over your Wi-Fi, your iPhone and Mac connected in 0.03 to 0.13 seconds, and a message usually took 6 milliseconds there and back. The connection was encrypted. The rules for broken connections held up in 200,000 simulated games.
 - **Mitigation:** Prototype it early, and design every game to resume after a break.

@@ -32,11 +32,13 @@
 
 ## Results
 
-Measured on 26 December 2026 with a MacBook Air (M4) and an iPhone 16, Release builds. **The milestone is not finished:** the link without a network waits for the check by hand, and the changes to the plan wait for your decision.
+Measured on 26 and 27 December 2026 with a MacBook Air (M4) and an iPhone 16, Release builds. **The milestone is not finished:** a connection made while both devices are already off every network is untested, and the changes to the plan wait for your decision.
 
 ### Question 1: a direct link without a Wi-Fi network
 
-Not answered yet. What is measured, with both devices on the same Wi-Fi network:
+**Yes, if the Mac calls the iPhone.** The other way round, as the architecture had it, failed every time.
+
+With both devices on the same Wi-Fi network, the iPhone calling the Mac:
 
 | What | Result |
 |---|---|
@@ -48,7 +50,20 @@ Not answered yet. What is measured, with both devices on the same Wi-Fi network:
 | There and back | median 20 ms (iPhone) and 31 ms (Mac), longest 194 ms. First run: 20 and 54 ms, longest 313 ms |
 | Unknown key | refused, in the tests and on the devices (while the Mac still lacked the iPhone's key) |
 
-Trying the direct radio path by keeping the iPhone off the Wi-Fi network while both stayed on it did not work: the Mac is then only ever seen on that network. That attempt says nothing either way and was removed.
+**The iPhone calling the Mac, without a network:** the iPhone saw the Mac's announcement over the direct radio, asked for its address and never got an answer. Each attempt was given up after 20 s. Nothing reached the Mac, and it made no difference whether the Mac was on a network. The cause is not known.
+
+**The Mac calling the iPhone:** it connected over the direct radio in under a second.
+
+| The Mac calling | iPhone off every network, Mac on Wi-Fi | Both off every network |
+|---|---|---|
+| Moves each way | 225 | 135, in about 90 s |
+| There and back, median | 19 ms (iPhone), 26 ms (Mac) | 19 and 34 ms |
+| 95 in 100 within | 258 ms | 190 ms |
+| Longest | 476 ms | 707 ms |
+
+The connection used in the second column was made just before the Mac left its network, and it stayed up through that.
+
+**Your check:** the link came back after every interruption. With the iPhone off every network, moves resumed 8, 23 and 32 s after the three breaks. The wait is the test app's: it announces itself again only every 30 s, and the Mac connects within 1 s of that. Flight mode was switched on while both were off their networks, without breaking the link.
 
 ### Question 2: iCloud
 
@@ -88,7 +103,17 @@ After the first round the iPhone was at 45 MB, after the second at 155 MB, and i
 ### Known limits
 
 - About 100 MB stays on the iPhone from the second round on. It seems to be memory Apple's allocator keeps to use again; asking it to give the memory up changed nothing.
-- An iPhone that the Mac refuses tries again about once a second, without waiting longer each time.
+- A Mac that the iPhone refuses tries again about once a second, without waiting longer each time.
+- After the iPhone was locked or used for something else, moves can take about 30 s to resume. The app should announce itself again as soon as it returns to the front.
+- A new connection with both devices already off every network is untested.
 - Apple's contrast check faults "Turn board" in Dark in some runs on the iPhone 17 simulator. It does the same on `main`.
 - The tests and the test version need `Scripts/fetch-dependencies.sh` first.
 - A change made on the iPhone takes about 11 s to show on the Mac while the Mac asks every 10 s.
+
+### Changes to the plan, waiting for your decision
+
+1. **The iPhone announces and the Mac calls.** The architecture and the message reference have it the other way round.
+2. **The app asks iCloud every 30 s while it's open** if nothing was announced, besides asking when you open it. The Mac is mostly not told of changes.
+3. **The app uploads its key again** if the other device's key or the device itself hasn't appeared after a minute.
+
+Memory needs no change: 153 MB stays, against a target of 200 MB.
