@@ -2,7 +2,8 @@
 # Fetches the large files Mateo needs at fixed versions and refuses any that were altered.
 # They go into Vendor/, which is not committed. Run it again any time: what is there is checked, not fetched.
 #
-# Now: Stockfish 19 (GPL v3) and its network, used only by the tests as a second opinion on the rules.
+# Now: Stockfish 19 (GPL v3) and its network. The app builds its source and includes the network;
+# the tests also use it, built as a program, as a second opinion on the rules. Run this once before building.
 set -euo pipefail
 
 vendor=${0:A:h:h}/Vendor
@@ -28,9 +29,10 @@ fetch https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_19.ta
 fetch https://tests.stockfishchess.org/api/nn/$network \
   1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2 $network
 
+src=$vendor/build/Stockfish-sf_19/src
+# The package compiles this source (Modules/Sources/CStockfish/stockfish points here).
+[[ -d $src ]] || tar -xzf $downloads/stockfish-19.tar.gz -C $vendor/build
 if [[ ! -x $vendor/stockfish ]]; then
-  tar -xzf $downloads/stockfish-19.tar.gz -C $vendor/build
-  src=$vendor/build/Stockfish-sf_19/src
   ln -sf $downloads/$network $src/$network
   print "Building Stockfish 19"
   if ! make -C $src -j$(sysctl -n hw.ncpu) build ARCH=apple-silicon > $vendor/build/stockfish.log 2>&1; then

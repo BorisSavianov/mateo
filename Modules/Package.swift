@@ -12,12 +12,28 @@ let package = Package(
     targets: modules.map { name -> Target in
         .target(
             name: name,
-            dependencies: name == "ChessCore" ? [] : ["ChessCore"],
+            dependencies: name == "ChessCore" ? [] : name == "Engines" ? ["ChessCore", "CStockfish"] : ["ChessCore"],
             resources: name == "BoardUI" ? [.process("Resources")] : nil
         )
     } + [
+        // Stockfish 19, unmodified, from Vendor/ (Scripts/fetch-dependencies.sh), and our thin layer around it.
+        // memory.cpp is compiled through giveback.cpp, so that closed searches give their memory back.
+        .target(
+            name: "CStockfish",
+            exclude: ["stockfish/main.cpp", "stockfish/memory.cpp", "stockfish/universal", "stockfish/incbin",
+                      "stockfish/Makefile", "stockfish/nn-1a298aa575a0.nnue"],
+            cxxSettings: [
+                .headerSearchPath("stockfish"),
+                .define("IS_64BIT"), .define("USE_POPCNT"), .define("USE_NEON", to: "8"), .define("USE_NEON_DOTPROD"),
+                .define("NNUE_EMBEDDING_OFF"), .define("NDEBUG"),
+                // Optimised in Debug too: unoptimised, a search takes about a hundred times as long.
+                .unsafeFlags(["-O3", "-funroll-loops", "-fno-exceptions", "-march=armv8.2-a+dotprod"]),
+            ]
+        ),
         .testTarget(name: "ChessCoreTests", dependencies: ["ChessCore"], resources: [.copy("Fixtures")]),
         .testTarget(name: "BoardUITests", dependencies: ["BoardUI"]),
+        .testTarget(name: "EnginesTests", dependencies: ["Engines"]),
         .testTarget(name: "ArchitectureTests"),
-    ]
+    ],
+    cxxLanguageStandard: .cxx17
 )

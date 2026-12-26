@@ -1,1 +1,1 @@
-/// Runs the chess engines and picks the opponent's move. Built in milestones 3 and 4.
+/// Stockfish, which judges positions. Maia-3, which plays like a person, joins in milestone 3.
