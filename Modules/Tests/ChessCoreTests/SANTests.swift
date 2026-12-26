@@ -45,7 +45,7 @@ import Testing
     }
 
     @Test(arguments: ["", "e5", "Ke2", "Nd5", "e2e5", "O-O", "xx", "e9", "i4", "Pe4", "--", "Z0", "e4e4e4", "N", "=Q",
-                      "e8=Q", "éé", "Nf3Nf3", "0-1"])
+                      "e8=Q", "éé", "Nf3Nf3", "0-1", "Nf3+++++++++++++++abc"])
     func refusesWhatIsNotALegalMove(san: String) throws {
         #expect(try Self.uci(san) == nil)
     }

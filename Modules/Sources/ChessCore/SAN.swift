@@ -4,7 +4,8 @@ extension Position {
     /// Reads what python-chess reads: `Nbd7`, `exd6`, `e8=Q` or `e8Q`, castling with letters or
     /// zeros, and the long forms `e2e4` and `Ng1f3`. Check and mark signs at the end are ignored.
     public func move(san: some StringProtocol) -> Move? {
-        var text = Array(san.utf8.prefix(16))
+        guard san.utf8.count <= 16 else { return nil }
+        var text = Array(san.utf8)
         while let last = text.last, "+#!?".utf8.contains(last) { text.removeLast() }
         guard (2...7).contains(text.count) else { return nil }
 

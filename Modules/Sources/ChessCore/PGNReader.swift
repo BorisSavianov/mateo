@@ -83,7 +83,10 @@ public struct PGNReader {
                     break loop
                 }
                 // Comments ahead of the tags belong to the file, not to the game.
-                if names.isEmpty { game.moves.removeAll() }
+                if names.isEmpty {
+                    game.moves.removeAll()
+                    game.tooLong = false
+                }
                 names.insert(name)
                 if start == nil || game.tags.isEmpty { start = token.start }
                 if !game.tooLong { game.tags.append(token) }

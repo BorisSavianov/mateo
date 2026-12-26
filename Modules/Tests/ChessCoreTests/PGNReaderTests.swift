@@ -295,6 +295,11 @@ import Testing
         #expect(file.games.map { Self.moves($0.moves) } == ["d2d4"])
     }
 
+    @Test func aHugeCommentAheadOfTheTagsCostsNoGame() throws {
+        let header = "{" + String(repeating: "a", count: 260_000) + "}\n\n"
+        #expect(try Self.game(header + "[Event \"x\"]\n\n1. e4 *").comment == nil)
+    }
+
     @Test func gamesBeyondTwentyThousandAreCounted() throws {
         let file = try Self.read(String(repeating: "1. e4 *\n", count: 20_003))
         #expect(file.games.count == 20_000)
