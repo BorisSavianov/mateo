@@ -48,7 +48,8 @@ public struct GameRecord: Sendable, Equatable {
     public init(_ data: Data) throws { try self.init(JSON(data)) }
 
     init(_ json: JSON) throws {
-        guard case .object = json, json["v"]?.int != nil, let id = json["id"]?.string, json["log"]?.string != nil else { throw Unreadable() }
+        guard case .object = json, json["v"]?.int != nil, let id = json["id"]?.string,
+              json["log"]?.string != nil || json["gone"]?.bool == true else { throw Unreadable() }
         self.json = json
         self.id = id
     }
@@ -138,9 +139,5 @@ public struct GameRecord: Sendable, Equatable {
     var isEmptied: Bool { json["gone"]?.bool == true }
 
     /// What a deletion remembers of a game (section 8).
-    var seen: String {
-        guard case .object(var object) = json else { return "" }
-        for key in ["v", "id", "of", "kind", "left", "now", "played", "review", "del"] { object[key] = nil }
-        return JSON.object(object).fingerprint
-    }
+    var seen: String { Merge.seen(json) }
 }
