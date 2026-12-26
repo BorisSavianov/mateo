@@ -413,7 +413,7 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Rationale:** Your two checks on the iPhone passed, and you answered "Yes, finish it" when asked whether the Mac was right too.
 - **What it changes:** nothing in the scope. Milestone 2 starts only when you ask. One check is listed as a known limit: in a full run on the iPhone SE simulator, Apple's contrast check faults "Copy position" in Dark ([results](chess-milestone-1.md#results)).
 
-### D-055: The puzzle rating may be further off after 30 puzzles
+### D-059: The puzzle rating may be further off after 30 puzzles
 
 - **Date:** 2026-12-26
 - **Decision:** After 30 puzzles, at most 1 in 5 simulated players may be more than 100 points from their true strength. The limit was 1 in 8. Half must still be within 60 points.
