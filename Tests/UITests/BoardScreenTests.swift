@@ -131,6 +131,21 @@ final class BoardScreenTests: XCTestCase {
         try audit()
     }
 
+    /// A phone lying on its side, or an open iPhone Duo.
+    func testAWideScreenGivesTheBoardItsHeight() {
+        launch()
+        let window = app.windows.firstMatch
+        if window.frame.width < window.frame.height {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            let turned = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in window.frame.width > window.frame.height }, object: nil)
+            wait(for: [turned], timeout: 5)
+            sleep(1) // the rotation itself
+        }
+        let board = square("h1").frame.maxX - square("a1").frame.minX
+        // Half of an open Duo was 63%. The rest of the width is what the column needs for its buttons.
+        XCTAssertGreaterThan(board, window.frame.height * 0.85, "the board is \(board) of \(window.frame.size)")
+    }
+
     func testTurningThePhoneKeepsTheChosenPiece() {
         launch()
         square("e2").tap()

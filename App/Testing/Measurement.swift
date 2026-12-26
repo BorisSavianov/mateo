@@ -166,6 +166,9 @@ private struct Measured: ViewModifier {
             .onGeometryChange(for: CGFloat.self) { min($0.size.width, $0.size.height) } action: { side = $0 }
             .task {
                 if Measurement.wanted { await Measurement(model: model, side: side).run() }
+                #if os(macOS)
+                if Snapshot.wanted { await Snapshot.take() }
+                #endif
             }
     }
 }

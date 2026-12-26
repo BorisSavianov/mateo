@@ -5,6 +5,9 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 *.xcresult
+__pycache__/
+*.pyc
+*.pid
 # Team and other account names stay on this Mac
 Config/Local.xcconfig
 # Downloaded at fixed versions by Scripts/fetch-dependencies.sh

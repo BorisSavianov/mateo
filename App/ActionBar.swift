@@ -9,7 +9,7 @@ struct ActionBar: View {
     var body: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: 8))
-            : AnyLayout(HStackLayout(spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 6))
         layout {
             action("Turn board", "arrow.up.arrow.down", id: "turn-board") { model.board.turn() }
             action(model.justCopied ? "Copied" : "Copy position", "doc.on.doc", id: "copy-position") { model.copyPosition() }
@@ -18,7 +18,7 @@ struct ActionBar: View {
             TestMenu(model: model)
             #endif
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 4)
     }
 
     private func action(_ title: LocalizedStringKey, _ symbol: String, id: String, perform: @escaping () -> Void) -> some View {
@@ -36,7 +36,7 @@ struct ActionLabel: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            Image(systemName: symbol).imageScale(.large).accessibilityHidden(true)
+            Image(systemName: symbol).imageScale(.large).frame(height: 22).accessibilityHidden(true)
             Text(title)
                 .font(.custom("Futura-Medium", size: 15, relativeTo: .subheadline))
                 .multilineTextAlignment(.center)

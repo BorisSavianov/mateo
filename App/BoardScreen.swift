@@ -6,6 +6,8 @@ import SwiftUI
 struct BoardScreen: View {
     @Bindable var model: AppModel
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// How tall the board is where the trays stand beside it, so that they can be level with it.
+    @State private var boardHeight: CGFloat?
 
     private var bottom: Side { model.board.flipped ? .black : .white }
 
@@ -26,15 +28,19 @@ struct BoardScreen: View {
 
     #if os(macOS)
     private var content: some View {
-        HStack(spacing: 36) {
+        HStack(spacing: 32) {
+            // The board takes what the column does not need: about 530 points in the smallest window.
             BoardView(controller: model.board, style: .framed)
+                .layoutPriority(1)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boardHeight = $0 }
             VStack(spacing: 14) {
                 tray(bottom.opposite, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
                 Spacer(minLength: 0)
                 tray(bottom, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
                 ActionBar(model: model)
             }
-            .frame(minWidth: 360, maxWidth: 460)
+            .frame(minWidth: 336, maxWidth: 420)
+            .frame(height: boardHeight) // level with the board's top and bottom
         }
         .padding(EdgeInsets(top: 40, leading: 36, bottom: 30, trailing: 36))
     }
@@ -44,12 +50,19 @@ struct BoardScreen: View {
         GeometryReader { proxy in
             if proxy.size.width > proxy.size.height {
                 HStack(spacing: 16) {
+                    // The board first, so that on an open iPhone Duo it takes the height rather than half the width.
                     BoardView(controller: model.board)
-                    if typeSize.isAccessibilitySize {
-                        ScrollView { sideColumn }
-                    } else {
-                        sideColumn
+                        .layoutPriority(1)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boardHeight = $0 }
+                    Group {
+                        if typeSize.isAccessibilitySize {
+                            ScrollView { sideColumn }
+                        } else {
+                            sideColumn
+                        }
                     }
+                    .frame(minWidth: 260)
+                    .frame(height: boardHeight) // level with the board's top and bottom
                 }
                 .padding(.vertical, 8)
                 .padding(.trailing, 8)
