@@ -1,1 +1,1 @@
-/// The board, pieces, marks, haptics and accessibility.
+/// The board, pieces, marks, haptics and accessibility. `BoardView` draws what `BoardController` holds.

@@ -1,0 +1,149 @@
+import ChessCore
+import SwiftUI
+
+/// The board: draws what the controller holds and passes it touches, keys and nothing else.
+public struct BoardView: View {
+    public enum Style: Sendable {
+        /// Edge to edge, with coordinates in the corners of the outer squares (iPhone).
+        case plain
+        /// In a leather frame with a brass line and coordinates on it (Mac).
+        case framed
+    }
+
+    private let controller: BoardController
+    private let style: Style
+
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.scenePhase) private var scenePhase
+    @GestureState private var touching = false
+    @State private var gestureStarted = false
+    @FocusState private var focused: Bool
+
+    public init(controller: BoardController, style: Style = .plain) {
+        self.controller = controller
+        self.style = style
+    }
+
+    public var body: some View {
+        GeometryReader { proxy in
+            let outer = min(proxy.size.width, proxy.size.height)
+            // The frame is 4.5% of the whole on each side.
+            let border = style == .framed ? (outer * 0.045).rounded() : 0
+            let geometry = BoardGeometry(side: outer - 2 * border, flipped: controller.flipped)
+            let palette = BoardPalette(scheme: scheme, contrast: contrast)
+            board(geometry, palette)
+                .padding(border)
+                .background { if style == .framed { BoardFrame(geometry: geometry, border: border, palette: palette) } }
+                .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .sensoryFeedback(trigger: controller.feedback) { _, new in new.map { Self.haptic($0.kind) } }
+        .onChange(of: controller.announcement) { _, new in
+            if let new { AccessibilityNotification.Announcement(new.text).post() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { controller.cancelTouch() }
+        }
+    }
+
+    private func board(_ geometry: BoardGeometry, _ palette: BoardPalette) -> some View {
+        let position = controller.game.position
+        let targets = controller.targets.mapValues { position.capturedSquare(by: $0[0]) == $0[0].to }
+        return ZStack {
+            SquaresLayer(geometry: geometry, palette: palette, showsCoordinates: style == .plain)
+            MarksLayer(geometry: geometry, palette: palette, lastMove: controller.lastMove, selected: controller.selected,
+                       targets: targets, hover: controller.drag?.over, checked: controller.checkedKing, cursor: controller.cursor)
+            PiecesLayer(geometry: geometry, pieces: controller.pieces, selected: controller.selected,
+                        dragged: controller.drag?.from, beatenKing: controller.beatenKing, movedTo: controller.lastMove?.to,
+                        slide: controller.slideDuration, outlined: palette.highContrast)
+            AccessibilityLayer(controller: controller, geometry: geometry)
+        }
+        .frame(width: geometry.side, height: geometry.side)
+        .contentShape(.rect)
+        .gesture(touches(geometry))
+        .overlay { FloatingPiece(controller: controller, geometry: geometry, outlined: palette.highContrast) }
+        .overlay {
+            if let promotion = controller.promotion {
+                PromotionStrip(geometry: geometry, palette: palette, promotion: promotion,
+                               side: controller.game.position.sideToMove, choose: controller.choose)
+            }
+        }
+        .focusable()
+        .focused($focused)
+        .focusEffectDisabled()
+        .onKeyPress(.upArrow) { controller.moveCursor(.up); return .handled }
+        .onKeyPress(.downArrow) { controller.moveCursor(.down); return .handled }
+        .onKeyPress(.leftArrow) { controller.moveCursor(.left); return .handled }
+        .onKeyPress(.rightArrow) { controller.moveCursor(.right); return .handled }
+        .onKeyPress(keys: [.return, .space]) { _ in controller.activateCursor(); return .handled }
+        .onKeyPress(.escape) { controller.escape(); return .handled }
+        #if os(macOS)
+        .onAppear { focused = true }
+        #endif
+    }
+
+    private func touches(_ geometry: BoardGeometry) -> some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .local)
+            .updating($touching) { _, state, _ in state = true }
+            .onChanged { value in
+                if !gestureStarted {
+                    gestureStarted = true
+                    controller.touchBegan(on: geometry.square(at: value.startLocation), at: value.startLocation)
+                }
+                controller.touchMoved(to: value.location, over: geometry.square(at: value.location))
+            }
+            .onEnded { value in
+                gestureStarted = false
+                controller.touchEnded(on: geometry.square(at: value.location))
+            }
+    }
+
+    private static func haptic(_ kind: BoardController.Feedback.Kind) -> SensoryFeedback {
+        #if os(macOS)
+        switch kind {
+        case .pickUp: .selection
+        case .hover: .alignment
+        case .setDown, .capture, .gameOver: .levelChange
+        case .check: .warning
+        }
+        #else
+        switch kind {
+        case .pickUp, .hover: .selection
+        case .setDown: .impact(weight: .light)
+        case .capture, .gameOver: .impact(weight: .medium)
+        case .check: .warning
+        }
+        #endif
+    }
+}
+
+/// The Mac's leather frame around the board, with its brass line and coordinates.
+struct BoardFrame: View {
+    let geometry: BoardGeometry
+    let border: CGFloat
+    let palette: BoardPalette
+
+    var body: some View {
+        let outer = geometry.side + 2 * border
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: border * 0.9)
+                .fill(LinearGradient(colors: [Color(hex: 0x7E4658), Color(hex: 0x5A2E40)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .shadow(color: .black.opacity(0.3), radius: border * 0.4, y: border * 0.2)
+            Rectangle().strokeBorder(palette.brass, lineWidth: 2)
+                .frame(width: geometry.side + 4, height: geometry.side + 4)
+                .offset(x: border - 2, y: border - 2)
+            ForEach(0..<8, id: \.self) { index in
+                let left = geometry.square(column: 0, row: index), bottom = geometry.square(column: index, row: 7)
+                Text(verbatim: String(left.rank + 1))
+                    .position(x: border / 2, y: border + (CGFloat(index) + 0.5) * geometry.squareSize)
+                Text(verbatim: String(bottom.name.prefix(1)))
+                    .position(x: border + (CGFloat(index) + 0.5) * geometry.squareSize, y: outer - border / 2)
+            }
+            .font(.custom("Futura-Medium", fixedSize: border * 0.5))
+            .foregroundStyle(Color(hex: 0xF3E6DE))
+        }
+        .frame(width: outer, height: outer)
+        .accessibilityHidden(true)
+    }
+}
