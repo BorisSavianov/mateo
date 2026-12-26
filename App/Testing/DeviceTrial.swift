@@ -15,7 +15,8 @@ import UIKit
 /// The launch arguments of the test screen:
 /// -devices opens it, -link and -cloud start a carrier, -run-link 100 and -run-cloud 100 let each device make
 /// that many moves by itself (0: until stopped), -cloud-send-now sends without waiting for Apple's engine,
-/// -cloud-clean deletes the trial records, -republish-key publishes this device's key afresh, -new-key makes
+/// -ask-after 30 says how many quiet seconds to wait before asking iCloud, -pace 1 how many to wait before
+/// this device's own next move through iCloud, -cloud-clean deletes the trial records, -republish-key publishes this device's key afresh, -new-key makes
 /// a new one.
 enum TrialOptions {
     private static var arguments: [String] { ProcessInfo.processInfo.arguments }
@@ -28,6 +29,8 @@ enum TrialOptions {
     static var clean: Bool { arguments.contains("-cloud-clean") }
     static var runLink: Int? { UserDefaults.standard.string(forKey: "run-link").flatMap(Int.init) }
     static var runCloud: Int? { UserDefaults.standard.string(forKey: "run-cloud").flatMap(Int.init) }
+    static var askAfter: Double { UserDefaults.standard.string(forKey: "ask-after").flatMap(Double.init) ?? 30 }
+    static var pace: Double { UserDefaults.standard.string(forKey: "pace").flatMap(Double.init) ?? 1 }
 }
 
 /// What the two devices say to each other, over the link and inside the iCloud record.
@@ -427,7 +430,7 @@ final class DeviceTrial {
         log.write("cloud received", ["ms": latency, "asked": asked, "moves": game.log.count, "wifi": wifi])
         asked = false
         if shown == .cloud { show(cloud.game) }
-        scheduleCloudMove(after: .seconds(1))
+        scheduleCloudMove(after: .seconds(TrialOptions.pace))
     }
 
     private func saveGame() {
@@ -458,10 +461,10 @@ final class DeviceTrial {
         }
     }
 
-    /// Nothing announced within the 30 s the performance strategy aims at: ask, and say in the record that it
-    /// had to be asked for.
+    /// Nothing announced for a while, 30 s by default as the performance strategy aims at: ask, and say in the
+    /// record that it had to be asked for.
     private func askIfLate() async {
-        guard cloudRunning, let sync, Date().timeIntervalSince(lastCloudChange) > 30 else { return }
+        guard cloudRunning, let sync, Date().timeIntervalSince(lastCloudChange) > TrialOptions.askAfter else { return }
         lastCloudChange = Date()
         asked = true
         log.write("cloud asked")

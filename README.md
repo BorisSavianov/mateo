@@ -49,6 +49,7 @@ One test compares the legal moves with the Stockfish program on 100,000 position
 | `-devices` | opens the devices screen; with `-link` or `-cloud` starts that way of following |
 | `-run-link 100`, `-run-cloud 100` | each device makes that many moves by itself (0: until stopped) |
 | `-cloud-send-now` | sends to iCloud without waiting for Apple's engine |
+| `-ask-after 30`, `-pace 1` | seconds of quiet before asking iCloud; seconds before this device's next move through iCloud |
 | `-cloud-clean` | deletes the trial records |
 | `-republish-key`, `-new-key` | uploads this device's link key again, or replaces it |
 | `-engine-memory` | opens and closes Stockfish ten times and prints the memory used |
