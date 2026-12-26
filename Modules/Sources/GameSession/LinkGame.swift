@@ -1,0 +1,173 @@
+import ChessCore
+import Foundation
+
+/// A game between your devices, as its record keeps it (data reference, section 3). Every event is checked
+/// against the rules, and the keys this file doesn't work with stay as they are.
+public struct LinkGame: Sendable, Equatable {
+    public let id: String
+    public let start: Position
+    public let control: TimeControl?
+    /// The side the Mac's player has.
+    public let macSide: Side
+    public private(set) var game: Game
+    public private(set) var log: [GameEvent] = []
+    public private(set) var left: [Int?] = []
+    /// Both clocks, as each player's own device last gave them.
+    public internal(set) var clocks: Clocks
+    /// The record without `log`, `left` and `now`.
+    private var rest: Data
+
+    public var isOver: Bool { game.outcome != nil }
+    /// A game is saved from its first move.
+    public var hasMoves: Bool { !game.moves.isEmpty }
+    public var turn: Side { game.position.sideToMove }
+    public var logText: String { log.map(\.text).joined(separator: " ") }
+
+    /// Nil if it isn't a game between your devices, or its events don't follow the rules.
+    public init?(record: Data) {
+        guard var all = Self.object(record), let id = all["id"] as? String, !id.isEmpty, all["v"] is Int,
+              all["kind"] as? String == "devices", let text = all["log"] as? String, let times = all["left"] as? [Any],
+              let white = (all["white"] as? [String: Any])?["device"] as? String,
+              let black = (all["black"] as? [String: Any])?["device"] as? String,
+              Set([white, black]) == ["mac", "iphone"] else { return nil }
+        var start = Position.start
+        if let fen = all["start"] as? String {
+            guard let position = Self.position(fen) else { return nil }
+            start = position
+        }
+        var control: TimeControl?
+        if let notation = all["clock"] as? String {
+            guard let read = TimeControl(notation) else { return nil }
+            control = read
+        }
+        let now = (all["now"] as? [Any])?.compactMap { $0 as? Int }
+        for key in ["log", "left", "now"] { all[key] = nil }
+        guard let rest = Self.data(all) else { return nil }
+        self.init(id: id, start: start, control: control, macSide: white == "mac" ? .white : .black, rest: rest)
+        let words = text.split(separator: " ")
+        guard words.count == times.count else { return nil }
+        for (word, time) in zip(words, times) {
+            // A move that ends the game by rule is followed by its end, which `add` has added with the move.
+            if log.count > left.count { return nil }
+            guard let event = GameEvent(word) else { return nil }
+            if case .end = event, isOver, log.last == event { continue }
+            guard add(event, left: time as? Int) else { return nil }
+        }
+        guard log.count == words.count else { return nil }
+        if control != nil, let now, now.count == 2, now[0] >= 0, now[1] >= 0 { clocks = Clocks(white: now[0], black: now[1]) }
+    }
+
+    private init(id: String, start: Position, control: TimeControl?, macSide: Side, rest: Data) {
+        self.id = id
+        self.start = start
+        self.control = control
+        self.macSide = macSide
+        self.rest = rest
+        game = Game(start: start)
+        let full = (control?.base ?? 0) * 1000
+        clocks = Clocks(white: full, black: full)
+    }
+
+    /// A new game, made by the Mac.
+    static func new(id: String, begun: String, macSide: Side, clock: String?, start: String?) -> LinkGame? {
+        let mac = ["device": "mac"], phone = ["device": "iphone"], never: [Any] = [0, ""]
+        let record: [String: Any] = [
+            "v": 1, "id": id, "of": NSNull(), "kind": "devices", "begun": begun, "start": start as Any? ?? NSNull(),
+            "white": macSide == .white ? mac : phone, "black": macSide == .white ? phone : mac,
+            "clock": clock as Any? ?? NSNull(), "log": "", "left": [Any](), "now": NSNull(), "aids": [Any](), "played": never,
+            "notes": [String: Any](), "del": ["on": false, "at": never, "seen": NSNull()] as [String: Any],
+        ]
+        return data(record).flatMap { LinkGame(record: $0) }
+    }
+
+    /// The whole record.
+    public var record: Data { encoded(without: []) }
+    /// The record the Mac sends: without your notes and the review.
+    var official: Data { encoded(without: ["notes", "review"]) }
+
+    private func encoded(without keys: [String]) -> Data {
+        var all = Self.object(rest) ?? [:]
+        all["log"] = logText
+        all["left"] = left.map { $0 as Any? ?? NSNull() }
+        all["now"] = control == nil ? NSNull() : [clocks.white, clocks.black] as Any
+        for key in keys { all[key] = nil }
+        return Self.data(all) ?? Data()
+    }
+
+    /// The Mac's keys replace ours. What it doesn't send, such as your notes, stays.
+    mutating func replace(with official: LinkGame) {
+        var all = Self.object(rest) ?? [:]
+        all.merge(Self.object(official.rest) ?? [:]) { $1 }
+        self = official
+        rest = Self.data(all) ?? official.rest
+    }
+
+    /// Who the event is made by: the mover, the one who resigns or runs out of time, and for a draw the Mac,
+    /// which records it.
+    func maker(of event: GameEvent) -> Side {
+        if case .end(let outcome) = event {
+            if outcome.reason == .resignation { return outcome.result == .white ? .black : .white }
+            if outcome.reason == .agreement { return macSide }
+        }
+        return turn
+    }
+
+    /// Adds an event with the maker's clock after it. False, and nothing changes, if the rules don't allow it.
+    /// An end by rule is added with its move. There are no takebacks between your devices.
+    mutating func add(_ event: GameEvent, left time: Int?) -> Bool {
+        guard !isOver, time ?? 0 >= 0 else { return false }
+        let maker = maker(of: event)
+        var next = game
+        switch event {
+        case .move(let move):
+            guard (try? next.play(move)) != nil else { return false }
+        case .end(let outcome):
+            switch outcome.reason {
+            case .resignation: next.resign(maker)
+            case .time, .timeMaterial: next.flag(maker)
+            case .agreement: next.agreeDraw()
+            default: return false
+            }
+            guard next.outcome == outcome else { return false }
+        case .takeback:
+            return false
+        }
+        if control != nil, let time { clocks[maker] = time }
+        game = next
+        log.append(event)
+        if case .move = event {
+            left.append(control == nil ? nil : clocks[maker])
+            if let outcome = game.outcome {
+                log.append(.end(outcome))
+                left.append(nil)
+            }
+        } else {
+            left.append(nil)
+        }
+        return true
+    }
+
+    /// Takes events off the end, which only the iPhone does, with its own that the Mac never had.
+    mutating func truncate(to count: Int) {
+        var shorter = LinkGame(id: id, start: start, control: control, macSide: macSide, rest: rest)
+        for index in 0..<min(count, log.count) {
+            if case .end(let outcome) = log[index], shorter.game.outcome == outcome, shorter.log.last == log[index] { continue }
+            _ = shorter.add(log[index], left: left[index])
+        }
+        shorter.clocks = clocks
+        self = shorter
+    }
+
+    /// A FEN from the other device. Huge move counters would crash later, so the text and they have limits.
+    private static func position(_ fen: String) -> Position? {
+        guard fen.utf8.count <= 100, let position = try? Position(fen: fen),
+              position.halfmoveClock <= 1_000, position.fullmoveNumber <= 10_000 else { return nil }
+        return position
+    }
+
+    static func object(_ data: Data) -> [String: Any]? { (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] }
+
+    static func data(_ object: [String: Any]) -> Data? {
+        try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes])
+    }
+}
