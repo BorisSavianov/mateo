@@ -80,6 +80,14 @@ struct SyncFile: Codable, Equatable {
     /// What iCloud doesn't have yet.
     var pending: [String: CloudItem] = [:]
     var zoneMade = false
+    /// How far `fetch()` has read on its own, apart from Apple's engine.
+    var bookmark: Data?
+
+    /// Notes the version iCloud has of a record. While a change of ours waits, the version it was made from
+    /// is kept, so that iCloud refuses the save and the two are merged.
+    mutating func fetched(_ name: String, system: Data) {
+        if pending[name] == nil { self.system[name] = system }
+    }
 
     static func read(_ url: URL) -> SyncFile {
         (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(SyncFile.self, from: $0) } ?? SyncFile()

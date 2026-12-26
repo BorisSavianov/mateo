@@ -63,8 +63,21 @@ public actor CloudSync: CKSyncEngineDelegate {
         engine?.state.add(pendingRecordZoneChanges: [.saveRecord(id(item.name))])
     }
 
-    /// Asks now instead of waiting for iCloud to announce a change.
-    public func fetch() async throws { try await engine?.fetchChanges() }
+    /// Asks iCloud's database itself instead of waiting for it to announce a change. Apple's engine only goes
+    /// to the server after an announcement, even when told to fetch, and announcements can come late or not
+    /// at all (measured in milestone 2). So this reads with a bookmark of its own.
+    public func fetch() async throws {
+        var since = file.bookmark.flatMap { try? NSKeyedUnarchiver.unarchivedObject(ofClass: CKServerChangeToken.self, from: $0) }
+        var more = true
+        while more {
+            let changes = try await container.privateCloudDatabase.recordZoneChanges(inZoneWith: zone, since: since)
+            for change in changes.modificationResultsByID.values { take(try change.get().record) }
+            since = changes.changeToken
+            file.bookmark = try NSKeyedArchiver.archivedData(withRootObject: changes.changeToken, requiringSecureCoding: true)
+            keep()
+            more = changes.moreComing
+        }
+    }
 
     /// Sends now instead of when Apple's engine chooses.
     public func send() async throws { try await engine?.sendChanges() }
@@ -91,12 +104,7 @@ public actor CloudSync: CKSyncEngineDelegate {
         case .accountChange(let change):
             feed.yield(.note("account changed: \(change.changeType)"))
         case .fetchedRecordZoneChanges(let changes):
-            for record in changes.modifications.map(\.record) where record.recordID.zoneID == zone {
-                guard let item = CloudRecords.item(from: record) else { continue }
-                file.system[item.name] = CloudRecords.system(of: record)
-                keep()
-                feed.yield(.received(item))
-            }
+            for record in changes.modifications.map(\.record) where record.recordID.zoneID == zone { take(record) }
         case .fetchedDatabaseChanges(let changes):
             if changes.deletions.contains(where: { $0.zoneID == zone }) {
                 file.system = [:]
@@ -119,6 +127,14 @@ public actor CloudSync: CKSyncEngineDelegate {
         case .didSendChanges: feed.yield(.note("send ends"))
         default: break
         }
+    }
+
+    /// A version from iCloud, whether Apple's engine brought it or `fetch()` did. The same one can come twice.
+    private func take(_ record: CKRecord) {
+        guard let item = CloudRecords.item(from: record) else { return }
+        file.fetched(item.name, system: CloudRecords.system(of: record))
+        keep()
+        feed.yield(.received(item))
     }
 
     private func saved(_ record: CKRecord, _ engine: CKSyncEngine) {

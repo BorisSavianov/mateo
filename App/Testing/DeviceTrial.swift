@@ -458,9 +458,10 @@ final class DeviceTrial {
         }
     }
 
-    /// Nothing announced for a long time: ask, and say in the record that it had to be asked for.
+    /// Nothing announced within the 30 s the performance strategy aims at: ask, and say in the record that it
+    /// had to be asked for.
     private func askIfLate() async {
-        guard cloudRunning, let sync, Date().timeIntervalSince(lastCloudChange) > 90 else { return }
+        guard cloudRunning, let sync, Date().timeIntervalSince(lastCloudChange) > 30 else { return }
         lastCloudChange = Date()
         asked = true
         log.write("cloud asked")

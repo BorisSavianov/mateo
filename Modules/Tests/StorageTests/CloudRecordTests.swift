@@ -71,4 +71,20 @@ import Testing
         try file.write(url)
         #expect(SyncFile.read(url) == file)
     }
+
+    @Test func aFetchedVersionIsRemembered() {
+        var file = SyncFile()
+        file.fetched("game", system: Data([1]))
+        #expect(file.system["game"] == Data([1]))
+    }
+
+    /// Ours, still waiting, must keep the version it was made from, so that iCloud refuses it and the two
+    /// are merged instead of ours overwriting theirs.
+    @Test func aWaitingChangeKeepsTheVersionItWasMadeFrom() {
+        var file = SyncFile()
+        file.fetched("game", system: Data([1]))
+        file.pending["game"] = CloudItem(name: "game", body: Data("ours".utf8))
+        file.fetched("game", system: Data([2]))
+        #expect(file.system["game"] == Data([1]))
+    }
 }
