@@ -32,7 +32,7 @@
 
 ## Results
 
-Measured on 26 December 2026 with a MacBook Air (M4) and an iPhone 16, Release builds. **The milestone is not finished:** iCloud's permanent area has not been tried, and the link without a network waits for the check by hand.
+Measured on 26 December 2026 with a MacBook Air (M4) and an iPhone 16, Release builds. **The milestone is not finished:** the link without a network waits for the check by hand, and the changes to the plan wait for your decision.
 
 ### Question 1: a direct link without a Wi-Fi network
 
@@ -52,20 +52,26 @@ Trying the direct radio path by keeping the iPhone off the Wi-Fi network while b
 
 ### Question 2: iCloud
 
-Measured in the development area only. The permanent area is not tried yet.
+**Yes, it carries records both ways, in both of Apple's areas.** The layout is now permanent (D-054). No saved change was lost.
 
-**It carries records both ways.** In one run, with the link making 200 moves at the same time, 99 changes were saved on each device and all arrived, none lost. The iPhone asked iCloud after 10 s of quiet, and so did the Mac.
-
-| | To the iPhone | To the Mac |
+| | Development area | Permanent area |
 |---|---|---|
-| Announced by iCloud | 94 of 98, median 2.2 s, longest 3.8 s | 2 of 99, 2.5 s |
-| Brought by the app's own asking | 4 | 97, median 11.5 s |
-| Longest wait | 3.8 s | 92 s, the last one, after the run had stopped asking |
-| Saving to iCloud | median 1.2 s | median 1.3 s |
+| Saved and arrived, each way | 99 | 101 |
+| Running at the same time | 200 moves over the link | nothing else |
+| Saving to iCloud, median | 1.2 s (iPhone), 1.3 s (Mac) | 1.2 s on both |
+| To the iPhone: brought by an announcement | 94 of 98, median 2.2 s, longest 3.8 s | 94 of 100, median 2.0 s, longest 2.9 s |
+| To the Mac: brought by an announcement | 2 of 99 | 2 of 100 |
+| To the Mac: brought by asking, median | 11.5 s | 11.4 s |
+| Longest wait on the Mac | 92 s, the last one, after the run had stopped asking | 42 s |
 
-- **The Mac was rarely told.** The missing announcements did not reach the Mac at all. The iPhone got 99 announcements for the 99 changes, so it is not a general limit. Its four in the second row were asked for before the announcement was acted on. The cause is unknown.
+The arrival counts leave out each run's first change. Both devices asked iCloud after 10 s of quiet.
+
+- **Announcements do reach an app installed from Xcode, also in the permanent area.** On the iPhone they nearly always came. On the Mac they mostly did not reach the machine at all. The cause is unknown.
 - **Apple's engine does not fetch on demand.** Told to fetch without an announcement, it did not contact iCloud. The app therefore reads iCloud's database itself, with a bookmark of its own, and that brought every change.
 - **The first start after making the container stalled.** For about 100 s the engine reported the container and the account as not ready. It did not happen again.
+- **The permanent layout** is one record type, `Item`, with `v` and encrypted `body`. The two indexes and the public-database permissions that Apple's tools added were removed before deploying.
+
+The trial records were deleted from both areas.
 
 ### Question 3: Stockfish's memory
 
@@ -85,4 +91,4 @@ After the first round the iPhone was at 45 MB, after the second at 155 MB, and i
 - An iPhone that the Mac refuses tries again about once a second, without waiting longer each time.
 - Apple's contrast check faults "Turn board" in Dark in some runs on the iPhone 17 simulator. It does the same on `main`.
 - The tests and the test version need `Scripts/fetch-dependencies.sh` first.
-- The trial records are still in iCloud's development area.
+- A change made on the iPhone takes about 11 s to show on the Mac while the Mac asks every 10 s.
