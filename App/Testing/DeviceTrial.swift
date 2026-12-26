@@ -144,7 +144,7 @@ final class DeviceTrial {
         do {
             device = try keys.device()
             try keys.publish()
-            log.write("key published", ["id": device.id, "known": keys.peers()])
+            log.write("key published", ["id": device.id, "known": keys.peers(), "synced": keys.published()])
         } catch {
             linkStatus = "No Keychain in this build"
             log.write("keychain refused", ["why": "\(error)"])

@@ -7,11 +7,15 @@ struct DeviceTrialScreen: View {
     var close: (() -> Void)?
     @Bindable private var trial = DeviceTrial.shared
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            content
-            ScrollView { content }
+        Group {
+            if typeSize > .large {
+                ScrollView { content }
+            } else {
+                content // no scroll view, which would take the board's touches
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PageBackground())
@@ -60,12 +64,12 @@ struct DeviceTrialScreen: View {
         Button { trial.setLinkRun(!trial.linkRunning) } label: {
             Text(verbatim: trial.linkRunning ? "Stop the link" : "Run the link").frame(maxWidth: .infinity, minHeight: 36)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(ActionStyle())
         .accessibilityIdentifier("run-link")
         Button { trial.setCloudRun(!trial.cloudRunning) } label: {
             Text(verbatim: trial.cloudRunning ? "Stop iCloud" : "Run iCloud").frame(maxWidth: .infinity, minHeight: 36)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(ActionStyle())
         .accessibilityIdentifier("run-cloud")
     }
 

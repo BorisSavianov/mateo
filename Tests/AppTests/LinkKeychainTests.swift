@@ -23,6 +23,7 @@ import Testing
         try keys.publish(other.publicKey, for: "abcdefgh") // as iCloud Keychain would bring it
         #expect(keys.trusted() == [other.publicKey])
         #expect(keys.peers() == ["abcdefgh"])
+        #expect(keys.published() == [own.id, "abcdefgh"].sorted())
         #expect(!keys.trusted().contains(own.identity.publicKey))
     }
 

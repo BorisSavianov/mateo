@@ -35,6 +35,9 @@ public struct LinkKeychain: Sendable {
         try save(publicKey, service: shared, account: id, synced: true)
     }
 
+    /// The IDs of every synced key this device can see, its own included. For the test's log.
+    public func published() -> [String] { ((try? items(shared, synced: true)) ?? []).map(\.account).sorted() }
+
     /// The IDs of the other devices whose keys have arrived.
     public func peers() -> [String] { others().map(\.account).sorted() }
 

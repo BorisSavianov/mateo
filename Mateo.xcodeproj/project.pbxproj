@@ -46,6 +46,7 @@
 		8A58193631CF8882CC3A8480 /* MeasureMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A184EADF465A83FFA36480 /* MeasureMathTests.swift */; };
 		8FD5E3FD91D6D70E81345291 /* MateoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF630C16EF97142477D0FCE /* MateoApp.swift */; };
 		9385AE1F357E2FCF6044A1D2 /* ActionBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19D0419FE20419C3016F5387 /* ActionBar.swift */; };
+		9A46104750A2D4D983C4518E /* DeviceTrialScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94806CC5C0A4381FE6942EA1 /* DeviceTrialScreenTests.swift */; };
 		9D7BE79E2F128E7F1C7B36E9 /* DeviceTrial.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF176B6BCBC7480F05BB00EA /* DeviceTrial.swift */; };
 		A471219DF2894924F97BF0EA /* DragMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C26195B53E5679C822FD617 /* DragMeter.swift */; };
 		A776D75F9BFE3B4A4BA9BD2F /* DisplayTicks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 225FD1C05FF39F222FDC73C9 /* DisplayTicks.swift */; };
@@ -111,6 +112,7 @@
 		7792D879905A3BD0D3EF0A85 /* Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
 		7C26195B53E5679C822FD617 /* DragMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragMeter.swift; sourceTree = "<group>"; };
 		8C2B2BF8BCA8380E4D9ED3A2 /* LinkKeychainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkKeychainTests.swift; sourceTree = "<group>"; };
+		94806CC5C0A4381FE6942EA1 /* DeviceTrialScreenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceTrialScreenTests.swift; sourceTree = "<group>"; };
 		94BA4E3AC38791FC2CF749AB /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		A325E35E9E8AF8C443BDA618 /* Mateo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Mateo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA504367CCB242D25B0FEB5D /* BoldTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoldTextTests.swift; sourceTree = "<group>"; };
@@ -192,6 +194,7 @@
 			isa = PBXGroup;
 			children = (
 				C6C1CC51A9F4FDFFFB7939F2 /* BoardScreenTests.swift */,
+				94806CC5C0A4381FE6942EA1 /* DeviceTrialScreenTests.swift */,
 			);
 			path = UITests;
 			sourceTree = "<group>";
@@ -442,6 +445,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA4767C0F3886728763B8F37 /* BoardScreenTests.swift in Sources */,
+				9A46104750A2D4D983C4518E /* DeviceTrialScreenTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
