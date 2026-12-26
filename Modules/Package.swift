@@ -32,6 +32,7 @@ let package = Package(
         ),
         .testTarget(name: "ChessCoreTests", dependencies: ["ChessCore"], resources: [.copy("Fixtures")]),
         .testTarget(name: "BoardUITests", dependencies: ["BoardUI"]),
+        .testTarget(name: "GameSessionTests", dependencies: ["GameSession"]),
         .testTarget(name: "EnginesTests", dependencies: ["Engines"]),
         .testTarget(name: "DeviceLinkTests", dependencies: ["DeviceLink"]),
         .testTarget(name: "StorageTests", dependencies: ["Storage"]),

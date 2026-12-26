@@ -66,6 +66,12 @@ public struct Game: Sendable, Hashable {
             : Outcome(.draw, .timeMaterial)
     }
 
+    /// Ends the game the way its record says. It changes nothing if the rules have already ended it.
+    public mutating func end(_ outcome: Outcome) {
+        guard self.outcome == nil else { return }
+        self.outcome = outcome
+    }
+
     /// The pieces `side` has taken, pawns first.
     public func captured(by side: Side) -> [PieceKind] { taken[side.index].sorted() }
 
