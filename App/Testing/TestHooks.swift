@@ -21,12 +21,24 @@ enum TestHooks {
         return DeviceIDKeeper()
     }
 
-    @Sendable static func opponent(_ record: GameRecord, _ loader: MaiaLoader) -> any Opponent {
+    @Sendable static func opponent(_ record: GameRecord, _ engines: EngineLoaders) -> any Opponent {
         #if MATEO_TEST
         // -replies "e7e5 b8c6" plays these moves in turn, and then fails.
-        if let replies = UserDefaults.standard.string(forKey: "replies") { return ScriptedOpponent(replies) }
+        // -draws YES makes it take every draw, and -gives YES give up at once if it may.
+        if let replies = UserDefaults.standard.string(forKey: "replies") {
+            return ScriptedOpponent(replies, draws: UserDefaults.standard.bool(forKey: "draws"), gives: UserDefaults.standard.bool(forKey: "gives"))
+        }
         #endif
-        return MaiaPlayer(loader: loader, setting: record.computer?.setting ?? 1000, opening: [])
+        return engines.opponent(for: record)
+    }
+
+    /// nil is the app's own.
+    static var hint: GameModel.HintSource? {
+        #if MATEO_TEST
+        // -hint g1f3 always gives this one, and -hint none always fails.
+        if let hint = UserDefaults.standard.string(forKey: "hint") { return { _ in Move(uci: hint) } }
+        #endif
+        return nil
     }
 
     /// Puts games into a fresh database, for pictures and tests.
@@ -54,14 +66,22 @@ enum TestHooks {
     /// The checks and the measurements use the board for two.
     static var startsOnBoard: Bool { ["-board", "-measure", "-devices", "-position"].contains { arguments.contains($0) } }
 
-    /// -show new, game, back or over goes there first, for a picture. It takes the latest game.
+    /// -show new, stockfish, game, back, hint or over goes there first, for a picture. It takes the latest game.
     @MainActor static func show(_ app: AppModel) async {
         guard let place = UserDefaults.standard.string(forKey: "show") else { return }
         while app.database == nil { try? await Task.sleep(for: .milliseconds(50)) }
-        if place == "new" { app.chooseNewGame() } else if let latest = app.unfinished.first { app.resume(latest) }
+        if place == "stockfish" { app.choice.strength = .stockfish }
+        if place == "new" || place == "stockfish" { app.chooseNewGame() } else if let latest = app.unfinished.first { app.resume(latest) }
         try? await Task.sleep(for: .seconds(1))
         if place == "back" { app.game?.step(-3) }
         if place == "over" { app.game?.resign() }
+        if place == "hint" {
+            let start = ContinuousClock.now
+            app.game?.showHint()
+            while app.game?.hint == .asked { try? await Task.sleep(for: .milliseconds(5)) }
+            print("K|hint after \(ContinuousClock.now - start)")
+            app.game?.showHint()
+        }
         try? await Task.sleep(for: .seconds(1))
     }
 
@@ -84,9 +104,16 @@ enum TestHooks {
 /// Plays the given moves: the first one as its first move of a game, and so on.
 struct ScriptedOpponent: Opponent {
     struct Finished: Error {}
-    private let moves: [Move]
+    private let moves: [Move], draws: Bool, gives: Bool
 
-    init(_ moves: String) { self.moves = moves.split(separator: " ").compactMap { Move(uci: $0) } }
+    init(_ moves: String, draws: Bool = false, gives: Bool = false) {
+        self.moves = moves.split(separator: " ").compactMap { Move(uci: $0) }
+        self.draws = draws
+        self.gives = gives
+    }
+
+    func acceptsDraw(in game: Game) async throws -> Bool { draws }
+    func resigns(in game: Game) async throws -> Bool { gives }
 
     func reply(to request: ReplyRequest) async throws -> Reply {
         let turn = request.game.moves.count / 2

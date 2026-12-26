@@ -76,11 +76,14 @@ private struct GameCommands: Commands {
         CommandGroup(replacing: .pasteboard) { Entry(app: app, kind: .copy).keyboardShortcut("c") }
         CommandMenu("Game") {
             // The arrow keys do the same, but in the window: here they would be taken from every other window.
+            Entry(app: app, kind: .hint).keyboardShortcut("h", modifiers: [.command, .shift])
+            Divider()
             Entry(app: app, kind: .previous)
             Entry(app: app, kind: .next)
             Divider()
             Entry(app: app, kind: .turn).keyboardShortcut("r")
             Divider()
+            Entry(app: app, kind: .offerDraw)
             Entry(app: app, kind: .startAgain)
             Entry(app: app, kind: .finishLater)
             Entry(app: app, kind: .resign)
@@ -89,7 +92,7 @@ private struct GameCommands: Commands {
 }
 
 private struct Entry: View {
-    enum Kind { case newGame, takeBack, copy, previous, next, turn, startAgain, finishLater, resign }
+    enum Kind { case newGame, takeBack, copy, previous, next, turn, hint, offerDraw, startAgain, finishLater, resign }
     let app: AppModel
     let kind: Kind
 
@@ -104,6 +107,8 @@ private struct Entry: View {
         case .previous: Button("Previous Move") { app.game?.step(-1) }.disabled(game == nil || game?.place == 0)
         case .next: Button("Next Move") { app.game?.step(1) }.disabled(game?.lookingBack != true)
         case .turn: Button("Turn Board") { app.board.turn() }
+        case .hint: Button("Hint") { app.game?.showHint() }
+        case .offerDraw: Button("Offer a Draw") { app.game?.offerDraw() }.disabled(game?.session.canOfferDraw != true)
         case .startAgain: Button("Start Again") { app.game?.question = .startAgain }.disabled(game?.isOver != false)
         case .finishLater: Button("Finish Later") { app.finishLater() }.disabled(game == nil)
         case .resign: Button("Resign") { app.game?.question = .resign }.disabled(game?.isOver != false)

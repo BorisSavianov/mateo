@@ -47,25 +47,37 @@ final class AppModel {
             keep { [pace] in try await $0.set("pace", .string(pace.rawValue)) }
         }
     }
+    /// Whether the computer may give up a lost game (D-036).
+    var computerResigns = false {
+        didSet {
+            guard computerResigns != oldValue else { return }
+            game?.session.opponentMayResign = computerResigns
+            keep { [computerResigns] in try await $0.set("resigns", .bool(computerResigns)) }
+        }
+    }
+    var sounds = true { didSet { if sounds != oldValue { keep { [sounds] in try await $0.setLocal("sounds", .bool(sounds)) } } } }
     var haptics = true { didSet { if haptics != oldValue { keep { [haptics] in try await $0.setLocal("haptics", .bool(haptics)) } } } }
     var highContrast = false {
         didSet { if highContrast != oldValue { keep { [highContrast] in try await $0.setLocal("contrast", .bool(highContrast)) } } }
     }
 
     @ObservationIgnored let folder: URL
-    @ObservationIgnored let maia = MaiaLoader()
-    @ObservationIgnored private let names = Bundle.main.url(forResource: "Collection", withExtension: "sqlite").flatMap { try? OpeningNames(contentsOf: $0) }
-    @ObservationIgnored private let opponent: (GameRecord, MaiaLoader) -> any Opponent
+    @ObservationIgnored let engines = EngineLoaders()
+    @ObservationIgnored let names = Bundle.main.url(forResource: "Collection", withExtension: "sqlite").flatMap { try? OpeningNames(contentsOf: $0) }
+    @ObservationIgnored private let opponent: (GameRecord, EngineLoaders) -> any Opponent
+    @ObservationIgnored private let hint: GameModel.HintSource?
     @ObservationIgnored private let keeper: DeviceIDKeeper
     @ObservationIgnored private var keptChoice: JSON?
     @ObservationIgnored private var reading = false
     @ObservationIgnored private var keeping: Task<Void, Never>?
 
     init(folder: URL = TestHooks.folder, keeper: DeviceIDKeeper = TestHooks.keeper,
-         opponent: @escaping (GameRecord, MaiaLoader) -> any Opponent = TestHooks.opponent) {
+         hint: GameModel.HintSource? = TestHooks.hint,
+         opponent: @escaping (GameRecord, EngineLoaders) -> any Opponent = TestHooks.opponent) {
         self.folder = folder
         self.keeper = keeper
         self.opponent = opponent
+        self.hint = hint
         board.movers = []
     }
 
@@ -137,6 +149,8 @@ final class AppModel {
         keptChoice = try? await database.setting("new")
         choice = NewGameChoice(keptChoice)
         pace = (try? await database.setting("pace"))?.string.flatMap(Pace.init) ?? .natural
+        computerResigns = (try? await database.setting("resigns"))?.bool ?? false
+        sounds = (try? await database.local("sounds"))?.bool ?? true
         haptics = (try? await database.local("haptics"))?.bool ?? true
         highContrast = (try? await database.local("contrast"))?.bool ?? false
     }
@@ -159,6 +173,14 @@ final class AppModel {
     /// Returns once every change of a setting so far is saved.
     func finishKeeping() async { await keeping?.value }
 
+    /// The openings to choose from, once New game has asked for them.
+    private(set) var openings: OpeningList?
+
+    func loadOpenings() async {
+        guard openings == nil, let names else { return }
+        openings = await Task.detached(priority: .userInitiated) { (try? names.all()).map(OpeningList.init) }.value
+    }
+
     // MARK: Going places
 
     func chooseNewGame() {
@@ -167,7 +189,7 @@ final class AppModel {
             await close()
             place = .newGame
             // So that the first reply isn't late.
-            _ = try? await maia.maia()
+            _ = try? await engines.maia.maia()
         }
     }
 
@@ -175,8 +197,7 @@ final class AppModel {
 
     func startGame() {
         let side = choice.side ?? (Bool.random() ? .white : .black)
-        let computer = ComputerPlayer(setting: ComputerOpponent.setting(forLabel: choice.strength), label: choice.strength, pace: pace.rawValue)
-        start(.againstComputer(begun: .now, clock: choice.clock?.notation, human: side, computer: computer))
+        start(.againstComputer(begun: .now, clock: choice.clock?.notation, human: side, computer: choice.computer(pace: pace)))
     }
 
     func resume(_ saved: UnfinishedGame) {
@@ -220,7 +241,13 @@ final class AppModel {
 
     private func open(_ record: GameRecord, _ state: GameState) {
         guard let database else { return }
-        game = GameModel(record: record, state: state, board: board, pace: pace, opponent: opponent(record, maia), database: database, names: names)
+        game = GameModel(record: record, state: state, board: board, pace: pace, opponent: opponent(record, engines), database: database, names: names,
+                         hint: hint ?? { [engines] in try await engines.stockfish.stockfish().hint(in: $0) })
+        game?.session.opponentMayResign = computerResigns
+        // Before its first move, so that the reply isn't late.
+        if let computer = record.computer, computer.isStockfish || computer.style == Style.tricky.rawValue {
+            Task { [engines] in _ = try? await engines.stockfish.stockfish() }
+        }
         place = .game
         if isVisible { game?.enter() }
     }
@@ -229,6 +256,7 @@ final class AppModel {
         guard let game else { return }
         await game.leave()
         self.game = nil
+        await engines.stockfish.release()
         await refresh()
     }
 
@@ -248,5 +276,5 @@ final class AppModel {
     }
 
     /// Gives the opponent's memory back. It's loaded again when it's needed.
-    func rest() async { await maia.release() }
+    func rest() async { await engines.release() }
 }

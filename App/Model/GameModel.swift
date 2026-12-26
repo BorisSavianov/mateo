@@ -14,6 +14,9 @@ final class GameModel {
         case resign, startAgain
         var id: Self { self }
     }
+    /// First which piece to move, then where.
+    enum Hint: Equatable { case none, asked, piece(Move), move(Move), failed }
+    typealias HintSource = @Sendable (Position) async throws -> Move?
 
     let record: GameRecord
     let session: GameSession
@@ -22,6 +25,7 @@ final class GameModel {
     let you: Side
     /// How many half-moves the board shows while you look back, or nil for the game as it is.
     private(set) var viewed: Int?
+    private(set) var hint = Hint.none
     private(set) var opening: String?
     /// Why the last change isn't saved.
     private(set) var savingProblem: DatabaseProblem?
@@ -37,16 +41,19 @@ final class GameModel {
 
     @ObservationIgnored private let names: OpeningNames?
     @ObservationIgnored private var noted: [Move] = []
+    @ObservationIgnored private let hintSource: HintSource
+    @ObservationIgnored private var hinting: Task<Void, Never>?
 
     init(record: GameRecord, state: GameState, board: BoardController, pace: Pace, opponent: any Opponent, database: GameDatabase,
-         names: OpeningNames?) {
+         names: OpeningNames?, hint: @escaping HintSource = { _ in nil }) {
+        hintSource = hint
         self.record = record
         self.board = board
         self.names = names
         you = record.you ?? .white
         shown = state.game
         let saver = GameSaver(database: database, record: record)
-        session = GameSession(id: record.id, state: state, human: you, pace: pace, opponent: opponent, store: saver)
+        session = GameSession(id: record.id, state: state, human: you, pace: pace, aids: record.aids, opponent: opponent, store: saver)
         saver.report.withLock { $0 = { [weak self] in self?.savingProblem = $0 } }
         session.onChange = { [weak self] in self?.changed() }
         board.movers = [you]
@@ -86,6 +93,51 @@ final class GameModel {
 
     func askAgain() { session.askAgain() }
 
+    func offerDraw() {
+        returnToGame()
+        session.offerDraw()
+    }
+
+    // MARK: Hints
+
+    var canHint: Bool { isYourTurn && !lookingBack && hint != .asked }
+
+    /// The first press shows which piece to move, the second one where.
+    func showHint() {
+        touched()
+        guard canHint else { return }
+        switch hint {
+        case .piece(let move): show(.move(move))
+        case .none, .failed:
+            hint = .asked
+            let position = game.position
+            hinting = Task { [hintSource, weak self] in
+                let move = try? await hintSource(position)
+                guard !Task.isCancelled, let self else { return }
+                guard let move, position.legalMoves().contains(move) else { return hint = .failed }
+                session.noteHint()
+                show(.piece(move))
+            }
+        case .asked, .move: break
+        }
+    }
+
+    private func show(_ hint: Hint) {
+        self.hint = hint
+        switch hint {
+        case .piece(let move): board.hint = .init(from: move.from)
+        case .move(let move): board.hint = .init(from: move.from, to: move.to)
+        default: board.hint = nil
+        }
+        if let words = GameWording.hint(hint, in: game.position) { board.announce(words) }
+    }
+
+    private func dropHint() {
+        hinting?.cancel()
+        hint = .none
+        board.hint = nil
+    }
+
     func touched() { lastTouch = .now }
 
     private func played(_ move: Move) {
@@ -96,6 +148,7 @@ final class GameModel {
 
     private func changed() {
         clock.follow(session)
+        dropHint()
         if let viewed, viewed >= game.moves.count { self.viewed = nil }
         if noted != game.moves {
             note(game)
@@ -124,6 +177,7 @@ final class GameModel {
         let place = min(max(place, 0), game.moves.count)
         guard place != self.place else { return }
         viewed = place == game.moves.count ? nil : place
+        dropHint()
         show()
     }
 
@@ -179,7 +233,8 @@ private final class GameSaver: GameStore {
     func save(_ snapshot: GameSnapshot) async throws {
         let tell = report.withLock { $0 }
         do {
-            try await database.savePlay(of: record, log: snapshot.log, left: snapshot.left, now: snapshot.now.map { [$0.white, $0.black] })
+            try await database.savePlay(of: record, log: snapshot.log, left: snapshot.left, now: snapshot.now.map { [$0.white, $0.black] },
+                                        aids: snapshot.aids)
             await tell?(nil)
         } catch {
             await tell?(error as? DatabaseProblem ?? .other("\(error)"))

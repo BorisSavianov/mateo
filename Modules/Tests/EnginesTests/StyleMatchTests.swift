@@ -8,18 +8,25 @@ import Testing
 @Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["MATEO_MATCH"] != nil)) struct StyleMatchTests {
     static let wanted = Set((ProcessInfo.processInfo.environment["MATEO_MATCH"] ?? "").split(separator: ",").map(String.init))
 
+    /// `MATEO_PAIRS=250-1000 MATEO_SETTINGS=1800` plays other games than the first 500, or fewer settings.
+    static let pairs: Range<Int> = {
+        let ends = (ProcessInfo.processInfo.environment["MATEO_PAIRS"] ?? "").split(separator: "-").compactMap { Int($0) }
+        return ends.count == 2 ? ends[0]..<ends[1] : 0..<250
+    }()
+    static let settings = (ProcessInfo.processInfo.environment["MATEO_SETTINGS"] ?? "800,1200,1800").split(separator: ",").compactMap { Int($0) }
+
     struct Count { var moves = 0, checks = 0, trades = 0, castled = 0 }
 
     /// 500 games of each style against natural at the same setting. Two games share their first four half-moves, and
     /// the style has the other colour in the second.
-    @Test(arguments: Style.allCases.filter { $0 != .natural && wanted.contains($0.rawValue) }, [800, 1200, 1800])
+    @Test(arguments: Style.allCases.filter { $0 != .natural && wanted.contains($0.rawValue) }, settings)
     func playsAsStronglyAsItsLabelSays(style: Style, setting: Int) async throws {
         let stockfish = style == .tricky ? try Stockfish(network: StockfishTests.network, searches: 4) : nil
         let maia = try await TestModel.maia.value
         let natural = ComputerOpponent(maia: maia, setting: setting)
         let styled = ComputerOpponent(maia: maia, stockfish: stockfish, setting: setting, style: style)
         var pairs: [Double] = [], counts = [Count(), Count()], unfinished = 0
-        for pair in 0..<250 {
+        for pair in Self.pairs {
             var score = 0.0
             for side in [Side.white, .black] {
                 var game = Game(), log = ""
@@ -38,10 +45,10 @@ import Testing
                     if before.rookMove(castling: move) != nil { counts[index].castled += 1 }
                 }
                 if game.outcome == nil { unfinished += 1 }
-                score += switch game.outcome?.result {
-                case .white?: side == .white ? 1 : 0
-                case .black?: side == .black ? 1 : 0
-                default: 0.5
+                switch game.outcome?.result {
+                case .white?: score += side == .white ? 1 : 0
+                case .black?: score += side == .black ? 1 : 0
+                default: score += 0.5
                 }
             }
             pairs.append(score / 2)
@@ -53,6 +60,7 @@ import Testing
         let checks = per100(\.checks, 0) / per100(\.checks, 1), trades = per100(\.trades, 0) / per100(\.trades, 1)
         print("MATCH \(style) at \(setting): \(rating(mean).formatted(.number.precision(.fractionLength(0)))) points",
               "(\(rating(mean - 2 * error).rounded()) to \(rating(mean + 2 * error).rounded())), checks × \(checks), even trades × \(trades),",
+              "(\(counts[0].checks) and \(counts[1].checks) checks, \(counts[0].trades) and \(counts[1].trades) trades),",
               "castled \(counts[0].castled) against \(counts[1].castled), \(unfinished) not finished")
         #expect(abs(rating(mean) - Double(style.bonus)) <= 50)
         if style == .aggressive { #expect(checks >= 1.25) }

@@ -39,6 +39,11 @@ enum ResignRule {
     static func isHopeless(_ chance: Double) -> Bool { chance <= 3 }
 }
 
+public enum ResignCheck {
+    /// Whether the side to move is far enough behind for the question. If not, no engine is needed.
+    public static func isWorthAsking(_ game: Game) -> Bool { !ResignRule.positions(in: game).isEmpty }
+}
+
 extension Stockfish {
     /// The winning chance of the side to move, from 0 to 100, also where the game is over.
     public func winningChance(in position: Position, nodes: Int, priority: SearchPriority = .game) async throws -> Double {

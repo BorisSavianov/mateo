@@ -12,6 +12,7 @@ struct MarksLayer: View {
     let hover: Square?
     let checked: Square?
     let cursor: Square?
+    var hint: BoardController.Hint?
     var differentiate = false
 
     var body: some View {
@@ -51,6 +52,11 @@ struct MarksLayer: View {
                 }
                 .placed(on: square, geometry)
             }
+            if let hint {
+                // The same frame that marks a piece you can take: here is something to press.
+                captureFrame(size: size).placed(on: hint.from, geometry)
+                if let to = hint.to { captureFrame(size: size).placed(on: to, geometry) }
+            }
             if let hover, targets[hover] != nil {
                 Rectangle().fill(palette.brass.opacity(0.55))
                     .overlay { Rectangle().strokeBorder(palette.edge, lineWidth: 1.5) }
@@ -79,6 +85,33 @@ struct MarksLayer: View {
             .overlay { shape.strokeBorder(palette.edge, lineWidth: size * 0.09) }
             .overlay { shape.strokeBorder(palette.brass, lineWidth: size * 0.055).padding(size * 0.018) }
             .padding(size * 0.03)
+    }
+}
+
+/// A brass arrow over the pieces, from the middle of one square to the edge of the other's middle.
+struct HintArrow: View {
+    let from: Square
+    let to: Square
+    let geometry: BoardGeometry
+    let palette: BoardPalette
+
+    var body: some View {
+        let arrow = path
+        arrow.fill(palette.brass).stroke(palette.edge, style: StrokeStyle(lineWidth: max(1.5, geometry.squareSize * 0.03), lineJoin: .round))
+            .shadow(color: .black.opacity(0.35), radius: geometry.squareSize * 0.05, y: geometry.squareSize * 0.03)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private var path: Path {
+        let size = geometry.squareSize, start = geometry.center(of: from), end = geometry.center(of: to)
+        let length = hypot(end.x - start.x, end.y - start.y), half = size * 0.05, head = size * 0.17, tip = length - size * 0.12
+        var path = Path()
+        path.addLines([CGPoint(x: size * 0.3, y: -half), CGPoint(x: tip - head * 1.5, y: -half), CGPoint(x: tip - head * 1.5, y: -head),
+                       CGPoint(x: tip, y: 0), CGPoint(x: tip - head * 1.5, y: head), CGPoint(x: tip - head * 1.5, y: half),
+                       CGPoint(x: size * 0.3, y: half)])
+        path.closeSubpath()
+        return path.applying(CGAffineTransform(translationX: start.x, y: start.y).rotated(by: atan2(end.y - start.y, end.x - start.x)))
     }
 }
 

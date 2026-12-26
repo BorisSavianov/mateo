@@ -2,7 +2,7 @@ import BoardUI
 import GameSession
 import SwiftUI
 
-/// The first settings: how the computer waits, what you feel, and the contrast.
+/// How the computer behaves, what you hear and feel, and the contrast.
 struct SettingsForm: View {
     @Bindable var app: AppModel
     @Environment(\.colorScheme) private var scheme
@@ -19,6 +19,13 @@ struct SettingsForm: View {
             }
             .listRowBackground(Theme.pill(scheme))
             Section {
+                Toggle("Computer can resign", isOn: $app.computerResigns)
+            } footer: {
+                note("It gives up only when it's far behind and has nothing left to hope for.")
+            }
+            .listRowBackground(Theme.pill(scheme))
+            Section {
+                Toggle("Sounds", isOn: $app.sounds)
                 #if os(iOS)
                 Toggle("Haptics", isOn: $app.haptics)
                 #endif

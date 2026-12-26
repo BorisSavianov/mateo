@@ -24,6 +24,7 @@ struct ActionLabel: View {
 /// Bare words on the iPhone, a mulberry pill on the Mac.
 struct ActionStyle: ButtonStyle {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -34,6 +35,6 @@ struct ActionStyle: ButtonStyle {
             .background(Theme.pill(scheme), in: .rect(cornerRadius: 16))
             #endif
             .contentShape(.rect)
-            .opacity(configuration.isPressed ? 0.55 : 1)
+            .opacity(enabled ? configuration.isPressed ? 0.55 : 1 : 0.45)
     }
 }

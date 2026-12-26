@@ -32,7 +32,7 @@ struct QuietButton: ButtonStyle {
             .font(.custom(Lettering.face(weight), size: 17, relativeTo: .body))
             .foregroundStyle(Theme.text(scheme))
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(Theme.pill(scheme), in: .capsule)

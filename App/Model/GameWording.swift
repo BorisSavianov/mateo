@@ -1,4 +1,6 @@
+import BoardUI
 import ChessCore
+import Engines
 import Foundation
 import GameSession
 import Storage
@@ -8,19 +10,60 @@ enum GameWording {
     static func strength(_ label: Int) -> String { String(localized: "About \(String(label))") }
 
     static func opponent(_ record: GameRecord) -> String {
-        record.computer.map { strength($0.label) } ?? String(localized: "Computer")
+        guard let computer = record.computer else { return String(localized: "Computer") }
+        return computer.isStockfish ? "Stockfish" : strength(computer.label)
+    }
+
+    static func name(_ choice: NewGameChoice.Strength) -> String {
+        switch choice { case .about(let label): strength(label); case .stockfish: "Stockfish" }
+    }
+
+    static func name(_ style: Style) -> String {
+        switch style {
+        case .natural: String(localized: "Natural")
+        case .aggressive: String(localized: "Aggressive")
+        case .solid: String(localized: "Solid")
+        case .tricky: String(localized: "Tricky")
+        }
+    }
+
+    /// Only what was measured (A-038).
+    static func detail(_ style: Style) -> String {
+        switch style {
+        case .natural: String(localized: "Plays like a person of this strength.")
+        case .aggressive: String(localized: "Gives check more often.")
+        case .solid: String(localized: "Trades pieces and castles more often.")
+        case .tricky: String(localized: "Likes moves whose obvious reply is a mistake.")
+        }
+    }
+
+    static func hint(_ hint: GameModel.Hint, in position: Position) -> String? {
+        switch hint {
+        case .none: nil
+        case .asked: String(localized: "Looking for a move")
+        case .piece(let move):
+            position.piece(on: move.from).map { String(localized: "Try the \(BoardWording.name($0.kind)) on \(move.from.name)") }
+        case .move(let move): BoardWording.move(move, in: position)
+        case .failed: String(localized: "No hint just now")
+        }
     }
 
     /// What stands under the name of `side`. The last move belongs to the side that isn't to move.
     static func status(for side: Side, you: Side, in game: Game, lastMove: String?, lookingBack: Bool = false,
+                       hint: GameModel.Hint = .none, draw: GameSession.DrawOffer = .none,
                        failed: Bool = false, problem: DatabaseProblem? = nil) -> String {
         if side == you, let problem { return saving(problem) }
         if game.outcome != nil { return StatusWording.status(for: side, in: game, lastMove: lastMove) }
         var parts: [String] = []
+        if side != you, draw != .none, !lookingBack {
+            return draw == .asked ? String(localized: "Thinking about the draw") : String(localized: "Plays on, no draw")
+        }
         if side != game.position.sideToMove {
             if let lastMove { parts.append(lastMove) }
         } else if lookingBack {
             parts.append(String(localized: "Looking back"))
+        } else if side == you, let words = Self.hint(hint, in: game.position) {
+            return words
         } else if side == you {
             parts.append(game.position.isCheck ? String(localized: "You're in check") : String(localized: "Your move"))
         } else {

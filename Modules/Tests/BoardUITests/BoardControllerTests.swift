@@ -23,6 +23,26 @@ import Testing
         board.touchEnded(on: to.map(s))
     }
 
+    @Test func aHintGoesWithTheNextMove() throws {
+        let board = try Self.controller()
+        board.hint = .init(from: Self.s("e2"), to: Self.s("e4"))
+        Self.tap(board, "d2") // choosing a piece leaves it
+        #expect(board.hint != nil)
+        Self.tap(board, "d4")
+        #expect(board.hint == nil)
+        board.hint = .init(from: Self.s("e7"))
+        board.follow(Game())
+        #expect(board.hint == nil)
+    }
+
+    @Test func anAnnouncementIsMadeAgainEvenWithTheSameWords() throws {
+        let board = try Self.controller()
+        board.announce("Try the knight on g1")
+        let first = board.announcement
+        board.announce("Try the knight on g1")
+        #expect(first?.text == board.announcement?.text && first != board.announcement)
+    }
+
     @Test func pressingAPieceShowsWhereItCanGo() throws {
         let board = try Self.controller()
         Self.tap(board, "g1")
