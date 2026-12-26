@@ -63,7 +63,7 @@ The documents leave these open. They stand unless you object.
 
 ## Built at the same time
 
-Other sessions build parts of later milestones on their own branches, cut from this one: reading and writing PGN files (5), move labels and accuracy (7), the puzzle rating (9), and the reasons for moves (8). The labels and accuracy are merged into this branch. The others aren't yet.
+Other sessions build parts of later milestones on their own branches, cut from this one: reading and writing PGN files (5), move labels and accuracy (7), the puzzle rating (9), and the reasons for moves (8). The labels, the accuracy and the puzzle rating are merged into this branch. The others aren't yet.
 
 ## Not started
 

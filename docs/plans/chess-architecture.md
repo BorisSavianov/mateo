@@ -268,7 +268,7 @@ The review runs only while it's open. If you leave, what's finished stays, and C
 | After about 30 puzzles | 15 points |
 | Coming back after a year | 53 points |
 
-In a simulation, half of the players who started 300 points off were within about 50 points after 30 puzzles. One in ten was still more than 100 off.
+In a simulation, half of the players who started 300 points off were within about 50 points after 30 puzzles. About one in six was still more than 100 off, measured with the app's own code.
 
 **The next puzzle** is usually 50 to 250 points below your rating, where you should solve between six and eight in ten. Claude found no chess study that settles the best rate, so this is a judgement to adjust once you've used it.
 

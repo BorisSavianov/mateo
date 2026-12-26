@@ -486,7 +486,7 @@ Board scanning moves to a later version first (D-018). Nothing else is dropped, 
 
 **Complete when**
 
-- The rating matches the worked example. Of 1,000 simulated players who start 300 points off, half are within 60 points of their true strength after 30 puzzles, and at most 1 in 8 is more than 100 off.
+- The rating matches the worked example. Of 1,000 simulated players who start 300 points off, half are within 60 points of their true strength after 30 puzzles, and at most 1 in 5 is more than 100 off (D-055).
 - No puzzle has an illegal or unfinished solution.
 - On a set date, both devices show the same daily puzzle. A missed puzzle returns on the third day, not before, and leaves once solved.
 - Games with a known review give the expected puzzles. Those and returned ones leave the rating alone.
