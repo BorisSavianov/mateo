@@ -2,19 +2,27 @@
 
 A chess app for Mac and iPhone. It is being built in milestones; see the [roadmap](docs/plans/chess-roadmap.md).
 
-So far: a board on which you move both sides by the rules. There is no opponent and nothing is saved yet.
+So far: a board on which you move both sides by the rules. There is no opponent and nothing is saved yet. The test version also tries the parts that were uncertain: Stockfish, the link between Mac and iPhone, and iCloud.
 
 ## Build
 
 You need Xcode 27 and, to change the project file, [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
+Before the first build of the tests or the test version, fetch Stockfish and its network (about 99 MB):
+
+```bash
+Scripts/fetch-dependencies.sh
+```
+
 Open `Mateo.xcodeproj` and run the `Mateo` scheme. It builds for the Mac and the simulator as it is. For your own devices, copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and fill in your team.
 
 After adding or removing a file, run `xcodegen generate`.
 
+`Config/Local.xcconfig` also says what your developer account allows (`MATEO_ACCOUNT`): `none` builds without one, `team` lets the two devices pass each other their keys through iCloud Keychain, and `icloud` adds iCloud in your own container. Only the test version uses it so far.
+
 ## Test
 
-The rules and the board's logic:
+The modules:
 
 ```bash
 cd Modules && swift test -c release
@@ -26,15 +34,11 @@ The app and its screens, in a simulator:
 xcodebuild -project Mateo.xcodeproj -scheme MateoTest -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
-One test compares the legal moves with Stockfish on 100,000 positions. It is skipped until you fetch Stockfish (about 99 MB):
-
-```bash
-Scripts/fetch-dependencies.sh
-```
+One test compares the legal moves with the Stockfish program on 100,000 positions, and is skipped if the script could not build it.
 
 ## The test version
 
-`MateoTest` installs next to the app. It adds, on the iPhone, a piece check and a drag check, and these arguments:
+`MateoTest` installs next to the app. It adds a devices screen (the board follows the other device over the link or through iCloud), on the iPhone also a piece check and a drag check, and these arguments:
 
 | Argument | Does |
 |---|---|
@@ -42,6 +46,14 @@ Scripts/fetch-dependencies.sh
 | `-moves "e2e4 e7e5"` | plays these moves from there, stopping at the first illegal one |
 | `-measure` | measures start, frames, pauses, buttons, memory and processor use, prints them and quits |
 | `-snapshot` | Mac only: prints the menus and a picture of the window, then quits |
+| `-devices` | opens the devices screen; with `-link` or `-cloud` starts that way of following |
+| `-run-link 100`, `-run-cloud 100` | each device makes that many moves by itself (0: until stopped) |
+| `-cloud-send-now` | sends to iCloud without waiting for Apple's engine |
+| `-cloud-clean` | deletes the trial records |
+| `-republish-key`, `-new-key` | uploads this device's link key again, or replaces it |
+| `-engine-memory` | opens and closes Stockfish ten times and prints the memory used |
+
+The devices screen writes what happens to `devices.jsonl` in the app's Documents folder.
 
 ## License
 

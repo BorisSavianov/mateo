@@ -421,6 +421,9 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - An app you install from Xcode works for 365 days with your account. Installing it again renews it.
 - Apple deprecated Multipeer Connectivity, which the brief suggests, in the iOS 27 and macOS 27 SDKs. Its replacement is Network framework.
 - Xcode on your Mac is signed in to a paid individual developer team, so iCloud sync and installing on your iPhone are possible without a new membership.
+- Stockfish's memory on your iPhone comes back with the remedy: the app holds 153 MB after closing the engines, against 314 MB without it (2026-12-26, [results](chess-milestone-2.md#results)).
+- Over your Wi-Fi, the test version made 200 moves over the encrypted link without losing or doubling one, usually 20 to 31 ms there and back. An unknown key was refused. Without a network it is not measured yet (2026-12-26).
+- iCloud Keychain passed the devices' keys, but one upload from the iPhone had not reached the Mac after 20 minutes. Uploaded again, it arrived in 4 seconds, and three new keys arrived in 3 to 29 seconds (2026-12-26).
 
 ## Assumptions
 
@@ -497,8 +500,8 @@ Closed: Q-001 and Q-003 (pricing) by D-002, Q-002 by D-003, Q-004 by D-027, Q-00
 ### R-003: The engines on your iPhone
 
 - **Mostly settled in Phase 6.** Both engines ran on your iPhone 16. A review takes 20 seconds and Maia-3 answers in about 6 milliseconds, as accurately as on the Mac. Seven minutes of reviews without a break made the phone hot and about 40% slower, but nothing failed.
-- **What remains:** the app keeps about 300 MB after the engines are closed. The remedy works on your Mac and hasn't run on the iPhone. The real screens will also need memory and power of their own.
-- **Mitigation:** Try the remedy in the first milestone that contains Stockfish, and check the limits at every milestone (A-029).
+- **Measured in milestone 2:** the remedy works for Stockfish on the iPhone: 153 MB stays after closing, instead of 314. Maia-3's memory and the real screens come on top.
+- **Mitigation:** Check the limits at every milestone (A-029).
 
 ### R-004: Opponent ratings may be off by hundreds of points
 
