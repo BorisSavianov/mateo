@@ -413,6 +413,22 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Rationale:** Your two checks on the iPhone passed, and you answered "Yes, finish it" when asked whether the Mac was right too.
 - **What it changes:** nothing in the scope. Milestone 2 starts only when you ask. One check is listed as a known limit: in a full run on the iPhone SE simulator, Apple's contrast check faults "Copy position" in Dark ([results](chess-milestone-1.md#results)).
 
+### D-053: The iCloud container is iCloud.app.mateo.chess
+
+- **Date:** 2026-12-26
+- **Decision:** The app and its test version share the container iCloud.app.mateo.chess.
+- **Alternatives considered:** the neutral iCloud.app.quietboard.chess (A-033).
+- **Rationale:** You answered "Yes, create it" to the name that matches the app's identifier (D-050).
+- **What it changes:** the container exists and can never be deleted. It replaces the neutral name of A-033.
+
+### D-054: The iCloud layout is permanent
+
+- **Date:** 2026-12-26
+- **Decision:** The permanent area holds one record type, `Item`, with a plain number `v` and encrypted `body`. It has no indexes and no permissions for the public database.
+- **Alternatives considered:** deploying it as Apple's tools generated it, with two indexes on `v` and the default permissions for the public database.
+- **Rationale:** You answered "Yes, make it permanent", and then "Remove, then deploy" for the extras the app has no use for.
+- **What it changes:** fields can be added later but never changed or removed (R-010).
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.
@@ -540,6 +556,7 @@ Closed: Q-001 and Q-003 (pricing) by D-002, Q-002 by D-003, Q-004 by D-027, Q-00
 
 ### R-010: The iCloud layout can't be changed later
 
+- **Deployed on 2026-12-26** (D-054).
 - **Concern:** Apple's permanent iCloud area lets an app add fields but never change or remove them.
 - **Mitigation:** The layout is a single general kind of record with one encrypted field, and the app decides what goes inside. So it should never have to change. It's still tried out in the development area before it becomes permanent, both in milestone 2 (A-031).
 
@@ -551,6 +568,7 @@ Closed: Q-001 and Q-003 (pricing) by D-002, Q-002 by D-003, Q-004 by D-027, Q-00
 
 ### R-012: The iCloud container can't be deleted
 
+- **Created on 2026-12-26** (D-053).
 - **Concern:** Apple's help says a container can never be deleted, so its name should be chosen carefully. A mistake would stay in your developer account.
 - **Mitigation:** It gets a neutral name (A-033). Claude creates it only in milestone 2, after you've seen the name and said yes.
 
