@@ -3,4 +3,12 @@
 CODE_SIGN_STYLE = Automatic
 CODE_SIGN_IDENTITY = -
 
+// What your account allows. Set it in Local.xcconfig.
+//   none    builds with no developer account
+//   team    adds the Keychain that iCloud Keychain carries, for the link between your devices
+//   icloud  also adds iCloud, in the container named by ICLOUD_CONTAINER (a paid account)
+MATEO_ACCOUNT = none
+ICLOUD_CONTAINER =
+ICLOUD_ENVIRONMENT = Development
+
 #include? "Local.xcconfig"

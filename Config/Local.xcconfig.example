@@ -1,3 +1,8 @@
 // Copy to Local.xcconfig and fill in, to build for a real iPhone.
 DEVELOPMENT_TEAM = XXXXXXXXXX
 CODE_SIGN_IDENTITY = Apple Development
+// Left out, the app builds without iCloud and without the link between your devices.
+MATEO_ACCOUNT = icloud
+ICLOUD_CONTAINER = iCloud.your.own.name
+// Development, or Production once the layout has been deployed there.
+ICLOUD_ENVIRONMENT = Development

@@ -14,6 +14,7 @@
 		2EA70F69A5DFA7E67DD94B14 /* BoardScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AE9DBECA5105E2255A6B328 /* BoardScreen.swift */; };
 		2F98BC799E9980872B9D6075 /* Tray.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E5533D87DAEE31623DE76DB /* Tray.swift */; };
 		33388EEFBC278E21EDD388E4 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94BA4E3AC38791FC2CF749AB /* Theme.swift */; };
+		3471684D0D992D02447490B0 /* nn-1a298aa575a0.nnue in Resources */ = {isa = PBXBuildFile; fileRef = 6B980D5C39D8C80970980A59 /* nn-1a298aa575a0.nnue */; };
 		38B61A2F28A258004EC354A8 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28D40D0F68EC2FFF6AFCBA9 /* AppModel.swift */; };
 		47EF32EC1690A22D05785AD7 /* TestHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF7BA98263A8486ED31FA402 /* TestHooks.swift */; };
 		49A5162136D99A5F3EB9B2A8 /* ActionBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19D0419FE20419C3016F5387 /* ActionBar.swift */; };
@@ -21,6 +22,7 @@
 		4AEDEB5DDC87660E24192A21 /* ActionLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE16EEA737BE69C1BAD69863 /* ActionLabelTests.swift */; };
 		4C21FF82242E839804452192 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7792D879905A3BD0D3EF0A85 /* Snapshot.swift */; };
 		505A9B8919F4A74E8996C7A6 /* TestMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9C24C7261E6985A2D75B6D3 /* TestMenu.swift */; };
+		50A180F17A6EB334FC655FE7 /* Engines in Frameworks */ = {isa = PBXBuildFile; productRef = BEE0FA4E3600565A109FED26 /* Engines */; };
 		574A2F3027D4580EB65965E3 /* CheckScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC132DDF9E295BC81602AC9 /* CheckScreens.swift */; };
 		5AD6ED26C9DB9EC6F754B5CB /* CheckScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC132DDF9E295BC81602AC9 /* CheckScreens.swift */; };
 		5AF4958055A7B56E2354EC34 /* ChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = FB0CD5FD69939672A88F40F4 /* ChessCore */; };
@@ -41,6 +43,8 @@
 		A776D75F9BFE3B4A4BA9BD2F /* DisplayTicks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 225FD1C05FF39F222FDC73C9 /* DisplayTicks.swift */; };
 		AA4767C0F3886728763B8F37 /* BoardScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6C1CC51A9F4FDFFFB7939F2 /* BoardScreenTests.swift */; };
 		B2B8F3ED63402DB8D0D0CADB /* PieceCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C178DFA0D3F839A8410E10 /* PieceCheck.swift */; };
+		B3012F24C17BCA18771D2E94 /* DeviceLink in Frameworks */ = {isa = PBXBuildFile; productRef = 68B56B8D0BF5DAAB23798E2A /* DeviceLink */; };
+		B5269B41A2B8677CC1FA3C8F /* LinkKeychainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C2B2BF8BCA8380E4D9ED3A2 /* LinkKeychainTests.swift */; };
 		C2FFDEED3C2157B4A2C417D4 /* MeasureMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9723281F6EDBD3752F84423 /* MeasureMath.swift */; };
 		C3AF301DB80D63281E671CAF /* MeasureMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9723281F6EDBD3752F84423 /* MeasureMath.swift */; };
 		C3BF181DF757669953430B3D /* MateoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF630C16EF97142477D0FCE /* MateoApp.swift */; };
@@ -50,6 +54,7 @@
 		CE4E5F7AEB13D641D2A1C11B /* TrayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A6D8C9239595D65A376065 /* TrayTests.swift */; };
 		E17E69EC36B4B0C98EDCCF74 /* ContrastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59D0C5FE15136057A0F762A3 /* ContrastTests.swift */; };
 		E24DFAB412F15E3F1F9A7BFA /* StatusWordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 684EE532F10B4D16E323EED6 /* StatusWordingTests.swift */; };
+		E47E96CAA3E14EAA36295788 /* Storage in Frameworks */ = {isa = PBXBuildFile; productRef = 90D361746F2777CC5C37EE90 /* Storage */; };
 		E8AD3E6BE88535DA53D23464 /* ChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = 65D04B8A95ECF19AF5EA00BE /* ChessCore */; };
 		EA05369A09A051432B4144E3 /* BoardUI in Frameworks */ = {isa = PBXBuildFile; productRef = BE3275A1A627B99798B9AB15 /* BoardUI */; };
 		F0579D0CE366B374DE014141 /* BoardUI in Frameworks */ = {isa = PBXBuildFile; productRef = 2DDB93EBEB431924CBA36D71 /* BoardUI */; };
@@ -74,7 +79,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		04C7EA0D4C9CC7711570BA2D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		0E5533D87DAEE31623DE76DB /* Tray.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tray.swift; sourceTree = "<group>"; };
 		19D0419FE20419C3016F5387 /* ActionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionBar.swift; sourceTree = "<group>"; };
 		19FF23C8DC24FDA86019A2CA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -89,8 +93,10 @@
 		5BF630C16EF97142477D0FCE /* MateoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MateoApp.swift; sourceTree = "<group>"; };
 		63A00BF302C069314B0D3910 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		684EE532F10B4D16E323EED6 /* StatusWordingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusWordingTests.swift; sourceTree = "<group>"; };
+		6B980D5C39D8C80970980A59 /* nn-1a298aa575a0.nnue */ = {isa = PBXFileReference; path = "nn-1a298aa575a0.nnue"; sourceTree = "<group>"; };
 		7792D879905A3BD0D3EF0A85 /* Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
 		7C26195B53E5679C822FD617 /* DragMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragMeter.swift; sourceTree = "<group>"; };
+		8C2B2BF8BCA8380E4D9ED3A2 /* LinkKeychainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkKeychainTests.swift; sourceTree = "<group>"; };
 		94BA4E3AC38791FC2CF749AB /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		A325E35E9E8AF8C443BDA618 /* Mateo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Mateo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA504367CCB242D25B0FEB5D /* BoldTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoldTextTests.swift; sourceTree = "<group>"; };
@@ -125,6 +131,9 @@
 			files = (
 				5AF4958055A7B56E2354EC34 /* ChessCore in Frameworks */,
 				EA05369A09A051432B4144E3 /* BoardUI in Frameworks */,
+				50A180F17A6EB334FC655FE7 /* Engines in Frameworks */,
+				B3012F24C17BCA18771D2E94 /* DeviceLink in Frameworks */,
+				E47E96CAA3E14EAA36295788 /* Storage in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -157,6 +166,7 @@
 				77B4A4C68E46A4EBDDFD25FC /* Config */,
 				303E4F617266547BEB13DDC7 /* Packages */,
 				AA5C5ED6F82ABB3B5B797394 /* Tests */,
+				CCF34FA7CCB262F4553999A7 /* Vendor */,
 				366256F7A369B59BEA9D60E8 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -176,7 +186,6 @@
 				B28D40D0F68EC2FFF6AFCBA9 /* AppModel.swift */,
 				19FF23C8DC24FDA86019A2CA /* Assets.xcassets */,
 				5AE9DBECA5105E2255A6B328 /* BoardScreen.swift */,
-				04C7EA0D4C9CC7711570BA2D /* Info.plist */,
 				5BF630C16EF97142477D0FCE /* MateoApp.swift */,
 				AFD1FB8A86BE07A3F86C1183 /* StatusWording.swift */,
 				94BA4E3AC38791FC2CF749AB /* Theme.swift */,
@@ -200,6 +209,7 @@
 				DE16EEA737BE69C1BAD69863 /* ActionLabelTests.swift */,
 				AA504367CCB242D25B0FEB5D /* BoldTextTests.swift */,
 				59D0C5FE15136057A0F762A3 /* ContrastTests.swift */,
+				8C2B2BF8BCA8380E4D9ED3A2 /* LinkKeychainTests.swift */,
 				C7A184EADF465A83FFA36480 /* MeasureMathTests.swift */,
 				B7EE6D6CC56E44267C4E77B6 /* PieceCheckTests.swift */,
 				684EE532F10B4D16E323EED6 /* StatusWordingTests.swift */,
@@ -232,6 +242,22 @@
 				D9C24C7261E6985A2D75B6D3 /* TestMenu.swift */,
 			);
 			path = Testing;
+			sourceTree = "<group>";
+		};
+		CCF34FA7CCB262F4553999A7 /* Vendor */ = {
+			isa = PBXGroup;
+			children = (
+				FCEFE48E3D0C023299696DCA /* downloads */,
+			);
+			path = Vendor;
+			sourceTree = "<group>";
+		};
+		FCEFE48E3D0C023299696DCA /* downloads */ = {
+			isa = PBXGroup;
+			children = (
+				6B980D5C39D8C80970980A59 /* nn-1a298aa575a0.nnue */,
+			);
+			path = downloads;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -310,6 +336,9 @@
 			packageProductDependencies = (
 				FB0CD5FD69939672A88F40F4 /* ChessCore */,
 				BE3275A1A627B99798B9AB15 /* BoardUI */,
+				BEE0FA4E3600565A109FED26 /* Engines */,
+				68B56B8D0BF5DAAB23798E2A /* DeviceLink */,
+				90D361746F2777CC5C37EE90 /* Storage */,
 			);
 			productName = MateoTest;
 			productReference = E0905F3ADEDB95381F2E0997 /* MateoTest.app */;
@@ -370,6 +399,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				69C1DCEB9B6EEC4FE577A5E3 /* Assets.xcassets in Resources */,
+				3471684D0D992D02447490B0 /* nn-1a298aa575a0.nnue in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -422,6 +452,7 @@
 				4AEDEB5DDC87660E24192A21 /* ActionLabelTests.swift in Sources */,
 				1279A0E9379F41533AEDB108 /* BoldTextTests.swift in Sources */,
 				E17E69EC36B4B0C98EDCCF74 /* ContrastTests.swift in Sources */,
+				B5269B41A2B8677CC1FA3C8F /* LinkKeychainTests.swift in Sources */,
 				8A58193631CF8882CC3A8480 /* MeasureMathTests.swift in Sources */,
 				F9C517A74D3BE1C41AC2A4F8 /* PieceCheckTests.swift in Sources */,
 				E24DFAB412F15E3F1F9A7BFA /* StatusWordingTests.swift in Sources */,
@@ -495,11 +526,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "App/Entitlements/$(MATEO_ACCOUNT).entitlements";
 				DISPLAY_NAME = "Mateo Test";
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_TESTABILITY = YES;
-				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_FILE = "App/Info-Test.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -520,6 +554,7 @@
 			baseConfigurationReference = 63A00BF302C069314B0D3910 /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -588,11 +623,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "App/Entitlements/$(MATEO_ACCOUNT).entitlements";
 				DISPLAY_NAME = "Mateo Test";
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_TESTABILITY = YES;
-				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_FILE = "App/Info-Test.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -655,6 +693,7 @@
 			baseConfigurationReference = 63A00BF302C069314B0D3910 /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -844,9 +883,21 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = ChessCore;
 		};
+		68B56B8D0BF5DAAB23798E2A /* DeviceLink */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DeviceLink;
+		};
+		90D361746F2777CC5C37EE90 /* Storage */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Storage;
+		};
 		BE3275A1A627B99798B9AB15 /* BoardUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = BoardUI;
+		};
+		BEE0FA4E3600565A109FED26 /* Engines */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Engines;
 		};
 		FB0CD5FD69939672A88F40F4 /* ChessCore */ = {
 			isa = XCSwiftPackageProductDependency;
