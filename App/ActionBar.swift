@@ -7,18 +7,34 @@ struct ActionBar: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 8))
-            : AnyLayout(HStackLayout(spacing: 6))
-        layout {
-            action("Turn board", "arrow.up.arrow.down", id: "turn-board") { model.board.turn() }
-            action(model.justCopied ? "Copied" : "Copy position", "doc.on.doc", id: "copy-position") { model.copyPosition() }
-            action("Start again", "arrow.counterclockwise", id: "start-again") { model.startAgain() }
-            #if MATEO_TEST && os(iOS)
-            TestMenu(model: model)
-            #endif
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 8) { buttons }
+            } else if typeSize > .large {
+                // Larger words don't fit four in a row on a phone, so they stand two by two.
+                pairs
+            } else {
+                // So they do beside the board on a closed iPhone Duo held sideways, where the column is narrow.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) { buttons.frame(minWidth: 60, idealWidth: 60, maxWidth: .infinity) }
+                    pairs
+                }
+            }
         }
         .padding(.horizontal, 4)
+    }
+
+    private var pairs: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 2), spacing: 6) { buttons }
+    }
+
+    @ViewBuilder private var buttons: some View {
+        action("Turn board", "arrow.up.arrow.down", id: "turn-board") { model.board.turn() }
+        action(model.justCopied ? "Copied" : "Copy position", "doc.on.doc", id: "copy-position") { model.copyPosition() }
+        action("Start again", "arrow.counterclockwise", id: "start-again") { model.startAgain() }
+        #if MATEO_TEST && os(iOS)
+        TestMenu(model: model)
+        #endif
     }
 
     private func action(_ title: LocalizedStringKey, _ symbol: String, id: String, perform: @escaping () -> Void) -> some View {
@@ -33,13 +49,19 @@ struct ActionBar: View {
 struct ActionLabel: View {
     let title: LocalizedStringKey
     let symbol: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.legibilityWeight) private var weight
+    /// Side by side, one height for every symbol, so the words under them line up. Stacked, as at the largest
+    /// sizes, each takes the height it needs.
+    @ScaledMetric(relativeTo: .body) private var symbolHeight = 22
 
     var body: some View {
         VStack(spacing: 6) {
-            Image(systemName: symbol).imageScale(.large).frame(height: 22).accessibilityHidden(true)
+            Image(systemName: symbol).imageScale(.large).frame(height: typeSize.isAccessibilitySize ? nil : symbolHeight).accessibilityHidden(true)
             Text(title)
-                .font(.custom("Futura-Medium", size: 15, relativeTo: .subheadline))
+                .font(.custom(Lettering.face(weight), size: 15, relativeTo: .subheadline))
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true) // a second line rather than "Turn b…"
         }
     }
 }

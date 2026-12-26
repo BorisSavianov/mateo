@@ -57,18 +57,32 @@ struct BoardScreen: View {
                     Group {
                         if typeSize.isAccessibilitySize {
                             ScrollView { sideColumn }
+                        } else if typeSize > .large {
+                            ViewThatFits(in: .vertical) {
+                                sideColumn
+                                ScrollView { sideColumn }
+                            }
                         } else {
                             sideColumn
                         }
                     }
-                    .frame(minWidth: 260)
+                    // Narrow enough to leave a closed iPhone Duo's squares their 44 points.
+                    .frame(minWidth: 210)
                     .frame(height: boardHeight) // level with the board's top and bottom
                 }
                 .padding(.vertical, 8)
                 .padding(.trailing, 8)
+                .frame(maxHeight: .infinity) // in the middle, where the width stops the board short of the height
             } else if typeSize.isAccessibilitySize {
                 // Very large words may not fit beside a full-width board, so the screen scrolls.
                 ScrollView { portrait }
+            } else if typeSize > .large {
+                // Larger words may not fit under a full-width board. Then the screen scrolls, so that
+                // the board keeps its size.
+                ViewThatFits(in: .vertical) {
+                    portrait.frame(maxHeight: .infinity)
+                    ScrollView { portrait }
+                }
             } else {
                 portrait.frame(maxHeight: .infinity)
             }

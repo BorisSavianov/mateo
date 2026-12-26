@@ -14,10 +14,11 @@ import Testing
     static let fifteen: [PieceKind] = Array(repeating: .pawn, count: 8) + [.knight, .knight, .bishop, .bishop, .rook, .rook, .queen]
 
     /// Lays the tray out at the width of the smallest iPhone, or of the Mac's narrowest column.
-    private func layOut(_ status: String, captured: [PieceKind], width: CGFloat) async throws -> Found {
+    private func layOut(_ status: String, captured: [PieceKind], width: CGFloat, weight: LegibilityWeight) async throws -> Found {
         let found = Found()
         let tray = Tray(side: .white, status: status, captured: captured, active: false, boardEdge: .top)
             .frame(width: width, height: 90)
+            .environment(\.legibilityWeight, weight)
             .onPreferenceChange(Text.LayoutKey.self) { layouts in
                 MainActor.assumeIsolated {
                     found.texts = layouts.count
@@ -30,9 +31,9 @@ import Testing
         return found
     }
 
-    @Test(arguments: [375, 336] as [CGFloat])
-    func theLastMoveStaysWholeBesideFifteenPieces(width: CGFloat) async throws {
-        let found = try await layOut("Pawn takes a8, queen, check, 30 points ahead", captured: Self.fifteen, width: width)
+    @Test(arguments: [375, 336, 210] as [CGFloat], [LegibilityWeight.regular, .bold])
+    func theLastMoveStaysWholeBesideFifteenPieces(width: CGFloat, weight: LegibilityWeight) async throws {
+        let found = try await layOut("Pawn takes a8, queen, check, 30 points ahead", captured: Self.fifteen, width: width, weight: weight)
         #expect(found.texts >= 2, "the name and the words were laid out")
         #expect(found.cutOff == 0)
     }

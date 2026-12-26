@@ -23,6 +23,7 @@ public struct BoardView: View {
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiate
     @Environment(\.scenePhase) private var scenePhase
     @GestureState private var touching = false
     @State private var gestureStarted = false
@@ -72,7 +73,8 @@ public struct BoardView: View {
         return ZStack {
             SquaresLayer(geometry: geometry, palette: palette)
             MarksLayer(geometry: geometry, palette: palette, lastMove: controller.lastMove, selected: controller.selected,
-                       targets: targets, hover: controller.drag?.over, checked: controller.checkedKing, cursor: controller.cursor)
+                       targets: targets, hover: controller.drag?.over, checked: controller.checkedKing, cursor: controller.cursor,
+                       differentiate: differentiate)
             if style == .plain { CoordinatesLayer(geometry: geometry, palette: palette, marks: tints) }
             PiecesLayer(geometry: geometry, pieces: controller.pieces, selected: controller.selected,
                         dragged: controller.drag?.from, beatenKing: controller.beatenKing, movedTo: controller.lastMove?.to,
@@ -155,6 +157,7 @@ struct BoardFrame: View {
     let geometry: BoardGeometry
     let border: CGFloat
     let palette: BoardPalette
+    @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
         let outer = geometry.side + 2 * border
@@ -172,7 +175,7 @@ struct BoardFrame: View {
                 Text(verbatim: String(bottom.name.prefix(1)))
                     .position(x: border + (CGFloat(index) + 0.5) * geometry.squareSize, y: outer - border / 2)
             }
-            .font(.custom("Futura-Medium", fixedSize: border * 0.5))
+            .font(.custom(Lettering.face(weight), fixedSize: border * 0.5))
             .foregroundStyle(Color(hex: 0xF3E6DE))
         }
         .frame(width: outer, height: outer)

@@ -19,6 +19,26 @@ final class BoardScreenTests: XCTestCase {
         app.launch()
     }
 
+    private var isWide: Bool {
+        app.windows.firstMatch.frame.width > app.windows.firstMatch.frame.height
+    }
+
+    /// A quarter turn, waiting for the window's shape to change over. Which way round is the wide one
+    /// depends on the screen: on an open iPhone Duo it is the upright one.
+    private func turnTheDevice() {
+        let wasWide = isWide
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let turned = XCTNSPredicateExpectation(predicate: NSPredicate { [unowned self] _, _ in
+            MainActor.assumeIsolated { isWide != wasWide }
+        }, object: nil)
+        wait(for: [turned], timeout: 5)
+        sleep(1) // a tap during the turn lands where the square was
+    }
+
+    private func holdWide() {
+        if !isWide { turnTheDevice() }
+    }
+
     private func square(_ name: String) -> XCUIElement {
         app.descendants(matching: .any)["square-\(name)"].firstMatch
     }
@@ -119,11 +139,7 @@ final class BoardScreenTests: XCTestCase {
 
     func testLandscape() throws {
         launch()
-        XCUIDevice.shared.orientation = .landscapeLeft
-        let window = app.windows.firstMatch
-        let turned = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in window.frame.width > window.frame.height }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [turned], timeout: 5), .completed)
-        sleep(1) // the rotation itself
+        holdWide()
         move("e2", "e4")
         XCTAssertEqual(square("e4").label, "e4, white pawn")
         XCTAssertTrue(app.buttons["Turn board"].isHittable)
@@ -134,28 +150,57 @@ final class BoardScreenTests: XCTestCase {
     /// A phone lying on its side, or an open iPhone Duo.
     func testAWideScreenGivesTheBoardItsHeight() {
         launch()
+        holdWide()
         let window = app.windows.firstMatch
-        if window.frame.width < window.frame.height {
-            XCUIDevice.shared.orientation = .landscapeLeft
-            let turned = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in window.frame.width > window.frame.height }, object: nil)
-            wait(for: [turned], timeout: 5)
-            sleep(1) // the rotation itself
-        }
         let board = square("h1").frame.maxX - square("a1").frame.minX
-        // Half of an open Duo was 63%. The rest of the width is what the column needs for its buttons.
-        XCTAssertGreaterThan(board, window.frame.height * 0.85, "the board is \(board) of \(window.frame.size)")
+        // Half of an open Duo was 63%. A closed one is too narrow for the full height: there the board takes
+        // all the width but what the column needs.
+        XCTAssertGreaterThan(board, min(window.frame.height * 0.85, window.frame.width - 320),
+                             "the board is \(board) of \(window.frame.size)")
+        let middle = (square("a8").frame.minY + square("a1").frame.maxY) / 2
+        XCTAssertEqual(middle, window.frame.midY, accuracy: 20, "the board sits in the middle")
+    }
+
+    /// The line that holds an empty tray's height is not words, so nothing should read or judge it.
+    func testAnEmptyTrayHasNoBlankWords() {
+        launch()
+        XCTAssertTrue(tray("black").exists)
+        XCTAssertFalse(app.staticTexts[" "].exists)
+    }
+
+    /// Accessibility requirement 2: at least 44 by 44 points to press, held either way.
+    func testSquaresAndButtonsAreBigEnoughToPress() {
+        launch()
+        checkPressableSizes("upright")
+        turnTheDevice()
+        checkPressableSizes("turned")
+    }
+
+    private func checkPressableSizes(_ held: String) {
+        for name in ["a1", "h8"] {
+            let size = square(name).frame.size
+            XCTAssertGreaterThanOrEqual(min(size.width, size.height), 44, "\(held): \(name) is \(size)")
+        }
+        for title in ["Turn board", "Copy position", "Start again"] {
+            let size = app.buttons[title].frame.size
+            XCTAssertGreaterThanOrEqual(min(size.width, size.height), 44, "\(held): \(title) is \(size)")
+        }
+    }
+
+    /// Accessibility requirement 3: words grow, the board does not shrink for them.
+    func testTheBoardKeepsItsSizeAtTheLargestText() {
+        launch()
+        let usual = square("a1").frame.width
+        app.terminate()
+        launch(textSize: "UICTContentSizeCategoryAccessibilityXXXL")
+        XCTAssertGreaterThanOrEqual(square("a1").frame.width, usual - 0.5)
     }
 
     func testTurningThePhoneKeepsTheChosenPiece() {
         launch()
         square("e2").tap()
         XCTAssertTrue(square("e2").isSelected)
-        XCUIDevice.shared.orientation = .landscapeLeft
-        let wide = XCTNSPredicateExpectation(predicate: NSPredicate { [app] _, _ in
-            app.windows.firstMatch.frame.width > app.windows.firstMatch.frame.height
-        }, object: nil)
-        wait(for: [wide], timeout: 5)
-        sleep(1) // a tap during the turn lands where the square was
+        turnTheDevice()
         XCTAssertTrue(square("e2").isSelected)
         square("e4").tap()
         XCTAssertTrue(square("e4").label.contains("white pawn"), square("e4").label)
@@ -204,7 +249,7 @@ final class BoardScreenTests: XCTestCase {
             // In Dark the check reports contrast with no element for the soft light on the page, even on a
             // screen with nothing on it. Only that is passed over; ContrastTests measures every word instead.
             if dark, issue.auditType == .contrast, issue.element == nil { return true }
-            print("AUDIT", issue.compactDescription, issue.element?.debugDescription ?? "no element")
+            print("AUDIT", issue.compactDescription, issue.detailedDescription, issue.element?.debugDescription ?? "no element")
             return false
         }
     }
@@ -213,7 +258,11 @@ final class BoardScreenTests: XCTestCase {
         launch(textSize: "UICTContentSizeCategoryAccessibilityXXXL")
         XCTAssertTrue(square("a1").exists)
         let turn = app.buttons["Turn board"]
-        if !turn.isHittable { app.swipeUp() }
+        // A swipe on the board picks up a piece, so the screen is scrolled from below it.
+        for _ in 0..<3 where !turn.isHittable {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.95))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3)))
+        }
         XCTAssertTrue(turn.isHittable)
         try audit()
     }

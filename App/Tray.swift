@@ -13,6 +13,7 @@ struct Tray: View {
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
         content
@@ -64,14 +65,18 @@ struct Tray: View {
 
     private var name: some View {
         Text(StatusWording.name(side))
-            .font(.custom("Futura-Medium", size: 23, relativeTo: .title3))
+            .font(.custom(Lettering.face(weight), size: 23, relativeTo: .title3))
             .foregroundStyle(Theme.text(scheme))
     }
 
-    private var words: some View {
-        Text(status.isEmpty ? " " : status)
-            .font(.subheadline)
-            .foregroundStyle(statusColor)
+    @ViewBuilder private var words: some View {
+        if status.isEmpty {
+            Text(verbatim: " ").font(.subheadline).hidden() // only holds the tray's height
+        } else {
+            Text(status)
+                .font(.subheadline)
+                .foregroundStyle(statusColor)
+        }
     }
 
     private func taken(height: CGFloat) -> some View {

@@ -12,6 +12,7 @@ struct MarksLayer: View {
     let hover: Square?
     let checked: Square?
     let cursor: Square?
+    var differentiate = false
 
     var body: some View {
         let size = geometry.squareSize
@@ -19,12 +20,21 @@ struct MarksLayer: View {
             if let lastMove {
                 ForEach([lastMove.from, lastMove.to], id: \.self) { square in
                     Rectangle().fill(palette.fill(.lastMove))
-                        .overlay { Rectangle().strokeBorder(palette.brass, lineWidth: square == lastMove.from ? size * 0.05 : 0) }
+                        .overlay {
+                            if differentiate {
+                                // A shape of its own: a broken line round both squares.
+                                Rectangle().strokeBorder(palette.edge, style: StrokeStyle(lineWidth: max(2, size * 0.06), dash: [size * 0.16, size * 0.1]))
+                            } else {
+                                Rectangle().strokeBorder(palette.brass, lineWidth: square == lastMove.from ? size * 0.05 : 0)
+                            }
+                        }
                         .placed(on: square, geometry)
                 }
             }
             if let selected {
-                Rectangle().fill(palette.fill(.selected)).placed(on: selected, geometry)
+                Rectangle().fill(palette.fill(.selected))
+                    .overlay { if differentiate { Rectangle().strokeBorder(palette.edge, lineWidth: max(2, size * 0.06)) } }
+                    .placed(on: selected, geometry)
             }
             if let checked {
                 Rectangle().fill(palette.fill(.check))
