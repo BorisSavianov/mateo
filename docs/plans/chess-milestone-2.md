@@ -59,11 +59,11 @@ Measured in the development area only. The permanent area is not tried yet.
 | | To the iPhone | To the Mac |
 |---|---|---|
 | Announced by iCloud | 94 of 98, median 2.2 s, longest 3.8 s | 2 of 99, 2.5 s |
-| Arrived only when asked | 4 | 97, median 11.5 s |
+| Brought by the app's own asking | 4 | 97, median 11.5 s |
 | Longest wait | 3.8 s | 92 s, the last one, after the run had stopped asking |
 | Saving to iCloud | median 1.2 s | median 1.3 s |
 
-- **The Mac was rarely told.** The missing announcements did not reach the Mac at all. The iPhone was told every time, 99 of 99, so it is not a general limit. The cause is unknown.
+- **The Mac was rarely told.** The missing announcements did not reach the Mac at all. The iPhone got 99 announcements for the 99 changes, so it is not a general limit. Its four in the second row were asked for before the announcement was acted on. The cause is unknown.
 - **Apple's engine does not fetch on demand.** Told to fetch without an announcement, it did not contact iCloud. The app therefore reads iCloud's database itself, with a bookmark of its own, and that brought every change.
 - **The first start after making the container stalled.** For about 100 s the engine reported the container and the account as not ready. It did not happen again.
 
