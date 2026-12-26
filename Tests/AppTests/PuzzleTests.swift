@@ -1,0 +1,154 @@
+import BoardUI
+import ChessCore
+import Foundation
+import Storage
+import Testing
+import Training
+@testable import MateoTest
+
+/// Attempts in memory, stamped in the order they come.
+actor MemoryPractice: PracticeStore {
+    var kept: Practice
+    var day: LocalDay
+    init(_ kept: Practice = Practice(), day: String = "2027-01-05") {
+        self.kept = kept
+        self.day = LocalDay(day)!
+    }
+
+    func practice() -> Practice { kept }
+    func add(_ note: AttemptNote) {
+        kept.attempts.append(Attempt(puzzle: note.card.id, rating: note.card.rating, deviation: note.card.deviation, solved: note.solved, wrong: note.wrong,
+                                     milliseconds: note.milliseconds, kind: note.card.kind, stamp: Stamp(kept.attempts.count + 10, "a"), day: day))
+    }
+    func chooseStart(_ rating: Int) { kept.starts.append(ChosenStart(rating: rating, stamp: Stamp(kept.starts.count, "a"))) }
+}
+
+@MainActor @Suite struct PuzzleTests {
+    static let collection = try! PuzzleCollection(contentsOf: Bundle.main.url(forResource: "TestCollection", withExtension: "sqlite")!)
+    /// The king steps into the corner, and the rook mates on the back rank.
+    static let mate = PuzzleCard(id: "a", fen: "3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1", line: "g8h8 d1d8", opponentMovesFirst: true, rating: 1000, deviation: 80, patterns: ["backRankMate"], kind: .session)
+
+    func until(_ what: Comment, _ done: () -> Bool) async throws {
+        let end = ContinuousClock.now + .seconds(5)
+        while !done() {
+            try #require(ContinuousClock.now < end, what)
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    static func move(_ text: String) -> Move { Move(uci: text)! }
+
+    @Test func solvingAtOnce() async throws {
+        var notes: [AttemptNote] = []
+        let board = BoardController()
+        let session = PuzzleSession([Self.mate], board: board, rest: .zero) { notes.append($0); return RatingChange(before: 1000, after: 1030) }
+        #expect(session.you == .white && session.stage == .waiting && board.movers.isEmpty)
+        try await until("your move") { session.stage == .yourMove }
+        board.play(Self.move("d1d8"))
+        #expect(session.stage == .solved && session.results == [true] && session.solution == ["Rxd8#"])
+        try await until("the rating") { session.change != nil }
+        #expect(notes.map(\.solved) == [true] && notes[0].wrong == nil)
+        session.next()
+        #expect(session.stage == .finished && session.whole == RatingChange(before: 1000, after: 1030))
+    }
+
+    @Test func aWrongMoveGoesBackAndCountsOnce() async throws {
+        var notes: [AttemptNote] = [], heard: [BoardSound] = []
+        let board = BoardController()
+        let session = PuzzleSession([Self.mate], board: board, rest: .zero) { notes.append($0); return nil }
+        session.hear = { heard += $0 }
+        try await until("your move") { session.stage == .yourMove }
+        let before = board.game
+        board.play(Self.move("d1d7"))
+        #expect(session.stage == .wrong)
+        try await until("the board goes back") { board.game == before && board.movers == [.white] }
+        board.play(Self.move("d1d2"))
+        try await until("the board goes back") { board.game == before && board.movers == [.white] }
+        board.play(Self.move("d1d8"))
+        #expect(session.stage == .solved && session.results == [false])
+        try await until("the note") { !notes.isEmpty }
+        #expect(notes.count == 1 && notes[0].wrong == "d1d7" && !notes[0].solved && heard == [.wrong, .wrong, .solved])
+    }
+
+    @Test func theSolutionPlaysItselfAndCountsAsMissed() async throws {
+        var notes: [AttemptNote] = []
+        let board = BoardController(), session = PuzzleSession([Self.mate], board: board, rest: .zero) { notes.append($0); return nil }
+        try await until("your move") { session.stage == .yourMove }
+        session.showSolution()
+        #expect(session.stage == .shown && session.results == [false])
+        try await until("the mate") { board.game.outcome?.reason == .checkmate }
+        #expect(notes.count == 1 && notes[0].wrong == nil && !notes[0].solved)
+        session.lookAgain()
+        try await until("the mate again") { board.game.moves.count == 2 }
+    }
+
+    @Test func aDamagedPuzzleIsPassedOver() async throws {
+        let broken = PuzzleCard(id: "x", fen: Self.mate.fen, line: "a1a1", opponentMovesFirst: true, kind: .session)
+        let session = PuzzleSession([broken, Self.mate], board: BoardController(), rest: .zero) { _ in nil }
+        #expect(session.index == 1)
+        #expect(PuzzleSession([broken], board: BoardController(), rest: .zero) { _ in nil }.stage == .finished)
+    }
+
+    @Test func aWholeSessionOfTen() async throws {
+        let store = MemoryPractice(), model = PuzzlesModel(collection: Self.collection, store: store, rest: .zero, today: { LocalDay("2027-01-05")! })
+        await model.refresh()
+        #expect(model.overview?.needsStart == true && model.overview?.next.count == 10)
+        model.start(.ten)
+        #expect(model.asksStart && model.session == nil)
+        await model.chooseStart(1000)
+        let session = try #require(model.session)
+        #expect(session.cards.allSatisfy { (500...1200).contains($0.rating ?? 0) })
+        for (number, card) in session.cards.enumerated() {
+            try await until("your move") { session.stage == .yourMove }
+            let mine = card.line.split(separator: " ").dropFirst().enumerated().filter { $0.offset.isMultiple(of: 2) }.map(\.element)
+            if number == 4 { session.showSolution() } else {
+                for (index, move) in mine.enumerated() {
+                    if index > 0 { try await until("your move") { session.stage == .yourMove } }
+                    model.board.play(Self.move(String(move)))
+                }
+            }
+            #expect(session.isOver)
+            try await until("the rating") { session.change != nil }
+            session.next()
+        }
+        #expect(session.stage == .finished && session.solvedCount == 9)
+        let after = try #require(session.whole)
+        #expect(after.before == 1000 && after.after > 1000)
+        await model.leave()
+        #expect(model.overview?.rating == after.after && Set(model.overview!.next.map(\.id)).isDisjoint(with: session.cards.map(\.id)))
+        #expect(model.overview?.missed.isEmpty == true) // it returns after three days
+    }
+
+    @Test func missedOnesReturnAndTodaysIsDoneOnce() async throws {
+        let store = MemoryPractice(day: "2027-01-02")
+        let early = PuzzlesModel(collection: Self.collection, store: store, rest: .zero, today: { LocalDay("2027-01-02")! })
+        await store.chooseStart(1000)
+        await early.refresh()
+        #expect(early.overview?.daily?.id == Self.collection.dailyList[1] && early.overview?.dailySolved == nil)
+        early.start(.daily)
+        early.session?.showSolution()
+        try await until("saved") { early.session?.change != nil }
+        await early.leave()
+        #expect(early.overview?.dailySolved == false && early.cards(.daily).isEmpty && early.cards(.missed).isEmpty)
+        let later = PuzzlesModel(collection: Self.collection, store: store, rest: .zero, today: { LocalDay("2027-01-05")! })
+        await later.refresh()
+        #expect(later.cards(.missed).map(\.id) == [Self.collection.dailyList[1]] && later.cards(.missed)[0].kind == .again)
+    }
+
+    @Test func yourOwnPuzzlesNeedNoCollection() async throws {
+        let own = PuzzleCard(id: "g:7", fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", line: "d1d8", opponentMovesFirst: false, kind: .own)
+        let model = PuzzlesModel(collection: nil, store: MemoryPractice(Practice(own: [own])), rest: .zero, today: { LocalDay("2027-01-05")! })
+        await model.refresh()
+        #expect(!model.hasCollection && model.cards(.own) == [own] && model.cards(.ten).isEmpty)
+        model.start(.own)
+        #expect(model.session?.stage == .yourMove && !model.asksStart)
+        model.board.play(Self.move("d1d8"))
+        #expect(model.session?.stage == .solved)
+        await model.leave()
+    }
+
+    @Test func everyPatternHasAName() {
+        for pattern in ["fork", "pin", "backRankMate", "xRayAttack", "zugzwang"] { #expect(PatternNames.name(pattern) != nil) }
+        #expect(PatternNames.list(["fork", "mateIn1", "pin"]) == "Fork, Pin" && PatternNames.list([]) == nil)
+    }
+}

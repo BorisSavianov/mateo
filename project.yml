@@ -42,6 +42,8 @@ targetTemplates:
         product: Engines
       - package: Modules
         product: Storage
+      - package: Modules
+        product: Training
     info:
       path: App/Info.plist
       properties:
@@ -79,6 +81,8 @@ targets:
     templates: [App]
     sources:
       - path: App/Sounds # made by Scripts/make-sounds.py
+        buildPhase: resources
+      - path: Tests/Fixtures/TestCollection.sqlite # 120 puzzles, made by Scripts/make-test-puzzles.py
         buildPhase: resources
     dependencies:
       - package: Modules
