@@ -10,7 +10,7 @@ IDs such as D-033 refer to the [decision log](chess-decision-log.md). The exact 
 - **The app stores what happened:** moves, puzzle attempts, settings. Ratings, labels and statistics are worked out from that. So two devices with the same records show the same thing.
 - **When both devices changed something, fixed rules combine the changes.** Where that isn't possible, both versions are kept. You are never asked to choose, and nothing disappears silently.
 - **The rules hold up in simulation:** 18,000 random histories with two devices, lost connections, crashes and wrong clocks ended without a difference or a loss.
-- **Nothing has run in the real iCloud.** The database and a direct link have since run on your two devices, in Phase 6.
+- **The sync rules haven't run in the real iCloud.** The database and a direct link have since run on your two devices, in Phase 6, and general records went through iCloud in milestone 2.
 
 **One point changed a number you had accepted.** A move becomes a blunder when it loses 20 points of winning chance, not 15 (A-018, under [Labels](#labels)).
 
@@ -206,13 +206,14 @@ You never have to do anything to catch up. The app has no "offline mode", becaus
 
 The Mac keeps the official game, as you accepted in Phase 4. New are the exact messages and what happens after a break.
 
+- The iPhone announces itself and the Mac calls it (D-055).
 - Each device saves a move before it sends it. The iPhone can be ahead by one move of its own at most.
 - After every new connection, the devices compare the whole game first. Only then does the board open and the clock run.
 - If a move got lost on the way, it's sent again. If the Mac lost its last move in a power cut, it takes it back from the iPhone.
 - Each clock is measured on the device of the player whose time is running. Only that device can say that its player's time is up. White's first move doesn't use any time.
 - A draw offer stands until the other player moves or answers.
 - After a lost connection or a restart, the game opens again by itself. After "Finish later" it waits, until one of you invites the other to go on with it.
-- If iCloud Keychain hasn't passed on the devices' keys, both show the same six digits, and you confirm them on both. How the digits come about is now worked out, so that nobody in between can fake them.
+- If iCloud Keychain hasn't passed on the devices' keys, each uploads its own again (D-057). If that doesn't help, both show the same six digits, and you confirm them on both. How the digits come about is now worked out, so that nobody in between can fake them.
 
 **Simulated:** 200,000 games with 1.29 million broken connections and 799,000 restarts. No game ended with different positions or clocks, and no move was doubled. None was lost either, except a last move that a power cut wiped before the other device had it. In one game a clock ran for 26 seconds before the break was noticed, because messages from before the break arrived late.
 
@@ -232,7 +233,7 @@ The Mac keeps the official game, as you accepted in Phase 4. New are the exact m
 
 Until they've synced, the devices can differ. They can also differ while they run different versions of the app, for example in a label whose rule has changed.
 
-**How long does syncing take?** Apple says usually seconds, without a guarantee. The app also checks whenever you open it.
+**How long does syncing take?** Apple says usually seconds, without a guarantee. The app also asks whenever you open it, and every 30 seconds while it's open if nothing was announced (D-056).
 
 ## What has been tested
 
@@ -248,9 +249,9 @@ Until they've synced, the devices can differ. They can also differ while they ru
 
 The reviewers of this document found faults in earlier versions of these rules, such as deleted games that never left iCloud. The figures are from the corrected rules.
 
-**Tested since, in Phase 6:** the GRDB library, and a direct connection between your two devices over Wi-Fi.
+**Tested since:** in Phase 6, the GRDB library and a direct connection between your two devices over Wi-Fi. In milestone 2, a direct connection without a network, general records through iCloud, and iCloud and the connection at the same time.
 
-**Not tested:** the real iCloud, sync and the connection at the same time, pairing by code, the resign rule, and whether the styles feel different when you play them.
+**Not tested:** the sync rules in the real iCloud, pairing by code, the resign rule, and whether the styles feel different when you play them.
 
 ## Where this differs from earlier documents
 

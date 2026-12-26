@@ -394,7 +394,7 @@ An open board moves on to the longer log and says "Continued on your iPhone". If
 
 ## 11. Messages between the Mac and the iPhone
 
-Each message is a length (four bytes, the highest first) and a JSON object, at most 256 KB. Unknown kinds and keys are ignored. The connection is described in the [architecture](chess-architecture.md#mac-against-iphone).
+Each message is a length (four bytes, the highest first) and a JSON object, at most 256 KB. Unknown kinds and keys are ignored. The connection is described in the [architecture](chess-architecture.md#mac-against-iphone). The iPhone announces itself and the Mac connects (D-055).
 
 | `k` | From | Other keys | Meaning |
 |---|---|---|---|
@@ -436,7 +436,7 @@ The rules below are tested unless marked.
 
 ### After every new connection
 
-The iPhone sends `mine`. The Mac compares the two logs, saves the result and answers with `game`. Only then does the board open and the clock run. If `game` doesn't arrive within six seconds, the iPhone connects again.
+The iPhone sends `mine`. The Mac compares the two logs, saves the result and answers with `game`. Only then does the board open and the clock run. If `game` doesn't arrive within six seconds, the iPhone closes the connection and the Mac connects again.
 
 | The iPhone's log | The Mac's log becomes | The clocks |
 |---|---|---|
@@ -475,11 +475,11 @@ If both devices make an event just as the connection breaks, and both send the g
 
 ### Pairing
 
-Each device has a P-256 key pair. The private half stays in its own Keychain. The public half is a Keychain item that syncs, so your own devices learn it through iCloud Keychain. A device accepts a connection only from a public key it got this way, or by a code.
+Each device has a P-256 key pair. The private half stays in its own Keychain. The public half is a Keychain item that syncs, so your own devices learn it through iCloud Keychain. A device accepts a connection only from a public key it got this way, or by a code. If the other device's key, or the device itself, hasn't appeared after a minute, a device uploads its own key again (D-057).
 
 **With a code,** if the other device's key hasn't arrived, for example because iCloud Keychain is off (not tested):
 
-1. Both players choose "Pair with a code". For two minutes, each device also accepts a TLS connection from an unknown key. It carries nothing but `pair`.
+1. Both players choose "Pair with a code". For two minutes, each device also trusts an unknown key on the connection between them. It carries nothing but `pair`.
 2. Step 1, the iPhone: `data` is SHA-256 over the text `chess-commit-1`, the iPhone's public key, the Mac's public key and 32 random bytes it keeps to itself for now.
 3. Step 2, the Mac: 32 random bytes of its own.
 4. Step 3, the iPhone: its random bytes. The Mac checks them against step 1.

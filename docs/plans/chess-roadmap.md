@@ -345,6 +345,7 @@ Board scanning moves to a later version first (D-018). Nothing else is dropped, 
 - Send changes when you leave the iPhone app
 - Switch your version of the app to iCloud's permanent area, and leave the test version in the development area
 - Upload everything you've played since milestone 3
+- Ask iCloud's database when the app opens, and every 30 seconds while it's open if nothing was announced (D-056)
 - If a database is damaged, offer to fetch everything from iCloud
 
 **Dependencies:** milestones 2, 3 and 5.
@@ -352,7 +353,7 @@ Board scanning moves to a later version first (D-018). Nothing else is dropped, 
 **Risks**
 
 - Milestone 2 tried only a few general records. Hundreds of real games could behave differently.
-- iCloud may announce changes late (R-011). The app also asks when you open it.
+- iCloud may announce changes late, and the Mac is mostly not told (R-011, D-056).
 
 **Testing**
 
@@ -542,6 +543,8 @@ Board scanning moves to a later version first (D-018). Nothing else is dropped, 
 **Technical tasks**
 
 - Build all messages and the comparison after every new connection
+- Have the iPhone announce itself, again whenever it returns to the front, and the Mac call it (D-055)
+- Upload the device's key again if the other doesn't appear within a minute (D-057)
 - Let each device measure its own player's time
 - Keep the iPhone's screen on and the Mac awake during a game
 - Ask for access to the local network at the first use, and explain a refusal

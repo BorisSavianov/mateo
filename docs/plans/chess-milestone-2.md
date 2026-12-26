@@ -32,7 +32,7 @@
 
 ## Results
 
-Measured on 26 and 27 December 2026 with a MacBook Air (M4) and an iPhone 16, Release builds. **The milestone is not finished:** a connection made while both devices are already off every network is untested, and the changes to the plan wait for your decision.
+Measured on 26 and 27 December 2026 with a MacBook Air (M4) and an iPhone 16, Release builds. **Waiting for your acceptance.** A connection made while both devices are already off every network is untested (issue #1).
 
 ### Question 1: a direct link without a Wi-Fi network
 
@@ -105,15 +105,18 @@ After the first round the iPhone was at 45 MB, after the second at 155 MB, and i
 - About 100 MB stays on the iPhone from the second round on. It seems to be memory Apple's allocator keeps to use again; asking it to give the memory up changed nothing.
 - A Mac that the iPhone refuses tries again about once a second, without waiting longer each time.
 - After the iPhone was locked or used for something else, moves can take about 30 s to resume. The app should announce itself again as soon as it returns to the front.
-- A new connection with both devices already off every network is untested.
+- A new connection with both devices already off every network is untested (issue #1).
+- The test version doesn't upload its key again by itself (D-057). That comes with pairing.
 - Apple's contrast check faults "Turn board" in Dark in some runs on the iPhone 17 simulator. It does the same on `main`.
 - The tests and the test version need `Scripts/fetch-dependencies.sh` first.
-- A change made on the iPhone takes about 11 s to show on the Mac while the Mac asks every 10 s.
+- A change made on the iPhone takes about 11 s to show on the Mac while the Mac asks every 10 s. Asking every 30 s (D-056), it can take about 30 s, which is the target.
 
-### Changes to the plan, waiting for your decision
+### Changes to the plan
 
-1. **The iPhone announces and the Mac calls.** The architecture and the message reference have it the other way round.
-2. **The app asks iCloud every 30 s while it's open** if nothing was announced, besides asking when you open it. The Mac is mostly not told of changes.
-3. **The app uploads its key again** if the other device's key or the device itself hasn't appeared after a minute.
+You accepted all three on 27 December 2026.
+
+1. **The iPhone announces and the Mac calls** (D-055).
+2. **The app asks iCloud every 30 s while it's open** if nothing was announced, besides asking when you open it (D-056).
+3. **The app uploads its key again** if the other device's key or the device itself hasn't appeared after a minute (D-057).
 
 Memory needs no change: 153 MB stays, against a target of 200 MB.

@@ -333,29 +333,29 @@ Every version that arrives is merged with the device's own by fixed rules. They 
 
 - **Deleting:** iCloud deletes a record without checking whether another device has just changed it. So the app only marks a game as deleted, which goes through the same check as any other change. After 30 days in Recently Deleted (D-033), it removes the contents and keeps a tiny marker.
 - **No double copies:** when both versions are kept, the copy's number is worked out from the game and its first different move, so both devices make the same copy. A game between your devices gets its number from the Mac and is stored once.
-- **Timing:** Apple says usually a few seconds, without a guarantee. The app also checks whenever you open it.
+- **Timing:** Apple says usually a few seconds, without a guarantee. The app also asks iCloud whenever you open it, and every 30 seconds while it's open if nothing was announced (D-056). Apple's sync engine doesn't fetch without an announcement, so for this the app reads iCloud's database itself.
 - **Privacy:** the contents go into iCloud's encrypted fields. With Advanced Data Protection on, not even Apple can read them.
 - **Signing out of iCloud** leaves your games on the device (A-015). Apple advises removing them, but the device may hold your only copy. With a different account, the app asks before uploading anything.
 - **Deleting the app's data in iCloud settings**, or resetting your encrypted data, turns sync off. The app keeps its own copy and asks before uploading again.
 - **Two iCloud areas:** Apple gives an app a development area, which one click erases, and a permanent one. Your own builds use the permanent one, which Apple allows. A separate test build tries new layouts in the development area first. The permanent layout can be added to but not changed. So it holds a single general kind of record, and the app decides what goes inside.
 - **Optional for everyone else.** One build setting turns on sync and the permissions it needs. It's off in the public code. Your team and iCloud names stay in a file that isn't published.
 
-In 36,000 simulated histories, the rules lost nothing. Nothing has run in the real iCloud. It's also unknown whether iCloud announces changes to builds you start from Xcode when they use the permanent area.
+In 36,000 simulated histories, the rules lost nothing. The rules haven't run in the real iCloud. In milestone 2, about 100 general records went each way through both of Apple's areas and none was lost. iCloud does announce changes to builds started from Xcode: the iPhone was told of 94 in about 100 within 4 seconds, the Mac of only 2.
 
 ## Mac against iPhone
 
 **Choice:** Apple's Network framework over a direct, encrypted connection (TLS 1.3). Peer-to-peer Wi-Fi is allowed, so no router or internet is needed.
 
-- **Finding each other:** nothing happens until you first choose to play on your other device. From then on, the Mac announces itself while the app is open, under a neutral name. The iPhone looks for it while the Play tab is open. You can invite from either side.
+- **Finding each other:** nothing happens until you first choose to play on your other device. From then on, the iPhone announces itself while its Play tab is open, under a neutral name, and announces again when it returns to the front. The Mac looks for it while the app is open, and connects (D-055). You can invite from either side.
 - **Permission:** both systems ask once for access to the local network, at that first use. If you refuse, the Play tab says so and points to the right setting.
 - **Who is in charge:** the Mac keeps the official position, clocks and result. Both devices check and save every move.
-- **Trust:** each device makes its own key. iCloud Keychain passes the public halves between your devices, so you type nothing. If the other key hasn't arrived, both screens show the same short code once, and you confirm that they match. A device with an unknown key is refused.
+- **Trust:** each device makes its own key. iCloud Keychain passes the public halves between your devices, so you type nothing. If the other key hasn't arrived, both screens show the same short code once, and you confirm that they match. A device with an unknown key is refused. If the other key or the other device hasn't appeared after a minute, the app uploads its own key again (D-057).
 - **Clocks:** your thinking time is measured on the device in your hand, so a slow connection doesn't cost you time.
 - **Lost connection:** each device sends a sign of life every two seconds. After six seconds of silence, the clocks stop. Once the devices meet again, they compare the whole game and carry on. The [reference](chess-data-reference.md#11-messages-between-the-mac-and-the-iphone) lists every message.
 - **Sleep:** during these games the app keeps the iPhone's screen on and the Mac awake. The side button, another app or closing the MacBook still breaks the connection, because the system then pauses the app. A call can too. The game waits and carries on afterwards.
 - **Different versions:** the devices compare versions when they connect. If they can't play together, both say which one to update.
 
-**Measured between your two devices,** over your Wi-Fi and encrypted: connected in 0.03 to 0.13 seconds, and usually 6 milliseconds there and back. **Measured with both ends on your Mac:** 14 milliseconds to connect and get an answer, then 0.12 milliseconds per message. An unknown device was refused. The rules for broken connections held up in 200,000 simulated games. A connection without a Wi-Fi network is still untested (R-006).
+**Measured between your two devices,** over your Wi-Fi and encrypted: connected in 0.03 to 0.13 seconds, and usually 6 milliseconds there and back. **Measured with both ends on your Mac:** 14 milliseconds to connect and get an answer, then 0.12 milliseconds per message. An unknown device was refused. The rules for broken connections held up in 200,000 simulated games. **Measured in milestone 2:** without a network the devices connect when the Mac calls the iPhone, usually 19 to 34 milliseconds there and back. The iPhone calling the Mac never got its address (D-055). A connection made with both already off every network is untested (R-006).
 
 **Also considered:** Multipeer Connectivity, which Apple has deprecated. A shared password, which only works with an older kind of encryption. Playing through iCloud, which needs internet. Letting both devices keep the clocks, which means settling disagreements.
 
@@ -481,12 +481,13 @@ There is no account, no analytics, no advertising and no server of ours. **What 
 
 **On your iPhone, in Phase 6:** both engines, whole reviews, memory, heat, battery, a smooth board in SwiftUI, the database with GRDB, and an encrypted link to your Mac over Wi-Fi.
 
+**In milestone 2,** on both devices: a direct connection without a network, general records through iCloud, iCloud Keychain passing the keys, and the memory remedy on the iPhone.
+
 **Not yet:**
 
-- A connection between your devices without Wi-Fi
-- iCloud sync
+- The sync rules in the real iCloud
+- A connection made while both devices are off every network
 - Our Maia-3 against people
-- The memory remedy on the iPhone
 - The scanning model on your board
 
 ## Left for later phases
