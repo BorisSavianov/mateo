@@ -1,0 +1,100 @@
+import Foundation
+import Network
+
+public enum LinkService {
+    /// The name of the service on the local network. The Mac announces it under a neutral name.
+    public static let type = "_mateolink._tcp"
+}
+
+/// The Mac's side: announces itself and accepts devices whose key it trusts.
+public final class LinkHost: @unchecked Sendable {
+    /// Connections whose other end has proved a trusted key.
+    public let connections: AsyncStream<LinkConnection>
+
+    private let feed: AsyncStream<LinkConnection>.Continuation
+    private let queue = DispatchQueue(label: "link-host", qos: .userInitiated)
+    private let parameters: NWParameters
+    private let serviceName: String?
+    private let timing: LinkTiming
+    private var listener: NWListener?
+
+    public init(identity: LinkIdentity, trusted: @escaping @Sendable () -> Set<Data>, serviceName: String?, timing: LinkTiming = LinkTiming()) {
+        parameters = LinkSecurity.parameters(identity: identity, trusted: trusted, queue: queue)
+        self.serviceName = serviceName
+        self.timing = timing
+        (connections, feed) = AsyncStream.makeStream()
+    }
+
+    /// Starts listening and answers with the port.
+    @discardableResult
+    public func start() async throws -> NWEndpoint.Port {
+        let listener = try NWListener(using: parameters)
+        if let serviceName { listener.service = NWListener.Service(name: serviceName, type: LinkService.type) }
+        listener.newConnectionHandler = { [weak self] incoming in
+            guard let self else { return }
+            let connection = LinkConnection(incoming, queue: DispatchQueue(label: "link", qos: .userInitiated), timing: timing)
+            // Handed on only once it has spoken, which it can't without a trusted key.
+            connection.whenHeard = { [weak self, weak connection] in
+                if let connection { self?.feed.yield(connection) }
+            }
+            connection.start()
+        }
+        self.listener = listener
+        return try await withCheckedThrowingContinuation { done in
+            nonisolated(unsafe) var answered = false // only touched on `queue`
+            listener.stateUpdateHandler = { state in
+                switch state {
+                case .ready where !answered:
+                    answered = true
+                    done.resume(returning: listener.port ?? .any)
+                case .failed(let error) where !answered:
+                    answered = true
+                    done.resume(throwing: error)
+                default: break
+                }
+            }
+            listener.start(queue: queue)
+        }
+    }
+
+    public func stop() {
+        listener?.cancel()
+        listener = nil
+        feed.finish()
+    }
+}
+
+/// The iPhone's side: looks for the Mac.
+public final class LinkBrowser: @unchecked Sendable {
+    public struct Found: Sendable {
+        public let name: String
+        public let endpoint: NWEndpoint
+    }
+
+    public let found: AsyncStream<[Found]>
+    private let feed: AsyncStream<[Found]>.Continuation
+    private let queue = DispatchQueue(label: "link-browser", qos: .userInitiated)
+    private let browser: NWBrowser
+
+    public init() {
+        let parameters = NWParameters.tcp
+        parameters.includePeerToPeer = true
+        browser = NWBrowser(for: .bonjour(type: LinkService.type, domain: nil), using: parameters)
+        (found, feed) = AsyncStream.makeStream(bufferingPolicy: .bufferingNewest(1))
+    }
+
+    public func start() {
+        browser.browseResultsChangedHandler = { [feed] results, _ in
+            feed.yield(results.compactMap { result in
+                guard case let .service(name, _, _, _) = result.endpoint else { return nil }
+                return Found(name: name, endpoint: result.endpoint)
+            })
+        }
+        browser.start(queue: queue)
+    }
+
+    public func stop() {
+        browser.cancel()
+        feed.finish()
+    }
+}
