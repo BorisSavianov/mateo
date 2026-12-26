@@ -43,6 +43,13 @@ public struct LinkKeychain: Sendable {
         guard status == errSecSuccess || status == errSecItemNotFound else { throw KeychainError(status: status) }
     }
 
+    /// Deletes this device's own pair, so that the next call of `device()` makes a new one. Other devices'
+    /// keys stay.
+    public func forget() throws {
+        try withdraw()
+        SecItemDelete(query(own, synced: false) as CFDictionary)
+    }
+
     /// The IDs of every synced key this device can see, its own included. For the test's log.
     public func published() -> [String] { ((try? items(shared, synced: true)) ?? []).map(\.account).sorted() }
 

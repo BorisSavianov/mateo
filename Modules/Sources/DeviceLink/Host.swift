@@ -69,6 +69,8 @@ public final class LinkBrowser: @unchecked Sendable {
     public struct Found: Sendable {
         public let name: String
         public let endpoint: NWEndpoint
+        /// Where it was seen, such as en0 or awdl0.
+        public let interfaces: [String]
     }
 
     public let found: AsyncStream<[Found]>
@@ -87,7 +89,7 @@ public final class LinkBrowser: @unchecked Sendable {
         browser.browseResultsChangedHandler = { [feed] results, _ in
             feed.yield(results.compactMap { result in
                 guard case let .service(name, _, _, _) = result.endpoint else { return nil }
-                return Found(name: name, endpoint: result.endpoint)
+                return Found(name: name, endpoint: result.endpoint, interfaces: result.interfaces.map(\.name))
             })
         }
         browser.start(queue: queue)

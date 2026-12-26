@@ -15,7 +15,8 @@ import UIKit
 /// The launch arguments of the test screen:
 /// -devices opens it, -link and -cloud start a carrier, -run-link 100 and -run-cloud 100 let each device make
 /// that many moves by itself (0: until stopped), -cloud-send-now sends without waiting for Apple's engine,
-/// -cloud-clean deletes the trial records, -republish-key publishes this device's key afresh.
+/// -cloud-clean deletes the trial records, -republish-key publishes this device's key afresh, -new-key makes
+/// a new one.
 enum TrialOptions {
     private static var arguments: [String] { ProcessInfo.processInfo.arguments }
     static var open: Bool { arguments.contains("-devices") }
@@ -23,6 +24,7 @@ enum TrialOptions {
     static var cloud: Bool { arguments.contains("-cloud") || runCloud != nil }
     static var sendNow: Bool { arguments.contains("-cloud-send-now") }
     static var republish: Bool { arguments.contains("-republish-key") }
+    static var newKey: Bool { arguments.contains("-new-key") }
     static var clean: Bool { arguments.contains("-cloud-clean") }
     static var runLink: Int? { UserDefaults.standard.string(forKey: "run-link").flatMap(Int.init) }
     static var runCloud: Int? { UserDefaults.standard.string(forKey: "run-cloud").flatMap(Int.init) }
@@ -143,6 +145,10 @@ final class DeviceTrial {
         let keys = LinkKeychain()
         let device: (id: String, identity: LinkIdentity)
         do {
+            if TrialOptions.newKey {
+                try keys.forget()
+                log.write("key forgotten")
+            }
             device = try keys.device()
             if TrialOptions.republish {
                 try keys.withdraw()
@@ -157,6 +163,8 @@ final class DeviceTrial {
             return
         }
         Task { await watchForKey(keys) }
+        Task { await watchSyncedKeys(keys) }
+        Task { await reportLink() }
         #if os(macOS)
         await host(keys, device)
         #else
@@ -173,6 +181,27 @@ final class DeviceTrial {
         }
         keyStatus = "Arrived"
         log.write("other key known", ["waited s": (ContinuousClock.now - start).seconds, "ids": keys.peers()])
+    }
+
+    /// Every arrival and removal, with its time, to measure how long iCloud Keychain takes.
+    private func watchSyncedKeys(_ keys: LinkKeychain) async {
+        var seen = keys.published()
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(1))
+            let now = keys.published()
+            if now != seen { log.write("synced keys", ["synced": now]) }
+            seen = now
+        }
+    }
+
+    /// Where the run stands, so that a test made without anyone watching can be read afterwards.
+    private func reportLink() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(10))
+            let over = await connection?.interfaces() ?? "none"
+            log.write("status", ["status": linkStatus, "over": over, "wifi": wifi, "sent": linkMoves.sent,
+                                 "received": linkMoves.received, "game": "\(link.game.id.prefix(8)) \(link.game.log.count)"])
+        }
     }
 
     #if os(macOS)
@@ -209,15 +238,15 @@ final class DeviceTrial {
             linkStatus = "Looking for the Mac"
             let start = ContinuousClock.now
             guard let found = await find(keys) else { continue }
-            log.write("found", ["ms": (ContinuousClock.now - start).seconds * 1000])
-            let outgoing = LinkConnection(to: found, identity: device.identity, trusted: { keys.trusted() })
+            log.write("found", ["ms": (ContinuousClock.now - start).seconds * 1000, "on": found.interfaces])
+            let outgoing = LinkConnection(to: found.endpoint, identity: device.identity, trusted: { keys.trusted() })
             connection = outgoing
             await follow(outgoing, since: .now)
             try? await Task.sleep(for: .seconds(1))
         }
     }
 
-    private func find(_ keys: LinkKeychain) async -> NWEndpoint? {
+    private func find(_ keys: LinkKeychain) async -> LinkBrowser.Found? {
         let browser = LinkBrowser()
         browser.start()
         let limit = Task {
@@ -230,7 +259,7 @@ final class DeviceTrial {
         }
         for await all in browser.found {
             let peers = keys.peers()
-            if let match = all.first(where: { found in peers.contains { found.name.hasSuffix($0) } }) { return match.endpoint }
+            if let match = all.first(where: { found in peers.contains { found.name.hasSuffix($0) } }) { return match }
         }
         return nil
     }

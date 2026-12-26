@@ -38,6 +38,18 @@ import Testing
         #expect(keys.published() == [own.id, "abcdefgh"].sorted())
     }
 
+    @Test func forgettingThisDeviceMakesANewIDAndKeyAndKeepsTheOthers() throws {
+        defer { keys.removeAll() }
+        let old = try keys.device()
+        try keys.publish()
+        try keys.publish(try LinkIdentity().publicKey, for: "abcdefgh")
+        try keys.forget()
+        #expect(keys.published() == ["abcdefgh"])
+        let new = try keys.device()
+        #expect(new.id != old.id)
+        #expect(new.identity.publicKey != old.identity.publicKey)
+    }
+
     @Test func publishingAgainReplacesTheKey() throws {
         defer { keys.removeAll() }
         let (old, new) = (try LinkIdentity(), try LinkIdentity())

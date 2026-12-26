@@ -164,7 +164,8 @@ public final class LinkConnection: @unchecked Sendable {
     }
 
     private func tick() {
-        if ContinuousClock.now - lastHeard > timing.silence { return end("silent") }
+        // An attempt that never got through says where it stood, such as waiting for a network.
+        if ContinuousClock.now - lastHeard > timing.silence { return end(ready ? "silent" : "no answer, \(connection.state)") }
         if ready { write(try? Frames.frame(Self.sign)) }
     }
 
