@@ -62,11 +62,21 @@ struct PGNComment {
     private(set) var eval: PGNScore?
 
     /// Commands such as `[%clk 0:09:59.9]` are read if `extracting`. One that can't be read, or that
-    /// the app doesn't know, stays in the text. One pass, however many brackets there are.
+    /// the app doesn't know, stays in the text.
     init(_ bytes: ArraySlice<UInt8>, extracting: Bool) {
+        // Taking one command out can complete another around it. There are two to take, so this
+        // runs three times at most.
+        var found = read(bytes, extracting: extracting)
+        while found { found = read(text[...], extracting: extracting) }
+    }
+
+    /// One pass over the words, however many brackets there are. True if it took a command out.
+    private mutating func read(_ bytes: ArraySlice<UInt8>, extracting: Bool) -> Bool {
+        text = []
         text.reserveCapacity(bytes.count)
         var command: Int?
         var join = false
+        var taken = false
         var previous: UInt8 = 0
         for byte in bytes {
             defer { previous = byte }
@@ -76,6 +86,7 @@ struct PGNComment {
                 if !text.isEmpty { text.append(32) }
                 join = false
             }
+            if byte == UInt8(ascii: "[") { closeUpBlankLines() }
             if byte == UInt8(ascii: "%"), previous == UInt8(ascii: "[") {
                 command = text.count - 1
             }
@@ -85,6 +96,7 @@ struct PGNComment {
                     text.removeSubrange(from...)
                     trimEnd()
                     join = true
+                    taken = true
                     continue
                 }
             }
@@ -93,11 +105,25 @@ struct PGNComment {
         trimEnd()
         let blanks = text.prefix { $0 <= 0x20 }.count
         text.removeFirst(blanks)
+        return taken
     }
 
     /// A comment that ran to the end of its line can't keep braces when it is written in them.
     mutating func removeBraces() {
         for i in text.indices where text[i] == UInt8(ascii: "}") { text[i] = UInt8(ascii: ")") }
+    }
+
+    /// An empty line and then a tag is where a reader gives up on a comment that was never closed.
+    /// So that what is kept can be written again, no comment keeps an empty line before a bracket.
+    private mutating func closeUpBlankLines() {
+        var end = text.count, newlines = 0
+        while end > 0, text[end - 1] <= 0x20 {
+            end -= 1
+            if text[end] == 10 { newlines += 1 }
+        }
+        guard newlines > 1 else { return }
+        text.removeSubrange(end...)
+        text.append(10)
     }
 
     private mutating func trimEnd() {

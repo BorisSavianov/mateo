@@ -179,6 +179,20 @@ import Testing
         #expect(file.games.map(\.white) == ["André", "André"])
     }
 
+    /// A broken file can put one command inside another. What is left must not turn into a command later.
+    @Test func aCommandInsideACommand() throws {
+        let game = try Self.game("1. e4 {[%eval 6.42 [%clk 0:01:10.5]]} *")
+        #expect(game.moves[0].clock == 70_500)
+        #expect(game.moves[0].eval == .centipawns(642))
+        #expect(game.moves[0].comment == nil)
+    }
+
+    /// An empty line and then a tag ends a comment that was cut off, so none is kept inside one.
+    @Test func aCommentKeepsNoEmptyLineBeforeABracket() throws {
+        let game = try Self.game("1. e4 {a\n\n\n[see below]\n\nb} *")
+        #expect(game.moves[0].comment == "a\n[see below]\n\nb")
+    }
+
     // MARK: Damage, limits and what is left out
 
     @Test func aDamagedGameIsReportedAndTheRestIsStillRead() throws {

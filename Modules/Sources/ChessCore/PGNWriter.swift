@@ -143,14 +143,15 @@ extension PGNGame {
     /// A comment in braces. It can't hold a closing brace, nor an empty line before something that
     /// looks like a tag, which a reader would take for the next game.
     private static func braced(_ comment: String) -> String {
+        let isBlank = { (scalar: Unicode.Scalar) in scalar.value <= 0x20 }
         var lines: [String] = []
         for scalars in comment.unicodeScalars.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "\n" }) {
             var line = ""
             for scalar in scalars where scalar != "\r" {
                 line.unicodeScalars.append(scalar == "}" ? ")" : scalar)
             }
-            if line.drop(while: \.isWhitespace).hasPrefix("[") {
-                while let last = lines.last, last.allSatisfy(\.isWhitespace) { lines.removeLast() }
+            if line.unicodeScalars.drop(while: isBlank).first == "[" {
+                while let last = lines.last, last.unicodeScalars.allSatisfy(isBlank) { lines.removeLast() }
             }
             lines.append(line)
         }
