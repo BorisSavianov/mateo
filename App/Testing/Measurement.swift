@@ -27,9 +27,15 @@ struct Measurement {
 
         try? await Task.sleep(for: .seconds(3))
         print("M|memory, first screen MB|\(Self.number(Self.memory))")
-        let still = Self.processor
-        try? await Task.sleep(for: .seconds(10))
-        print("M|processor, board still %|\(Self.number((Self.processor - still) * 10))")
+        // Second by second, to tell a steady cost from one burst.
+        var seconds: [Double] = []
+        for _ in 0..<10 {
+            let before = Self.processor
+            try? await Task.sleep(for: .seconds(1))
+            seconds.append((Self.processor - before) * 100)
+        }
+        print("M|processor, board still %|\(Self.number(seconds.reduce(0, +) / 10))")
+        print("M|processor, board still, busiest second %|\(Self.number(seconds.max() ?? 0))")
 
         await watch("sliding") {
             var random = SplitMix64(seed: 1)
