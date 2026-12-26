@@ -15,13 +15,14 @@ import UIKit
 /// The launch arguments of the test screen:
 /// -devices opens it, -link and -cloud start a carrier, -run-link 100 and -run-cloud 100 let each device make
 /// that many moves by itself (0: until stopped), -cloud-send-now sends without waiting for Apple's engine,
-/// -cloud-clean deletes the trial records.
+/// -cloud-clean deletes the trial records, -republish-key publishes this device's key afresh.
 enum TrialOptions {
     private static var arguments: [String] { ProcessInfo.processInfo.arguments }
     static var open: Bool { arguments.contains("-devices") }
     static var link: Bool { arguments.contains("-link") || runLink != nil }
     static var cloud: Bool { arguments.contains("-cloud") || runCloud != nil }
     static var sendNow: Bool { arguments.contains("-cloud-send-now") }
+    static var republish: Bool { arguments.contains("-republish-key") }
     static var clean: Bool { arguments.contains("-cloud-clean") }
     static var runLink: Int? { UserDefaults.standard.string(forKey: "run-link").flatMap(Int.init) }
     static var runCloud: Int? { UserDefaults.standard.string(forKey: "run-cloud").flatMap(Int.init) }
@@ -143,6 +144,11 @@ final class DeviceTrial {
         let device: (id: String, identity: LinkIdentity)
         do {
             device = try keys.device()
+            if TrialOptions.republish {
+                try keys.withdraw()
+                log.write("key withdrawn")
+                try await Task.sleep(for: .seconds(30))
+            }
             try keys.publish()
             log.write("key published", ["id": device.id, "known": keys.peers(), "synced": keys.published()])
         } catch {

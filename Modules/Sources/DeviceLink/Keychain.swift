@@ -35,6 +35,14 @@ public struct LinkKeychain: Sendable {
         try save(publicKey, service: shared, account: id, synced: true)
     }
 
+    /// Takes this device's public key back, so that publishing it again is a new upload.
+    public func withdraw() throws {
+        var item = query(shared, synced: true)
+        item[kSecAttrAccount] = try device().id
+        let status = SecItemDelete(item as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else { throw KeychainError(status: status) }
+    }
+
     /// The IDs of every synced key this device can see, its own included. For the test's log.
     public func published() -> [String] { ((try? items(shared, synced: true)) ?? []).map(\.account).sorted() }
 

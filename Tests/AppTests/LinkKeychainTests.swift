@@ -27,6 +27,17 @@ import Testing
         #expect(!keys.trusted().contains(own.identity.publicKey))
     }
 
+    @Test func aWithdrawnKeyIsGoneFromTheSyncedOnes() throws {
+        defer { keys.removeAll() }
+        let own = try keys.device()
+        try keys.publish()
+        try keys.publish(try LinkIdentity().publicKey, for: "abcdefgh")
+        try keys.withdraw()
+        #expect(keys.published() == ["abcdefgh"])
+        try keys.publish()
+        #expect(keys.published() == [own.id, "abcdefgh"].sorted())
+    }
+
     @Test func publishingAgainReplacesTheKey() throws {
         defer { keys.removeAll() }
         let (old, new) = (try LinkIdentity(), try LinkIdentity())
