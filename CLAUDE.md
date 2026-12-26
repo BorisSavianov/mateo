@@ -16,7 +16,7 @@ Native chess app for macOS and iPhone. The specification is `docs/plans/chess-sp
 - `cd Modules && swift test -c release` (release, or the move-count tests are slow)
 - `xcodegen generate` after adding or removing files; the project is committed
 - App tests: scheme `MateoTest` with `-parallel-testing-enabled NO`
-- Both schemes build Release and test Debug: after `xcodebuild build`, install from `Release-*`, not an older `Debug-*`
+- `xcodebuild build` gives Debug for scheme `Mateo` and Release for `MateoTest`; tests are Debug. Pass `-configuration Release` for a copy to use, and check which `Debug*` or `Release*` folder you install from.
 - Measure: run `MateoTest` with `-measure` (add `-slide-only` or `-start-only` to shorten it). Release build, real device, nothing else running.
 
 ## Things that cost time before
