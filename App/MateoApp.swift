@@ -54,6 +54,8 @@ struct MateoApp: App {
             RootView(app: model)
                 #if os(macOS)
                 .task { if Snapshot.wanted { await Snapshot.take(model) } }
+                #else
+                .task { await TestHooks.show(model) }
                 #endif
         }
         #else
@@ -63,46 +65,54 @@ struct MateoApp: App {
 }
 
 #if os(macOS)
-/// The menus and their shortcuts.
+/// The menus and their shortcuts. Each entry is a view, so that it follows the game: a menu's own content
+/// isn't worked out again when the game changes.
 private struct GameCommands: Commands {
     let app: AppModel
 
     var body: some Commands {
-        CommandGroup(replacing: .newItem) {
-            Button("New Game") { app.chooseNewGame() }
-                .keyboardShortcut("n")
-                .disabled(app.database == nil || app.place == .newGame)
-        }
-        CommandGroup(replacing: .undoRedo) {
-            Button("Take Back") { app.game?.takeBack() }
-                .keyboardShortcut("z")
-                .disabled(app.game?.session.canTakeBack != true)
-        }
-        CommandGroup(replacing: .pasteboard) {
-            Button("Copy Position") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString((app.game?.shown ?? app.board.game).position.fen, forType: .string)
-            }
-            .keyboardShortcut("c")
-        }
+        CommandGroup(replacing: .newItem) { Entry(app: app, kind: .newGame).keyboardShortcut("n") }
+        CommandGroup(replacing: .undoRedo) { Entry(app: app, kind: .takeBack).keyboardShortcut("z") }
+        CommandGroup(replacing: .pasteboard) { Entry(app: app, kind: .copy).keyboardShortcut("c") }
         CommandMenu("Game") {
-            Button("Previous Move") { app.game?.step(-1) }
-                .keyboardShortcut(.leftArrow, modifiers: [])
-                .disabled(app.game == nil || app.game?.place == 0)
-            Button("Next Move") { app.game?.step(1) }
-                .keyboardShortcut(.rightArrow, modifiers: [])
-                .disabled(app.game?.lookingBack != true)
+            // The arrow keys do the same, but in the window: here they would be taken from every other window.
+            Entry(app: app, kind: .previous)
+            Entry(app: app, kind: .next)
             Divider()
-            Button("Turn Board") { app.board.turn() }
-                .keyboardShortcut("r")
+            Entry(app: app, kind: .turn).keyboardShortcut("r")
             Divider()
-            Button("Start Again") { app.game?.question = .startAgain }
-                .disabled(app.game.map(\.isOver) ?? true)
-            Button("Finish Later") { app.finishLater() }
-                .disabled(app.game == nil)
-            Button("Resign") { app.game?.question = .resign }
-                .disabled(app.game.map(\.isOver) ?? true)
+            Entry(app: app, kind: .startAgain)
+            Entry(app: app, kind: .finishLater)
+            Entry(app: app, kind: .resign)
         }
+    }
+}
+
+private struct Entry: View {
+    enum Kind { case newGame, takeBack, copy, previous, next, turn, startAgain, finishLater, resign }
+    let app: AppModel
+    let kind: Kind
+
+    var body: some View {
+        let game = app.game
+        switch kind {
+        // Entries with a shortcut are never dimmed. A menu learns that an entry is no longer dimmed only when it's
+        // opened, and until then its shortcut would do nothing. The model knows when there's nothing to do.
+        case .newGame: Button("New Game") { app.chooseNewGame() }
+        case .takeBack: Button("Take Back") { app.game?.takeBack() }
+        case .copy: Button("Copy Position") { copy() }
+        case .previous: Button("Previous Move") { app.game?.step(-1) }.disabled(game == nil || game?.place == 0)
+        case .next: Button("Next Move") { app.game?.step(1) }.disabled(game?.lookingBack != true)
+        case .turn: Button("Turn Board") { app.board.turn() }
+        case .startAgain: Button("Start Again") { app.game?.question = .startAgain }.disabled(game?.isOver != false)
+        case .finishLater: Button("Finish Later") { app.finishLater() }.disabled(game == nil)
+        case .resign: Button("Resign") { app.game?.question = .resign }.disabled(game?.isOver != false)
+        }
+    }
+
+    private func copy() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString((app.game?.shown ?? app.board.game).position.fen, forType: .string)
     }
 }
 #endif

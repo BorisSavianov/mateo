@@ -254,7 +254,7 @@ struct TypedMove: View {
     var body: some View {
         Group {
             if game.typed.isEmpty {
-                Text(game.isOver ? " " : "Type a move, such as Nf3, and press Return")
+                Text(game.isYourTurn && !game.lookingBack ? "Type a move, such as Nf3, and press Return" : " ")
             } else {
                 Text(verbatim: game.typed).font(.title3.monospaced()).foregroundStyle(Theme.text(scheme))
             }
@@ -268,10 +268,17 @@ struct TypedMove: View {
 }
 
 extension View {
-    /// Letters and figures become a move, Return plays it, and Delete and Escape correct it.
+    /// The arrows look back and forward. Letters and figures become a move, Return plays it, and Delete and
+    /// Escape correct it.
     func typesMoves(_ game: GameModel?) -> some View {
         onKeyPress(phases: [.down, .repeat]) { press in
-            guard let game, !game.isOver, press.modifiers.isSubset(of: [.shift, .capsLock]) else { return .ignored }
+            guard let game else { return .ignored }
+            switch press.key {
+            case .leftArrow: game.step(-1); return .handled
+            case .rightArrow: game.step(1); return .handled
+            default: break
+            }
+            guard !game.isOver, press.modifiers.isSubset(of: [.shift, .capsLock]) else { return .ignored }
             switch press.key {
             case .return: game.playTyped()
             case .escape: game.typed = ""; game.board.escape()

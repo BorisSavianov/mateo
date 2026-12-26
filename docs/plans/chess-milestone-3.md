@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-3-a-whole-game), [architecture](chess-architecture.md), [data reference](chess-data-reference.md).
 
-**Status: the game logic, the opponent and the database exist as tested code.** The work was started on 26 December 2026, while a long iCloud measurement of milestone 2 was running. It's on the branch `milestone-3`, cut from `milestone-2`, which isn't accepted yet. Nothing here is on a screen, and the app doesn't use it yet.
+**Status: the app plays whole games on the Mac and in the iPhone simulator.** The work was started on 26 December 2026, while a long iCloud measurement of milestone 2 was running. It's on the branch `milestone-3`, cut from `milestone-2`, which isn't accepted yet. It hasn't run on a real iPhone, and its speed and memory haven't been measured.
 
 ## Built
 
@@ -20,7 +20,18 @@
 | `GameRecord`, `JSON` | A game as it's kept and synced, with its exact text and fingerprints |
 | `Scripts/maia/` | Converts the published weights, and makes the test values from them |
 
-The app doesn't connect these parts yet.
+**In the app:**
+
+| Part | What it does |
+|---|---|
+| Play | The latest unfinished game on the board, with Continue, New game, and every other unfinished game. Each can be deleted. |
+| New game | Strength from 600 to 2050 in steps of 50, your colour, and the time. The choices are kept for the next game. |
+| The game | Clocks, the opening's name, looking back with the ruler, Take back, Resign, Start again, Finish later and the result. On the Mac also the move list, menus and typed moves. |
+| Settings | Pace, haptics on the iPhone, and high contrast |
+| `AppModel`, `GameModel` | Join the opponent, the game and the database. Leaving the app stops the clocks, saves, and gives back the opponent's memory. |
+| `App/Collection.sqlite` | 3,865 opening names from Lichess's list, found by position. `Scripts/make-collection.py` makes the file and checks that the list is the recorded version. |
+
+The free board of milestone 1 is in the test version only now, under "Board and checks".
 
 ## Measured on the Mac
 
@@ -45,6 +56,12 @@ The 1,000 games were played at settings 600, 1000, 1600 and 2200, instantly and 
 
 A full device was imitated with a size limit on the file. A power cut was not tested.
 
+## Tested on the screens
+
+Tests press the buttons of the test version in the simulators of the iPhone 18 Pro and the iPhone 17e: a game to checkmate, a game left and continued, taking back, resigning, looking back, deleting, an opponent that fails, the times under Other, the real opponent, both ways up, the largest text, and Apple's accessibility check in light and dark. On the Mac, pictures of each screen, typed moves, the arrow keys and ⌘Z were checked.
+
+In dark, Apple's check also reports words as too weak that a picture shows at more than 8 to 1. So its contrast complaints are passed over in dark, and `ContrastTests` measures every colour instead.
+
 ## Choices made while building
 
 The documents leave these open. They stand unless you object.
@@ -59,19 +76,29 @@ The documents leave these open. They stand unless you object.
 - **A saved game only ever gets longer.** The database refuses a log that doesn't begin with the saved one.
 - **After a failed update the copy becomes the database again,** and the next try makes a new copy. Otherwise a second failure could bring back an older state.
 
+- **There's no tab bar or sidebar yet.** Play is the only place that exists. They come with the second one.
+- **Play again and Start again use the same choices,** with the same colour. "Either" is drawn only on the New game screen.
+- **A game without a move isn't kept,** so leaving one at once leaves nothing behind.
+- **On the Mac, New game and Play change only the column beside the board.** The board stays where it is.
+- **The arrow keys work in the window, not as menu shortcuts.** As shortcuts they'd be taken from Settings too.
+- **New Game and Take Back are never dimmed in the Mac's menus.** Dimmed, their shortcuts stayed dead until the menu was opened. With nothing to do, they do nothing.
+- **Take Back while looking back only returns to the game,** so a move you can't see is never taken back.
+- **"A close game for you" is left out of New game** until the app can estimate your rating.
+
 **Still open:** search as the data reference describes it also finds lost games under "won", because their words include "Black won". This matters when search is built.
 
 ## Built at the same time
 
-Other sessions build parts of later milestones on their own branches, cut from this one: reading and writing PGN files (5), move labels and accuracy (7), the puzzle rating (9), and the reasons for moves (8). The labels, the accuracy and the puzzle rating are merged into this branch. The others aren't yet.
+Other sessions build parts of later milestones on their own branches, cut from this one: reading and writing PGN files (5), move labels and accuracy (7), the puzzle rating (9), and the reasons for moves (8). All four are merged into this branch, and no screen uses them yet.
 
-## Not started
+## Not done yet
 
-- Maia-3 inside the app, and its speed, memory and answers on the iPhone
-- The database inside the app: its folder, the device's ID in the Keychain, and the messages for a full device and a damaged file
-- The list of opening names
-- All screens, and Settings
-- Every measurement and your check
+- **Everything on a real iPhone:** Maia-3's speed, memory and answers there, haptics, the screen staying on, and a phone call during a game
+- **Every measurement of the app itself:** memory while playing, the running clock, saving when you leave, and coming back
+- **The messages for a full device and a damaged file** were tested without their screens.
+- Your check
+
+**Found by the PGN work, for later:** the game session can't restore some imported games, such as one played past a third repetition. And `Position(fen:)` accepts move counters so large that they later crash, so pasting a position needs a limit first.
 
 ## Waits for milestone 2
 

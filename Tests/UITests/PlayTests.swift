@@ -115,7 +115,7 @@ final class PlayTests: XCTestCase {
         press("continue")
         press("previous-move")
         expect(square("g8"), "==", "g8, black knight")
-        expect(tray("white"), "CONTAINS", "Looking back")
+        expect(tray("black"), "CONTAINS", "Looking back")
         square("d2").tap()
         XCTAssertFalse(square("d2").isSelected, "the past can't be changed")
         press("return")
@@ -182,7 +182,6 @@ final class PlayTests: XCTestCase {
         press("Close")
         press("continue")
         XCTAssertTrue(tray("white").waitForExistence(timeout: 5))
-        sleep(1)
         try audit()
     }
 
@@ -197,7 +196,6 @@ final class PlayTests: XCTestCase {
         press("Close")
         press("continue")
         XCTAssertTrue(tray("white").waitForExistence(timeout: 5))
-        sleep(1)
         try audit(dark: true)
     }
 
@@ -228,9 +226,11 @@ final class PlayTests: XCTestCase {
     }
 
     private func audit(dark: Bool = false) throws {
+        sleep(1) // nothing is still coming in or going out
         try app.performAccessibilityAudit { issue in
-            // See BoardScreenTests.
-            if dark, issue.auditType == .contrast, issue.element == nil { return true }
+            // On the dark page's soft light the check also reports words that a picture shows at more than 8 to 1.
+            // ContrastTests measures every colour there instead. See BoardScreenTests too.
+            if dark, issue.auditType == .contrast { return true }
             print("AUDIT", issue.compactDescription, issue.detailedDescription, issue.element?.debugDescription ?? "no element")
             return false
         }

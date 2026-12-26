@@ -20,7 +20,7 @@ enum GameWording {
         if side != game.position.sideToMove {
             if let lastMove { parts.append(lastMove) }
         } else if lookingBack {
-            if side == you { parts.append(String(localized: "Looking back")) }
+            parts.append(String(localized: "Looking back"))
         } else if side == you {
             parts.append(game.position.isCheck ? String(localized: "You're in check") : String(localized: "Your move"))
         } else {

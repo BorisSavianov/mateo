@@ -37,21 +37,45 @@ enum Snapshot {
         exit(0)
     }
 
-    /// -show new, game, back, over or settings goes there first.
+    private static func menuState(_ title: String) {
+        for menu in NSApp.mainMenu?.items.compactMap(\.submenu) ?? [] {
+            menu.delegate?.menuNeedsUpdate?(menu)
+            menu.update()
+            if let item = menu.items.first(where: { $0.title == title }) { print("K|\(title) can be chosen: \(item.isEnabled)") }
+        }
+    }
+
+    private static func press(_ key: String, code: UInt16 = 0, command: Bool = false) {
+        guard let window = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil }) else { return }
+        for type in [NSEvent.EventType.keyDown, .keyUp] {
+            guard let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: command ? .command : code == 123 ? [.function, .numericPad] : [],
+                                               timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                                               characters: key, charactersIgnoringModifiers: key, isARepeat: false, keyCode: code) else { continue }
+            if command { NSApp.sendEvent(event); continue }
+            window.sendEvent(event)
+        }
+    }
+
     private static func go(_ app: AppModel) async {
-        while app.database == nil { try? await Task.sleep(for: .milliseconds(50)) }
-        switch UserDefaults.standard.string(forKey: "show") {
-        case "new": app.chooseNewGame()
-        case "game", "back", "over": if let latest = app.unfinished.first { app.resume(latest) }
-        default: break
-        }
-        try? await Task.sleep(for: .seconds(1))
-        switch UserDefaults.standard.string(forKey: "show") {
-        case "back": app.game?.step(-3)
-        case "over": app.game?.resign()
-        default: break
-        }
-        try? await Task.sleep(for: .seconds(1))
+        await TestHooks.show(app)
+        guard UserDefaults.standard.string(forKey: "show") == "typed" else { return }
+        // As from the keyboard: d4, Return, and the left arrow twice once the reply has come.
+        for key in ["d", "4", "\r"] { press(key) }
+        try? await Task.sleep(for: .seconds(4))
+        // Behind other windows the game rests, and then nothing here can work.
+        print("K|resting: \(app.game?.session.state.isPaused ?? true)")
+        print("K|\(app.game?.moves.joined(separator: " ") ?? "no game")")
+        press("\u{F702}", code: 123); press("\u{F702}", code: 123)
+        try? await Task.sleep(for: .seconds(0.5))
+        print("K|at \(app.game?.place ?? -1) after two arrows")
+        app.game?.returnToGame()
+        // -front takes the screen for a moment, to press the keys as a person does.
+        if ProcessInfo.processInfo.arguments.contains("-front") { NSApp.activate(ignoringOtherApps: true) }
+        try? await Task.sleep(for: .seconds(0.5))
+        press("z", code: 6, command: true)
+        try? await Task.sleep(for: .seconds(0.5))
+        print("K|\(app.game?.moves.count ?? -1) half-moves after Command-Z")
+        for title in ["Take Back", "New Game", "Finish Later"] { menuState(title) }
     }
 }
 #endif

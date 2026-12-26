@@ -12,18 +12,19 @@ struct NewGameScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 12) {
                 Button { app.cancelNewGame() } label: {
-                    Image(systemName: "xmark").font(.title3).frame(width: 44, height: 44).contentShape(.rect)
+                    Image(systemName: "xmark").font(.title3).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .keyboardShortcut(.cancelAction)
                 .accessibilityLabel(Text("Close"))
-                Spacer()
-            }
-            .overlay {
                 Text("New game").font(.custom(Lettering.face(weight), size: 20, relativeTo: .title3))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity)
                     .accessibilityAddTraits(.isHeader)
+                Color.clear.frame(width: 44, height: 1) // so that the title is in the middle
             }
             ScrollView {
                 VStack(spacing: 28) {

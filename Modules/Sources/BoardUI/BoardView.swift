@@ -115,7 +115,13 @@ public struct BoardView: View {
         .onKeyPress(keys: [.return, .space]) { _ in key { controller.activateCursor() } }
         .onKeyPress(.escape) { key { controller.escape() } }
         #if os(macOS)
-        .onChange(of: use, initial: true) { focused = use != .picture }
+        // Asking does nothing until the board can take the keys, a moment after it stops being a picture.
+        .task(id: use) {
+            for _ in 0..<20 where use != .picture && !focused {
+                focused = true
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+        }
         #endif
     }
 

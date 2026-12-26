@@ -54,6 +54,17 @@ enum TestHooks {
     /// The checks and the measurements use the board for two.
     static var startsOnBoard: Bool { ["-board", "-measure", "-devices", "-position"].contains { arguments.contains($0) } }
 
+    /// -show new, game, back or over goes there first, for a picture. It takes the latest game.
+    @MainActor static func show(_ app: AppModel) async {
+        guard let place = UserDefaults.standard.string(forKey: "show") else { return }
+        while app.database == nil { try? await Task.sleep(for: .milliseconds(50)) }
+        if place == "new" { app.chooseNewGame() } else if let latest = app.unfinished.first { app.resume(latest) }
+        try? await Task.sleep(for: .seconds(1))
+        if place == "back" { app.game?.step(-3) }
+        if place == "over" { app.game?.resign() }
+        try? await Task.sleep(for: .seconds(1))
+    }
+
     static var startingGame: Game {
         // -position "<FEN>" and -moves "e2e4 d7d5"
         game(position: UserDefaults.standard.string(forKey: "position"), moves: UserDefaults.standard.string(forKey: "moves"))
@@ -70,16 +81,17 @@ enum TestHooks {
 }
 
 #if MATEO_TEST
-/// Plays the given moves one after the other.
-actor ScriptedOpponent: Opponent {
+/// Plays the given moves: the first one as its first move of a game, and so on.
+struct ScriptedOpponent: Opponent {
     struct Finished: Error {}
-    private var moves: [Move]
+    private let moves: [Move]
 
     init(_ moves: String) { self.moves = moves.split(separator: " ").compactMap { Move(uci: $0) } }
 
     func reply(to request: ReplyRequest) async throws -> Reply {
-        guard !moves.isEmpty else { throw Finished() }
-        return Reply(move: moves.removeFirst(), likeliest: 1)
+        let turn = request.game.moves.count / 2
+        guard moves.indices.contains(turn) else { throw Finished() }
+        return Reply(move: moves[turn], likeliest: 1)
     }
 }
 #endif

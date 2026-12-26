@@ -75,8 +75,8 @@ final class GameModel {
 
     func takeBack() {
         touched()
-        returnToGame()
-        session.takeBack()
+        // Never a move that isn't on the board just now: the first press only returns to the game.
+        if lookingBack { returnToGame() } else { session.takeBack() }
     }
 
     func resign() {

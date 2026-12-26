@@ -8,6 +8,7 @@ struct PlayScreen: View {
     let board: Namespace.ID
     @Environment(\.colorScheme) private var scheme
     @Environment(\.legibilityWeight) private var weight
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsSettings = false
     @State private var showsChecks = false
     @State private var deleting: UnfinishedGame?
@@ -56,7 +57,7 @@ struct PlayScreen: View {
 
     private var picture: some View {
         BoardView(controller: app.board, style: .framed, use: .picture)
-            .matchedGeometryEffect(id: "board", in: board)
+            .matchedGeometryEffect(id: reduceMotion ? "picture" : "board", in: board)
             .accessibilityHidden(true)
     }
     #endif

@@ -57,7 +57,7 @@ import Testing
         try await until("Play") { first.place == .play }
         #expect(first.board.game.moves.count == 2) // the board on Play shows it
 
-        let second = await app("b8c6")
+        let second = await app("e7e5 b8c6")
         let saved = try #require(second.unfinished.first)
         #expect(second.unfinished.count == 1 && saved.state?.logText == "e2e4 e7e5")
         second.resume(saved)
@@ -115,6 +115,9 @@ import Testing
         let app = await app("e7e5"), game = try await start(app)
         game.board.play(Self.move("e2e4"))
         try await until("the reply") { game.game.moves.count == 2 }
+        game.step(-1)
+        game.takeBack()
+        #expect(!game.lookingBack && game.game.moves.count == 2)
         game.takeBack()
         #expect(game.game.moves.isEmpty && game.board.game.moves.isEmpty && game.moves.isEmpty && game.isYourTurn)
     }
