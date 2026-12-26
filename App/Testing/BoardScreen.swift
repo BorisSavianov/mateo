@@ -1,10 +1,11 @@
+#if MATEO_TEST
 import BoardUI
 import ChessCore
 import SwiftUI
 
 /// The board with a tray for each side, and the few things you can do to it.
 struct BoardScreen: View {
-    @Bindable var model: AppModel
+    @Bindable var model: BoardModel
     @Environment(\.dynamicTypeSize) private var typeSize
     /// How tall the board is where the trays stand beside it, so that they can be level with it.
     @State private var boardHeight: CGFloat?
@@ -15,9 +16,7 @@ struct BoardScreen: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(PageBackground())
-            #if MATEO_TEST
             .measuredIfAsked(model)
-            #endif
             .confirmationDialog("Start again?", isPresented: $model.confirmingRestart, titleVisibility: .visible) {
                 Button("Start again", role: .destructive) { model.board.restart() }
                     .accessibilityIdentifier("confirm-start-again")
@@ -120,3 +119,4 @@ struct BoardScreen: View {
                     boardEdge: boardEdge)
     }
 }
+#endif

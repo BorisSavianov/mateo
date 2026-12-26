@@ -27,11 +27,19 @@ targetTemplates:
     sources:
       - path: App
         excludes: [Info.plist, Info-Test.plist, Entitlements]
+      - path: Vendor/maia/Maia3.mlpackage # made by Scripts, see docs/plans/chess-milestone-3.md
+        buildPhase: sources
     dependencies:
       - package: Modules
         product: ChessCore
       - package: Modules
         product: BoardUI
+      - package: Modules
+        product: GameSession
+      - package: Modules
+        product: Engines
+      - package: Modules
+        product: Storage
     info:
       path: App/Info.plist
       properties:
@@ -63,7 +71,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.mateo.chess
         DISPLAY_NAME: Mateo
   # The second copy, for tests and measurements: its own identifier, so its own data.
-  # Milestone 2's parts (engine, link, iCloud) are in the test version only, until the app uses them.
+  # Stockfish's network, the link and iCloud are in the test version only, until the app uses them.
   MateoTest:
     templates: [App]
     sources:
@@ -71,11 +79,7 @@ targets:
         buildPhase: resources
     dependencies:
       - package: Modules
-        product: Engines
-      - package: Modules
         product: DeviceLink
-      - package: Modules
-        product: Storage
     info:
       path: App/Info-Test.plist
       properties:

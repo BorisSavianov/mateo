@@ -1,0 +1,18 @@
+import Testing
+@testable import MateoTest
+
+@Suite struct GameClockTests {
+    @Test(arguments: [(600_000, "10:00"), (599_999, "10:00"), (599_000, "9:59"), (61_000, "1:01"), (60_000, "1:00"), (20_001, "0:21"),
+                      (20_000, "20.0"), (19_999, "19.9"), (950, "0.9"), (0, "0.0"), (3_600_000, "1:00:00"), (5_399_500, "1:30:00")])
+    func whatTheClockShows(left: Int, text: String) { #expect(GameClock.Reading.text(left) == text) }
+
+    /// The clock sleeps exactly until its words change: never through a change, and never for nothing.
+    @Test func itWakesWhenTheWordsChange() {
+        for left in Array(1...25_000) + Array(stride(from: 25_001, through: 700_000, by: 37)) {
+            let wait = GameClock.untilNext(left)
+            guard wait <= left else { continue }
+            #expect(GameClock.Reading.text(left - wait + 1) == GameClock.Reading.text(left))
+            #expect(GameClock.Reading.text(left - wait) != GameClock.Reading.text(left))
+        }
+    }
+}

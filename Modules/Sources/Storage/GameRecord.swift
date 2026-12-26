@@ -78,6 +78,12 @@ public struct GameRecord: Sendable, Equatable {
         return try! GameRecord(.object(all))
     }
 
+    /// A new game with the same choices.
+    public func again(id: String = newID(), begun: Date) -> GameRecord? {
+        guard let you, let computer else { return nil }
+        return .againstComputer(id: id, begun: begun, start: start, clock: clock, human: you, computer: computer)
+    }
+
     /// 32 random hex digits.
     public static func newID() -> String {
         (0..<16).map { _ in String(format: "%02x", UInt8.random(in: .min ... .max)) }.joined()

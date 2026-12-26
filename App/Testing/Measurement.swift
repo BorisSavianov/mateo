@@ -7,7 +7,7 @@ import SwiftUI
 /// The fixed measurement, started with the argument -measure. It prints one line per number and quits.
 @MainActor
 struct Measurement {
-    let model: AppModel
+    let model: BoardModel
     let side: CGFloat
     private let ticks = DisplayTicks()
 
@@ -152,13 +152,13 @@ struct Measurement {
 
 extension View {
     /// Runs the measurement over this screen when the test version is asked to.
-    func measuredIfAsked(_ model: AppModel) -> some View {
+    func measuredIfAsked(_ model: BoardModel) -> some View {
         modifier(Measured(model: model))
     }
 }
 
 private struct Measured: ViewModifier {
-    let model: AppModel
+    let model: BoardModel
     @State private var side: CGFloat = 0
 
     func body(content: Content) -> some View {

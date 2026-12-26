@@ -8,6 +8,17 @@ enum Theme {
     static func brassLine(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0xEDB650 : 0x9A6A17) }
     static func activeStatus(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0xFFF6E8 : 0x6D3A4B) }
     static func pill(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0x4B2F3B : 0xDDD0D6) }
+    /// The main button, under white words.
+    static func main(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0x8F5469 : 0x6D3A4B) }
+    /// Symbols beside words.
+    static func accent(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0xEDB650 : 0x6D3A4B) }
+    /// The chosen one of a few, and its words.
+    static func chosen(_ scheme: ColorScheme) -> Color { scheme == .dark ? Color(hex: 0x8F5469) : .white }
+    static func chosenText(_ scheme: ColorScheme) -> Color { scheme == .dark ? .white : Color(hex: 0x2B1720) }
+    /// Marks on a ruler: a full move, and one side's move between them.
+    static func mark(_ scheme: ColorScheme, strong: Bool) -> Color {
+        scheme == .dark ? Color(hex: strong ? 0xF3E6DE : 0xA98A95) : Color(hex: strong ? 0x6D3A4B : 0x8E6B78)
+    }
     /// The soft light on the dark page, at its brightest.
     static let glow = Color(hex: 0x5A2E40, opacity: 0.55)
 

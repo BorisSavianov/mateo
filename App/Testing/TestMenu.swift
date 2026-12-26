@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The checks only the test version has.
 struct TestMenu: View {
-    let model: AppModel
+    let model: BoardModel
     @Environment(\.colorScheme) private var scheme
     @State private var check: Check?
 

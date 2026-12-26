@@ -8,51 +8,57 @@ struct Tray: View {
     let status: String
     let captured: [PieceKind]
     let active: Bool
-    /// The edge that touches the board, where the brass line marks the side to move.
+    /// The edge that touches the board. The brass line there marks the side to move, or how much time is left.
     let boardEdge: VerticalEdge?
+    /// nil is the side's own name.
+    var name: String?
+    var clock: GameClock?
+    /// Slimmer, on a small screen.
+    var slim = false
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
-        content
+        HStack(spacing: 12) {
+            content
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: spoken))
+                .accessibilityIdentifier("tray-\(side == .white ? "white" : "black")")
+            if let clock { ClockFace(clock: clock, side: side, active: active) }
+        }
         .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, minHeight: 70)
+        .padding(.vertical, slim ? 6 : 10)
+        .frame(maxWidth: .infinity, minHeight: slim ? 62 : 70)
         // Only the colour and the line fade. Animating the words too would redraw them on every frame.
         .background {
             Rectangle().fill(fill).animation(.easeInOut(duration: 0.35), value: active)
         }
         .overlay(alignment: boardEdge == .top ? .top : .bottom) {
-            Rectangle().fill(Theme.brassLine(scheme)).frame(height: 3)
-                .opacity(active && boardEdge != nil ? 1 : 0)
-                .animation(.easeInOut(duration: 0.35), value: active)
+            if boardEdge != nil { TimeLine(clock: clock, side: side, active: active) }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: spoken))
-        .accessibilityIdentifier("tray-\(side == .white ? "white" : "black")")
     }
 
     @ViewBuilder private var content: some View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 8) {
-                VStack(alignment: .leading, spacing: 2) { name; words }
+                VStack(alignment: .leading, spacing: 2) { title; words }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                taken(height: 40)
+                if clock == nil { taken(height: 40) } // in a game they are under More
             }
         } else {
             // As drawn, the taken pieces stand beside the words. When they would squeeze the words,
             // they move up beside the name, and the words get a line of their own.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) { name; words }
+                    VStack(alignment: .leading, spacing: 2) { title; words }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     taken(height: 40)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 8) {
-                        name.fixedSize()
+                        title.fixedSize()
                         Spacer(minLength: 0)
                         taken(height: 28)
                     }
@@ -63,8 +69,8 @@ struct Tray: View {
         }
     }
 
-    private var name: some View {
-        Text(StatusWording.name(side))
+    private var title: some View {
+        Text(verbatim: name ?? StatusWording.name(side))
             .font(.custom(Lettering.face(weight), size: 23, relativeTo: .title3))
             .foregroundStyle(Theme.text(scheme))
     }
@@ -94,7 +100,7 @@ struct Tray: View {
     }
 
     private var spoken: String {
-        var parts = [StatusWording.name(side), status]
+        var parts = [name ?? StatusWording.name(side), status]
         if !captured.isEmpty {
             parts.append(String(localized: "taken: \(captured.map(BoardWording.name).formatted(.list(type: .and)))"))
         }
@@ -107,5 +113,53 @@ struct Tray: View {
 
     private var fill: LinearGradient {
         LinearGradient(colors: Theme.tray(lit: active, scheme), startPoint: .leading, endPoint: .trailing)
+    }
+}
+
+/// One side's clock. Only this and the line redraw while it runs.
+struct ClockFace: View {
+    let clock: GameClock
+    let side: Side
+    let active: Bool
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.legibilityWeight) private var weight
+
+    var body: some View {
+        if let reading = clock[side] {
+            Text(verbatim: reading.text)
+                .font(.custom(Lettering.face(weight), size: 38, relativeTo: .largeTitle))
+                .foregroundStyle(active ? Theme.text(scheme) : Theme.secondary(scheme))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
+                .accessibilityLabel(Text("\(StatusWording.name(side))'s clock"))
+                .accessibilityValue(Text(verbatim: reading.spoken))
+                .accessibilityAddTraits(.updatesFrequently)
+                .accessibilityIdentifier("clock-\(side == .white ? "white" : "black")")
+        }
+    }
+}
+
+/// The brass line between a tray and the board: with a clock it shows the time that is left.
+struct TimeLine: View {
+    let clock: GameClock?
+    let side: Side
+    let active: Bool
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        if let reading = clock?[side] {
+            Rectangle().fill(Color.black.opacity(scheme == .dark ? 0.6 : 0.25))
+                .overlay(alignment: .leading) {
+                    Rectangle().fill(Theme.brassLine(scheme).opacity(active ? 1 : 0.45))
+                        .scaleEffect(x: reading.share, anchor: .leading)
+                }
+                .frame(height: 3)
+        } else {
+            Rectangle().fill(Theme.brassLine(scheme)).frame(height: 3)
+                .opacity(active ? 1 : 0)
+                .animation(.easeInOut(duration: 0.35), value: active)
+        }
     }
 }

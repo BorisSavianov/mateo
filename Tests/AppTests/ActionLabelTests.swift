@@ -26,7 +26,7 @@ import Testing
     @Test(arguments: [DynamicTypeSize.xLarge, .xxLarge, .xxxLarge])
     func theWordsStayWholeAtLargerText(size: DynamicTypeSize) async throws {
         let found = Found()
-        let bar = ActionBar(model: AppModel())
+        let bar = ActionBar(model: BoardModel())
             .frame(width: 375, height: 95)
             .environment(\.dynamicTypeSize, size)
             .onPreferenceChange(Text.LayoutKey.self) { layouts in

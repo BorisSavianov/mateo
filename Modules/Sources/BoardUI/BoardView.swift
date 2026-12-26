@@ -115,7 +115,7 @@ public struct BoardView: View {
         .onKeyPress(keys: [.return, .space]) { _ in key { controller.activateCursor() } }
         .onKeyPress(.escape) { key { controller.escape() } }
         #if os(macOS)
-        .onAppear { focused = use != .picture }
+        .onChange(of: use, initial: true) { focused = use != .picture }
         #endif
     }
 

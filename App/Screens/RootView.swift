@@ -1,0 +1,142 @@
+import BoardUI
+import SwiftUI
+
+/// Play, a new game, or the game itself. The board is one and the same on all of them.
+struct RootView: View {
+    let app: AppModel
+    @Namespace private var board
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// How tall the board is on the Mac, so that the column beside it is level with it.
+    @State private var boardHeight: CGFloat?
+
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(PageBackground())
+            .environment(\.boardHighContrast, app.highContrast)
+            .environment(\.boardHaptics, app.haptics)
+            .task { await app.open() }
+    }
+
+    #if os(macOS)
+    private var content: some View {
+        HStack(spacing: 32) {
+            BoardView(controller: app.board, style: .framed, use: app.place == .game ? .withoutKeys : .picture)
+                .layoutPriority(1)
+                .accessibilityHidden(app.place != .game)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boardHeight = $0 }
+            Group {
+                switch app.place {
+                case .play: PlayScreen(app: app, board: board)
+                case .newGame: NewGameScreen(app: app)
+                case .game: if let game = app.game { GameScreen(app: app, game: game, board: board).id(ObjectIdentifier(game)) }
+                }
+            }
+            .frame(minWidth: 336, maxWidth: 420)
+            .frame(height: boardHeight)
+        }
+        .padding(EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 36))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay(alignment: .topLeading) { if let game = app.game { GameHeader(app: app, game: game) } }
+        .typesMoves(app.place == .game ? app.game : nil)
+        .background(WindowWatcher { visible in
+            Task { if visible { app.appeared() } else { await app.disappeared() } }
+        })
+    }
+    #else
+    private var content: some View {
+        ZStack {
+            switch app.place {
+            case .play:
+                PlayScreen(app: app, board: board).transition(.opacity)
+            case .newGame:
+                NewGameScreen(app: app).padding(.horizontal, 16).frame(maxWidth: 560).transition(.opacity)
+            case .game:
+                if let game = app.game { GameScreen(app: app, game: game, board: board).id(ObjectIdentifier(game)).transition(.opacity) }
+            }
+        }
+        .animation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.35), value: app.place)
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .active: app.appeared()
+            case .inactive: Task { await app.disappeared() }
+            case .background: leave()
+            @unknown default: break
+            }
+        }
+    }
+
+    /// The game is saved within the time iOS always gives. Asking for more makes sure of it.
+    private func leave() {
+        let task = UIApplication.shared.beginBackgroundTask()
+        Task {
+            await app.disappeared()
+            await app.rest()
+            UIApplication.shared.endBackgroundTask(task)
+        }
+    }
+    #endif
+}
+
+#if os(macOS)
+import AppKit
+
+/// Beside the window's own buttons: back to Play, and the opening's name.
+private struct GameHeader: View {
+    let app: AppModel
+    let game: GameModel
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.legibilityWeight) private var weight
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Button { app.finishLater() } label: {
+                HStack(spacing: 4) { Image(systemName: "chevron.left"); Text("Play") }.contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.secondary(scheme))
+            if let opening = game.opening {
+                Text(verbatim: opening).font(.custom(Lettering.face(weight), size: 15, relativeTo: .headline)).foregroundStyle(Theme.text(scheme))
+            }
+        }
+        .padding(.leading, 84)
+        .frame(height: 40)
+        .ignoresSafeArea()
+    }
+}
+
+/// Tells whether any part of the window can be seen (A-043).
+private struct WindowWatcher: NSViewRepresentable {
+    let changed: @MainActor (Bool) -> Void
+
+    final class Watcher: NSView {
+        var changed: (@MainActor (Bool) -> Void)?
+        private var visible: Bool?
+
+        override func viewDidMoveToWindow() {
+            NotificationCenter.default.removeObserver(self)
+            guard let window else { return tell(false) }
+            NotificationCenter.default.addObserver(self, selector: #selector(look), name: NSWindow.didChangeOcclusionStateNotification, object: window)
+            NotificationCenter.default.addObserver(self, selector: #selector(closing), name: NSWindow.willCloseNotification, object: window)
+        }
+
+        @objc private func look() { tell(window?.occlusionState.contains(.visible) == true) }
+        @objc private func closing() { tell(false) }
+
+        private func tell(_ now: Bool) {
+            guard now != visible else { return }
+            visible = now
+            changed?(now)
+        }
+    }
+
+    func makeNSView(context: Context) -> Watcher {
+        let view = Watcher()
+        view.changed = changed
+        return view
+    }
+
+    func updateNSView(_ view: Watcher, context: Context) { view.changed = changed }
+}
+#endif

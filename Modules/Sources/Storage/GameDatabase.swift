@@ -227,9 +227,9 @@ public final class GameDatabase: Sendable {
     /// A new game with the same choices. If the old one has no result, it goes to Recently Deleted.
     public func startAgain(_ id: String, newID: String = GameRecord.newID(), begun: Date) async throws -> GameRecord? {
         try await write { db, stamp in
-            guard let old = try Self.game(id, db), let you = old.you, let computer = old.computer else { return nil }
+            guard let old = try Self.game(id, db), let next = old.again(id: newID, begun: begun) else { return nil }
             if !old.isFinished, !old.isDeleted { try Self.save(Self.marked(old, true, stamp), db, gone: .some(self.clock())) }
-            return .againstComputer(id: newID, begun: begun, start: old.start, clock: old.clock, human: you, computer: computer)
+            return next
         }
     }
 

@@ -195,6 +195,11 @@ public final class BoardController {
         flipped.toggle()
     }
 
+    /// Turns the board so that `side` is at the bottom.
+    public func face(_ side: Side) {
+        if flipped != (side == .black) { turn() }
+    }
+
     public func restart(_ game: Game = Game()) {
         cancelTouch()
         promotion = nil

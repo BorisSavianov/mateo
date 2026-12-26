@@ -11,6 +11,7 @@ final class BoardScreenTests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         XCUIDevice.shared.appearance = .light
         app = XCUIApplication()
+        app.launchArguments = ["-board"]
     }
 
     private func launch(position: String? = nil, textSize: String? = nil) {

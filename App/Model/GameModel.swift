@@ -1,0 +1,189 @@
+import BoardUI
+import ChessCore
+import Foundation
+import GameSession
+import Observation
+import os
+import Storage
+
+/// One game on the screen: what the board shows, looking back, and what the buttons do.
+@MainActor
+@Observable
+final class GameModel {
+    enum Question: Identifiable {
+        case resign, startAgain
+        var id: Self { self }
+    }
+
+    let record: GameRecord
+    let session: GameSession
+    let board: BoardController
+    let clock = GameClock()
+    let you: Side
+    /// How many half-moves the board shows while you look back, or nil for the game as it is.
+    private(set) var viewed: Int?
+    private(set) var opening: String?
+    /// Why the last change isn't saved.
+    private(set) var savingProblem: DatabaseProblem?
+    /// The game on the board, and its last move in words.
+    private(set) var shown: Game
+    private(set) var lastMove: String?
+    /// The moves in the usual notation, for the list on the Mac.
+    private(set) var moves: [String] = []
+    /// What has been typed of a move (Mac).
+    var typed = ""
+    var question: Question?
+    private(set) var lastTouch = ContinuousClock.now
+
+    @ObservationIgnored private let names: OpeningNames?
+    @ObservationIgnored private var noted: [Move] = []
+
+    init(record: GameRecord, state: GameState, board: BoardController, pace: Pace, opponent: any Opponent, database: GameDatabase,
+         names: OpeningNames?) {
+        self.record = record
+        self.board = board
+        self.names = names
+        you = record.you ?? .white
+        shown = state.game
+        let saver = GameSaver(database: database, record: record)
+        session = GameSession(id: record.id, state: state, human: you, pace: pace, opponent: opponent, store: saver)
+        saver.report.withLock { $0 = { [weak self] in self?.savingProblem = $0 } }
+        session.onChange = { [weak self] in self?.changed() }
+        board.movers = [you]
+        board.face(you)
+        board.onPlay = { [weak self] in self?.played($0) }
+        changed()
+    }
+
+    // MARK: The game
+
+    var game: Game { session.state.game }
+    var isOver: Bool { game.outcome != nil }
+    var isYourTurn: Bool { session.isYourTurn }
+    var lookingBack: Bool { viewed != nil }
+    /// Half-moves on the board.
+    var place: Int { viewed ?? game.moves.count }
+
+    func enter() { session.enter() }
+
+    /// Stops the clocks and returns once everything is saved.
+    func leave() async {
+        session.leave()
+        clock.stop()
+        await session.finishSaving()
+    }
+
+    func takeBack() {
+        touched()
+        returnToGame()
+        session.takeBack()
+    }
+
+    func resign() {
+        returnToGame()
+        session.resign()
+    }
+
+    func askAgain() { session.askAgain() }
+
+    func touched() { lastTouch = .now }
+
+    private func played(_ move: Move) {
+        touched()
+        // The board already shows it. If the game refuses it, for example because time just ran out, it goes back.
+        do { try session.play(move) } catch { board.follow(game) }
+    }
+
+    private func changed() {
+        clock.follow(session)
+        if let viewed, viewed >= game.moves.count { self.viewed = nil }
+        if noted != game.moves {
+            note(game)
+            opening = (try? names?.name(of: game))??.name
+        }
+        show()
+    }
+
+    /// Writes down the moves. Usually only the last one is new.
+    private func note(_ game: Game) {
+        var position = game.start, notes: [String] = []
+        let kept = zip(noted, game.moves).prefix { $0 == $1 }.count
+        for (index, move) in game.moves.enumerated() {
+            notes.append(index < kept ? moves[index] : position.san(for: move))
+            position = position.applying(move)
+        }
+        moves = notes
+        noted = game.moves
+    }
+
+    // MARK: Looking back
+
+    /// Shows the position after so many half-moves. The game itself goes on.
+    func look(at place: Int) {
+        touched()
+        let place = min(max(place, 0), game.moves.count)
+        guard place != self.place else { return }
+        viewed = place == game.moves.count ? nil : place
+        show()
+    }
+
+    func step(_ count: Int) { look(at: place + count) }
+    func returnToGame() { look(at: game.moves.count) }
+
+    private func show() {
+        if let viewed {
+            var past = Game(start: game.start)
+            for move in game.moves.prefix(viewed) { try? past.play(move) }
+            shown = past
+        } else {
+            shown = game
+        }
+        board.movers = viewed == nil ? [you] : []
+        board.follow(shown)
+        var before = shown.start
+        for move in shown.moves.dropLast() { before = before.applying(move) }
+        lastMove = shown.moves.last.map { BoardWording.move($0, in: before) }
+    }
+
+    // MARK: Typing
+
+    /// Plays what was typed. If it's no move, it stays so that you can correct it.
+    func playTyped() {
+        guard let move = Self.move(typed, in: game.position), viewed == nil, isYourTurn else { return }
+        typed = ""
+        board.play(move)
+    }
+
+    /// Reads `Nf3`, `nf3`, `exd5`, `e8=Q`, `0-0` or `g1f3`. Capitals only matter where two moves would be alike.
+    static func move(_ text: String, in position: Position) -> Move? {
+        func plain(_ text: String) -> String { text.filter { !"+#=x-!? ".contains($0) }.replacing("0", with: "O") }
+        let text = plain(text), moves = position.legalMoves()
+        guard !text.isEmpty else { return nil }
+        if let move = moves.first(where: { plain(position.san(for: $0)) == text }) { return move }
+        let alike = moves.filter { plain(position.san(for: $0)).lowercased() == text.lowercased() || $0.uci == text.lowercased() }
+        return alike.count == 1 ? alike[0] : nil
+    }
+}
+
+/// Hands the game's states to the database, and tells the screen when one couldn't be saved.
+private final class GameSaver: GameStore {
+    let report = OSAllocatedUnfairLock<(@MainActor @Sendable (DatabaseProblem?) -> Void)?>(initialState: nil)
+    private let database: GameDatabase
+    private let record: GameRecord
+
+    init(database: GameDatabase, record: GameRecord) {
+        self.database = database
+        self.record = record
+    }
+
+    func save(_ snapshot: GameSnapshot) async throws {
+        let tell = report.withLock { $0 }
+        do {
+            try await database.savePlay(of: record, log: snapshot.log, left: snapshot.left, now: snapshot.now.map { [$0.white, $0.black] })
+            await tell?(nil)
+        } catch {
+            await tell?(error as? DatabaseProblem ?? .other("\(error)"))
+            throw error
+        }
+    }
+}

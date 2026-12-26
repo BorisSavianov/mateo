@@ -28,6 +28,10 @@ import Testing
     @Test(arguments: [ColorScheme.light, .dark]) func wordsOutsideTheBoard(scheme: ColorScheme) {
         let page = Color(scheme == .dark ? Color(hex: 0x21121A) : Color(hex: 0xEFEAEC))
         var grounds = [("page", Theme.text(scheme), page), ("button", Theme.text(scheme), Theme.pill(scheme))]
+        grounds += [("quiet words", Theme.secondary(scheme), page), ("main button", .white, Theme.main(scheme)),
+                    ("chosen one of a few", Theme.chosenText(scheme), Theme.chosen(scheme))]
+        for strong in [true, false] { #expect(Self.ratio(Theme.mark(scheme, strong: strong), page) >= 3) }
+        #expect(Self.ratio(Theme.accent(scheme), page) >= 3)
         if scheme == .dark { grounds.append(("page under the light", Theme.text(scheme), Self.over(Theme.glow, page))) }
         for color in Theme.tray(lit: true, scheme) {
             grounds.append(("name, lit tray", Theme.text(scheme), color))

@@ -1,3 +1,4 @@
+#if MATEO_TEST
 import BoardUI
 import ChessCore
 import Observation
@@ -7,10 +8,10 @@ import AppKit
 import UIKit
 #endif
 
-/// The one board and what can be done to it from buttons and menus.
+/// A board for two, without clocks or saving: for the checks and the measurements.
 @MainActor
 @Observable
-final class AppModel {
+final class BoardModel {
     let board: BoardController
     var confirmingRestart = false
     private(set) var justCopied = false
@@ -45,3 +46,4 @@ final class AppModel {
         }
     }
 }
+#endif

@@ -16,13 +16,17 @@ enum StatusWording {
         } else if let lastMove {
             parts.append(lastMove)
         }
-        let lead = side == .white ? game.position.materialBalance : -game.position.materialBalance
-        if lead > 0 {
-            let words = lead == 1 ? String(localized: "a pawn ahead") : String(localized: "\(lead) points ahead")
-            parts.append(parts.isEmpty ? words.prefix(1).uppercased() + words.dropFirst() : words)
-        }
+        if let ahead = ahead(side, in: game) { parts.append(parts.isEmpty ? capitalized(ahead) : ahead) }
         return parts.joined(separator: ", ")
     }
+
+    static func ahead(_ side: Side, in game: Game) -> String? {
+        let lead = side == .white ? game.position.materialBalance : -game.position.materialBalance
+        guard lead > 0 else { return nil }
+        return lead == 1 ? String(localized: "a pawn ahead") : String(localized: "\(lead) points ahead")
+    }
+
+    static func capitalized(_ words: String) -> String { words.prefix(1).uppercased() + words.dropFirst() }
 
     private static func ending(_ outcome: Outcome, for side: Side) -> String {
         if outcome.result == .draw {
