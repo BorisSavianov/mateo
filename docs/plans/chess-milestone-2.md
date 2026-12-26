@@ -32,7 +32,7 @@
 
 ## Results
 
-Measured on 26 December 2026 with a MacBook Air (M4) and an iPhone 16, Release builds. **The milestone is not finished:** iCloud has not been measured, and the link without a network waits for the check by hand.
+Measured on 26 December 2026 with a MacBook Air (M4) and an iPhone 16, Release builds. **The milestone is not finished:** iCloud's permanent area has not been tried, and the link without a network waits for the check by hand.
 
 ### Question 1: a direct link without a Wi-Fi network
 
@@ -52,7 +52,20 @@ Trying the direct radio path by keeping the iPhone off the Wi-Fi network while b
 
 ### Question 2: iCloud
 
-Not measured. The layer and its record are built and tested without iCloud. The container does not exist yet.
+Measured in the development area only. The permanent area is not tried yet.
+
+**It carries records both ways.** In one run, with the link making 200 moves at the same time, 99 changes were saved on each device and all arrived, none lost. The iPhone asked iCloud after 10 s of quiet, and so did the Mac.
+
+| | To the iPhone | To the Mac |
+|---|---|---|
+| Announced by iCloud | 94 of 98, median 2.2 s, longest 3.8 s | 2 of 99, 2.5 s |
+| Arrived only when asked | 4 | 97, median 11.5 s |
+| Longest wait | 3.8 s | 92 s, the last one, after the run had stopped asking |
+| Saving to iCloud | median 1.2 s | median 1.3 s |
+
+- **The Mac was rarely told.** The missing announcements did not reach the Mac at all. The iPhone was told every time, 99 of 99, so it is not a general limit. The cause is unknown.
+- **Apple's engine does not fetch on demand.** Told to fetch without an announcement, it did not contact iCloud. The app therefore reads iCloud's database itself, with a bookmark of its own, and that brought every change.
+- **The first start after making the container stalled.** For about 100 s the engine reported the container and the account as not ready. It did not happen again.
 
 ### Question 3: Stockfish's memory
 
@@ -72,3 +85,4 @@ After the first round the iPhone was at 45 MB, after the second at 155 MB, and i
 - An iPhone that the Mac refuses tries again about once a second, without waiting longer each time.
 - Apple's contrast check faults "Turn board" in Dark in some runs on the iPhone 17 simulator. It does the same on `main`.
 - The tests and the test version need `Scripts/fetch-dependencies.sh` first.
+- The trial records are still in iCloud's development area.

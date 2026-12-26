@@ -424,6 +424,7 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - Stockfish's memory on your iPhone comes back with the remedy: the app holds 153 MB after closing the engines, against 314 MB without it (2026-12-26, [results](chess-milestone-2.md#results)).
 - Over your Wi-Fi, the test version made 200 moves over the encrypted link without losing or doubling one, usually 20 to 31 ms there and back. An unknown key was refused. Without a network it is not measured yet (2026-12-26).
 - iCloud Keychain passed the devices' keys, but one upload from the iPhone had not reached the Mac after 20 minutes. Uploaded again, it arrived in 4 seconds, and three new keys arrived in 3 to 29 seconds (2026-12-26).
+- iCloud carried 99 changes each way in its development area while the link ran, and lost none. The iPhone was told of 94 of 98 within 4 seconds. The Mac was told of only 2 of 99 and got the rest by asking. Apple's engine does not fetch on demand without such an announcement, so the app asks iCloud's database itself (2026-12-26, [results](chess-milestone-2.md#results)).
 
 ## Assumptions
 
@@ -545,7 +546,8 @@ Closed: Q-001 and Q-003 (pricing) by D-002, Q-002 by D-003, Q-004 by D-027, Q-00
 ### R-011: Sync has only been simulated
 
 - **Concern:** In 36,000 simulated histories the rules lost nothing, but they haven't run in the real iCloud. It's also unknown whether iCloud announces changes to builds you start from Xcode when they use the permanent area.
-- **Mitigation:** Milestone 2 tries a small version on both devices, also in the permanent area. The app also checks for changes whenever you open it.
+- **Measured in milestone 2, development area:** nothing was lost, but announcements to the Mac mostly did not arrive, so asking iCloud is needed and not only a precaution.
+- **Mitigation:** Try the permanent area. The app asks iCloud's database when you open it and now and then while it is open.
 
 ### R-012: The iCloud container can't be deleted
 
