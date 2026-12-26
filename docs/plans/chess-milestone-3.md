@@ -14,7 +14,6 @@
 | `GameEvent` | Moves, takebacks and ends, written as in the data reference |
 | `GameState` | One value for the whole game, with both clocks. It reads back from its saved form and refuses a damaged one. |
 | `GameSession` | Turns, saving before the reply is asked for, pace, takebacks, resigning, leaving and coming back, time running out |
-
 | `Maia` | Loads the converted Maia-3 and gives every legal move its chance |
 | `ComputerOpponent` | Follows the chosen opening, applies the rule for when it's far ahead, and draws the move |
 | `Scripts/maia/` | Converts the published weights, and makes the test values from them |
