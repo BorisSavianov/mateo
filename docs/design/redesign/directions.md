@@ -1,6 +1,6 @@
 # Three directions
 
-Shown on 27 December 2026. None is chosen yet. Each runs from `prototypes/`:
+Shown on 27 December 2026. **Double bang was chosen** (D-065). Each runs from `prototypes/` until the clean-up in stage 5:
 
 ```
 docs/design/redesign/prototypes/run.sh flag|lamp|bang mac [macgame|review] [light|dark]

@@ -6,12 +6,12 @@ Read [brief.md](brief.md) first, then this. The screens and states are listed in
 
 - Branch `redesign`, made from `milestone-3`, in the worktree `.claude/worktrees/milestone-3`. Not merged, not pushed.
 - Stage 1 (audit): done.
-- Stage 2 (three directions): shown, see [directions.md](directions.md). **Waiting for the choice.** Recommended: Double bang.
-- Stages 3 to 5: wait for the choice.
+- Stage 2 (three directions): done. **Chosen: Double bang** (D-065), described in [design.md](design.md). Don't stop to ask about design again.
+- Stage 3 (design system, pieces, iPhone game): in progress.
 
 ## Next step
 
-Wait for the choice. Then write `design.md` (stage 3), delete `prototypes/`, and build the pieces and board first.
+The design tokens in `Modules/Sources/BoardUI/Design/`, then pieces, board, marks and pins, then the iPhone game screen. Delete `prototypes/` in stage 5.
 
 ## Checklist
 

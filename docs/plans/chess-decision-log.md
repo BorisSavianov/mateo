@@ -1,6 +1,6 @@
 # Chess app: decision log
 
-Last updated: 2026-12-26. Phase 1 (Product Vision) is finished. Phase 2 (Feature Discovery) is finished, and you approved the [feature scope](chess-feature-scope.md). Phase 3 (Design and User Experience) is finished: you approved the look, and the details are in the [design document](chess-design.md). Phase 4 (Technical Architecture) is finished, and you accepted the [architecture](chess-architecture.md) by starting Phase 5. Phase 5 (Data and Systems Design) is finished, and you accepted the [data design](chess-data-design.md) by starting Phase 6. Its exact rules are in the [data reference](chess-data-reference.md). Phase 6 (Performance Strategy) is finished, and you accepted the [performance strategy](chess-performance.md) by starting Phase 7. Phase 7 (Product Roadmap) is finished, and you accepted the [roadmap](chess-roadmap.md) by starting Phase 8. Phase 8 (Final Product Specification) is finished, and you approved the [specification](chess-specification.md) (D-049). Milestone 1 (the board) is finished (D-052). Sources are in the [research notes](chess-research-notes.md).
+Last updated: 2026-12-27. Phase 1 (Product Vision) is finished. Phase 2 (Feature Discovery) is finished, and you approved the [feature scope](chess-feature-scope.md). Phase 3 (Design and User Experience) is finished: you approved the look, and the details are in the [design document](chess-design.md). Phase 4 (Technical Architecture) is finished, and you accepted the [architecture](chess-architecture.md) by starting Phase 5. Phase 5 (Data and Systems Design) is finished, and you accepted the [data design](chess-data-design.md) by starting Phase 6. Its exact rules are in the [data reference](chess-data-reference.md). Phase 6 (Performance Strategy) is finished, and you accepted the [performance strategy](chess-performance.md) by starting Phase 7. Phase 7 (Product Roadmap) is finished, and you accepted the [roadmap](chess-roadmap.md) by starting Phase 8. Phase 8 (Final Product Specification) is finished, and you approved the [specification](chess-specification.md) (D-049). Milestone 1 (the board) is finished (D-052). Sources are in the [research notes](chess-research-notes.md).
 
 Confirmed decisions are yours. Assumptions are Claude's until you confirm them. Implementation is authorized by D-049: the specification, one milestone at a time.
 
@@ -508,6 +508,14 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Alternatives considered:** trying iCloud and the game between your devices in the test version first, as D-063 planned.
 - **Rationale:** your words. iCloud stays off until you switch it on in Settings.
 - **What it changes:** the setting stays `NO` in the committed files, so others build without both until they choose otherwise. Before milestone 6 counts as finished, your games are at stake in the trial, so export them first.
+
+### D-065: The look is "Double bang"
+
+- **Date:** 2026-12-27
+- **Decision:** "Double bang". Chess's own marks are the app's voice, on paper and ink with one vermilion. The design is in [design.md](../design/redesign/design.md).
+- **Alternatives considered:** Flag (an enamelled chess clock) and Lamplight (one lamp turned to the side to move), both in [directions.md](../design/redesign/directions.md).
+- **Rationale:** you asked for drama and personality after using the built app, and for a design judged on the running app. You chose it after running all three.
+- **What it replaces:** D-020 to D-025 and D-030 in how things look, sound and move. What they say about behaviour stands. Your request is in [brief.md](../design/redesign/brief.md).
 
 ## Facts
 
