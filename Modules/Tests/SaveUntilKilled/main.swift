@@ -8,7 +8,9 @@ let database = try await GameDatabase.open(in: URL(filePath: CommandLine.argumen
 let game = GameRecord.againstComputer(id: "0123456789abcdef0123456789abcdef", begun: Date(), clock: "600+0", human: .white,
                                       computer: ComputerPlayer(setting: 1067, label: 1000))
 var board = Game(), events: [String] = [], left: [Int?] = []
-while true {
+// Without the test that started it, it would go on for ever.
+let test = getppid()
+while getppid() == test {
     if board.moves.count > 2, Int.random(in: 0..<6) == 0 || board.outcome != nil {
         let line = board.moves.dropLast(2)
         board = Game()
