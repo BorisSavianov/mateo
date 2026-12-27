@@ -237,19 +237,24 @@ struct SavedGameScreen: View {
                 .padding(.bottom, Space.s)
             } else {
                 // With larger words the screen scrolls, so that the board keeps its size.
-                ScrollView {
-                    VStack(spacing: 0) {
-                        aboutText.padding(.bottom, Space.s)
-                        tray(bottom.opposite, boardEdge: .bottom)
-                        board
-                        tray(bottom, boardEdge: .top)
-                        ruler.padding(.top, Space.s)
-                        reviewButton.padding(.top, Space.s)
-                    }
-                    .frame(minHeight: proxy.size.height, alignment: .top)
+                // Otherwise the board gives way on a short screen, so that nothing is cut off.
+                if typeSize > .large {
+                    ScrollView { portrait.frame(minHeight: proxy.size.height, alignment: .top) }.scrollBounceBehavior(.basedOnSize)
+                } else {
+                    portrait.frame(maxHeight: .infinity, alignment: .top)
                 }
-                .scrollBounceBehavior(.basedOnSize)
             }
+        }
+    }
+
+    private var portrait: some View {
+        VStack(spacing: 0) {
+            aboutText.padding(.bottom, Space.s)
+            tray(bottom.opposite, boardEdge: .bottom)
+            board.layoutPriority(-1)
+            tray(bottom, boardEdge: .top)
+            ruler.padding(.top, Space.s)
+            reviewButton.padding(.top, Space.s)
         }
     }
     #endif

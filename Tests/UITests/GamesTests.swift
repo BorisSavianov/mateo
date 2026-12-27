@@ -160,6 +160,9 @@ final class GamesTests: XCTestCase {
         launch()
         XCTAssertEqual(line("Won in 4 moves").value as? String ?? "", "")
         line("Won in 4 moves").tap()
+        let review = app.buttons["review"].firstMatch
+        XCTAssertTrue(review.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(review.frame.maxY, app.frame.maxY, "Review is cut off")
         press("review")
         XCTAssertTrue(app.buttons["open-moves"].firstMatch.waitForExistence(timeout: 120), "the review ends")
         reads(element("headline"), "You won in 4 moves")

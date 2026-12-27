@@ -6,6 +6,7 @@
 #
 # Build first:  xcodebuild -scheme MateoTest … -derivedDataPath build/dd build
 # Every launch uses -fresh, so no real data is read or written.
+# A device with two screens needs the number of the lit one in MATEO_DISPLAY (`simctl io <udid> screenshot` lists them).
 set -u
 cd "$(dirname "$0")/.."
 platform=$1; out=$2; shift 2
@@ -114,7 +115,7 @@ for look in $looks; do
       elif [[ $name == review-running ]]; then sleep 2
       else sleep 3.5
       fi
-      xcrun simctl io "$udid" screenshot "$out/$name-$look.png" >/dev/null 2>&1
+      xcrun simctl io "$udid" screenshot ${MATEO_DISPLAY:+--display=$MATEO_DISPLAY} "$out/$name-$look.png" >/dev/null 2>&1
     else
       pause=0; [[ $name == game-reviewed ]] && pause=45
       [[ $waits == no && $name != review-running ]] && pause=$((pause + 2))
