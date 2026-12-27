@@ -48,6 +48,8 @@ final class PuzzlesModel {
     /// The app asks for a rating to start at before your very first puzzle.
     var asksStart = false
     private(set) var failed = false
+    /// Who is to move in the puzzle on the board while no session is running.
+    private(set) var shown: Side?
     let hasCollection: Bool
     let board = BoardController()
     @ObservationIgnored var hear: (@MainActor ([BoardSound]) -> Void)?
@@ -84,9 +86,10 @@ final class PuzzlesModel {
     /// The next position is already on the board.
     private func showNext() {
         guard let card = overview?.next.first ?? overview?.daily ?? overview?.own.first ?? overview?.missed.first,
-              let puzzle = try? PuzzleSolving(fen: card.fen, line: card.line, opponentMovesFirst: card.opponentMovesFirst) else { return }
+              let puzzle = try? PuzzleSolving(fen: card.fen, line: card.line, opponentMovesFirst: card.opponentMovesFirst) else { return shown = nil }
         var game = Game(start: puzzle.start)
         if let opening = puzzle.opening { try? game.play(opening) }
+        shown = puzzle.position.sideToMove
         board.face(puzzle.position.sideToMove)
         board.follow(game)
     }

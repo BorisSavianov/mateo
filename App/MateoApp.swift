@@ -74,6 +74,13 @@ private struct GameCommands: Commands {
         CommandGroup(replacing: .newItem) { Entry(app: app, kind: .newGame).keyboardShortcut("n") }
         CommandGroup(replacing: .undoRedo) { Entry(app: app, kind: .takeBack).keyboardShortcut("z") }
         CommandGroup(replacing: .pasteboard) { Entry(app: app, kind: .copy).keyboardShortcut("c") }
+        CommandGroup(before: .toolbar) {
+            ForEach(Array(AppSection.allCases.enumerated()), id: \.element) { index, section in
+                Button { app.go(to: section) } label: { Text(section.name) }
+                    .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")))
+            }
+            Divider()
+        }
         CommandMenu("Game") {
             // The arrow keys do the same, but in the window: here they would be taken from every other window.
             Entry(app: app, kind: .hint).keyboardShortcut("h", modifiers: [.command, .shift])

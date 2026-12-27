@@ -152,3 +152,17 @@ actor MemoryPractice: PracticeStore {
         #expect(PatternNames.list(["fork", "mateIn1", "pin"]) == "Fork, Pin" && PatternNames.list([]) == nil)
     }
 }
+
+@MainActor @Suite struct SectionTests {
+    @Test func goingToASectionKeepsTheGame() async throws {
+        let app = AppModel(opponent: { _, _ in ScriptedOpponent("e7e5") })
+        await app.open()
+        app.choice.side = .white
+        app.startGame()
+        app.board.play(PuzzleTests.move("e2e4"))
+        app.go(to: .puzzles)
+        let end = ContinuousClock.now + .seconds(5)
+        while app.section != .puzzles { try #require(ContinuousClock.now < end); try await Task.sleep(for: .milliseconds(5)) }
+        #expect(app.place == .play && app.game == nil && app.unfinished.count == 1)
+    }
+}

@@ -15,6 +15,8 @@ enum Theme {
     /// The chosen one of a few, and its words.
     static func chosen(_ scheme: ColorScheme) -> Color { scheme == .dark ? Color(hex: 0x8F5469) : .white }
     static func chosenText(_ scheme: ColorScheme) -> Color { scheme == .dark ? .white : Color(hex: 0x2B1720) }
+    /// A solved puzzle.
+    static func solved(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0x7FB374 : 0x4F7F46) }
     /// Marks on a ruler: a full move, and one side's move between them.
     static func mark(_ scheme: ColorScheme, strong: Bool) -> Color {
         scheme == .dark ? Color(hex: strong ? 0xF3E6DE : 0xA98A95) : Color(hex: strong ? 0x6D3A4B : 0x8E6B78)

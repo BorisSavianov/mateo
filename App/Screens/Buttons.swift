@@ -81,21 +81,29 @@ struct Choice<Value: Hashable>: View {
 struct PlaceRow: View {
     let title: LocalizedStringKey
     let symbol: String
+    var detail: String?
     let open: () -> Void
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.isEnabled) private var enabled
 
     var body: some View {
         Button(action: open) {
             HStack(spacing: 16) {
-                Image(systemName: symbol).foregroundStyle(Theme.accent(scheme)).frame(width: 28).accessibilityHidden(true)
-                Text(title).foregroundStyle(Theme.text(scheme))
+                Image(systemName: symbol).foregroundStyle(enabled ? Theme.accent(scheme) : Theme.secondary(scheme)).frame(width: 28).accessibilityHidden(true)
+                Text(title).foregroundStyle(enabled ? Theme.text(scheme) : Theme.secondary(scheme)).multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
-                Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(Theme.secondary(scheme)).accessibilityHidden(true)
+                if let detail { Text(verbatim: detail).foregroundStyle(Theme.secondary(scheme)).multilineTextAlignment(.trailing) }
+                if enabled { Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(Theme.secondary(scheme)).accessibilityHidden(true) }
             }
             .font(.body)
             .frame(maxWidth: .infinity, minHeight: 54)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RowStyle())
     }
+}
+
+/// Doesn't dim a row that leads nowhere just now: its words are still there to be read.
+private struct RowStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label.opacity(configuration.isPressed ? 0.6 : 1) }
 }

@@ -33,6 +33,9 @@ final class AppModel {
     }
 
     private(set) var place = Place.play
+    /// Which section is behind a game.
+    var section = AppSection.play
+    private(set) var puzzles: PuzzlesModel?
     private(set) var library = Library.opening
     private(set) var unfinished: [UnfinishedGame] = []
     private(set) var game: GameModel?
@@ -98,6 +101,7 @@ final class AppModel {
                 await TestHooks.fill(database)
                 await readSettings(database)
                 library = .ready(database)
+                openPuzzles(database)
                 await refresh()
                 return
             } catch DatabaseProblem.unavailable {
@@ -184,6 +188,19 @@ final class AppModel {
 
     // MARK: Going places
 
+    /// To a section from anywhere, as the Mac's menu does. An open game is kept for later.
+    func go(to section: AppSection) {
+        Task {
+            if place != .play {
+                await close()
+                chessClock = nil
+                place = .play
+            }
+            if puzzles?.session != nil { await puzzles?.leave() }
+            self.section = section
+        }
+    }
+
     func chooseNewGame() {
         guard database != nil, place != .newGame else { return }
         Task {
@@ -263,19 +280,28 @@ final class AppModel {
         await refresh()
     }
 
+    // MARK: Puzzles
+
+    private func openPuzzles(_ database: GameDatabase) {
+        let puzzles = PuzzlesModel(collection: TestHooks.puzzles, store: DatabasePractice(database: database), today: { TestHooks.today })
+        puzzles.hear = { [weak self] in self?.hear($0) }
+        self.puzzles = puzzles
+    }
+
     // MARK: The chess clock
 
     private(set) var chessClock: ClockModel?
 
     func openClock() {
         guard let database, chessClock == nil else { return }
-        Task {
+        Task { [weak self] in
             let model = ClockModel((try? await database.local("clock")).flatMap(ClockModel.clock) ?? ChessClock(control: .preselected))
             model.hear = { [weak self] in self?.hear($0) }
             model.onChange = { [weak self, weak model] in
                 guard let self, let model else { return }
                 keep { [json = model.json] in try await $0.setLocal("clock", json) }
             }
+            guard let self else { return }
             if sounds { await player.prepare() }
             chessClock = model
             place = .clock

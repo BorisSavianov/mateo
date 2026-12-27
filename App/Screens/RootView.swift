@@ -6,6 +6,7 @@ struct RootView: View {
     let app: AppModel
     @Namespace private var board
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// How tall the board is on the Mac, so that the column beside it is level with it.
     @State private var boardHeight: CGFloat?
@@ -16,12 +17,32 @@ struct RootView: View {
             .background(PageBackground())
             .environment(\.boardHighContrast, app.highContrast)
             .environment(\.boardHaptics, app.haptics)
+            .onChange(of: app.puzzles?.board.feedback) { _, new in if app.puzzles?.session != nil, let new { app.hear(BoardSound.heard(for: new.kind)) } }
             .onChange(of: app.board.feedback) { _, new in if app.place == .game, let new { app.hear(BoardSound.heard(for: new.kind)) } }
             .task { await app.open() }
     }
 
     #if os(macOS)
-    private var content: some View {
+    @ViewBuilder private var content: some View {
+        if let puzzles = app.puzzles, let session = puzzles.session {
+            PuzzleScreen(puzzles: puzzles, session: session).id(ObjectIdentifier(session))
+                .padding(EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 20))
+        } else {
+            HStack(spacing: 0) {
+                if app.place == .play { Sidebar(app: app) }
+                if app.place != .play || app.section == .play {
+                    playing
+                } else {
+                    switch app.section {
+                    case .play: EmptyView()
+                    case .puzzles: PuzzlesScreen(app: app).padding(EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 20))
+                    }
+                }
+            }
+        }
+    }
+
+    private var playing: some View {
         HStack(spacing: 32) {
             BoardView(controller: app.board, style: .framed, use: app.place == .game ? .withoutKeys : .picture)
                 .layoutPriority(1)
@@ -35,7 +56,7 @@ struct RootView: View {
                 case .game: if let game = app.game { GameScreen(app: app, game: game, board: board).id(ObjectIdentifier(game)) }
                 }
             }
-            .frame(minWidth: 336, maxWidth: 420)
+            .frame(minWidth: app.place == .play ? 280 : 336, maxWidth: 420)
             .frame(height: boardHeight)
         }
         .padding(EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 36))
@@ -51,7 +72,12 @@ struct RootView: View {
         ZStack {
             switch app.place {
             case .play:
-                PlayScreen(app: app, board: board).transition(.opacity)
+                // A session takes the tab bar's place, so that nothing behind it can be reached.
+                if let puzzles = app.puzzles, let session = puzzles.session {
+                    PuzzleScreen(puzzles: puzzles, session: session).id(ObjectIdentifier(session)).transition(.opacity)
+                } else {
+                    sections.transition(.opacity)
+                }
             case .newGame:
                 NewGameScreen(app: app).padding(.horizontal, 16).frame(maxWidth: 560).transition(.opacity)
             case .game:
@@ -60,6 +86,7 @@ struct RootView: View {
                 if let clock = app.chessClock { ClockScreen(app: app, model: clock).transition(.opacity) }
             }
         }
+        .animation(.easeInOut(duration: 0.2), value: app.puzzles?.session.map(ObjectIdentifier.init))
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.35), value: app.place)
         .onChange(of: scenePhase) { _, phase in
             switch phase {
@@ -69,6 +96,26 @@ struct RootView: View {
             @unknown default: break
             }
         }
+    }
+
+    private var sections: some View {
+        TabView(selection: Bindable(app).section) {
+            ForEach(AppSection.allCases) { section in
+                Tab(value: section) {
+                    Group {
+                        switch section {
+                        case .play: PlayScreen(app: app, board: board)
+                        case .puzzles: PuzzlesScreen(app: app)
+                        }
+                    }
+                    .background(PageBackground())
+                } label: {
+                    Label { Text(section.name) } icon: { Image(systemName: section.symbol) }
+                }
+                .accessibilityIdentifier("section-\(section.rawValue)")
+            }
+        }
+        .tint(Theme.accent(scheme))
     }
 
     /// The game is saved within the time iOS always gives. Asking for more makes sure of it.

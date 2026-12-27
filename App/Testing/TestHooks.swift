@@ -2,6 +2,7 @@ import ChessCore
 import Foundation
 import GameSession
 import Storage
+import Training
 
 /// Where the app keeps its data and who answers your moves. The test version can be started differently.
 enum TestHooks {
@@ -41,6 +42,26 @@ enum TestHooks {
         return nil
     }
 
+    /// The app's own puzzles. -puzzles test takes the small collection made for the tests, and none takes none.
+    static var puzzles: PuzzleCollection? {
+        #if MATEO_TEST
+        let choice = UserDefaults.standard.string(forKey: "puzzles")
+        if choice == "none" { return nil }
+        let name = choice == "test" ? "TestCollection" : "Collection"
+        #else
+        let name = "Collection"
+        #endif
+        return Bundle.main.url(forResource: name, withExtension: "sqlite").flatMap { try? PuzzleCollection(contentsOf: $0) }
+    }
+
+    /// -today 2027-01-03 makes it that day for the puzzles.
+    static var today: LocalDay {
+        #if MATEO_TEST
+        if let day = UserDefaults.standard.string(forKey: "today").flatMap({ LocalDay($0) }) { return day }
+        #endif
+        return LocalDay(Date(), in: .current)
+    }
+
     /// Puts games into a fresh database, for pictures and tests.
     static func fill(_ database: GameDatabase) async {
         #if MATEO_TEST
@@ -66,10 +87,41 @@ enum TestHooks {
     /// The checks and the measurements use the board for two.
     static var startsOnBoard: Bool { ["-board", "-measure", "-devices", "-position"].contains { arguments.contains($0) } }
 
-    /// -show clock, new, stockfish, game, back, hint or over goes there first, for a picture. It takes the latest game.
+    /// -show puzzles, start, puzzle, solved, missed, clock, new, stockfish, game, back, hint or over goes there first, for a picture. It takes the latest game.
     @MainActor static func show(_ app: AppModel) async {
         guard let place = UserDefaults.standard.string(forKey: "show") else { return }
         while app.database == nil { try? await Task.sleep(for: .milliseconds(50)) }
+        if ["puzzles", "start", "puzzle", "missed", "solved"].contains(place), let puzzles = app.puzzles {
+            app.section = .puzzles
+            while puzzles.overview == nil { try? await Task.sleep(for: .milliseconds(20)) }
+            if place == "puzzles" { try? await Task.sleep(for: .seconds(1)); return }
+            puzzles.start(.ten)
+            if place == "start" { try? await Task.sleep(for: .seconds(1)); return }
+            await puzzles.chooseStart(1000)
+            guard let session = puzzles.session else { return }
+            func solve() async {
+                let mine = session.card?.line.split(separator: " ").dropFirst().enumerated().filter { $0.offset.isMultiple(of: 2) }.compactMap { Move(uci: $0.element) } ?? []
+                for move in mine {
+                    while session.stage != .yourMove { try? await Task.sleep(for: .milliseconds(50)) }
+                    puzzles.board.play(move)
+                }
+                while session.change == nil { try? await Task.sleep(for: .milliseconds(20)) }
+            }
+            if place == "solved" || place == "missed" {
+                await solve()
+                session.next()
+                while session.stage != .yourMove { try? await Task.sleep(for: .milliseconds(50)) }
+                session.showSolution()
+                session.next()
+                await solve()
+                if place == "missed" {
+                    session.next()
+                    while session.stage != .yourMove { try? await Task.sleep(for: .milliseconds(50)) }
+                    if let wrong = puzzles.board.game.position.legalMoves().first(where: { $0.uci != session.card?.line.split(separator: " ")[1].description }) { puzzles.board.play(wrong) }
+                }
+            }
+            try? await Task.sleep(for: .seconds(1)); return
+        }
         if place == "stockfish" { app.choice.strength = .stockfish }
         if place == "clock" {
             app.openClock()
