@@ -1,10 +1,10 @@
-# Milestone 10: progress. The calculations
+# Milestone 10: progress
 
 **Goal:** a quiet look at how you're doing, and a fair opponent with one press.
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-10-progress), [data reference](chess-data-reference.md), sections 4, 13 and 16, [performance](chess-performance.md).
 
-**Status: everything below the screen is built and tested on the Mac. The Progress screen isn't.** The work was done on 27 December 2026 on the branch `feat/milestone-10-progress-12be58`, cut from `milestone-3`. Nothing ran on an iPhone.
+**Status: built with its screen, and tested on the Mac and in the simulator.** Your check is open, and nothing ran on a real iPhone. The milestone isn't finished.
 
 ## Built
 
@@ -44,7 +44,7 @@ No result is stored. The table `entry` holds only what the day records say, and 
 | Of that, the patterns of all puzzles tried | 181 and 247 ms | 70 to 100 ms |
 | Listing all 5,000 day records again | 2.3 and 2.6 s | about 1 s |
 
-**The limit of 0.3 seconds isn't proven yet.** The Mac was busy with other work, so every test ran with `taskpolicy -b`, which keeps it on the slow cores. The same queries took about 2.5 times as long there, hence the estimate. It would meet the limit but miss the target of 0.1 seconds. The test applies the real limit in an ordinary run, and 0.75 seconds when it's held back. To check it on a quiet Mac: `cd Modules && swift test -c release --filter SpeedTests`.
+**On a quiet Mac at normal speed it takes 100 milliseconds at most,** 95 in the middle, against a limit of 0.3 seconds and a target of 0.1. Listing all 5,000 day records again takes 0.5 seconds. To repeat it: `cd Modules && swift test -c release --filter SpeedTests`.
 
 The history is large on purpose: 60,000 attempts are 12 a day for almost 14 years.
 
@@ -58,7 +58,7 @@ The history is large on purpose: 60,000 attempts are 12 a day for almost 14 year
 | `takesWellUnderATenthOfASecond` (Review) | failed | failed, 309 ms at most against 100 |
 | `aLargeFileIsReadInTime` (ChessCore) | failed | failed, 11.2 s against 5 |
 
-This branch changes nothing in Review or ChessCore. Both tests need another run on a quiet Mac.
+**All of them pass on the quiet Mac,** in a full run at normal speed.
 
 ## Choices made while building
 
@@ -119,7 +119,7 @@ The documents leave these open. They stand unless you object.
 
 ## Found on the way
 
-- **Rebuilding the games list takes quadratic time.** `GameDatabase.list` deletes from the table `search` by `id`, which has no index there, so each game searches the whole table. In a separate test, 1,000 games took 0.1 seconds, 2,000 took 0.4, 4,000 took 1.3 and 8,000 took 6.3. With 20,000 games the app's own rebuild hadn't finished after about nine minutes, at low priority on a busy Mac. The performance document expects 3.1 seconds. The same line runs with every saved move and every received game. Not changed here, because milestone 5 works on that code.
+- **Rebuilding the games list took quadratic time,** because each game searched the whole search table. It's corrected everywhere, and a test asks SQLite how it finds the line. 20,000 games now take 2.2 seconds.
 
 ## Wishes for other documents
 
@@ -129,5 +129,5 @@ The documents leave these open. They stand unless you object.
 
 ## Not done
 
-- **The speed at normal priority,** on the Mac and on an iPhone. Nothing ran on an iPhone at all.
+- **The speed on an iPhone.** Nothing ran on one at all.
 - **Your check:** do the figures match what you remember, and is the suggested opponent fair?

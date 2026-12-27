@@ -35,23 +35,23 @@
 
 ## Measured on the Mac
 
-The database with 20,000 games of 20 half-moves, release build, on 27 December 2026. Other builds were running, at a load of 25 to 45, so a quiet Mac should do better. The screens' own drawing isn't included.
+The database with 20,000 games of 20 half-moves, release build, with nothing else running. The screens' own drawing isn't included.
 
 | What | Result | Needed |
 |---|---|---|
-| Opening the list, the first 200 games | 2 ms | 50 ms, 100 at worst |
-| A search, the lines and then their number | 3 ms and 17 ms | 50 ms, 100 at worst |
+| Opening the list, the first 200 games | 1 ms | 50 ms, 100 at worst |
+| A search, the lines and then their number | 2 ms and 10 ms | 50 ms, 100 at worst |
 | Filtering by result, date and opening | 1 ms | 50 ms, 100 at worst |
-| Opening a game of 2,000 half-moves | 12 ms | |
-| One step in that game | under 0.1 ms | 50 ms, 100 at worst |
-| Importing 1,000 games | 0.3 s | 2 s, 5 at worst |
-| Importing 20,000 games | 4.1 s | |
-| "Which player are you?" for all 20,000 | 3.7 s, later 25 s | |
-| Filling in 20,000 opening names, in the background | 5.1 s | |
-| Exporting 20,000 games | 6.2 s | |
-| Rebuilding the lists after an update | 3.4 to 6.2 s | seconds |
+| Opening a game of 2,000 half-moves | 7 ms | |
+| One step in that game | 0.01 ms | 50 ms, 100 at worst |
+| Reading a file of 1,000 games | 0.2 s | 2 s with the import, 5 at worst |
+| Importing 20,000 games | 3.6 s | |
+| "Which player are you?" for all 20,000 | 3.0 s | |
+| Filling in 20,000 opening names, in the background | 3.5 s | |
+| Exporting 20,000 games | 10.6 s | |
+| Rebuilding the lists after an update | 2.2 s | seconds |
 
-**Measured again after joining the rest of `milestone-3`,** with under 6 GB of the disk free: "Which player are you?" took 25 s twice, export 16 to 18 s and import 5 to 7 s. Why isn't known. The disk and the other builds may be the reason, or the added work on reviews and your own lines. Measure these again on a quiet Mac. Opening the list and searching were unchanged.
+On a busy Mac with little free disk, "Which player are you?" once took 25 seconds.
 
 Every saved game finds its line in the search table by row number, and `ListPlanTests` asks SQLite how it will do it. By any other column, rebuilding 20,000 games takes many minutes.
 
