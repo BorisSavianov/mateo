@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Security
 
@@ -11,10 +12,12 @@ public struct KeychainError: Error, Equatable, CustomStringConvertible {
 public struct LinkKeychain: Sendable {
     private let own: String
     private let shared: String
+    private let paired: String
 
     public init(service: String = "app.mateo.link") {
         own = service + ".private"
         shared = service + ".public"
+        paired = service + ".paired"
     }
 
     /// This device's ID and key, made at the first call.
@@ -56,11 +59,19 @@ public struct LinkKeychain: Sendable {
     /// The IDs of the other devices whose keys have arrived.
     public func peers() -> [String] { others().map(\.account).sorted() }
 
-    /// The keys a connection is accepted from.
-    public func trusted() -> Set<Data> { Set(others().map(\.data)) }
+    /// The keys a connection is accepted from: those that came through iCloud Keychain, and those paired with a code.
+    public func trusted() -> Set<Data> {
+        Set(others().map(\.data) + ((try? items(paired, synced: false)) ?? []).map(\.data))
+    }
+
+    /// Keeps a key both players confirmed by its code, on this device only.
+    public func trust(_ publicKey: Data) throws {
+        let account = SHA256.hash(data: publicKey).map { String(format: "%02x", $0) }.joined()
+        try save(publicKey, service: paired, account: account, synced: false)
+    }
 
     public func removeAll() {
-        for (service, synced) in [(own, false), (shared, true)] {
+        for (service, synced) in [(own, false), (shared, true), (paired, false)] {
             SecItemDelete(query(service, synced: synced) as CFDictionary)
         }
     }
