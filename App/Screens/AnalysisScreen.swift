@@ -9,6 +9,8 @@ struct AnalysisScreen: View {
     /// Whether to show the board you left open.
     private let restores: Bool
     private let close: (() -> Void)?
+    /// After a scan: takes another photo.
+    private let newPhoto: (() -> Void)?
     @State private var model: AnalysisModel
     @State private var sheet: Sheet?
     @State private var added = false
@@ -23,10 +25,11 @@ struct AnalysisScreen: View {
         var id: Self { self }
     }
 
-    init(app: AppModel, model: AnalysisModel? = nil, restores: Bool = true, close: (() -> Void)? = nil) {
+    init(app: AppModel, model: AnalysisModel? = nil, restores: Bool = true, newPhoto: (() -> Void)? = nil, close: (() -> Void)? = nil) {
         self.app = app
         self.restores = restores
         self.close = close
+        self.newPhoto = newPhoto
         _model = State(initialValue: model ?? AnalysisModel())
         _engine = State(initialValue: EngineLines { try await app.judge($0, nodes: EngineLines.nodes, count: EngineLines.count) })
     }
@@ -34,7 +37,10 @@ struct AnalysisScreen: View {
     var body: some View {
         Group {
             if model.setup != nil {
-                SetupScreen(model: model)
+                SetupScreen(model: model, newPhoto: newPhoto) {
+                    // A scan that isn't wanted leaves nothing behind.
+                    if model.setup?.isScanned == true, let close { close() } else { model.setup = nil }
+                }
             } else {
                 VStack(spacing: 8) {
                     ScreenHeader(title: String(localized: "Analysis board"), close: close) { menu }
@@ -116,7 +122,16 @@ struct AnalysisScreen: View {
                 Button("Set up") { model.beginSetup() }.accessibilityIdentifier("set-up")
                 Button("FEN") { sheet = .fen }.accessibilityIdentifier("fen")
             }
-            Button("Add to Games") { sheet = .add }.disabled(model.moves.isEmpty).accessibilityIdentifier("add-to-games")
+            pair {
+                Button("Play from here") {
+                    let position = model.position
+                    close?()
+                    app.chooseNewGame(from: position)
+                }
+                .disabled(model.position.legalMoves().isEmpty)
+                .accessibilityIdentifier("play-from-here")
+                Button("Add to Games") { sheet = .add }.disabled(model.moves.isEmpty).accessibilityIdentifier("add-to-games")
+            }
         }
         .buttonStyle(QuietButton())
     }
@@ -177,12 +192,14 @@ struct AnalysisScreen: View {
 /// Putting the pieces where you want them.
 private struct SetupScreen: View {
     let model: AnalysisModel
+    let newPhoto: (() -> Void)?
+    let close: () -> Void
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 8) {
-            ScreenHeader(title: String(localized: "Set up a position"), close: { model.setup = nil })
+            ScreenHeader(title: model.setup?.isScanned == true ? String(localized: "Check the position") : String(localized: "Set up a position"), close: close)
             if let setup = model.setup {
                 GeometryReader { proxy in
                     if proxy.size.width > proxy.size.height {
@@ -199,11 +216,12 @@ private struct SetupScreen: View {
     }
 
     private func board(_ setup: Setup) -> some View {
-        SetupBoard(pieces: setup.pieces, flipped: model.board.flipped) { model.setup?.press($0) }
+        SetupBoard(pieces: setup.pieces, flipped: model.board.flipped, marked: setup.doubtful) { model.setup?.press($0) }
     }
 
     private func controls(_ setup: Setup) -> some View {
         VStack(spacing: 14) {
+            if setup.isScanned { compare(setup) }
             Text("Choose a piece, then press the squares for it")
                 .font(.subheadline).foregroundStyle(Theme.secondary(scheme)).multilineTextAlignment(.center)
             VStack(spacing: 4) {
@@ -230,13 +248,38 @@ private struct SetupScreen: View {
             }
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
-                Button("Clear") { model.setup?.clear() }
-                Button("Usual start") { model.setup = Setup(.start) }
+                if setup.isScanned, let newPhoto {
+                    Button("New photo", action: newPhoto).accessibilityIdentifier("new-photo")
+                    Button("Turn a quarter") { model.setup?.turn() }.accessibilityIdentifier("turn-quarter")
+                } else {
+                    Button("Clear") { model.setup?.clear() }
+                    Button("Usual start") { model.setup = Setup(.start) }
+                }
             }
             .buttonStyle(QuietButton())
             Button("Done") { model.finishSetup() }.buttonStyle(MainButton()).accessibilityIdentifier("setup-done")
         }
         .padding(.bottom, 8)
+    }
+
+    /// The photo, to compare with the board above it.
+    private func compare(_ setup: Setup) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            if let photo = setup.photo {
+                Image(photo.image, scale: 1, label: Text("Your photo"))
+                    .resizable()
+                    .frame(width: 132, height: 132)
+                    .clipShape(.rect(cornerRadius: 8))
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Is everything where it is on your board?")
+                if !setup.doubtful.isEmpty { Text("The squares with a frame are worth a second look.") }
+            }
+            .font(.subheadline)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityIdentifier("compare")
     }
 
     @ViewBuilder private func castling(_ setup: Setup) -> some View {

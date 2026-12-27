@@ -2,7 +2,7 @@
 import PackageDescription
 
 // Apart from the app, a module may use only ChessCore. ModuleBoundaryTests enforces it.
-let modules = ["ChessCore", "GameSession", "Engines", "Review", "Training", "Storage", "DeviceLink", "BoardUI"]
+let modules = ["ChessCore", "GameSession", "Engines", "Review", "Training", "Storage", "DeviceLink", "BoardUI", "Scanning"]
 
 let package = Package(
     name: "Modules",
@@ -47,6 +47,7 @@ let package = Package(
         .testTarget(name: "TrainingTests", dependencies: ["Training"]),
         // The figures of the Progress screen from raw records, through the three modules that the app joins.
         .testTarget(name: "ProgressTests", dependencies: ["Storage", "Training", "Engines"], resources: [.copy("Fixtures")]),
+        .testTarget(name: "ScanningTests", dependencies: ["Scanning"], resources: [.copy("Fixtures")]),
         .testTarget(name: "ArchitectureTests"),
     ],
     cxxLanguageStandard: .cxx17

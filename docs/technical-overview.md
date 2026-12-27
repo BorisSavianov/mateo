@@ -4,7 +4,7 @@ How Mateo is put together, for anyone who wants to read or build it. The full re
 
 ## In one paragraph
 
-Mateo is a SwiftUI app for macOS 27 and iOS 27. The app itself holds the screens and joins eight modules that don't know each other. Everything runs on the device: Maia-3 plays like a person of the strength you choose, and Stockfish judges. Games are kept in a SQLite file. There is no server and no account.
+Mateo is a SwiftUI app for macOS 27 and iOS 27. The app itself holds the screens and joins nine modules that don't know each other. Everything runs on the device: Maia-3 plays like a person of the strength you choose, and Stockfish judges. Games are kept in a SQLite file. There is no server and no account.
 
 ## The modules
 
@@ -20,6 +20,7 @@ Each module may use only `ChessCore`, and a test enforces that.
 | `Storage` | The database, backups, import and export, and the exchange through iCloud |
 | `DeviceLink` | Finding the other device, pairing, and the encrypted connection |
 | `BoardUI` | The board and its pieces |
+| `Scanning` | Downloading and checking the model for photos of a board, and reading a position with it |
 
 `App/Model` joins them, `App/Screens` shows them, and `App/Testing` is compiled only into the test version.
 
@@ -43,8 +44,8 @@ Each module may use only `ChessCore`, and a test enforces that.
 - **Only two devices are aimed at:** an iPhone 16 and a MacBook Air (M4). It may be slower elsewhere.
 - **A review works one position at a time.** It doesn't see plans, and a quiet mistake often gets a label without a reason.
 - **The rating estimates are estimates.** They come from Maia-3's figures and are converted to Chess.com's scale with public comparisons.
-- **The puzzle collection and board scanning are missing,** and the exchange between devices exists only in the test version. The progress notes `docs/plans/chess-milestone-*.md` say what is open.
+- **Board scanning hasn't been tried on photos of a real board,** and the exchange between devices exists only in the test version. The progress notes `docs/plans/chess-milestone-*.md` say what is open.
 
 ## Licences
 
-Mateo is published under the GPL, version 3 or later, because it contains Stockfish. The app's About page lists every part that comes from others.
+Mateo is published under the GPL, version 3 or later, because it contains Stockfish. The app's About page lists every part that comes from others. The model for scanning allows no commercial use, so it is neither in the app nor in its code: the app asks before it downloads it.

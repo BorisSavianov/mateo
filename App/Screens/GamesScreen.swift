@@ -21,12 +21,14 @@ struct GamesScreen: View {
         case game(SavedGameModel)
         case deleted
         case board(AnalysisModel, restores: Bool)
+        case scan(ScanModel)
 
         var id: String {
             switch self {
             case .game(let model): model.id
             case .deleted: "deleted"
             case .board: "board"
+            case .scan: "scan"
             }
         }
     }
@@ -114,6 +116,12 @@ struct GamesScreen: View {
             RecentlyDeletedScreen(app: app, close: close) { changes += 1 }
         case .board(let board, let restores):
             AnalysisScreen(app: app, model: board, restores: restores, close: close)
+        case .scan(let scan):
+            #if os(iOS)
+            ScanScreen(app: app, model: scan, close: close)
+            #else
+            EmptyView()
+            #endif
         }
     }
 
@@ -158,6 +166,9 @@ struct GamesScreen: View {
             MoreMenu(symbol: "plus", name: "Add") {
                 Button("Import a PGN file", systemImage: "square.and.arrow.down") { picking = true }
                 Button("Set up a position", systemImage: "square.grid.3x3") { shown = .board(AnalysisModel(), restores: true) }
+                #if os(iOS)
+                Button("Scan a board", systemImage: "camera.viewfinder") { shown = .scan(TestHooks.scan(app.scanStore)) }
+                #endif
                 if model.all > 0 {
                     Button("Export all games", systemImage: "square.and.arrow.up") {
                         if let database = app.database { transfer.export(nil, from: database) }
@@ -272,6 +283,9 @@ struct GamesScreen: View {
             open(first)
             changes += 1
         case "deleted": shown = .deleted
+        #if os(iOS)
+        case "scan": shown = .scan(TestHooks.scan(app.scanStore))
+        #endif
         case "import": if let database = app.database { transfer.importText(TestHooks.samplePGN, into: database, names: app.names) }
         default: break
         }

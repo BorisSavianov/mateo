@@ -5,6 +5,8 @@
 # Now: Stockfish 19 (GPL v3) and its network. The app builds its source and includes the network;
 # the tests also use it, built as a program, as a second opinion on the rules. Run this once before building.
 # Then Maia-3's weights (AGPL v3), the opponent. Scripts/maia/convert.py turns them into the model the app uses.
+# With --scanning also the model for scanning a board, only for its tests. Its licence (PolyForm Noncommercial 1.0.0)
+# forbids commercial use, so it is never part of the app or of this repository. The app fetches its own when you agree.
 set -euo pipefail
 
 vendor=${0:A:h:h}/Vendor
@@ -31,6 +33,10 @@ fetch https://tests.stockfishchess.org/api/nn/$network \
   1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2 $network
 fetch https://huggingface.co/UofTCSSLab/Maia3-23M/resolve/51a0145a8178046f7de23119160b136672deeb2b/maia3-23m.pt \
   bce6cd1af5f0399ac7eed33fabb7a6a2ef6193662c2740f262bf93af7bfb3569 maia3-23m.pt
+if [[ ${1:-} == --scanning ]]; then
+  fetch https://huggingface.co/joelseytre/chessq-lite/resolve/b1d9bbe8ec5b095c50abf0c10de1b39e40692b45/cq-nano-384-v6-coreml-fp16-r1.mlpackage.zip \
+    7bd7f82aa8d62eecec9b37d2f45005f6ed17893ee5b9420836dca714ae4213dd cq-nano-384-v6-coreml-fp16-r1.mlpackage.zip
+fi
 
 # GRDB 7.12.1 (MIT), the database library. Its folders are compared by the hashes Git gives them.
 grdb=$vendor/GRDB.swift

@@ -27,6 +27,8 @@ targetTemplates:
     sources:
       - path: App
         excludes: [Info.plist, Info-Test.plist, Entitlements, Sounds]
+      - path: App/Sounds # made by Scripts/make-sounds.py
+        buildPhase: resources
       - path: Vendor/maia/Maia3.mlpackage # made by Scripts, see docs/plans/chess-milestone-3.md
         buildPhase: sources
       - path: Vendor/downloads/nn-1a298aa575a0.nnue # fetched by Scripts/fetch-dependencies.sh
@@ -48,6 +50,8 @@ targetTemplates:
         product: Training
       - package: Modules
         product: DeviceLink
+      - package: Modules
+        product: Scanning
     info:
       path: App/Info.plist
       properties:
@@ -56,6 +60,7 @@ targetTemplates:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.board-games
         ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Mateo reads the position from a photo of your board. The photo stays on this iPhone.
         UILaunchScreen:
           UIColorName: Page
         UISupportedInterfaceOrientations:
@@ -90,12 +95,9 @@ targets:
         DISPLAY_NAME: Mateo
   # The second copy, for tests and measurements: its own identifier, so its own data.
   # The link and iCloud are offered in the test version only, until they have run on your devices.
-  # The sounds are too, until they've been heard and approved (roadmap, milestone 4).
   MateoTest:
     templates: [App]
     sources:
-      - path: App/Sounds # made by Scripts/make-sounds.py
-        buildPhase: resources
       - path: Tests/Fixtures/TestCollection.sqlite # 120 puzzles, made by Scripts/make-test-puzzles.py
         buildPhase: resources
     info:
@@ -122,6 +124,8 @@ targets:
     sources:
       - path: Tests/AppTests
       - path: Modules/Tests/StorageTests/PretendCloud.swift
+      - path: Modules/Tests/ScanningTests/Fixtures/board.png # for ScanMeasureTests
+        buildPhase: resources
       - path: Modules/Tests/ReviewTests/RealGames.swift # 120 real games, for the reviews that are run by hand
     dependencies:
       - target: MateoTest

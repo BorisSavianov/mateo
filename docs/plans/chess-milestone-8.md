@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-8-reviews-why), [data reference](chess-data-reference.md) section 15, [design](chess-design.md).
 
-**Status: everything is built and works in the simulator and on the Mac.** You haven't gone through a review yet, and nothing was tried by hand on the iPhone. Three whole reviews were measured there, see [milestone 7](chess-milestone-7.md). The milestone isn't finished.
+**Status: everything is built and works in the simulator and on the Mac.** You've gone through reviews on both devices and they work. Three whole reviews were measured there, see [milestone 7](chess-milestone-7.md). The milestone isn't finished.
 
 ## Built
 
@@ -59,4 +59,3 @@ The documents leave these open. They stand unless you object.
 - **Your check:** the key moments of one of your Chess.com games. Is every reason true, and does it help?
 - **Lines changed on both devices while offline,** with the real iCloud
 - **Limits on both devices:** "Find a better move", the best lines, and stepping
-- **Trying it by hand on the iPhone**

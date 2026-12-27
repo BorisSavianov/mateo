@@ -477,6 +477,22 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Rationale:** your words. Claude made the open choices itself and wrote each one down, in the progress notes of the milestone it belongs to under "Choices made while building". They stand unless you object.
 - **What it changes:** your checks come together at the end instead of one by one.
 
+### D-061: The sounds, the puzzles and the scanning model are approved
+
+- **Date:** 2026-12-27
+- **Decision:** The sounds are good, so the app has them too, and not only the test version. Three downloads may be used: Lichess's puzzle collection (311 MB), the scanning model ChessQ (23 MB) and the text of the AGPL licence.
+- **Alternatives considered:** leaving any of them out, as listed in [what needs you](chess-your-turn.md).
+- **Rationale:** your words, after you had played and reviewed games on both devices.
+- **What it changes:** milestone 9 has its puzzles. The model stays outside the app and its code as D-029 says: it was downloaded for the tests on this Mac, and the app asks before it downloads it on your iPhone.
+
+### D-062: Scanning is built before it has seen your board
+
+- **Date:** 2026-12-27
+- **Decision:** The screens for scanning are built now. The roadmap wanted a trial on about 20 photos of your board first, and they aren't there yet.
+- **Alternatives considered:** waiting for the photos.
+- **Rationale:** You asked Claude to go on with everything, and with the app the photos are easy to take. Until they're counted, nobody knows how well the model reads your board.
+- **What it changes:** nothing about the target. In 16 of 20 photos at most three squares may need correcting. Otherwise you decide whether scanning stays in 1.0 (D-018).
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.

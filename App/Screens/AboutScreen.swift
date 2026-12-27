@@ -1,4 +1,5 @@
 import BoardUI
+import Scanning
 import SwiftUI
 
 /// The version, the dedication, and what the app is made of (D-046, F41).
@@ -24,6 +25,8 @@ struct AboutScreen: View {
             Part(name: "GRDB 7", license: "MIT License", file: "GRDB"),
             Part(name: "Puzzles and opening names by Lichess", license: "Creative Commons CC0, free for any use",
                  page: URL(string: "https://creativecommons.org/publicdomain/zero/1.0/")),
+            Part(name: "ChessQ by Joël Seytre, only if you download it to scan a board", license: "PolyForm Noncommercial License 1.0.0",
+                 page: ScanModelFile.nano.license),
         ]
     }
 

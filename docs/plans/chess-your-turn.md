@@ -2,38 +2,29 @@
 
 Written on 27 December 2026. Everything else is built or waits for something on this list. What each milestone still lacks is in its own notes, `chess-milestone-<number>.md`.
 
-## Say yes or no
+## Already done
 
-| What | Size and source | Without it |
-|---|---|---|
-| Lichess's puzzle collection | 311 MB, database.lichess.org | Only puzzles from your own games |
-| The board scanning model ChessQ | 23 MB | No scanning. Its licence forbids commercial use (D-029). |
-| The text of the AGPL licence | About 34 KB, gnu.org | About links to it instead of showing it |
-
-## Try on the Mac
-
-1. **The new version.** It's installed since midday on 27 December, and your earlier games are there.
-2. **A game:** leave it, continue it, finish it. Then a few quick ones with different styles, one hint and one draw offer.
-3. **A review** of one of your own games. Is every reason true, and does it help?
-4. **The sounds.** They stay out of the released version until you like them.
+On 27 December you played games on both devices, with leaving, continuing, a call and a locked phone, went through reviews and approved the sounds and the three downloads (D-061).
 
 ## Try on the iPhone
 
-The new version is installed since 27 December, and so is the test version. Speed, smoothness and memory are measured and within their limits. What's left needs your hands.
+1. **Scan your board:** Games, the plus, "Scan a board". The first time it asks before it downloads 23 MB. Count the wrong squares in about 20 photos in different light. In 16 of them there should be at most three.
+2. **The chess clock:** ten moves at a real board
+3. **A session of ten puzzles,** and today's puzzle on the Mac
 
-1. A game with the phone locked in the middle, and with a call
-2. The chess clock: ten moves at a real board
-3. A session of puzzles
+## Try on the Mac
+
+1. **Quick games** with the other styles, one hint and one draw offer
+2. **A review** of one of your own Chess.com games. Is every reason true, and does it help?
 
 ## Bring
 
 - **Your Chess.com games** as a PGN file, for the import
-- **About 20 photos of your board** in different light, for scanning
 
 ## Try on both together
 
 1. **iCloud:** switch it on in the test version's Settings on both. Then 100 changes, and some made in flight mode. It uses your real iCloud account, so it wasn't touched.
-2. **A game between Mac and iPhone,** with a lock, a call and a walk to another room
+2. **A game between Mac and iPhone,** with Mateo Test open on both, because only the test version has it, with a lock, a call and a walk to another room
 
 ## Look over
 

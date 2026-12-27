@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-4-the-complete-opponent), [data reference](chess-data-reference.md) section 13.
 
-**Status: everything is built and works in the simulator and on the Mac. The matches pass, and so do the Mac's limits.** The iPhone meets them too. You haven't heard the sounds yet, and nothing was tried by hand on the iPhone. The milestone isn't finished.
+**Status: everything is built and works in the simulator and on the Mac. The matches pass, and so do the Mac's limits.** The iPhone meets them too. You've played games on both and like the sounds (D-061). The milestone isn't finished.
 
 ## Built
 
@@ -15,7 +15,7 @@
 | Stockfish | The last stop on the strength ruler |
 | Hints | First the piece, then its square with an arrow |
 | Draw offers and resigning | The answer stands in the opponent's tray. Resigning has a switch in Settings. |
-| Sounds | Made by `Scripts/`, several variations each, with a switch. Only in the test version until you approve them. |
+| Sounds | Made by `Scripts/`, several variations each, with a switch. You approved them on 27 December 2026, so both versions have them. |
 
 ## The matches
 
@@ -78,5 +78,4 @@ On your iPhone 16, on 27 December 2026, with 20 tries of each. The time is the o
 
 ## Not done yet
 
-- **Your check:** a few quick games with different styles, one hint, one draw offer, and every sound once
-- **Trying it by hand on the iPhone**
+- **The rest of your check:** quick games with the other styles, one hint and one draw offer

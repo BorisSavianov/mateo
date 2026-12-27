@@ -5,14 +5,16 @@ import SwiftUI
 public struct SetupBoard: View {
     private let pieces: [Square: Piece]
     private let flipped: Bool
+    private let marked: Set<Square>
     private let press: (Square) -> Void
     @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.boardHighContrast) private var highContrast
 
-    public init(pieces: [Square: Piece], flipped: Bool = false, press: @escaping (Square) -> Void) {
+    public init(pieces: [Square: Piece], flipped: Bool = false, marked: Set<Square> = [], press: @escaping (Square) -> Void) {
         self.pieces = pieces
         self.flipped = flipped
+        self.marked = marked
         self.press = press
     }
 
@@ -48,10 +50,18 @@ public struct SetupBoard: View {
                 }
             }
             .frame(width: size, height: size)
+            .overlay {
+                if marked.contains(square) {
+                    // Light within dark, so that it shows on either square.
+                    Rectangle().strokeBorder(.black, lineWidth: 4)
+                    Rectangle().strokeBorder(Color(hex: 0xEDB650), lineWidth: 3)
+                }
+            }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: BoardWording.square(square, pieces[square])))
+        .accessibilityValue(marked.contains(square) ? Text("Worth a second look", bundle: #bundle) : Text(verbatim: ""))
         .accessibilityInputLabels([Text(verbatim: square.name)])
         .accessibilityIdentifier("square-\(square.name)")
     }

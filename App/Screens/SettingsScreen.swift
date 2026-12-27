@@ -1,5 +1,6 @@
 import BoardUI
 import GameSession
+import Scanning
 import Storage
 import SwiftUI
 
@@ -38,6 +39,9 @@ struct SettingsForm: View {
             .listRowBackground(Theme.pill(scheme))
             RatingSetting(app: app)
             if let sync = app.sync { SyncSection(sync: sync) }
+            #if os(iOS)
+            ScanSection(store: app.scanStore)
+            #endif
             Section {
                 Button { showsAbout = true } label: {
                     HStack {
@@ -94,6 +98,33 @@ private struct SyncSection: View {
 }
 
 #if os(iOS)
+/// The scanning model can go again. It's offered anew at the next scan.
+private struct ScanSection: View {
+    let store: ScanModelStore
+    @State private var installed: Bool
+    @Environment(\.colorScheme) private var scheme
+
+    init(store: ScanModelStore) {
+        self.store = store
+        _installed = State(initialValue: store.isInstalled)
+    }
+
+    var body: some View {
+        if installed {
+            Section {
+                Button("Delete the scanning model") {
+                    try? store.delete()
+                    installed = store.isInstalled
+                }
+                .accessibilityIdentifier("delete-scanning")
+            } footer: {
+                Text("It takes up 23 MB. The next time you scan a board, you can download it again.").foregroundStyle(Theme.secondary(scheme))
+            }
+            .listRowBackground(Theme.pill(scheme))
+        }
+    }
+}
+
 struct SettingsScreen: View {
     let app: AppModel
     @Environment(\.dismiss) private var dismiss

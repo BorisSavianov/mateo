@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-3-a-whole-game), [architecture](chess-architecture.md), [data reference](chess-data-reference.md).
 
-**Status: the app plays whole games on the Mac and in the iPhone simulator, and meets the measured limits on both devices.** The work was started on 26 December 2026, while a long iCloud measurement of milestone 2 was running. It's on the branch `milestone-3`, which holds everything from milestone 2 (finished on 27 December, D-058). Nothing was tried by hand on the iPhone yet.
+**Status: the app plays whole games on the Mac and in the iPhone simulator, and meets the measured limits on both devices.** The work was started on 26 December 2026, while a long iCloud measurement of milestone 2 was running. It's on the branch `milestone-3`, which holds everything from milestone 2 (finished on 27 December, D-058). You've played games on both devices.
 
 ## Built
 
@@ -126,12 +126,10 @@ Sliding misses its target of 15%, but stays within the limit.
 
 ## Not done yet
 
-- **To try by hand on the iPhone:** haptics, the screen staying on, and a phone call during a game
 - **Not measured on the iPhone:** the running clock, battery and heat, and on both devices how fast the game is saved when you leave and ready when you come back
 - **The messages for a full device and a damaged file** were tested without their screens.
-- **The rest of your check:** a game on the iPhone with the phone locked in the middle and a call, and on each device a game left, continued and finished
 
-**Your check so far:** the version of 27 December 2026 is installed on your Mac. The computer's natural pace feels right to you there, so it stays as it is.
+**Your check passed on 27 December 2026:** a game works on the Mac and on the iPhone, with leaving, continuing, a call and a locked phone. The computer's natural pace feels right to you, so it stays as it is. You didn't mention haptics or the screen staying on.
 
 **Found by the PGN work:** the game session can't restore some imported games, such as one played past a third repetition. It doesn't have to: imported games open for looking, for a review or on the analysis board. `Position(fen:)` now refuses move counters above 100,000, which used to crash later.
 

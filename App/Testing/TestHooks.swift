@@ -1,6 +1,7 @@
 import ChessCore
 import Foundation
 import GameSession
+import Scanning
 import Storage
 import SwiftUI
 import Training
@@ -79,6 +80,19 @@ enum TestHooks {
         #endif
         return nil
     }
+
+    #if os(iOS)
+    /// -scan offer, stopped, refused, empty or board is a pretend camera: see PretendCamera.
+    @MainActor static func scan(_ store: ScanModelStore) -> ScanModel {
+        #if MATEO_TEST
+        if let script = UserDefaults.standard.string(forKey: "scan") {
+            let camera = PretendCamera(script: script)
+            return ScanModel(tools: camera.tools, camera: camera)
+        }
+        #endif
+        return ScanModel(tools: .live(store), camera: LiveCamera())
+    }
+    #endif
 
     /// The app's own file. -puzzles test takes the small one made for the tests, and none takes none.
     static var collection: URL? {

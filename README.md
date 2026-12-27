@@ -2,9 +2,9 @@
 
 A chess app for Mac and iPhone. It is being built in milestones; see the [roadmap](docs/plans/chess-roadmap.md).
 
-You can play against a human-like opponent at the strength and in the style you choose, have a finished game reviewed with a reason for each mistake, practise with puzzles from your own games, import and export games, and follow your progress. Everything runs on your device.
+You can play against a human-like opponent at the strength and in the style you choose, have a finished game reviewed with a reason for each mistake, practise with 150,000 puzzles from Lichess and those from your own games, read a position from a photo of a real board with the iPhone, import and export games, and follow your progress. Everything runs on your device.
 
-**It isn't finished.** On a real iPhone, speed and memory have been measured, but the screens haven't been tried by hand. Playing between Mac and iPhone and keeping both in step through iCloud exist only in the test version. The puzzle collection isn't included yet, and scanning a real board isn't built. The progress notes in `docs/plans` say what is open.
+**It isn't finished.** Games and reviews have been tried on a real Mac and iPhone. Playing between Mac and iPhone and keeping both in step through iCloud exist only in the test version. Scanning hasn't been tried on photos of a real board. The progress notes in `docs/plans` say what is open.
 
 The [technical overview](docs/technical-overview.md) explains how it's put together.
 

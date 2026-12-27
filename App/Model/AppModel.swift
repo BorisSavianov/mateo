@@ -5,6 +5,7 @@ import Foundation
 import GameSession
 import Observation
 import Review
+import Scanning
 import Storage
 import Training
 
@@ -75,6 +76,8 @@ final class AppModel {
     }
 
     @ObservationIgnored let folder: URL
+    /// Where the model for scanning is kept once you've downloaded it.
+    var scanStore: ScanModelStore { ScanModelStore(folder: folder.appending(path: "Scanning", directoryHint: .isDirectory)) }
     @ObservationIgnored let engines = EngineLoaders()
     @ObservationIgnored let player = BoardSounds(files: Bundle.main.urls(forResourcesWithExtension: "wav", subdirectory: nil) ?? [])
     @ObservationIgnored let names = Bundle.main.url(forResource: "Collection", withExtension: "sqlite").flatMap { try? OpeningNames(contentsOf: $0) }
@@ -226,10 +229,14 @@ final class AppModel {
         self.section = section
     }
 
-    func chooseNewGame() {
+    /// Where the next game starts, if not from the usual position. Such a game doesn't count for your strength.
+    private(set) var newGameStart: Position?
+
+    func chooseNewGame(from start: Position? = nil) {
         guard database != nil, place != .newGame else { return }
         Task {
             await close()
+            newGameStart = start == .start ? nil : start
             if let rows = try? await database?.strengthRows() { strength = StrengthEstimate(rows) }
             choice.strength = choice.strength.among(NewGameChoice.Strength.all(shift: strength?.shift ?? 0))
             place = .newGame
@@ -248,7 +255,11 @@ final class AppModel {
 
     func startGame() {
         let side = choice.side ?? (Bool.random() ? .white : .black)
-        start(.againstComputer(begun: .now, clock: choice.clock?.notation, human: side, computer: choice.computer(pace: pace, shift: strength?.shift ?? 0)))
+        var choice = choice
+        if newGameStart != nil { choice.opening = nil } // openings begin at the first move
+        start(.againstComputer(begun: .now, start: newGameStart?.fen, clock: choice.clock?.notation, human: side,
+                               computer: choice.computer(pace: pace, shift: strength?.shift ?? 0)))
+        newGameStart = nil
     }
 
     func resume(_ saved: UnfinishedGame) {

@@ -2,6 +2,7 @@ import BoardUI
 import ChessCore
 import Foundation
 import Observation
+import Scanning
 import Storage
 
 /// The analysis board: a position, the line played from it, and setting up another one.
@@ -128,6 +129,27 @@ struct Setup: Equatable {
     /// What a press on a square puts there, or nil to take away.
     var chosen: Piece? = Piece(side: .white, kind: .pawn)
     var problem: String?
+    /// The photo it was read from, if any, and the squares worth a second look.
+    private(set) var photo: ScanPicture?
+    private(set) var isScanned = false
+    private(set) var doubtful: Set<Square> = []
+
+    /// A photo shows neither whose move it is nor who may castle. White is to move until you say otherwise,
+    /// and castling is allowed where king and rook stand at home.
+    init(scanned reading: BoardReading, photo: ScanPicture?) {
+        pieces = reading.pieces
+        doubtful = reading.doubtful
+        castling = ["K", "Q", "k", "q"]
+        self.photo = photo
+        isScanned = true
+    }
+
+    /// Turns the pieces a quarter clockwise, when the photo was taken from another side.
+    mutating func turn() {
+        problem = nil
+        pieces = Dictionary(uniqueKeysWithValues: pieces.map { (BoardReading.turn($0), $1) })
+        doubtful = Set(doubtful.map(BoardReading.turn))
+    }
 
     init(_ position: Position) {
         for square in Square.all { pieces[square] = position.piece(on: square) }
@@ -137,12 +159,14 @@ struct Setup: Equatable {
 
     mutating func press(_ square: Square) {
         problem = nil
+        doubtful.remove(square)
         pieces[square] = pieces[square] == chosen ? nil : chosen
     }
 
     mutating func clear() {
         problem = nil
         pieces = [:]
+        doubtful = []
         castling = []
     }
 

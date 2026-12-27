@@ -158,11 +158,11 @@ Clocks show whole seconds, and tenths only in the last 20 seconds.
 |---|---|---|---|
 | Opening a saved game with its review | 0.1 s | 0.2 s | Only reading it: under 2 ms |
 | Stepping to the next move | 50 ms | 100 ms | No real screens yet |
-| Next puzzle | 0.1 s | 0.2 s | Only finding it, on the Mac: 4 ms |
+| Next puzzle | 0.1 s | 0.2 s | Only finding the next ten in the whole collection, on the Mac: at most 48 ms |
 | Statistics and rating history | 0.1 s | 0.3 s | Only working them out: 7 ms, the first time 98 |
 | Importing 1,000 games | 2 s | 5 s | Not measured |
 | Exporting 1,000 games | 2 s | 5 s | Not measured |
-| Reading a board from a photo | 2 s | 5 s | Not measured |
+| Reading a board from a photo | 2 s | 5 s | In the simulator 0.6 s for the first, then 0.1 s. Not measured on the iPhone. |
 
 Imports and exports show their progress and can be stopped. The files with 20,000 games that the app accepts take correspondingly longer.
 

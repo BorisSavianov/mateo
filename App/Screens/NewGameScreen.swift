@@ -50,12 +50,17 @@ struct NewGameScreen: View {
 
     private func choices(showTime: @escaping () -> Void) -> some View {
         VStack(spacing: 28) {
+            if let start = app.newGameStart {
+                Text(start.sideToMove == .white ? "From your position, with White to move" : "From your position, with Black to move")
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("from-position")
+            }
             strength
             if app.choice.strength != .stockfish { StyleChoice(style: $app.choice.style) }
             Choice(title: "You play", selection: $app.choice.side,
                    options: [(.white, StatusWording.name(.white)), (.black, StatusWording.name(.black)), (nil, String(localized: "Either"))])
             TimeChoice(clock: $app.choice.clock, grew: showTime).id("time")
-            if app.choice.strength != .stockfish, let openings = app.openings { opening(openings) }
+            if app.newGameStart == nil, app.choice.strength != .stockfish, let openings = app.openings { opening(openings) }
         }
         .padding(.vertical, 12)
     }
