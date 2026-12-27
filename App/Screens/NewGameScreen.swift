@@ -9,7 +9,6 @@ struct NewGameScreen: View {
     @Bindable var app: AppModel
     @State private var choosesOpening = false
     @State private var isShort = false
-    @State private var scrolls = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -35,15 +34,13 @@ struct NewGameScreen: View {
                     choices { withAnimation(reduceMotion ? nil : .smooth) { page.scrollTo("time", anchor: .center) } }
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .onScrollGeometryChange(for: Bool.self) { $0.contentSize.height > $0.containerSize.height + 1 } action: { scrolls = $1 }
+                .ruledWhileMore()
             }
             Button("Start game") { app.startGame() }
                 .buttonStyle(MainButton())
                 .keyboardShortcut(.defaultAction)
                 .accessibilityIdentifier("start-game")
                 .padding(.vertical, isShort ? Space.xs : Space.m)
-                // A rule where choices pass under the button, so that they don't look broken off.
-                .overlay(alignment: .top) { if scrolls { Rule(thickness: Stroke.block) } }
         }
         .onGeometryChange(for: Bool.self) { $0.size.height < Short.screen } action: { isShort = $0 }
         .foregroundStyle(.ink)

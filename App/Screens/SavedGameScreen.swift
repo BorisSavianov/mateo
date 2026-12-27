@@ -126,6 +126,8 @@ struct SavedGameScreen: View {
     private static let style = BoardView.Style.framed
     /// What its review found, once there is a finished one.
     @State private var review: ReviewModel?
+    /// The column beside the board stands level with it.
+    @State private var boardHeight: CGFloat?
 
     private var content: some View {
         VStack(spacing: Space.s) {
@@ -145,46 +147,56 @@ struct SavedGameScreen: View {
     }
 
     private func reviewed(_ review: ReviewModel) -> some View {
-        VStack(alignment: .leading, spacing: Space.l) {
-            GeometryReader { proxy in
-                let board = PinnedBoard(controller: model.board, pin: review.pin(at: model.ply), framed: true)
+        GeometryReader { proxy in
+            let board = PinnedBoard(controller: model.board, pin: review.pin(at: model.ply), framed: true)
+            VStack(alignment: .leading, spacing: Space.l) {
                 if proxy.size.width > 500 { // beside each other the board is larger, even in the smallest window
-                    HStack(alignment: .top, spacing: Space.xl) {
-                        board.frame(maxWidth: 420)
-                        ScrollView { ReviewCounts(model: review, narrow: proxy.size.width < 700) }.scrollBounceBehavior(.basedOnSize)
-                            .frame(width: min(330, max(260, proxy.size.width * 0.45)))
+                    GeometryReader { top in
+                        HStack(alignment: .top, spacing: Space.xl) {
+                            board.frame(maxWidth: 420)
+                            ScrollView { ReviewCounts(model: review, narrow: top.size.width < 700) }
+                                .scrollBounceBehavior(.basedOnSize)
+                                .ruledWhileMore()
+                                .frame(width: min(330, max(260, top.size.width * 0.45)))
+                        }
                     }
+                    graph(review)
                 } else {
-                    // In a narrow window they stand one above the other, and what doesn't fit scrolls.
+                    // In a narrow window they stand one above the other, and scroll as one page.
                     ScrollView {
                         VStack(spacing: Space.l) {
                             board.frame(width: min(proxy.size.width, 200), height: min(proxy.size.width, 200))
                             ReviewCounts(model: review)
+                            graph(review)
                         }
                         .frame(maxWidth: .infinity)
                     }
                     .scrollBounceBehavior(.basedOnSize)
+                    .ruledWhileMore()
                 }
-            }
-            AdvantageGraph(chances: review.chances, count: review.moveCount + 1, marks: review.moments, place: model.ply,
-                           tag: review.score(at: model.ply), height: 110) { model.look(at: $0) }
-            HStack(spacing: Space.m) {
-                if !review.moments.isEmpty {
-                    Button("Key moments") { app.openReview(of: model.id, at: .moments) }.buttonStyle(MainButton())
+                HStack(spacing: Space.m) {
+                    if !review.moments.isEmpty {
+                        Button("Key moments") { app.openReview(of: model.id, at: .moments) }.buttonStyle(MainButton())
+                    }
+                    Button("Move by move") { app.openReview(of: model.id, at: .moves) }.buttonStyle(QuietButton())
                 }
-                Button("Move by move") { app.openReview(of: model.id, at: .moves) }.buttonStyle(QuietButton())
+                .frame(maxWidth: 420)
             }
-            .frame(maxWidth: 420)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func graph(_ review: ReviewModel) -> some View {
+        AdvantageGraph(chances: review.chances, count: review.moveCount + 1, marks: review.moments, place: model.ply,
+                       tag: review.score(at: model.ply), height: 110) { model.look(at: $0) }
     }
 
     private var steps: some View {
         GeometryReader { proxy in
             Group {
                 if proxy.size.width > 540 { // beside each other the board is larger, even in the smallest window
-                    HStack(spacing: Space.l) {
-                        board.layoutPriority(1)
+                    HStack(alignment: .top, spacing: Space.l) {
+                        board.layoutPriority(1).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boardHeight = $0 }
                         VStack(spacing: Space.s) {
                             card(bottom.opposite)
                             MoveList(moves: model.replay.notation, place: model.ply, first: model.replay.start.sideToMove,
@@ -195,6 +207,8 @@ struct SavedGameScreen: View {
                             reviewButton
                         }
                         .frame(width: min(260, proxy.size.width * 0.4))
+                        // A very small board would leave the moves no room.
+                        .frame(height: boardHeight.map { max($0, Short.moves) })
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {

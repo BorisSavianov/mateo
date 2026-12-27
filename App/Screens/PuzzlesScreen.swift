@@ -42,7 +42,7 @@ private struct PuzzlesHome: View {
         GeometryReader { proxy in
             if proxy.size.width > proxy.size.height {
                 HStack(spacing: Space.xxl) {
-                    if showsBoard { picture.padding(.leading, Space.margin) }
+                    if showsBoard { picture.padding(.leading, Space.margin).layoutPriority(1) }
                     ScrollView { VStack(alignment: .leading, spacing: 0) { SectionTitle("Puzzles"); standing; list } }.scrollBounceBehavior(.basedOnSize)
                         .frame(minWidth: 280, maxWidth: 420)
                 }

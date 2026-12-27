@@ -93,6 +93,9 @@ final class PuzzlesTests: XCTestCase {
         for _ in 0..<4 where !choose.isHittable { app.swipeUp(velocity: .slow) }
         choose.tap()
         expect(element("puzzle-title"), "to move")
+        let solution = app.buttons["show-solution"].firstMatch
+        XCTAssertTrue(solution.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(solution.frame.maxY, app.frame.maxY, "Show the solution is off the screen")
         try app.audit()
         press("show-solution")
         let title = element("puzzle-title"), next = app.buttons["next-puzzle"].firstMatch

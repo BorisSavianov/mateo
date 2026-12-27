@@ -177,6 +177,19 @@ final class PlayTests: XCTestCase {
         XCTAssertTrue(app.buttons["new-game"].waitForExistence(timeout: 5))
     }
 
+    /// A game that has just ended leads on without scrolling, however large the words.
+    func testReviewIsInViewWhenAGameEndsAtTheLargestText() {
+        launch(replies: "e7e5 d8h4", textSize: Self.largest)
+        startAsWhite()
+        move("f2", "f3")
+        expect(square("e5"), "==", "e5, black pawn")
+        move("g2", "g4")
+        expect(tray("black"), "CONTAINS", "checkmate")
+        let review = app.buttons["review"].firstMatch
+        XCTAssertTrue(review.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(review.frame.maxY, app.frame.maxY, "Review is off the screen")
+    }
+
     func testLookingBackAndReturning() {
         launch(games: Self.games)
         press("continue")

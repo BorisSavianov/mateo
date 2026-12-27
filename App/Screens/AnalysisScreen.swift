@@ -42,10 +42,14 @@ struct AnalysisScreen: View {
                     if model.setup?.isScanned == true, let close { close() } else { model.setup = nil }
                 }
             } else {
+                #if os(macOS)
+                content
+                #else
                 VStack(spacing: Space.s) {
-                    ScreenHeader(title: String(localized: "Analysis board"), close: close) { menu }
+                    header
                     content
                 }
+                #endif
             }
         }
         .foregroundStyle(.ink)
@@ -80,6 +84,10 @@ struct AnalysisScreen: View {
             case .add: AddSheet(app: app, model: model) { added = true }
             }
         }
+    }
+
+    private var header: some View {
+        ScreenHeader(title: String(localized: "Analysis board"), close: close) { menu }
     }
 
     private var menu: some View {
@@ -155,8 +163,9 @@ struct AnalysisScreen: View {
             layout {
                 BoardView(controller: model.board, style: .framed).layoutPriority(1)
                 VStack(spacing: Space.s) {
+                    header
                     status
-                    engineLines
+                    engineLines.frame(maxWidth: .infinity, alignment: .leading)
                     if wide { moveList(scrolls: true).frame(maxHeight: .infinity) }
                     ruler
                     actions
@@ -204,19 +213,40 @@ private struct SetupScreen: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    private var header: some View {
+        ScreenHeader(title: model.setup?.isScanned == true ? String(localized: "Check the position") : String(localized: "Set up a position"), close: close)
+    }
+
     var body: some View {
         VStack(spacing: Space.s) {
-            ScreenHeader(title: model.setup?.isScanned == true ? String(localized: "Check the position") : String(localized: "Set up a position"), close: close)
+            #if os(iOS)
+            header
+            #endif
             if let setup = model.setup {
                 GeometryReader { proxy in
                     if proxy.size.width > proxy.size.height {
                         HStack(spacing: Space.l) {
                             board(setup).layoutPriority(1)
-                            ScrollView { controls(setup) }.scrollBounceBehavior(.basedOnSize).frame(minWidth: 280, maxWidth: 420)
+                            VStack(spacing: Space.s) {
+                                #if os(macOS)
+                                header
+                                #endif
+                                ScrollView { controls(setup) }.scrollBounceBehavior(.basedOnSize).ruledWhileMore()
+                            }
+                            .frame(minWidth: 280, maxWidth: 420)
                         }
                         .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
                     } else {
-                        ScrollView { VStack(spacing: Space.m) { board(setup); controls(setup) } }.scrollBounceBehavior(.basedOnSize)
+                        ScrollView {
+                            VStack(spacing: Space.m) {
+                                #if os(macOS)
+                                header
+                                #endif
+                                board(setup)
+                                controls(setup)
+                            }
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
                     }
                 }
             }
@@ -255,7 +285,7 @@ private struct SetupScreen: View {
             }
             Choice(title: "To move", selection: Binding { setup.sideToMove } set: { model.setup?.sideToMove = $0 },
                    options: Side.allCases.map { ($0, StatusWording.name($0)) })
-            castling(setup)
+            VStack(alignment: .leading, spacing: Space.s) { castling(setup) }.frame(maxWidth: .infinity, alignment: .leading)
             if let problem = setup.problem {
                 Text(verbatim: problem).multilineTextAlignment(.center).accessibilityIdentifier("problem")
             }

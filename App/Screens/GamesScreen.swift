@@ -86,9 +86,13 @@ struct GamesScreen: View {
                 if let shown {
                     screen(shown).id(shown.id)
                 } else {
-                    Text(model.all == 0 ? "" : "Choose a game to step through it")
-                        .foregroundStyle(.soft)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    VStack(spacing: Space.m) {
+                        if model.all > 0 {
+                            Text(verbatim: "1.").voice(.shout).accessibilityHidden(true)
+                            Text("Choose a game to step through it").voice(.name)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

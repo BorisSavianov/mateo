@@ -52,10 +52,11 @@ struct GameScreen: View {
     private var content: some View {
         VStack(spacing: 0) {
             tray(bottom.opposite, boardEdge: .bottom)
-            MoveList(game: game).frame(maxHeight: .infinity).padding(.top, Space.m)
+            // In line with the words in the trays.
+            MoveList(game: game).frame(maxHeight: .infinity).padding(.top, Space.m).padding(.horizontal, Space.margin)
             TypedMove(typed: game.typed, asks: game.isYourTurn && !game.lookingBack)
             tray(bottom, boardEdge: .top, large: true).fixedSize(horizontal: false, vertical: true)
-            GameActions(app: app, game: game).padding(.top, Space.m)
+            GameActions(app: app, game: game).padding(.top, Space.m).padding(.horizontal, Space.margin)
         }
     }
     #else
@@ -100,7 +101,7 @@ struct GameScreen: View {
 
     private var sideColumn: some View {
         VStack(spacing: 0) {
-            tray(bottom.opposite, boardEdge: .bottom, slim: true)
+            tray(bottom.opposite, boardEdge: .bottom, slim: true).padding(.bottom, Space.s)
             tray(bottom, boardEdge: .top, slim: true, large: true)
             if !typeSize.isAccessibilitySize { GameRuler(game: game).padding(.horizontal, Space.s) }
             GameActions(app: app, game: game)
@@ -122,11 +123,14 @@ struct GameScreen: View {
             }
             tray(bottom.opposite, boardEdge: .bottom, slim: small)
             boardView.layoutPriority(1)
+            // With very large words the way on from a finished game comes before your band, so that it's in view.
+            let leadsOn = typeSize.isAccessibilitySize && game.isOver && !game.lookingBack
+            if leadsOn { GameActions(app: app, game: game) }
             tray(bottom, boardEdge: .top, slim: small, large: true)
             if !typeSize.isAccessibilitySize {
                 GameRuler(game: game).padding(.horizontal, Space.s)
             }
-            GameActions(app: app, game: game)
+            if !leadsOn { GameActions(app: app, game: game) }
         }
     }
     #endif
@@ -164,7 +168,7 @@ struct GameActions: View {
 
     var body: some View {
         #if os(macOS)
-        HStack(spacing: Space.m) {
+        HStack(spacing: Space.s) {
             if game.isOver, !game.lookingBack {
                 Button("Review") { app.openReview(of: game.savedID) }.buttonStyle(MainButton()).accessibilityIdentifier("review")
                 Button("Play again") { app.startAgain() }
@@ -193,6 +197,9 @@ struct GameActions: View {
             }
         }
         .buttonStyle(QuietButton())
+        // One line each, also in the narrowest window.
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
         #else
         // A ruled row under the thumb. At the largest text sizes the cells stack.
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))

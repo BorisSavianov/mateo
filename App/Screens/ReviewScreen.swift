@@ -34,6 +34,8 @@ struct ReviewScreen: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
+    /// A low window on the Mac, where the summary's graph gives the counts their room.
+    @State private var isShort = false
 
     /// `close` is what the button at the top does; without it the screen dismisses itself.
     init(app: AppModel, record: GameRecord, close: (() -> Void)? = nil) {
@@ -300,6 +302,7 @@ struct ReviewScreen: View {
                 }
             }
             .padding(EdgeInsets(top: 16, leading: 36, bottom: 24, trailing: 36))
+            .onChange(of: proxy.size.height < Short.screen, initial: true) { _, short in isShort = short }
             .focusable()
             .focusEffectDisabled()
             .typesMoves(typed, takes: takesMoves, step: step, escape: { board.escape() }) {
@@ -323,7 +326,8 @@ struct ReviewScreen: View {
                 VStack(spacing: Space.s) {
                     header.padding(.horizontal, Space.m)
                     if showsProgress || tab != .summary {
-                        PinnedBoard(controller: board, pin: pin).layoutPriority(1)
+                        // The board first, so that it is as wide in one part of the review as in another.
+                        PinnedBoard(controller: board, pin: pin).layoutPriority(2)
                     }
                     column.padding(.horizontal, Space.l)
                 }
@@ -399,12 +403,23 @@ struct ReviewScreen: View {
     @ViewBuilder private var tabs: some View {
         let chosen = Binding { tab } set: { open($0) }
         if typeSize.isAccessibilitySize {
-            Picker("Show", selection: chosen) {
-                ForEach(tabNames, id: \.value) { Text(verbatim: $0.name).tag($0.value) }
+            let name = tabNames.first { $0.value == tab }?.name ?? ""
+            Menu {
+                Picker("Show", selection: chosen) {
+                    ForEach(tabNames, id: \.value) { Text(verbatim: $0.name).tag($0.value) }
+                }
+            } label: {
+                HStack(spacing: Space.s) {
+                    Text(verbatim: name).voice(.action).lineLimit(2).minimumScaleFactor(0.7)
+                    Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+                }
+                .foregroundStyle(.ink)
+                .frame(maxWidth: .infinity, minHeight: Target.least)
+                .contentShape(.rect)
             }
-            .pickerStyle(.menu)
-            .tint(Tone.ink.color(scheme))
-            .frame(maxWidth: .infinity, minHeight: Target.least)
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Show"))
+            .accessibilityValue(Text(verbatim: name))
             .accessibilityIdentifier("review-tabs")
         } else {
             HStack(spacing: 0) {
@@ -471,7 +486,7 @@ struct ReviewScreen: View {
                         if !subtitle.isEmpty { Text(verbatim: subtitle).foregroundStyle(.soft) }
                     }
                     .foregroundStyle(.ink)
-                    graph(words: true, height: 190)
+                    graph(words: true, height: isShort ? 130 : 190)
                     ReviewCounts(model: model)
                     if typeSize.isAccessibilitySize { summaryButtons }
                 }
@@ -479,6 +494,7 @@ struct ReviewScreen: View {
                 .padding(.vertical, Space.s)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .ruledWhileMore()
             if !typeSize.isAccessibilitySize { summaryButtons }
         }
     }
@@ -501,18 +517,21 @@ struct ReviewScreen: View {
     #if os(macOS)
     private let momentGraph: CGFloat = 90
     #else
-    private let momentGraph: CGFloat = 60
+    private let momentGraph: CGFloat = 48
     #endif
 
     private var momentsTab: some View {
         VStack(spacing: Space.s) {
             ScrollView {
-                VStack(alignment: .leading, spacing: Space.m) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     graph(words: false, height: momentGraph)
                     if model.moments.isEmpty {
                         Text("No move in this game stands out.").foregroundStyle(.soft)
                     } else {
                         momentTitle
+                        if !model.moments.contains(where: { $0.place == place }) {
+                            Text("Not one of the key moments.").foregroundStyle(.soft)
+                        }
                         why
                     }
                     if typeSize.isAccessibilitySize { momentButtons }
@@ -520,6 +539,7 @@ struct ReviewScreen: View {
                 .padding(.vertical, Space.s)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .ruledWhileMore()
             if !typeSize.isAccessibilitySize { momentButtons }
         }
     }
@@ -647,6 +667,7 @@ struct ReviewScreen: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { placeHeight = $0 }
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                .ruledWhileMore()
                 .frame(minHeight: max(placeHeight - 34, 0), maxHeight: placeHeight)
                 .layoutPriority(1)
                 moveList(scrolls: true).frame(minHeight: 76)

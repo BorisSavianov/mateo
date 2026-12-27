@@ -38,3 +38,18 @@ struct Stamp: View {
             .accessibilityHidden(true)
     }
 }
+
+extension View {
+    /// A rule at the foot of a scrolling view while more lies under it, so that words cut there don't look broken.
+    func ruledWhileMore() -> some View { modifier(RuledWhileMore()) }
+}
+
+private struct RuledWhileMore: ViewModifier {
+    @State private var hasMore = false
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: Bool.self) { $0.visibleRect.maxY < $0.contentSize.height - 1 } action: { hasMore = $1 }
+            .overlay(alignment: .bottom) { if hasMore { Rule(thickness: Stroke.block) } }
+    }
+}

@@ -71,8 +71,8 @@ link-lost|both|-table|accept drop|-on|table
 review-running|both|-review|$opera
 review-summary|both|-review|$opera|-show|summary
 review-moment|both|-review|$opera|-show|moment|-at|19
-review-answer|both|-review|$opera|-show|answer|-at|6
-review-tried|both|-review|$opera|-show|tried|-at|6
+review-answer|both|-review|$opera|-show|answer
+review-tried|both|-review|$opera|-show|tried
 review-moves|both|-review|$opera|-show|moves|-at|19
 review-line|both|-review|$opera|-show|line|-at|19
 trouble-damaged|both|-trouble|damaged

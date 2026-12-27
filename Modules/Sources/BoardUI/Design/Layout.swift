@@ -35,6 +35,8 @@ public enum Short {
     public static let screen: CGFloat = 760
     /// What the column beside a small board may grow to.
     public static let column: CGFloat = 620
+    /// The least height of a saved game's names, moves and buttons beside its board.
+    public static let moves: CGFloat = 360
     #else
     public static let screen: CGFloat = 720
     #endif

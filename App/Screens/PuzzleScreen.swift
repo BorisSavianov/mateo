@@ -30,18 +30,24 @@ struct PuzzleScreen: View {
                 VStack(spacing: 0) {
                     header.padding(.horizontal, Space.m)
                     ScrollView {
-                        VStack(spacing: Space.l) {
+                        // Closer with very large words, which need the room.
+                        VStack(spacing: typeSize.isAccessibilitySize ? Space.s : Space.l) {
                             board
                             words.padding(.horizontal, Space.margin)
-                            // Large buttons held at the bottom would cover the words, so they follow them.
-                            if typeSize.isAccessibilitySize { buttons.padding(.horizontal, Space.margin) }
+                            // Two large buttons held at the bottom would cover the words, so the second follows them.
+                            if typeSize.isAccessibilitySize { otherButton.padding(.horizontal, Space.margin) }
                         }
                         // On a wide screen the board leaves room for the words.
                         .frame(maxWidth: max(proxy.size.height * 0.62, 320))
                         .frame(maxWidth: .infinity)
                     }
                     .scrollBounceBehavior(.basedOnSize)
-                    if !typeSize.isAccessibilitySize { buttons.padding(.horizontal, Space.margin).padding(.top, Space.s) }
+                    .ruledWhileMore()
+                    Group {
+                        if typeSize.isAccessibilitySize { mainButton } else { buttons }
+                    }
+                    .padding(.horizontal, Space.margin)
+                    .padding(.top, Space.s)
                 }
                 .padding(.bottom, Space.s)
             }
@@ -147,21 +153,38 @@ struct PuzzleScreen: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder private var buttons: some View {
+    private var buttons: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.m))
-        layout {
-            switch session.stage {
-            case .waiting, .yourMove, .wrong:
-                Button("Show the solution") { session.showSolution() }.buttonStyle(QuietButton()).accessibilityIdentifier("show-solution")
-            case .solved, .shown:
-                Button(session.index + 1 < session.cards.count ? "Next puzzle" : "Finish") { session.next() }
-                    .buttonStyle(MainButton()).keyboardShortcut(.defaultAction).accessibilityIdentifier("next-puzzle")
-                Button("Look again") { session.lookAgain() }.buttonStyle(QuietButton()).accessibilityIdentifier("look-again")
-            case .finished:
-                Button("Done") { Task { await puzzles.leave() } }.buttonStyle(MainButton()).keyboardShortcut(.defaultAction).accessibilityIdentifier("done")
-                if session.cards.first?.kind == .session {
-                    Button("Ten more") { Task { await puzzles.leave(); puzzles.start(.ten) } }.buttonStyle(QuietButton()).accessibilityIdentifier("ten-more")
-                }
+        return layout {
+            mainButton
+            otherButton
+        }
+    }
+
+    @ViewBuilder private var mainButton: some View {
+        switch session.stage {
+        case .waiting, .yourMove, .wrong:
+            Button { session.showSolution() } label: {
+                // One line, so that the button leaves the words above it their room.
+                Text("Show the solution").lineLimit(1).minimumScaleFactor(0.5)
+            }
+            .buttonStyle(QuietButton()).accessibilityIdentifier("show-solution")
+        case .solved, .shown:
+            Button(session.index + 1 < session.cards.count ? "Next puzzle" : "Finish") { session.next() }
+                .buttonStyle(MainButton()).keyboardShortcut(.defaultAction).accessibilityIdentifier("next-puzzle")
+        case .finished:
+            Button("Done") { Task { await puzzles.leave() } }.buttonStyle(MainButton()).keyboardShortcut(.defaultAction).accessibilityIdentifier("done")
+        }
+    }
+
+    @ViewBuilder private var otherButton: some View {
+        switch session.stage {
+        case .waiting, .yourMove, .wrong: EmptyView()
+        case .solved, .shown:
+            Button("Look again") { session.lookAgain() }.buttonStyle(QuietButton()).accessibilityIdentifier("look-again")
+        case .finished:
+            if session.cards.first?.kind == .session {
+                Button("Ten more") { Task { await puzzles.leave(); puzzles.start(.ten) } }.buttonStyle(QuietButton()).accessibilityIdentifier("ten-more")
             }
         }
     }

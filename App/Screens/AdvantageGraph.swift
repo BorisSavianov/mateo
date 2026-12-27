@@ -24,6 +24,8 @@ struct AdvantageGraph: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.legibilityWeight) private var weight
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// How large the score's flag is, so that no mark stands under it.
+    @State private var flagSize = CGSize.zero
 
     private var last: Int { max(count - 1, 1) }
 
@@ -48,7 +50,9 @@ struct AdvantageGraph: View {
                         Rectangle().fill(.hot).frame(width: Stroke.block).offset(x: point(place).x - Stroke.block / 2)
                     }
                     let shown = marks.filter { chances.indices.contains($0.place) }
-                    ForEach(Array(zip(shown, Self.places(shown.map { point($0.place) }, size: 24, height: height))), id: \.0.place) { mark, at in
+                    // The chosen mark is larger, so it keeps a little further from the score.
+                    let score = outside ? nil : flagRect(width: width)?.insetBy(dx: 0, dy: -Space.xs)
+                    ForEach(Array(zip(shown, Self.places(shown.map { point($0.place) }, size: 24, height: height, avoid: score))), id: \.0.place) { mark, at in
                         Pin(label: mark.label, size: mark.place == place ? 34 : 24).position(at)
                     }
                     if chances.count < count, let end = chances.indices.last {
@@ -81,7 +85,9 @@ struct AdvantageGraph: View {
                     let width = proxy.size.width, middle = width * CGFloat(place) / CGFloat(last)
                     ZStack(alignment: .topLeading) {
                         Color.clear
-                        flag(tag).alignmentGuide(.leading) { -min(max(middle - $0.width / 2, 0), width - $0.width) }.offset(y: -8)
+                        flag(tag)
+                            .onGeometryChange(for: CGSize.self) { $0.size } action: { flagSize = $0 }
+                            .alignmentGuide(.leading) { -min(max(middle - $0.width / 2, 0), width - $0.width) }.offset(y: -Space.s)
                     }
                 }
                 .allowsHitTesting(false)
@@ -90,14 +96,26 @@ struct AdvantageGraph: View {
         if outside, place != nil, let tag { flag(tag).frame(maxWidth: .infinity, alignment: .leading) }
     }
 
-    /// Where the marks stand: on the curve, or moved up or down where one would bury the mark before it.
-    static func places(_ points: [CGPoint], size: CGFloat, height: CGFloat) -> [CGPoint] {
+    /// Where the score's flag lies, once it has been measured.
+    private func flagRect(width: CGFloat) -> CGRect? {
+        guard let place, chances.indices.contains(place), tag != nil, flagSize.width > 0 else { return nil }
+        let middle = width * CGFloat(place) / CGFloat(last)
+        return CGRect(x: min(max(middle - flagSize.width / 2, 0), width - flagSize.width), y: -Space.s,
+                      width: flagSize.width, height: flagSize.height)
+    }
+
+    /// Where the marks stand: on the curve, or moved up or down where one would bury the mark before it, or
+    /// stand under the score.
+    static func places(_ points: [CGPoint], size: CGFloat, height: CGFloat, avoid: CGRect? = nil) -> [CGPoint] {
         points.reduce(into: []) { placed, point in
-            let moved = [0, 1, -1, 2, -2, 3, -3].lazy.map { CGPoint(x: point.x, y: point.y + CGFloat($0) * size) }
-                .first { candidate in
-                    (candidate.y == point.y || (0...height).contains(candidate.y))
-                        && placed.allSatisfy { hypot($0.x - candidate.x, $0.y - candidate.y) >= size * 0.85 }
-                }
+            var tries = [point.y] + [1, -1, 2, -2, 3, -3].map { point.y + CGFloat($0) * size }
+            if let avoid { tries.insert(avoid.maxY + size / 2, at: 1) } // just under the score
+            let moved = tries.lazy.map { CGPoint(x: point.x, y: $0) }.first { candidate in
+                let mark = CGRect(x: candidate.x - size / 2, y: candidate.y - size / 2, width: size, height: size)
+                return (candidate.y == point.y || (0...height).contains(candidate.y))
+                    && avoid.map { !mark.intersects($0) } != false
+                    && placed.allSatisfy { hypot($0.x - candidate.x, $0.y - candidate.y) >= size * 0.85 }
+            }
             placed.append(moved ?? point)
         }
     }

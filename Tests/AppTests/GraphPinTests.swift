@@ -19,4 +19,15 @@ import Testing
         for place in places { #expect((0...120).contains(place.y), "\(place.y) is off the graph") }
         #expect(places.map(\.x) == [100, 108, 116], "a mark never moves along the game")
     }
+
+    /// The score stands over the place you are at, and no mark stands under it.
+    @Test(arguments: [CGFloat(2), 12, 22]) func marksStandClearOfTheScore(y: CGFloat) {
+        let score = CGRect(x: 90, y: -8, width: 44, height: 22)
+        let places = AdvantageGraph.places([CGPoint(x: 100, y: y), CGPoint(x: 128, y: y)], size: size, height: 44, avoid: score)
+        for place in places {
+            let mark = CGRect(x: place.x - size / 2, y: place.y - size / 2, width: size, height: size)
+            #expect(!mark.intersects(score), "the mark at \(place) is under the score")
+        }
+        #expect(places.map(\.x) == [100, 128], "a mark never moves along the game")
+    }
 }

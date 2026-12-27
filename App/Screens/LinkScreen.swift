@@ -21,8 +21,26 @@ struct LinkScreen: View {
 private struct LinkLobby: View {
     let app: AppModel
     @Bindable var link: LinkModel
+    #if os(macOS)
+    /// The pieces set up, as they will be.
+    @State private var board = BoardController()
 
     var body: some View {
+        HStack(spacing: Space.xxl) {
+            BoardView(controller: board, style: .framed, use: .picture).layoutPriority(1).accessibilityHidden(true)
+            column.frame(minWidth: 336, maxWidth: 420)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    #else
+    var body: some View {
+        column
+            .frame(maxWidth: 560)
+            .padding(.horizontal, Space.l)
+    }
+    #endif
+
+    private var column: some View {
         VStack(spacing: 0) {
             ScreenHeader(title: String(localized: LinkWording.play)) { app.closeLink() }
             ScrollView {
@@ -33,8 +51,6 @@ private struct LinkLobby: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .foregroundStyle(.ink)
-        .frame(maxWidth: 560)
-        .padding(.horizontal, Space.l)
     }
 
     @ViewBuilder private var content: some View {
@@ -174,10 +190,10 @@ private struct LinkTable: View {
             board.layoutPriority(1).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boardHeight = $0 }
             VStack(spacing: Space.m) {
                 tray(bottom.opposite, boardEdge: .bottom)
-                MoveList(moves: link.moves, place: link.place) { link.look(at: $0) }.frame(maxHeight: .infinity)
+                MoveList(moves: link.moves, place: link.place) { link.look(at: $0) }.frame(maxHeight: .infinity).padding(.horizontal, Space.margin)
                 TypedMove(typed: typed.text, asks: !link.board.movers.isEmpty)
                 tray(bottom, boardEdge: .top, large: true).fixedSize(horizontal: false, vertical: true)
-                actions
+                actions.padding(.horizontal, Space.margin)
             }
             .frame(minWidth: 336, maxWidth: 420)
             .frame(height: boardHeight)
@@ -226,7 +242,7 @@ private struct LinkTable: View {
         return VStack(spacing: 0) {
             tray(bottom.opposite, boardEdge: .bottom, slim: small)
             board.frame(width: proxy.size.width, height: proxy.size.width)
-            tray(bottom, boardEdge: .top, slim: small, large: !small && !typeSize.isAccessibilitySize)
+            tray(bottom, boardEdge: .top, slim: small, large: !typeSize.isAccessibilitySize)
             if !typeSize.isAccessibilitySize {
                 GameRuler(count: link.moves.count, place: link.place, lastMove: link.lastMove) { link.look(at: $0) }
                     .padding(.horizontal, Space.m).padding(.top, small ? 0 : 10)
@@ -274,7 +290,7 @@ private struct LinkTable: View {
     /// The same row as under a game against the computer: ruled cells on the iPhone, buttons on the Mac.
     private func row(@ViewBuilder _ cells: () -> some View) -> some View {
         #if os(macOS)
-        HStack(spacing: Space.s) { cells() }
+        HStack(spacing: Space.s) { cells() }.lineLimit(1).minimumScaleFactor(0.7)
         #else
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
         return layout { cells() }.overlay(alignment: .top) { Rule(thickness: Stroke.block) }
