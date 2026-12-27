@@ -48,15 +48,23 @@ final class ReviewScreenTests: XCTestCase {
         add(attachment)
     }
 
-    private func audit(dark: Bool = false) throws {
+    /// Every complaint at once, so that one run shows them all.
+    private func audit(dark: Bool = false, line: UInt = #line) throws {
         sleep(1) // nothing is still coming in or going out
+        var found: [String] = []
+        let lists = app.scrollViews.allElementsBoundByIndex.map(\.frame)
         try app.performAccessibilityAudit { issue in
             // On the dark page's soft light the check also reports words that a picture shows at more than 8 to 1.
             // ContrastTests measures every colour there instead. See BoardScreenTests too.
-            if dark, issue.auditType == .contrast { return true }
-            print("AUDIT", issue.compactDescription, issue.detailedDescription, issue.element?.debugDescription ?? "no element")
-            return false
+            // A row cut by the edge of its list is measured against what covers it, so it's passed over too.
+            let frame = issue.element?.frame ?? .zero
+            let isCut = issue.auditType == .contrast && lists.contains { $0.minX <= frame.midX && frame.midX <= $0.maxX && !$0.contains(frame) }
+            if !isCut, !(dark && issue.auditType == .contrast) {
+                found.append("\(issue.compactDescription) \(issue.element?.label ?? "") \(issue.element.map { "\($0.frame)" } ?? "")")
+            }
+            return true
         }
+        XCTAssertEqual(found, [], line: line)
     }
 
     private func walk(dark: Bool = false, name: String) throws {
@@ -80,7 +88,7 @@ final class ReviewScreenTests: XCTestCase {
         finished()
         reads("headline", "You lost in 22 moves")
         XCTAssertTrue(element("advantage-graph").exists)
-        let accuracy = element("accuracy-white")
+        let accuracy = element("accuracy")
         XCTAssertTrue(accuracy.label.hasPrefix("Accuracy, You: "), accuracy.label)
         XCTAssertFalse(accuracy.label.hasSuffix("–"), accuracy.label)
         try walk(name: "light")
@@ -111,7 +119,7 @@ final class ReviewScreenTests: XCTestCase {
         XCTAssertTrue(element("move-title").waitForExistence(timeout: 5))
         keep("largest-moments")
         try audit()
-        press("Show")
+        press("review-tabs")
         press("All moves")
         keep("largest-moves")
         try audit()

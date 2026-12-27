@@ -93,12 +93,18 @@ struct MoveTitle: View {
 /// Accuracy and how many moves of each kind, for both players.
 struct ReviewCounts: View {
     let model: ReviewModel
+    @ScaledMetric(relativeTo: .subheadline) private var column = 84
     @Environment(\.colorScheme) private var scheme
     @Environment(\.legibilityWeight) private var weight
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// You first, if one of them is you.
     private var sides: [Side] { model.record.you == .black ? [.black, .white] : [.white, .black] }
+
+    /// "You: 72, About 1000: 82"
+    private func row(_ value: (Side) -> String) -> String {
+        sides.map { "\(ReviewWording.player($0, model.record)): \(value($0))" }.joined(separator: ", ")
+    }
 
     private var labels: [MoveLabel] {
         let found = Set(model.review?.moves.compactMap(\.label) ?? [])
@@ -134,26 +140,31 @@ struct ReviewCounts: View {
             }
             .foregroundStyle(Theme.text(scheme))
         } else {
-            Grid(alignment: .trailing, horizontalSpacing: 24, verticalSpacing: 10) {
-                GridRow {
-                    Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+            // Each row is read as one: the kind of move, then you, then the other player.
+            VStack(spacing: 10) {
+                HStack(alignment: .bottom, spacing: 16) {
+                    Spacer(minLength: 0)
                     ForEach(sides, id: \.self) { side in
                         Text(verbatim: ReviewWording.player(side, model.record)).font(.subheadline)
                             .foregroundStyle(Theme.secondary(scheme)).multilineTextAlignment(.trailing)
+                            .frame(width: column, alignment: .trailing)
                     }
                 }
-                GridRow {
+                .accessibilityElement(children: .combine)
+                HStack(spacing: 16) {
                     Text("Accuracy").frame(maxWidth: .infinity, alignment: .leading)
                     ForEach(sides, id: \.self) { side in
                         Text(verbatim: accuracy(side))
                             .font(.custom(Lettering.face(weight), size: 34, relativeTo: .largeTitle))
-                            .accessibilityLabel(Text("Accuracy, \(ReviewWording.player(side, model.record)): \(accuracy(side))"))
-                            .accessibilityIdentifier("accuracy-\(side == .white ? "white" : "black")")
+                            .frame(width: column, alignment: .trailing)
                     }
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("Accuracy, \(row(accuracy))"))
+                .accessibilityIdentifier("accuracy")
                 ForEach(labels, id: \.self) { label in
                     Divider()
-                    GridRow {
+                    HStack(spacing: 16) {
                         HStack(spacing: 10) {
                             Pin(label: label, size: 24)
                             Text(verbatim: ReviewWording.name(label))
@@ -163,9 +174,11 @@ struct ReviewCounts: View {
                             Text(verbatim: "\(count(label, side))")
                                 .font(.title3.monospacedDigit())
                                 .foregroundStyle(count(label, side) == 0 ? Theme.secondary(scheme) : Theme.text(scheme))
-                                .accessibilityLabel(Text("\(ReviewWording.name(label)), \(ReviewWording.player(side, model.record)): \(count(label, side))"))
+                                .frame(width: column, alignment: .trailing)
                         }
                     }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("\(ReviewWording.name(label)), \(row { "\(count(label, $0))" })"))
                 }
             }
             .foregroundStyle(Theme.text(scheme))

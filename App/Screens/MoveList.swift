@@ -113,7 +113,8 @@ struct MoveList: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: pin.map { "\(text), \(ReviewWording.name($0))" } ?? text))
+        .accessibilityLabel(Text(verbatim: text))
+        .accessibilityValue(Text(verbatim: pin.map { ReviewWording.name($0) } ?? ""))
         .accessibilityAddTraits(shown ? .isSelected : [])
     }
 }

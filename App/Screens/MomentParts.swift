@@ -39,7 +39,7 @@ struct LineList: View {
     let start: Position
     /// How many half-moves of a line are written.
     var length = 6
-    /// Where there's little room, a line that's too long ends in dots.
+    /// Where there's little room, the rows stand closer together.
     var oneRow = false
     /// The first move of the line the pointer is over, or nil when it leaves.
     var point: (Move?) -> Void = { _ in }
@@ -48,7 +48,7 @@ struct LineList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: oneRow ? 0 : 4) {
-            Text(title).font(.subheadline).foregroundStyle(Theme.secondary(scheme)).accessibilityAddTraits(.isHeader)
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text(scheme)).accessibilityAddTraits(.isHeader)
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 Button { play(line.moves) } label: { row(line) }
                     .buttonStyle(.plain)
@@ -65,18 +65,16 @@ struct LineList: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(verbatim: ReviewWording.score(line.score))
                 .font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(scheme == .dark ? Color.black : .white)
                 .padding(.horizontal, 8).padding(.vertical, 2)
                 .frame(minWidth: 52)
-                .background(Theme.text(scheme), in: .rect(cornerRadius: 6))
+                .background(Theme.pill(scheme), in: .rect(cornerRadius: 6))
             Text(verbatim: ReviewWording.line(Array(line.moves.prefix(length)), from: start))
                 .font(.subheadline)
-                .lineLimit(oneRow ? 1 : nil)
                 .multilineTextAlignment(.leading)
                 .foregroundStyle(Theme.text(scheme))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(minHeight: oneRow ? 30 : 34)
+        .frame(minHeight: 34)
         .contentShape(.rect)
     }
 }
@@ -106,7 +104,7 @@ struct EngineLinesView: View {
     private func words(_ text: LocalizedStringKey) -> some View {
         Text(text).font(.subheadline).foregroundStyle(Theme.secondary(scheme)).accessibilityIdentifier("engine-state")
             // As tall as the title and the three lines that follow, so that nothing jumps.
-            .frame(maxWidth: .infinity, minHeight: oneRow ? 110 : 134, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: oneRow ? 122 : 134, alignment: .topLeading)
     }
 }
 

@@ -430,7 +430,7 @@ struct ReviewScreen: View {
                         if !subtitle.isEmpty { Text(verbatim: subtitle).foregroundStyle(Theme.secondary(scheme)) }
                     }
                     .foregroundStyle(Theme.text(scheme))
-                    graph(words: false, height: 190)
+                    graph(words: true, height: 190)
                     ReviewCounts(model: model)
                     if typeSize.isAccessibilitySize { summaryButtons }
                 }
@@ -506,7 +506,7 @@ struct ReviewScreen: View {
         if let told = model.explanation(at: place) { ExplanationText(explanation: told, answered: isAnswered) }
         if isAnswered {
             if let often = model.howOften(at: place) {
-                Text(verbatim: often).font(.subheadline).foregroundStyle(Theme.secondary(scheme)).accessibilityIdentifier("how-often")
+                Text(verbatim: often).font(.subheadline).foregroundStyle(Theme.text(scheme)).accessibilityIdentifier("how-often")
             }
             keyLines
         }

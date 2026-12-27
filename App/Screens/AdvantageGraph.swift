@@ -26,7 +26,7 @@ struct AdvantageGraph: View {
 
     private var last: Int { max(count - 1, 1) }
 
-    var body: some View {
+    @ViewBuilder var body: some View {
         // Very large words don't fit on the curve, so they go above and below it.
         let outside = typeSize.isAccessibilitySize
         VStack(spacing: 4) {
@@ -45,11 +45,6 @@ struct AdvantageGraph: View {
                     }
                     if let place, chances.indices.contains(place) {
                         Rectangle().fill(Theme.main(scheme)).frame(width: 2).offset(x: point(place).x - 1)
-                        if let tag, !outside {
-                            // Over the line, but never past the ends. The flag keeps its own size.
-                            let middle = point(place).x
-                            flag(tag).alignmentGuide(.leading) { -min(max(middle - $0.width / 2, 0), width - $0.width) }.offset(y: -8)
-                        }
                     }
                     ForEach(marks, id: \.place) { mark in
                         if chances.indices.contains(mark.place) {
@@ -70,7 +65,6 @@ struct AdvantageGraph: View {
             .frame(height: height - 16)
             ticks
             if words, outside { Text("Black ahead").frame(maxWidth: .infinity, alignment: .leading) }
-            if outside, place != nil, let tag { flag(tag).frame(maxWidth: .infinity, alignment: .leading) }
         }
         .font(.footnote)
         .foregroundStyle(Theme.secondary(scheme))
@@ -79,6 +73,21 @@ struct AdvantageGraph: View {
         .accessibilityValue(Text(verbatim: summary))
         .accessibilityChartDescriptor(Audio(chances: chances))
         .accessibilityIdentifier("advantage-graph")
+        // The score is read by itself, so it isn't a part of the graph.
+        .overlay(alignment: .topLeading) {
+            if !outside, let place, chances.indices.contains(place), let tag {
+                GeometryReader { proxy in
+                    // Over the line, but never past the ends. The flag keeps its own size.
+                    let width = proxy.size.width, middle = width * CGFloat(place) / CGFloat(last)
+                    ZStack(alignment: .topLeading) {
+                        Color.clear
+                        flag(tag).alignmentGuide(.leading) { -min(max(middle - $0.width / 2, 0), width - $0.width) }.offset(y: -8)
+                    }
+                }
+                .allowsHitTesting(false)
+            }
+        }
+        if outside, place != nil, let tag { flag(tag).frame(maxWidth: .infinity, alignment: .leading) }
     }
 
     private func curve(_ point: @escaping (Int) -> CGPoint, height: CGFloat) -> some View {
@@ -105,6 +114,8 @@ struct AdvantageGraph: View {
             .foregroundStyle(scheme == .dark ? Color.black : .white)
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(Theme.text(scheme), in: .rect(cornerRadius: 6))
+            .accessibilityLabel(Text("Score \(text)"))
+            .accessibilityIdentifier("score")
     }
 
     /// A mark for each position, taller at each full move, and fainter for what is still to come.
