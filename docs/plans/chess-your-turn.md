@@ -12,14 +12,14 @@ Written on 27 December 2026. Everything else is built or waits for something on 
 
 ## Try on the Mac
 
-1. **The new version.** It's installed since midday on 27 December. Are your earlier games still there?
+1. **The new version.** It's installed since midday on 27 December, and your earlier games are there.
 2. **A game:** leave it, continue it, finish it. Then a few quick ones with different styles, one hint and one draw offer.
 3. **A review** of one of your own games. Is every reason true, and does it help?
 4. **The sounds.** They stay out of the released version until you like them.
 
 ## Try on the iPhone
 
-Nothing since milestone 2 has run on it. Connect it, and the new version can be installed and measured.
+The new version is installed since 27 December, and so is the test version. Nothing has been measured there yet. That takes about six minutes with the phone unlocked and left alone.
 
 1. A game with the phone locked in the middle, and with a call
 2. The chess clock: ten moves at a real board
