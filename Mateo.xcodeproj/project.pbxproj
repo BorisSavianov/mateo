@@ -114,6 +114,7 @@
 		83C87493EEF1C1076E0465DA /* ScreenParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06113989018A3DC59FCFBED5 /* ScreenParts.swift */; };
 		83FA5F42BDD8791021E04E87 /* Measurement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF6118396273D3ADDC26DBB /* Measurement.swift */; };
 		86591985FBD4F059A3C86C03 /* GameWording.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D7CA81F3BA3FBB2F739C344 /* GameWording.swift */; };
+		87B290157A077E01A5AB1E21 /* MomentParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0B0C40BAC8348D08087947D /* MomentParts.swift */; };
 		87D97E36C8389FFDE9B182C2 /* GRDB.txt in Resources */ = {isa = PBXBuildFile; fileRef = BC908EC81D5D126582C00BAE /* GRDB.txt */; };
 		8820EAA63D535F58F84E88D9 /* AppModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77EEA93F02160A79BAD2A056 /* AppModelTests.swift */; };
 		8A58193631CF8882CC3A8480 /* MeasureMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A184EADF465A83FFA36480 /* MeasureMathTests.swift */; };
@@ -245,6 +246,7 @@
 		FB7F5C26BFCC7A4D7B9F8999 /* Training in Frameworks */ = {isa = PBXBuildFile; productRef = 2B54CC6D7067E85942C6FAD7 /* Training */; };
 		FC5C52770AB706080B2BA378 /* ClockModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D01185B01909FF37790469D3 /* ClockModel.swift */; };
 		FD645A656A71B4ABBBB2A07C /* ReviewEngines.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA07FB21E93E435231D18A08 /* ReviewEngines.swift */; };
+		FDEF27D863898FB5A27A91B2 /* MomentParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0B0C40BAC8348D08087947D /* MomentParts.swift */; };
 		FE584CA5BB8504A4D8381A8A /* solved-2.wav in Resources */ = {isa = PBXBuildFile; fileRef = D3DBCFA70BCFF3F6AA7A4D6F /* solved-2.wav */; };
 		FF6914A858A1E0E8E293EDF2 /* capture-3.wav in Resources */ = {isa = PBXBuildFile; fileRef = 136E15E1FE7A0D67800B5D34 /* capture-3.wav */; };
 		FF7790E3DADAE804A53E2CFB /* ProgressScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1520594987AAB7E3272C0767 /* ProgressScreen.swift */; };
@@ -387,6 +389,7 @@
 		CF176B6BCBC7480F05BB00EA /* DeviceTrial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceTrial.swift; sourceTree = "<group>"; };
 		D01185B01909FF37790469D3 /* ClockModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockModel.swift; sourceTree = "<group>"; };
 		D05F50FF5EB07349EC6AB094 /* PuzzlesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzlesTests.swift; sourceTree = "<group>"; };
+		D0B0C40BAC8348D08087947D /* MomentParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MomentParts.swift; sourceTree = "<group>"; };
 		D14BF02C89BA619791EAB067 /* ProgressModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressModel.swift; sourceTree = "<group>"; };
 		D3DBCFA70BCFF3F6AA7A4D6F /* solved-2.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "solved-2.wav"; sourceTree = "<group>"; };
 		D6A8AE7A580436089A5A5877 /* MoveList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoveList.swift; sourceTree = "<group>"; };
@@ -626,6 +629,7 @@
 				C50063F9DB2509DA2FAED4D0 /* ClockScreen.swift */,
 				BB28332F034F8480692A6118 /* GameScreen.swift */,
 				11A592C5A2A390F640C582C7 /* GamesScreen.swift */,
+				D0B0C40BAC8348D08087947D /* MomentParts.swift */,
 				D6A8AE7A580436089A5A5877 /* MoveList.swift */,
 				2F75992D8BA3F6EA43531D7C /* NewGameScreen.swift */,
 				B812B85867371DC7D3082382 /* OpeningScreen.swift */,
@@ -1006,6 +1010,7 @@
 				8FD5E3FD91D6D70E81345291 /* MateoApp.swift in Sources */,
 				C2FFDEED3C2157B4A2C417D4 /* MeasureMath.swift in Sources */,
 				83FA5F42BDD8791021E04E87 /* Measurement.swift in Sources */,
+				FDEF27D863898FB5A27A91B2 /* MomentParts.swift in Sources */,
 				3BCA7F25D17B3B962B97556B /* MoveList.swift in Sources */,
 				63F60BC8CB220A3D549AB21F /* NewGameChoice.swift in Sources */,
 				DBC8131B246F6252DE1CEE08 /* NewGameScreen.swift in Sources */,
@@ -1124,6 +1129,7 @@
 				C3BF181DF757669953430B3D /* MateoApp.swift in Sources */,
 				C3AF301DB80D63281E671CAF /* MeasureMath.swift in Sources */,
 				60B4751720BCF9E2A64990C5 /* Measurement.swift in Sources */,
+				87B290157A077E01A5AB1E21 /* MomentParts.swift in Sources */,
 				4A87F63B01FAE9583B1F3A53 /* MoveList.swift in Sources */,
 				76FF167E008006888BF8201F /* NewGameChoice.swift in Sources */,
 				777540F346DAFFCDFDFD482A /* NewGameScreen.swift in Sources */,

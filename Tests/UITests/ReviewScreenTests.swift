@@ -64,7 +64,8 @@ final class ReviewScreenTests: XCTestCase {
         keep("\(name)-summary")
         try audit(dark: dark)
         press("open-moments")
-        XCTAssertTrue(element("best-lines").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("find-better").waitForExistence(timeout: 5))
+        XCTAssertFalse(element("best-lines").exists, "the lines would give the better move away")
         keep("\(name)-moments")
         try audit(dark: dark)
         press("next-moment")
@@ -114,6 +115,65 @@ final class ReviewScreenTests: XCTestCase {
         press("All moves")
         keep("largest-moves")
         try audit()
+    }
+
+    private func move(_ from: String, _ to: String) {
+        element("square-\(from)").tap()
+        element("square-\(to)").tap()
+    }
+
+    /// The first key moment is 14.Bb2, and the engine's move there is 14.b5.
+    func testFindingABetterMove() throws {
+        app.launch()
+        finished()
+        press("open-moments")
+        reads("move-title", "14.Bb2 was a mistake")
+        press("find-better")
+        reads("try-state", "White to move")
+        move("a4", "a5")
+        reads("try-state", "a5 isn't it. Try again.")
+        keep("moment-wrong")
+        XCTAssertTrue(app.buttons["square-a5"].waitForExistence(timeout: 5))
+        sleep(1)
+        move("b4", "b5")
+        reads("try-state", "b5 is the best move.")
+        XCTAssertTrue(element("best-lines").waitForExistence(timeout: 5))
+        keep("moment-right")
+        try audit()
+        press("show-me")
+        sleep(3)
+        keep("moment-shown")
+        press("next-moment")
+        XCTAssertTrue(element("find-better").waitForExistence(timeout: 5))
+        press("previous-moment")
+        reads("move-title", "14.Bb2")
+        XCTAssertTrue(element("best-lines").waitForExistence(timeout: 5), "an answer stays")
+        for _ in 0..<12 where app.buttons["next-moment"].firstMatch.exists { press("next-moment") }
+        press("back-to-summary")
+        XCTAssertTrue(element("headline").waitForExistence(timeout: 5))
+    }
+
+    func testALineOfYourOwn() throws {
+        app.launch()
+        finished()
+        press("open-moves")
+        reads("move-title", "1.e4")
+        press("next-move")
+        XCTAssertTrue(element("best-lines").waitForExistence(timeout: 30), "the engine's lines for any position")
+        keep("moves-lines")
+        move("d2", "d4")
+        reads("move-title", "Your line")
+        XCTAssertTrue(app.buttons["2.d4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element("best-lines").waitForExistence(timeout: 30))
+        keep("your-line")
+        try audit()
+        press("previous-move")
+        reads("move-title", "1…e5")
+        app.buttons["2.d4"].firstMatch.tap()
+        reads("move-title", "Your line")
+        press("remove-line")
+        reads("move-title", "1…e5")
+        XCTAssertFalse(app.buttons["2.d4"].waitForExistence(timeout: 2))
     }
 
     func testStoppingAndGoingOn() throws {

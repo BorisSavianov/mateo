@@ -62,6 +62,9 @@ struct MateoApp: App {
                 #endif
         } else if TestHooks.reviewMoves != nil {
             ReviewLauncher(app: model)
+                #if os(macOS)
+                .task { if Snapshot.wanted { await Snapshot.take(model) } }
+                #endif
         } else {
             RootView(app: model)
                 #if os(macOS)

@@ -19,10 +19,11 @@ struct ReviewTools: Sendable {
 /// while the device is hot (D-039): about three times as slow, with the same answers.
 struct StockfishJudge: ReviewEngine {
     let engine: Stockfish
+    var priority = SearchPriority.background
 
     func lines(of position: Position, count: Int, nodes: Int) async throws -> [ScoredLine] {
         let hot = ProcessInfo.processInfo.thermalState == .serious || ProcessInfo.processInfo.thermalState == .critical
-        let result = try await engine.search(position, nodes: nodes, lines: count, priority: .background, saving: hot)
+        let result = try await engine.search(position, nodes: nodes, lines: count, priority: priority, saving: hot && priority == .background)
         let side = position.sideToMove
         return result.lines.map { line in
             let score: Score = switch line.score {

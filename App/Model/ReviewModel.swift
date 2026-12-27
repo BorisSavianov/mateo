@@ -36,6 +36,11 @@ final class ReviewModel {
     /// The review goes more slowly, because the device is hot.
     private(set) var isSlow = false
 
+    /// Your lines beside the game.
+    private(set) var variations: Variations
+    /// Why each slip was bad and each strong move good, by half-move, where the board proves it.
+    @ObservationIgnored private var reasons: (scores: Int, key: Int, found: [Int: Explanation]) = (0, 0, [:])
+
     @ObservationIgnored private let database: GameDatabase?
     @ObservationIgnored private let names: OpeningNames?
     @ObservationIgnored private let tools: @Sendable () async throws -> ReviewTools
@@ -53,6 +58,7 @@ final class ReviewModel {
         self.names = names
         self.tools = tools
         line = ReviewedLine(record)
+        variations = Variations(record)
     }
 
     var moveCount: Int { line.moves.count }
@@ -70,6 +76,7 @@ final class ReviewModel {
         guard !Task.isCancelled else { return }
         record = stored.flatMap { $0 } ?? record
         line = ReviewedLine(record)
+        variations = Variations(record)
         var position = line.start, written: [String] = []
         for move in line.moves {
             written.append(position.san(for: move))
@@ -154,6 +161,62 @@ final class ReviewModel {
             }
         }
         await opened?.close()
+    }
+
+    // MARK: Why
+
+    /// What there is to say about the move before a position.
+    func explanation(at place: Int) -> Explanation? {
+        // Worked out when it's first asked for, and again once there are more figures.
+        if reasons.scores != figures.scores.count || reasons.key != figures.key.count, let review {
+            let all = review.reasons(for: figures.input(start: line.start, moves: line.moves))
+            reasons = (figures.scores.count, figures.key.count, all.mapValues { Explanation($0) })
+        }
+        return reasons.found[place]
+    }
+
+    func label(at place: Int) -> MoveLabel? { place > 0 && place <= done ? review?.moves[place - 1].label : nil }
+
+    /// Whether the move was a slip, so that there is a better one to look for.
+    func isSlip(_ place: Int) -> Bool {
+        switch label(at: place) {
+        case .inaccuracy, .mistake, .blunder, .missedWin: true
+        default: false
+        }
+    }
+
+    /// The best line from the position before a move, the deeper one where there is one.
+    func bestLine(at place: Int) -> [Move] {
+        figures.key[place]?.first?.moves ?? (figures.lines.indices.contains(place - 1) ? figures.lines[place - 1] : [])
+    }
+
+    func moment(at place: Int) -> BetterMove.Moment? {
+        guard isSlip(place), let best = figures.scores[place - 1]?.best, let first = figures.lines[place - 1].first else { return nil }
+        // The first pass's own line is the measure, as it was for the label.
+        let deeper = bestLine(at: place)
+        return .init(before: line.positions[place - 1], played: line.moves[place - 1], line: deeper.first == first ? deeper : figures.lines[place - 1], best: best)
+    }
+
+    /// Of a good move, how many find it. Of a slip, how many find the best one.
+    func howOften(at place: Int) -> String? {
+        guard figures.found.indices.contains(place - 1), figures.found[place - 1].count == 2, let label = label(at: place) else { return nil }
+        let yours = record.you.map { $0 == line.positions[place - 1].sideToMove } ?? false
+        switch label {
+        case .brilliant, .strong: return HowOften.words(figures.found[place - 1][0], best: false, yours: yours)
+        case .inaccuracy, .mistake, .blunder, .missedWin: return HowOften.words(figures.found[place - 1][1], best: true, yours: yours)
+        case .best, .opening: return nil
+        }
+    }
+
+    // MARK: Your lines
+
+    func keep(_ change: LineWalk.Change) async {
+        guard let database else { return }
+        switch change {
+        case .added(let line): try? await database.addVariation(record.id, line)
+        case .removed(let line): try? await database.removeVariation(record.id, line)
+        }
+        if let new = try? await database.game(record.id) { variations = Variations(new) }
     }
 
     private func take(_ new: ReviewFigures) {

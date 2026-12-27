@@ -90,37 +90,6 @@ struct MoveTitle: View {
     }
 }
 
-/// The best lines from the position before a key moment, with their scores.
-struct BestLines: View {
-    let model: ReviewModel
-    let place: Int
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        if let lines = model.figures.key[place], place <= model.line.moves.count {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Best moves here").font(.subheadline).foregroundStyle(Theme.secondary(scheme)).accessibilityAddTraits(.isHeader)
-                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(verbatim: ReviewWording.score(line.score))
-                            .font(.subheadline.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(scheme == .dark ? Color.black : .white)
-                            .padding(.horizontal, 8).padding(.vertical, 2)
-                            .frame(minWidth: 52)
-                            .background(Theme.text(scheme), in: .rect(cornerRadius: 6))
-                        Text(verbatim: ReviewWording.line(Array(line.moves.prefix(6)), from: model.line.positions[place - 1]))
-                            .font(.subheadline)
-                            .foregroundStyle(Theme.text(scheme))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .accessibilityIdentifier("best-lines")
-        }
-    }
-}
-
 /// Accuracy and how many moves of each kind, for both players.
 struct ReviewCounts: View {
     let model: ReviewModel
@@ -170,12 +139,11 @@ struct ReviewCounts: View {
                     Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
                     ForEach(sides, id: \.self) { side in
                         Text(verbatim: ReviewWording.player(side, model.record)).font(.subheadline)
-                            .foregroundStyle(Theme.secondary(scheme)).lineLimit(2).multilineTextAlignment(.trailing)
+                            .foregroundStyle(Theme.secondary(scheme)).multilineTextAlignment(.trailing)
                     }
                 }
-                .accessibilityHidden(true)
                 GridRow {
-                    Text("Accuracy").frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
+                    Text("Accuracy").frame(maxWidth: .infinity, alignment: .leading)
                     ForEach(sides, id: \.self) { side in
                         Text(verbatim: accuracy(side))
                             .font(.custom(Lettering.face(weight), size: 34, relativeTo: .largeTitle))
@@ -191,7 +159,6 @@ struct ReviewCounts: View {
                             Text(verbatim: ReviewWording.name(label))
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityHidden(true)
                         ForEach(sides, id: \.self) { side in
                             Text(verbatim: "\(count(label, side))")
                                 .font(.title3.monospacedDigit())

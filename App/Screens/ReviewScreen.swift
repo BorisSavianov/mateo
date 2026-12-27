@@ -13,10 +13,15 @@ struct ReviewScreen: View {
     enum Tab: Hashable { case summary, moments, moves }
 
     @State private var model: ReviewModel
-    @State private var board = BoardController()
+    @State private var board: BoardController
     @State private var tab = Tab.summary
-    /// The position shown, after so many half-moves.
-    @State private var place = 0
+    /// The position shown, in the game or in a line of your own.
+    @State private var walk: LineWalk
+    /// Looking for a better move at a key moment, or watching a line.
+    @State private var better: BetterMove
+    @State private var engine: EngineLines
+    /// Key moments whose better move you've found or seen.
+    @State private var answered: Set<Int> = []
     /// Looking at what's there while the review isn't finished.
     @State private var browsing = false
     @Environment(\.dismiss) private var dismiss
@@ -35,6 +40,21 @@ struct ReviewScreen: View {
         self.app = app
         self.close = close
         _model = State(initialValue: model)
+        _walk = State(initialValue: LineWalk(start: model.line.start, moves: model.line.moves, variations: model.variations))
+        let board = BoardController()
+        _board = State(initialValue: board)
+        _better = State(initialValue: BetterMove(board: board) { position in
+            let lines = try await app.judge(position, nodes: ReviewSettings().firstNodes, count: 1)
+            guard let first = lines.first else { throw CancellationError() }
+            return first.score
+        })
+        _engine = State(initialValue: EngineLines { try await app.judge($0, nodes: EngineLines.nodes, count: EngineLines.count) })
+    }
+
+    /// Half-moves of the game, before any line of your own.
+    private var place: Int {
+        get { walk.place }
+        nonmutating set { walk.go(to: newValue) }
     }
 
     private var showsProgress: Bool { model.state != .finished && !browsing }
@@ -51,14 +71,24 @@ struct ReviewScreen: View {
                 await model.temperature(ProcessInfo.processInfo.thermalState)
                 if gameIsOn { await model.pause(.game) }
                 await model.load()
+                begin()
                 model.resume(after: .away) // the screen had gone and is back
                 board.face(model.record.you ?? .white)
-                show(model.state == .finished ? 0 : model.done)
+                place = model.state == .finished ? 0 : model.done
+                show()
                 for await _ in NotificationCenter.default.notifications(named: ProcessInfo.thermalStateDidChangeNotification) {
                     await model.temperature(ProcessInfo.processInfo.thermalState)
                 }
             }
-            .onChange(of: place) { show(place) }
+            #if MATEO_TEST
+            .onChange(of: model.state) { _, new in if new == .finished { Task { await showForTests() } } }
+            #endif
+            .onChange(of: walk.path) { moved() }
+            .onChange(of: tab) { moved() }
+            .onChange(of: showsProgress) { moved() }
+            .onChange(of: model.figures.key.count) { if !better.isOn { show() } }
+            .onChange(of: model.variations) { walk.update(model.variations) }
+            .onChange(of: better.state) { _, new in if case .right = new { answered.insert(place); pointOut() } }
             .onChange(of: model.done) { if showsProgress { place = model.done } }
             .onChange(of: model.state) { old, new in
                 if old == .running, new == .finished {
@@ -80,6 +110,8 @@ struct ReviewScreen: View {
 
     /// Stops, saves, and gives the memory back, with the time iOS needs for that.
     private func putAway() {
+        better.stop()
+        engine.follow(nil)
         #if os(iOS)
         let task = UIApplication.shared.beginBackgroundTask()
         #endif
@@ -92,10 +124,121 @@ struct ReviewScreen: View {
         }
     }
 
-    private func show(_ place: Int) {
-        let place = min(max(place, 0), model.moveCount)
-        board.follow(model.line.game(at: place))
-        self.place = place
+    #if MATEO_TEST
+    /// -show moment|answer|tried|line opens that part once the review is finished, for pictures.
+    private func showForTests() async {
+        let part = UserDefaults.standard.string(forKey: "show") ?? ""
+        try? await Task.sleep(for: .milliseconds(200))
+        let wanted = UserDefaults.standard.integer(forKey: "at")
+        switch part {
+        case "moment", "answer", "tried":
+            open(.moments, at: wanted > 0 ? wanted : model.moments.first { model.isSlip($0.place) }?.place)
+            try? await Task.sleep(for: .milliseconds(300))
+            guard part != "moment", let moment = model.moment(at: place) else { return }
+            better.begin(moment)
+            try? await Task.sleep(for: .milliseconds(300))
+            if part == "answer", let first = moment.line.first { board.play(first) } else { board.play(moment.played) }
+        case "line":
+            open(.moves, at: wanted)
+            for _ in 0..<4 {
+                try? await Task.sleep(for: .milliseconds(400))
+                if let move = engine.lines.first?.moves.first ?? walk.position.legalMoves().first { board.play(move) }
+            }
+        default: break
+        }
+    }
+    #endif
+
+    /// The game has been read, so there is a line to walk along.
+    private func begin() {
+        let walk = LineWalk(start: model.line.start, moves: model.line.moves, variations: model.variations)
+        walk.onChange = { [model] change in Task { await model.keep(change) } }
+        self.walk = walk
+        board.onPlay = { [better, board] move in
+            if better.isOn {
+                better.tried(move)
+            } else {
+                walk.play(move)
+                // A move that isn't kept anywhere goes back.
+                if board.game.position != walk.position { board.follow(walk.game) }
+            }
+        }
+    }
+
+    /// Another place, or another part of the review.
+    private func moved() {
+        better.stop()
+        if tab != .moves || showsProgress, walk.isInBranch { return place = place }
+        show()
+        engine.follow(tab == .moves && !showsProgress ? wantedLines : nil)
+    }
+
+    private func show() {
+        if tab == .moments, !showsProgress, let told = model.explanation(at: place), told.givesItAway, answered.contains(place) {
+            // The sentences are about the better move, which starts from the position before.
+            board.follow(Game(start: model.line.positions[place - 1]))
+            board.notes = told.notes
+        } else {
+            // A move just made on the board is there already.
+            if board.game.position != walk.position || board.game.moves.isEmpty != walk.path.isEmpty { board.follow(walk.game) }
+            board.notes = tab == .moments && !showsProgress ? model.explanation(at: place)?.shown(answered: answered.contains(place)).notes : nil
+        }
+        board.movers = tab == .moves && !showsProgress ? [.white, .black] : []
+    }
+
+    /// You found it: the numbers belong to the position before, and most of them are still there.
+    private func pointOut() {
+        guard let told = model.explanation(at: place), told.givesItAway, case .right(let move) = better.state,
+              told.notes.arrows.first == move else { return }
+        board.notes = .init(numbers: told.notes.numbers)
+    }
+
+    /// The pin of the move on the board, unless the board shows something else.
+    private var pin: (square: Square, label: MoveLabel)? {
+        if better.isOn || walk.isInBranch { return nil }
+        if tab == .moments, answered.contains(place), model.explanation(at: place)?.givesItAway == true { return nil }
+        return model.pin(at: place)
+    }
+
+    /// The position whose best moves aren't in the review: one between key moments, or one of your own.
+    private var wantedLines: Position? {
+        if walk.isInBranch { return walk.position }
+        if model.figures.key[place] != nil { return nil }
+        return place > 0 ? model.line.positions[place - 1] : model.line.start
+    }
+
+    private func play(_ line: [Move], from position: Position) {
+        if tab == .moments { answered.insert(place) }
+        better.show(line, from: position)
+    }
+
+    /// The best line of what is shown.
+    private func playBest() {
+        guard !showsProgress, tab != .summary else { return }
+        if tab == .moments { return showAnswer() }
+        if !walk.isInBranch, let line = model.figures.key[place]?.first {
+            play(line.moves, from: model.line.positions[place - 1])
+        } else if let line = engine.lines.first, let position = engine.position {
+            play(line.moves, from: position)
+        }
+    }
+
+    /// The better line of a slip, or how a good move goes on.
+    private func showAnswer() {
+        guard place > 0 else { return }
+        let before = model.line.positions[place - 1]
+        if model.isSlip(place) {
+            play(model.bestLine(at: place), from: before)
+        } else {
+            let played = model.line.moves[place - 1]
+            let line = model.figures.key[place]?.first { $0.moves.first == played }?.moves ?? model.bestLine(at: place)
+            if line.first == played { play(Array(line.dropFirst()), from: before.applying(played)) }
+        }
+    }
+
+    private func step(_ direction: Int) {
+        if better.isOn { better.stop(); show() }
+        if tab == .moves { walk.step(direction) } else { place += direction }
     }
 
     private func open(_ tab: Tab, at wanted: Int? = nil) {
@@ -121,21 +264,22 @@ struct ReviewScreen: View {
             VStack(spacing: 16) {
                 header
                 HStack(alignment: .top, spacing: 32) {
-                    ReviewBoard(controller: board, pin: model.pin(at: place), framed: true).layoutPriority(1)
+                    ReviewBoard(controller: board, pin: pin, framed: true).layoutPriority(1)
                     column.frame(minWidth: 360, maxWidth: 460)
                 }
             }
             .padding(EdgeInsets(top: 16, leading: 36, bottom: 24, trailing: 36))
             .focusable()
             .focusEffectDisabled()
-            .onKeyPress(.leftArrow) { place -= place > 0 ? 1 : 0; return .handled }
-            .onKeyPress(.rightArrow) { place += place < model.moveCount ? 1 : 0; return .handled }
+            .onKeyPress(keys: [.leftArrow], phases: [.down, .repeat]) { _ in step(-1); return .handled }
+            .onKeyPress(keys: [.rightArrow], phases: [.down, .repeat]) { _ in step(1); return .handled }
+            .onKeyPress(.space) { playBest(); return .handled }
             .onKeyPress(.upArrow) { moment(-1); return .handled }
             .onKeyPress(.downArrow) { moment(1); return .handled }
             #else
             if proxy.size.width > proxy.size.height {
                 HStack(spacing: 16) {
-                    ReviewBoard(controller: board, pin: model.pin(at: place))
+                    ReviewBoard(controller: board, pin: pin)
                     VStack(spacing: 8) {
                         header
                         column
@@ -147,7 +291,7 @@ struct ReviewScreen: View {
                 VStack(spacing: 8) {
                     header.padding(.horizontal, 12)
                     if showsProgress || tab != .summary {
-                        ReviewBoard(controller: board, pin: model.pin(at: place))
+                        ReviewBoard(controller: board, pin: pin).layoutPriority(1)
                     }
                     column.padding(.horizontal, 16)
                 }
@@ -226,6 +370,7 @@ struct ReviewScreen: View {
             .pickerStyle(.menu)
             .tint(Theme.text(scheme))
             .frame(maxWidth: .infinity, minHeight: 44)
+            .accessibilityIdentifier("review-tabs")
         } else {
             HStack(spacing: 0) {
                 ForEach(tabNames, id: \.value) { option in
@@ -301,10 +446,11 @@ struct ReviewScreen: View {
     private var summaryButtons: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
         return layout {
-            Button("Key moments") { open(.moments, at: model.moments.first?.place) }
-                .buttonStyle(MainButton())
-                .disabled(model.moments.isEmpty)
-                .accessibilityIdentifier("open-moments")
+            if !model.moments.isEmpty {
+                Button("Key moments") { open(.moments, at: model.moments.first?.place) }
+                    .buttonStyle(MainButton())
+                    .accessibilityIdentifier("open-moments")
+            }
             Button("Move by move") { open(.moves, at: 1) }
                 .buttonStyle(QuietButton())
                 .accessibilityIdentifier("open-moves")
@@ -312,16 +458,22 @@ struct ReviewScreen: View {
         .padding(.bottom, 4)
     }
 
+    #if os(macOS)
+    private let momentGraph: CGFloat = 90
+    #else
+    private let momentGraph: CGFloat = 60
+    #endif
+
     private var momentsTab: some View {
         VStack(spacing: 8) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    graph(words: false, height: 90)
+                    graph(words: false, height: momentGraph)
                     if model.moments.isEmpty {
                         Text("No move in this game stands out.").foregroundStyle(Theme.secondary(scheme))
                     } else {
-                        MoveTitle(model: model, place: place)
-                        BestLines(model: model, place: place)
+                        momentTitle
+                        why
                     }
                     if typeSize.isAccessibilitySize { momentButtons }
                 }
@@ -332,56 +484,164 @@ struct ReviewScreen: View {
         }
     }
 
+    /// The move, with a way back to the moment before it.
+    private var momentTitle: some View {
+        HStack(alignment: .top, spacing: 8) {
+            MoveTitle(model: model, place: place)
+            if model.moments.contains(where: { $0.place < place }) {
+                Button { moment(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44).contentShape(.rect) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Theme.text(scheme))
+                    .accessibilityLabel(Text("Previous moment"))
+                    .accessibilityIdentifier("previous-moment")
+            }
+        }
+    }
+
+    /// The reason, your tries, and after the answer the engine's lines.
+    @ViewBuilder private var why: some View {
+        let isAnswered = answered.contains(place) || !model.isSlip(place)
+        if let words = better.words {
+            Text(verbatim: words).foregroundStyle(Theme.text(scheme)).accessibilityIdentifier("try-state")
+        }
+        if let told = model.explanation(at: place) { ExplanationText(explanation: told, answered: isAnswered) }
+        if isAnswered {
+            if let often = model.howOften(at: place) {
+                Text(verbatim: often).font(.subheadline).foregroundStyle(Theme.secondary(scheme)).accessibilityIdentifier("how-often")
+            }
+            keyLines
+        }
+    }
+
+    @ViewBuilder private var keyLines: some View {
+        if place > 0, let lines = model.figures.key[place] {
+            let before = model.line.positions[place - 1]
+            LineList(title: "Best moves here", lines: lines, start: before, oneRow: tab == .moves && isTight, point: point) { play($0, from: before) }
+        }
+    }
+
+    /// The pointer is over a line: its first move, where it can be played from what the board shows.
+    private func point(_ move: Move?) {
+        guard !better.isOn else { return }
+        guard let move else { return show() }
+        board.notes = .init(arrows: [move])
+    }
+
     private var momentButtons: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        // The main button is the next thing to do: find the move, and once that's done go on.
+        let isDone = answered.contains(place) || model.moments.isEmpty
         return layout {
-            Button("Previous moment") { moment(-1) }
-                .buttonStyle(QuietButton())
-                .disabled(!model.moments.contains { $0.place < place })
-                .accessibilityIdentifier("previous-moment")
-            Button("Next moment") { moment(1) }
-                .buttonStyle(MainButton())
-                .disabled(!model.moments.contains { $0.place > place })
-                .accessibilityIdentifier("next-moment")
+            if model.moments.isEmpty {
+                EmptyView()
+            } else if !model.isSlip(place) {
+                if isDone {
+                    Button("Play it out") { showAnswer() }.buttonStyle(QuietButton()).accessibilityIdentifier("play-out")
+                } else {
+                    Button("Play it out") { showAnswer() }.buttonStyle(MainButton()).accessibilityIdentifier("play-out")
+                }
+            } else if answered.contains(place) {
+                Button("Show me") { showAnswer() }.buttonStyle(QuietButton()).accessibilityIdentifier("show-me")
+            } else if better.isOn {
+                Button("Show me") { showAnswer() }.buttonStyle(MainButton()).accessibilityIdentifier("show-me")
+            } else {
+                Button { if let moment = model.moment(at: place) { better.begin(moment) } } label: {
+                    // On the narrowest iPhone the words give way a little rather than break.
+                    Text("Find a better move").lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.7).padding(.horizontal, -12)
+                }
+                    .buttonStyle(MainButton())
+                    .accessibilityIdentifier("find-better")
+            }
+            if isDone { onward.buttonStyle(MainButton()) } else { onward.buttonStyle(QuietButton()) }
         }
         .padding(.bottom, 4)
+    }
+
+    /// After the last moment comes the summary again.
+    @ViewBuilder private var onward: some View {
+        if model.moments.contains(where: { $0.place > place }) {
+            Button("Next moment") { moment(1) }.accessibilityIdentifier("next-moment")
+        } else {
+            Button("Back to summary") { open(.summary) }.accessibilityIdentifier("back-to-summary")
+        }
+    }
+
+    /// Whether the lines have to do with one row each.
+    private var isTight: Bool {
+        #if os(macOS)
+        false
+        #else
+        !typeSize.isAccessibilitySize
+        #endif
     }
 
     private var movesTab: some View {
         VStack(spacing: 8) {
             #if os(macOS)
-            MoveTitle(model: model, place: place)
-            BestLines(model: model, place: place)
+            placeTitle
+            lines
             moveList(scrolls: true)
             graph(words: false, height: 90)
             #else
             if typeSize.isAccessibilitySize {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        MoveTitle(model: model, place: place)
+                        placeTitle
                         steps
-                        BestLines(model: model, place: place)
+                        lines
                         moveList(scrolls: false)
                         graph(words: false, height: 90)
                     }
                 }
             } else {
-                graph(words: false, height: 70)
-                MoveTitle(model: model, place: place)
-                steps
+                graph(words: false, height: 56)
+                HStack(spacing: 8) {
+                    placeTitle
+                    steps.frame(width: 112)
+                }
+                lines
                 moveList(scrolls: true)
             }
             #endif
         }
     }
 
+    /// The game's move, or that this is a line of your own.
+    @ViewBuilder private var placeTitle: some View {
+        if walk.isInBranch {
+            HStack(spacing: 8) {
+                Text("Your line")
+                    .font(.custom(Lettering.face(weight), size: 24, relativeTo: .title2))
+                    .foregroundStyle(Theme.text(scheme))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("move-title")
+                Button { walk.remove(walk.path) } label: { Image(systemName: "trash").frame(width: 44, height: 44).contentShape(.rect) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Theme.text(scheme))
+                    .accessibilityLabel(Text("Remove this move"))
+                    .accessibilityIdentifier("remove-line")
+            }
+        } else {
+            MoveTitle(model: model, place: place)
+        }
+    }
+
+    @ViewBuilder private var lines: some View {
+        if !walk.isInBranch, model.figures.key[place] != nil {
+            keyLines
+        } else {
+            EngineLinesView(title: walk.isInBranch || place == 0 ? "Best moves next" : "Best moves here", engine: engine, oneRow: isTight, point: point, play: play)
+        }
+    }
+
     private var steps: some View {
-        HStack(spacing: 12) {
-            Button { place -= 1 } label: { Label("Previous move", systemImage: "chevron.left").labelStyle(.iconOnly) }
-                .disabled(place == 0)
+        HStack(spacing: 8) {
+            Button { step(-1) } label: { Label("Previous move", systemImage: "chevron.left").labelStyle(.iconOnly) }
+                .disabled(!walk.canStepBack)
                 .accessibilityIdentifier("previous-move")
-            Button { place += 1 } label: { Label("Next move", systemImage: "chevron.right").labelStyle(.iconOnly) }
-                .disabled(place == model.moveCount)
+            Button { step(1) } label: { Label("Next move", systemImage: "chevron.right").labelStyle(.iconOnly) }
+                .disabled(!walk.canStepOn)
                 .accessibilityIdentifier("next-move")
         }
         .buttonStyle(QuietButton())
@@ -390,6 +650,6 @@ struct ReviewScreen: View {
 
     private func moveList(scrolls: Bool) -> some View {
         MoveList(moves: model.notation, place: place, pins: model.pins, first: model.line.start.sideToMove,
-                 number: model.line.start.fullmoveNumber, scrolls: scrolls) { place = $0 }
+                 number: model.line.start.fullmoveNumber, walk: walk, scrolls: scrolls) { place = $0 }
     }
 }

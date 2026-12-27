@@ -14,6 +14,8 @@ struct MoveList: View {
     /// Who made the first move, and its number.
     var first = Side.white
     var number = 1
+    /// In a review, the lines of your own beside the game.
+    var walk: LineWalk?
     /// Off where the screen around the list scrolls.
     var scrolls = true
     let look: (Int) -> Void
@@ -43,6 +45,8 @@ struct MoveList: View {
                         .onChange(of: place, initial: true) { _, place in
                             reader.scrollTo(number + (place + (first == .white ? 0 : 1) - 1) / 2)
                         }
+                        // Your line stands under the move it replaces, so it comes into view by itself.
+                        .onChange(of: shownRow) { _, row in if let row { reader.scrollTo(row, anchor: .center) } }
                 }
             } else {
                 rows
@@ -50,6 +54,12 @@ struct MoveList: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Moves"))
+    }
+
+    /// The line of your own that holds what the board shows.
+    private var shownRow: [Move]? {
+        guard let walk, walk.isInBranch else { return nil }
+        return walk.rows(at: walk.place).last { ($0.before + $0.moves).starts(with: walk.path) && walk.path.count > $0.before.count }?.id
     }
 
     private var rows: some View {
@@ -67,13 +77,25 @@ struct MoveList: View {
                     }
                 }
                 .id(pair.id)
+                if let walk, !walk.variations.isEmpty {
+                    ForEach(places(of: pair).flatMap { walk.rows(at: $0 - 1) }) { row in
+                        VariationRow(row: row, start: row.before.reduce(walk.start) { $0.applying($1) }, path: walk.path,
+                                     go: walk.go(along:), remove: walk.remove)
+                    }
+                }
             }
         }
         .padding(.vertical, 4)
     }
 
+    /// The half-moves of a pair, and after the last move also the one that would follow.
+    private func places(of pair: Pair) -> [Int] {
+        let places = pair.moves.compactMap { $0?.place }
+        return places.last == moves.count ? places + [moves.count + 1] : places
+    }
+
     private func cell(_ at: Int, _ text: String) -> some View {
-        let shown = at == place, pin = pins[at]
+        let shown = at == place && walk?.isInBranch != true, pin = pins[at]
         return Button { look(at) } label: {
             HStack(spacing: 6) {
                 Text(verbatim: text)

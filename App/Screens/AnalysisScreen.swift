@@ -3,7 +3,7 @@ import ChessCore
 import Storage
 import SwiftUI
 
-/// The analysis board: set up a position, play both sides, and add it to Games. The engine comes later.
+/// The analysis board: set up a position, play both sides, and add it to Games. A switch shows the engine's best lines.
 struct AnalysisScreen: View {
     let app: AppModel
     /// Whether to show the board you left open.
@@ -12,6 +12,9 @@ struct AnalysisScreen: View {
     @State private var model: AnalysisModel
     @State private var sheet: Sheet?
     @State private var added = false
+    /// Off each time the board is opened (D-048).
+    @State private var showsEngine = false
+    @State private var engine: EngineLines
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -25,6 +28,7 @@ struct AnalysisScreen: View {
         self.restores = restores
         self.close = close
         _model = State(initialValue: model ?? AnalysisModel())
+        _engine = State(initialValue: EngineLines { try await app.judge($0, nodes: EngineLines.nodes, count: EngineLines.count) })
     }
 
     var body: some View {
@@ -39,6 +43,16 @@ struct AnalysisScreen: View {
             }
         }
         .foregroundStyle(Theme.text(scheme))
+        .onChange(of: showsEngine) { _, on in
+            engine.follow(on ? model.position : nil)
+            if !on { giveBack() }
+        }
+        .onChange(of: model.position) { _, position in if showsEngine { engine.follow(position) } }
+        .onChange(of: app.isVisible) { _, visible in engine.follow(visible && showsEngine ? model.position : nil) }
+        .onDisappear {
+            engine.follow(nil)
+            if showsEngine { giveBack() }
+        }
         .task(id: app.database != nil) {
             guard restores, let database = app.database else { return }
             await model.restore(database)
@@ -66,6 +80,22 @@ struct AnalysisScreen: View {
             Button("New board", systemImage: "arrow.counterclockwise") { model.load(.start) }
         }
     }
+
+    private func giveBack() { Task { await app.restUnlessPlaying() } }
+
+    /// The switch, and the lines under it. Pressing a line plays its first move.
+    private var engineLines: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle("Engine", isOn: $showsEngine).toggleStyle(.switch).frame(minHeight: 44).accessibilityIdentifier("engine-switch")
+            if showsEngine {
+                EngineLinesView(title: "Best moves", engine: engine, oneRow: !typeSize.isAccessibilitySize, point: point) { line, _ in
+                    if let first = line.first { model.board.play(first) }
+                }
+            }
+        }
+    }
+
+    private func point(_ move: Move?) { model.board.notes = move.map { .init(arrows: [$0]) } }
 
     private var status: some View {
         Text(verbatim: added ? String(localized: "Added to Games") : model.state)
@@ -105,6 +135,7 @@ struct AnalysisScreen: View {
                 BoardView(controller: model.board, style: .framed).layoutPriority(1)
                 VStack(spacing: 10) {
                     status
+                    engineLines
                     if wide { moveList.frame(maxHeight: .infinity) }
                     ruler
                     actions
@@ -120,7 +151,7 @@ struct AnalysisScreen: View {
             if proxy.size.width > proxy.size.height {
                 HStack(spacing: 16) {
                     BoardView(controller: model.board).layoutPriority(1)
-                    ScrollView { VStack(spacing: 10) { status; ruler; actions } }
+                    ScrollView { VStack(spacing: 10) { status; ruler; engineLines; actions } }
                         .scrollBounceBehavior(.basedOnSize)
                         .frame(minWidth: 210)
                 }
@@ -131,6 +162,7 @@ struct AnalysisScreen: View {
                         status
                         BoardView(controller: model.board)
                         ruler
+                        engineLines
                         actions
                     }
                     .padding(.bottom, 8)

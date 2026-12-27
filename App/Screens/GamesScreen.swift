@@ -40,7 +40,7 @@ struct GamesScreen: View {
     var body: some View {
         layout
             .foregroundStyle(Theme.text(scheme))
-            .task(id: Reading(filter: model.filter, changes: changes + transfer.changes + (app.sync?.arrivals ?? 0), ready: app.database != nil)) {
+            .task(id: Reading(filter: model.filter, changes: changes + transfer.changes + app.reviewsClosed + (app.sync?.arrivals ?? 0), ready: app.database != nil)) {
                 if let database = app.database { await model.reload(database) }
             }
             .task(id: app.database != nil) {

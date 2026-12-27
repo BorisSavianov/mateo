@@ -21,11 +21,23 @@ struct RootView: View {
             .onChange(of: app.board.feedback) { _, new in if app.place == .game, let new { app.hear(BoardSound.heard(for: new.kind)) } }
             .onChange(of: app.sync?.arrivals) { old, _ in if old != nil { Task { await app.arrived() } } }
             .task { await app.open() }
+            #if os(iOS)
+            .fullScreenCover(isPresented: Binding { app.openReview != nil } set: { if !$0 { app.closeReview() } }) {
+                if let review = app.openReview { ReviewScreen(app: app, model: review) { app.closeReview() } }
+            }
+            #endif
     }
 
     #if os(macOS)
     private var content: some View {
-        places.background(WindowWatcher { visible in
+        ZStack {
+            // What is behind a review stays as it was, and can't be reached until you're back.
+            places.opacity(app.openReview == nil ? 1 : 0).disabled(app.openReview != nil).accessibilityHidden(app.openReview != nil)
+            if let review = app.openReview {
+                ReviewScreen(app: app, model: review) { app.closeReview() }.id(ObjectIdentifier(review))
+            }
+        }
+        .background(WindowWatcher { visible in
             Task { if visible { app.appeared() } else { await app.disappeared() } }
         })
     }

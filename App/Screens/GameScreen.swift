@@ -168,6 +168,7 @@ struct GameActions: View {
         #if os(macOS)
         HStack(spacing: 12) {
             if game.isOver, !game.lookingBack {
+                Button("Review") { app.openReview(of: game.savedID) }.accessibilityIdentifier("review")
                 Button("Play again") { app.startAgain() }
                 Button("New game") { app.chooseNewGame() }
             } else {
@@ -202,6 +203,7 @@ struct GameActions: View {
             } else if game.lookingBack {
                 action("Return", "arrow.uturn.forward", id: "return") { game.returnToGame() }
             } else if game.isOver {
+                action("Review", "text.magnifyingglass", id: "review") { app.openReview(of: game.savedID) }
                 action("Play again", "arrow.counterclockwise", id: "play-again") { app.startAgain() }
                 action("Done", "checkmark", id: "done") { app.finishLater() }
             } else {

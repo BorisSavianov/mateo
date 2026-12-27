@@ -51,6 +51,7 @@ struct SavedGameScreen: View {
 
     private var menu: some View {
         MoreMenu {
+            Button("Review", systemImage: "text.magnifyingglass") { app.openReview(of: model.id) }.disabled(model.count == 0)
             Button("Turn board", systemImage: "arrow.up.arrow.down") { model.board.turn() }
             Button("Copy position (FEN)", systemImage: "doc.on.doc") { Pasteboard.copy(model.position.fen) }
             Button("Analyze from here", systemImage: "square.grid.3x3") {
@@ -100,6 +101,13 @@ struct SavedGameScreen: View {
         GameRuler(count: model.count, place: model.ply, lastMove: model.lastMove) { model.look(at: $0) }
     }
 
+    private var reviewButton: some View {
+        Button("Review") { app.openReview(of: model.id) }
+            .buttonStyle(MainButton())
+            .disabled(model.count == 0)
+            .accessibilityIdentifier("review")
+    }
+
     private var board: some View {
         BoardView(controller: model.board, style: Self.style, use: .withoutKeys)
     }
@@ -129,6 +137,7 @@ struct SavedGameScreen: View {
                                 .frame(maxHeight: .infinity)
                             card(bottom)
                             ruler
+                            reviewButton
                         }
                         .frame(width: 260)
                     }
@@ -139,6 +148,7 @@ struct SavedGameScreen: View {
                         board.layoutPriority(1)
                         card(bottom)
                         ruler
+                        reviewButton
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
@@ -163,6 +173,7 @@ struct SavedGameScreen: View {
                             tray(bottom.opposite, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
                             ruler
                             tray(bottom, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
+                            reviewButton
                         }
                     }
                     .scrollBounceBehavior(.basedOnSize)
@@ -178,6 +189,7 @@ struct SavedGameScreen: View {
                         board
                         tray(bottom, boardEdge: .top)
                         ruler.padding(.top, 10)
+                        reviewButton.padding(.top, 10)
                     }
                     .frame(minHeight: proxy.size.height, alignment: .top)
                 }

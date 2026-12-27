@@ -4,6 +4,7 @@ import Engines
 import Foundation
 import GameSession
 import Observation
+import Review
 import Storage
 import Training
 
@@ -413,13 +414,42 @@ final class AppModel {
         }
     }
 
-    private func restUnlessPlaying() async {
+    /// Stockfish for something you asked for, which goes before any review. A review that ends just then gives the
+    /// engine back, so it's opened once more.
+    func judge(_ position: Position, nodes: Int, count: Int) async throws -> [ScoredLine] {
+        func ask() async throws -> [ScoredLine] {
+            try await StockfishJudge(engine: engines.stockfish.stockfish(), priority: .game).lines(of: position, count: count, nodes: nodes)
+        }
+        do { return try await ask() } catch EngineError.closed { return try await ask() }
+    }
+
+    /// The review on the screen, over everything else.
+    private(set) var openReview: ReviewModel?
+    /// Goes up when a review is closed, so that the lists are read again.
+    private(set) var reviewsClosed = 0
+
+    func openReview(of id: String) {
+        Task {
+            await finishKeeping()
+            await game?.session.finishSaving()
+            guard openReview == nil, let record = try? await database?.game(id) else { return }
+            openReview = review(of: record)
+        }
+    }
+
+    func closeReview() {
+        openReview = nil
+        reviewsClosed += 1
+        Task { await restUnlessPlaying() }
+    }
+
+    func restUnlessPlaying() async {
         if game == nil { await engines.release() }
     }
 
     // MARK: Leaving the app
 
-    @ObservationIgnored private var isVisible = true
+    private(set) var isVisible = true
 
     /// The app is in front again, or on the Mac some part of the window can be seen.
     func appeared() {
