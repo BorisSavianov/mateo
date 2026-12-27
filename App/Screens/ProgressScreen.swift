@@ -52,6 +52,8 @@ struct ProgressScreen: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                     Text(verbatim: "\(rating)").voice(.shout)
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                        .layoutPriority(1) // the words beside it wrap, the number never
                     Text("Puzzle rating").voice(.action)
                 }
                 .accessibilityElement(children: .combine)

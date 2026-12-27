@@ -116,4 +116,13 @@ final class PuzzlesTests: XCTestCase {
         expect(element("strength"), "after 10 more finished games")
         try app.audit()
     }
+
+    /// A number broken in two reads as two numbers. Two lines of it are over 300 points tall.
+    func testAFourDigitRatingStandsOnOneLine() {
+        app.launchArguments += ["-practice", "sample", "-counted", "12"]
+        app.launch()
+        app.buttons["section-progress"].tap()
+        XCTAssertTrue(element("puzzle-rating").waitForExistence(timeout: 10))
+        XCTAssertLessThan(element("puzzle-rating").frame.height, 220, "the rating stands on one line: \(element("puzzle-rating").label)")
+    }
 }

@@ -333,7 +333,7 @@ final class PlayTests: XCTestCase {
         try app.audit()
         press("new-game")
         XCTAssertTrue(app.buttons["start-game"].waitForExistence(timeout: 5))
-        try app.audit()
+        try app.audit(withPictures: true)
         press("Close")
         press("continue")
         XCTAssertTrue(tray("white").waitForExistence(timeout: 5))

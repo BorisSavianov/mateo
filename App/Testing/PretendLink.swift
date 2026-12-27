@@ -141,6 +141,10 @@ final class PretendCarrier: LinkCarrying {
             guard peer.isLive, !peer.drawPending, !peer.isYourTurn, peer.state?.game.moves.isEmpty == false else { return }
             used()
             lose()
+        } else if word == "drop" { // lost as soon as the game runs, for a picture of it
+            guard peer.isLive else { return }
+            used()
+            lose()
         } else if word == "offer" {
             guard peer.isLive, peer.state?.game.moves.isEmpty == false else { return }
             used()

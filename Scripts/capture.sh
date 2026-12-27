@@ -66,7 +66,7 @@ link-refused|both|-table|refused|-on|link
 link-nearby|both|-table|accept|-on|link
 link-invited|both|-table|invite-w-600+0|-on|link
 link-game|both|-table|accept e7e5 b8c6|-on|table
-link-lost|both|-table|accept lose|-on|table
+link-lost|both|-table|accept drop|-on|table
 review-running|both|-review|$opera
 review-summary|both|-review|$opera|-show|summary
 review-moment|both|-review|$opera|-show|moment|-at|19
