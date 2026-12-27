@@ -29,10 +29,17 @@ public actor Maia {
 
     /// The chance of every legal move, for these ratings of the side to move and of the other side.
     public func chances(in game: Game, player: Int, opponent: Int) throws -> [MoveChance] {
-        let moves = game.position.legalMoves()
+        let positions = game.moves.reduce(into: [game.start]) { $0.append($0.last!.applying($1)) }
+        return try chances(after: positions, player: player, opponent: opponent)
+    }
+
+    /// The same, from the game's positions, the current one last.
+    public func chances(after positions: [Position], player: Int, opponent: Int) throws -> [MoveChance] {
+        guard let position = positions.last else { return [] }
+        let moves = position.legalMoves()
         guard !moves.isEmpty else { return [] }
         board.withUnsafeMutableBufferPointer(ofType: Float16.self) { numbers, _ in
-            MaiaInput.fill(numbers, with: MaiaInput.history(of: game))
+            MaiaInput.fill(numbers, with: MaiaInput.history(of: positions))
         }
         let answer = try model.prediction(from: MLDictionaryFeatureProvider(dictionary: [
             "board": board,
@@ -41,7 +48,7 @@ public actor Maia {
         ]))
         guard let scores = answer.featureValue(for: "moves")?.shapedArrayValue(of: Float.self)?.scalars,
               scores.count == MaiaInput.scores else { throw Failure.unexpectedAnswer }
-        let side = game.position.sideToMove
+        let side = position.sideToMove
         let own = moves.map { Double(scores[MaiaInput.index(of: $0, by: side)]) }
         guard let highest = own.max(), highest.isFinite else { throw Failure.unexpectedAnswer }
         let shares = own.map { exp($0 - highest) }, total = shares.reduce(0, +)

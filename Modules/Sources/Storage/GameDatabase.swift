@@ -326,7 +326,7 @@ public final class GameDatabase: Sendable {
     // MARK: Lists
 
     static func rebuildLists(_ db: Database) throws {
-        try db.execute(sql: "delete from library; delete from search")
+        try db.execute(sql: "delete from library; delete from search; delete from own")
         let bodies = try Data.fetchCursor(db, sql: "select body from record where kind = 1 and body is not null")
         while let body = try bodies.next() {
             // A record that can't be read is left alone.
@@ -347,6 +347,7 @@ public final class GameDatabase: Sendable {
         // A line of `search` has the row number of its line in `library`, so that it's found at once.
         try db.execute(sql: "delete from search where rowid = (select rowid from library where id = ?)", arguments: [game.id])
         try db.execute(sql: "delete from library where id = ?", arguments: [game.id])
+        try db.execute(sql: "delete from own where game = ?", arguments: [game.id])
         guard !game.isEmptied else { return }
         let end = game.end, played = Double(game.played.milliseconds) / 1000, white = name(game, "white"), black = name(game, "black")
         let result = end.flatMap { results.firstIndex(of: $0.result) }, you = try side(of: game, db)
@@ -366,6 +367,7 @@ public final class GameDatabase: Sendable {
         try db.execute(sql: "insert or replace into search (rowid, id, words) values (?, ?, ?)",
                        arguments: [db.lastInsertedRowID, game.id,
                                    words(of: game, white: white, black: black, result: result, you: you, opening: opening)])
+        try Self.list(reviewOf: game, db)
     }
 
     static func name(_ game: GameRecord, _ side: String) -> String {

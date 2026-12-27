@@ -123,6 +123,7 @@ targets:
     sources:
       - path: Tests/AppTests
       - path: Modules/Tests/StorageTests/PretendCloud.swift
+      - path: Modules/Tests/ReviewTests/RealGames.swift # 120 real games, for the reviews that are run by hand
     dependencies:
       - target: MateoTest
     settings:

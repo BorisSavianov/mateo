@@ -105,6 +105,8 @@ final class AppModel {
     func open() async {
         if case .ready = library { return }
         library = .opening
+        // Before the database, which may rebuild its lists as it opens.
+        GameDatabase.listFigures.withLock { [names] figures in figures = { ListFigures($0, names: names) } }
         while true {
             do {
                 let kept = keeper.read()
@@ -398,6 +400,21 @@ final class AppModel {
             open(record, state)
         }
         self.game?.notice = words
+    }
+
+    // MARK: Reviews
+
+    /// The review of a game, for a screen to run while it's open.
+    func review(of record: GameRecord) -> ReviewModel {
+        let engines = engines
+        return ReviewModel(record: record, database: database, names: names) {
+            // Their memory comes back afterwards, unless a game still needs them.
+            try await ReviewTools.device(engines) { await self.restUnlessPlaying() }
+        }
+    }
+
+    private func restUnlessPlaying() async {
+        if game == nil { await engines.release() }
     }
 
     // MARK: Leaving the app

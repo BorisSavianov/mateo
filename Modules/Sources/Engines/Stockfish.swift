@@ -11,10 +11,20 @@ public struct SearchResult: Sendable, Equatable {
         case mate(Int)
     }
 
+    /// One of the best moves with what follows it.
+    public struct Line: Sendable, Equatable {
+        /// For the side to move.
+        public let score: Score
+        public let moves: [Move]
+    }
+
     public let best: Move
+    /// The first line's.
     public let score: Score
     public let depth: Int
     public let nodes: Int
+    /// As many as were asked for, or as there are legal moves, best first.
+    public let lines: [Line]
 }
 
 public enum EngineError: Error, Equatable {
@@ -66,39 +76,57 @@ public actor Stockfish {
         idle = (0..<max(1, searches)).map { _ in Searcher(network: network) }
     }
 
-    /// Searches so many positions, or as many as fit into `limit`.
-    public func search(_ position: Position, nodes: Int, within limit: Duration? = nil,
-                       priority: SearchPriority = .game) async throws -> SearchResult {
+    /// Searches so many positions, or as many as fit into `limit`. `lines` is how many of the best moves to report,
+    /// up to three. `saving` keeps the search on the efficient cores: it takes about three times as long and uses
+    /// about a third of the energy, with the same answer.
+    public func search(_ position: Position, nodes: Int, lines: Int = 1, within limit: Duration? = nil,
+                       priority: SearchPriority = .game, saving: Bool = false) async throws -> SearchResult {
         guard !position.legalMoves().isEmpty else { throw EngineError.noMove }
-        return try await search(fen: position.fen, nodes: nodes, within: limit, priority: priority)
+        return try await search(fen: position.fen, nodes: nodes, lines: lines, within: limit, priority: priority, saving: saving)
     }
 
     /// Below `search(_:)` so that a test can offer a position ChessCore couldn't make.
-    func search(fen: String, nodes: Int, within limit: Duration? = nil, priority: SearchPriority = .game) async throws -> SearchResult {
+    func search(fen: String, nodes: Int, lines: Int = 1, within limit: Duration? = nil, priority: SearchPriority = .game,
+                saving: Bool = false) async throws -> SearchResult {
+        try Task.checkCancellation()
         let searcher = try await free(priority: priority)
+        defer { release(searcher) }
+        try Task.checkCancellation() // it may have waited for its turn
+        msf_searcher_ready(searcher.handle)
         let alarm = limit.map { limit in
             Task {
                 try await Task.sleep(for: limit)
                 ring(searcher)
             }
         }
-        defer {
-            alarm?.cancel()
-            release(searcher)
-        }
-        let found: MSFResult? = await withCheckedContinuation { continuation in
-            searcher.queue.async {
-                var result = MSFResult()
-                let taken = msf_searcher_search(searcher.handle, fen, UInt64(nodes), &result)
-                continuation.resume(returning: taken ? result : nil)
+        defer { alarm?.cancel() }
+        let qos = (saving ? QOS_CLASS_UTILITY : QOS_CLASS_USER_INITIATED).rawValue
+        let found: MSFResult? = await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                searcher.queue.async {
+                    var result = MSFResult()
+                    let taken = msf_searcher_search(searcher.handle, fen, UInt64(nodes), Int32(lines), qos, &result)
+                    continuation.resume(returning: taken ? result : nil)
+                }
             }
+        } onCancel: {
+            msf_searcher_stop(searcher.handle)
         }
+        try Task.checkCancellation() // an answer cut short is no answer
         guard let found else { throw EngineError.refused }
-        var text = found.best
-        let best = withUnsafeBytes(of: &text) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
-        guard let move = Move(uci: best) else { throw EngineError.noMove }
-        return SearchResult(best: move, score: found.mate ? .mate(Int(found.score)) : .centipawns(Int(found.score)),
-                            depth: Int(found.depth), nodes: Int(found.nodes))
+        guard let move = Move(uci: Self.text(of: found.best)) else { throw EngineError.noMove }
+        let reported = withUnsafeBytes(of: found.lines) { Array($0.bindMemory(to: MSFLine.self).prefix(Int(found.count))) }
+        let all = reported.map { line in
+            SearchResult.Line(score: line.mate ? .mate(Int(line.score)) : .centipawns(Int(line.score)),
+                              moves: Self.text(of: line.moves).split(separator: " ").compactMap { Move(uci: String($0)) })
+        }
+        guard let first = all.first else { throw EngineError.noMove }
+        return SearchResult(best: move, score: first.score, depth: Int(found.depth), nodes: Int(found.nodes), lines: all)
+    }
+
+    /// The text in a field of the C layer.
+    private static func text<Field>(of field: Field) -> String {
+        withUnsafeBytes(of: field) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
     }
 
     /// Time is up for one search. If it has just ended, its searcher may already be at the next one.

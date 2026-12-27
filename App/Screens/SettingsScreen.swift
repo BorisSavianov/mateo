@@ -36,6 +36,7 @@ struct SettingsForm: View {
                 note("The board also turns to high contrast when Increase Contrast is on in the system's settings.")
             }
             .listRowBackground(Theme.pill(scheme))
+            RatingSetting(app: app)
             if let sync = app.sync { SyncSection(sync: sync) }
             Section {
                 Button { showsAbout = true } label: {

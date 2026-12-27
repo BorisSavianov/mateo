@@ -47,6 +47,12 @@ public final class OpeningNames: Sendable {
         }
     }
 
+    /// Whether the position is one that a named line reaches.
+    public func contains(_ position: Position) -> Bool {
+        let key = position.fen.split(separator: " ").prefix(4).joined(separator: " ")
+        return (try? file.read { try Row.fetchOne($0, sql: "select 1 from opening where position = ?", arguments: [key]) }) != nil
+    }
+
     /// The last name the game reached. It goes by the positions, so another order of moves finds it too.
     public func name(of game: Game) throws -> Opening? {
         guard game.start == .start else { return nil }

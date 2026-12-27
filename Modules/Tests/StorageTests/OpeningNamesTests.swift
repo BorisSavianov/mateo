@@ -39,6 +39,12 @@ import Testing
         #expect(all.first { $0.opening.name == "Italian Game" }?.moves.map(\.uci) == ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4"])
     }
 
+    /// A review calls a move an opening move while the positions it reaches are in the list.
+    @Test func saysWhetherAPositionIsInTheList() throws {
+        #expect(try names.contains(Self.game("e2e4 e7e5 g1f3 b8c6 f1b5").position))
+        #expect(try !names.contains(Self.game("a2a3 h7h6 a3a4 h6h5 a4a5 h5h4 a5a6 h4h3").position))
+    }
+
     @Test func theLastKnownNameStays() throws {
         #expect(try names.name(of: Self.game("e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 a2a3 a7a6 h2h3"))?.name == "Italian Game: Two Knights Defense")
         #expect(try names.name(of: Game()) == nil)

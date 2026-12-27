@@ -92,8 +92,8 @@ struct AnalysisScreen: View {
     }
 
     private var moveList: some View {
-        MoveList(moves: model.notation, place: model.ply, firstNumber: model.start.fullmoveNumber,
-                 blackFirst: model.start.sideToMove == .black) { model.look(at: $0) }
+        MoveList(moves: model.notation, place: model.ply, first: model.start.sideToMove,
+                 number: model.start.fullmoveNumber) { model.look(at: $0) }
     }
 
     #if os(macOS)

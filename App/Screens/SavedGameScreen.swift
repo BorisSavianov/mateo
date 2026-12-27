@@ -124,8 +124,8 @@ struct SavedGameScreen: View {
                         board.layoutPriority(1)
                         VStack(spacing: 10) {
                             card(bottom.opposite)
-                            MoveList(moves: model.replay.notation, place: model.ply, firstNumber: model.replay.start.fullmoveNumber,
-                                     blackFirst: model.replay.start.sideToMove == .black) { model.look(at: $0) }
+                            MoveList(moves: model.replay.notation, place: model.ply, first: model.replay.start.sideToMove,
+                                     number: model.replay.start.fullmoveNumber) { model.look(at: $0) }
                                 .frame(maxHeight: .infinity)
                             card(bottom)
                             ruler
