@@ -48,22 +48,22 @@ final class ReviewScreenTests: XCTestCase {
         add(attachment)
     }
 
-    private func audit(dark: Bool = false, line: UInt = #line) throws { try app.audit(dark: dark, line: line) }
+    private func audit(line: UInt = #line) throws { try app.audit(line: line) }
 
     private func walk(dark: Bool = false, name: String) throws {
         finished()
         keep("\(name)-summary")
-        try audit(dark: dark)
+        try audit()
         press("open-moments")
         XCTAssertTrue(element("find-better").waitForExistence(timeout: 5))
         XCTAssertFalse(element("best-lines").exists, "the lines would give the better move away")
         keep("\(name)-moments")
-        try audit(dark: dark)
+        try audit()
         press("next-moment")
         press("All moves")
         XCTAssertTrue(element("move-title").waitForExistence(timeout: 5))
         keep("\(name)-moves")
-        try app.audit(dark: dark, overCutRows: true)
+        try app.audit(overCutRows: true)
     }
 
     func testTheReviewOfAGame() throws {

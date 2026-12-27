@@ -6,13 +6,11 @@ import Training
 /// Your puzzle rating, the days you practised, the results by theme, and the quiet strength estimate.
 struct ProgressScreen: View {
     let app: AppModel
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: Space.xl) {
                 SectionTitle("Progress")
                 if let progress = app.progress {
                     if let shown = progress.shown {
@@ -27,21 +25,23 @@ struct ProgressScreen: View {
                     ProblemNote(app: app, problem: problem)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 24)
+            .padding(.horizontal, Space.l)
+            .padding(.bottom, Space.xl)
             .frame(maxWidth: 760, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .task(id: app.database != nil) { await app.progress?.refresh() }
     }
 
     @ViewBuilder private func figures(_ shown: ProgressModel.Shown) -> some View {
         rating(shown.figures)
+        Rule(thickness: Stroke.block)
         days(shown)
+        Rule(thickness: Stroke.block)
         themes(shown.figures)
-        Divider()
+        Rule(thickness: Stroke.block)
         strength(shown.figures.strength)
     }
 
@@ -49,10 +49,10 @@ struct ProgressScreen: View {
 
     @ViewBuilder private func rating(_ figures: ProgressFigures) -> some View {
         if let rating = figures.puzzleRating {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(verbatim: "\(rating)").voice(.clock)
-                    Text("Puzzle rating").foregroundStyle(Theme.secondary(scheme))
+            VStack(alignment: .leading, spacing: Space.s) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                    Text(verbatim: "\(rating)").voice(.shout)
+                    Text("Puzzle rating").voice(.action)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("puzzle-rating")
@@ -66,12 +66,12 @@ struct ProgressScreen: View {
     // MARK: The days
 
     private func days(_ shown: ProgressModel.Shown) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(spacing: 28))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.l)) : AnyLayout(HStackLayout(spacing: Space.xl))
         return layout {
             Month(month: shown.month, today: shown.today)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(shown.month.count == 1 ? "1 day" : "\(shown.month.count) days").voice(.name)
-                Text("of practice in \(shown.month.first.date.formatted(.dateTime.month(.wide)))").foregroundStyle(Theme.secondary(scheme))
+                Text("of practice in \(shown.month.first.date.formatted(.dateTime.month(.wide)))").foregroundStyle(.soft)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("practice-days")
@@ -85,8 +85,8 @@ struct ProgressScreen: View {
         if named.isEmpty {
             Hint(title: "Puzzles solved by theme", text: "A theme, such as forks, appears once you’ve met it in five puzzles.")
         } else {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("Puzzles solved by theme").font(.subheadline).foregroundStyle(Theme.secondary(scheme)).accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: Space.m) {
+                Text("Puzzles solved by theme").font(.subheadline).foregroundStyle(.soft).accessibilityAddTraits(.isHeader)
                 ForEach(named, id: \.0.name) { theme, name in ThemeLine(name: name, result: theme) }
             }
         }
@@ -96,10 +96,10 @@ struct ProgressScreen: View {
 
     @ViewBuilder private func strength(_ strength: StrengthEstimate) -> some View {
         if let range = strength.range {
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs)) : AnyLayout(HStackLayout())
             layout {
                 Text("Strength against the computer").frame(maxWidth: .infinity, alignment: .leading)
-                Text("about \(String(range.lowerBound)) to \(String(range.upperBound))").foregroundStyle(Theme.secondary(scheme))
+                Text("about \(String(range.lowerBound)) to \(String(range.upperBound))").foregroundStyle(.soft)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("strength")
@@ -112,16 +112,18 @@ struct ProgressScreen: View {
     }
 }
 
-/// A figure that isn't there yet, and what brings it.
+/// A figure that isn't there yet, and what brings it: a question the sheet hasn't answered.
 private struct Hint: View {
     let title: LocalizedStringKey
     let text: LocalizedStringKey
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-            Text(text).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
+        HStack(alignment: .firstTextBaseline, spacing: Space.m) {
+            Text(verbatim: "?").voice(.headline).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(title).voice(.action)
+                Text(text).font(.subheadline).foregroundStyle(.soft)
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -129,10 +131,9 @@ private struct Hint: View {
 
 private struct NothingYet: View {
     let app: AppModel
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: Space.l) {
             Hint(title: "Puzzle rating", text: "It appears after your first puzzle.")
             Hint(title: "Days of practice", text: "Every day with a puzzle is marked in the month.")
             Hint(title: "Puzzles solved by theme", text: "A theme, such as forks, appears once you’ve met it in five puzzles.")
@@ -145,7 +146,6 @@ private struct NothingYet: View {
 /// The rating from day to day. The system reads it out as an audio graph.
 private struct RatingCurve: View {
     let points: [ProgressFigures.RatingPoint]
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let ratings = points.map(\.rating), lowest = ratings.min()!, highest = ratings.max()!
@@ -153,22 +153,22 @@ private struct RatingCurve: View {
         Chart {
             ForEach(points, id: \.day) { point in
                 AreaMark(x: .value("Day", point.day.date), yStart: .value("Lowest", floor), yEnd: .value("Puzzle rating", Double(point.rating)))
-                    .foregroundStyle(Theme.pill(scheme))
+                    .foregroundStyle(.ink.opacity(0.14))
                     .accessibilityHidden(true)
                 LineMark(x: .value("Day", point.day.date), y: .value("Puzzle rating", Double(point.rating)))
-                    .foregroundStyle(Theme.mark(scheme, strong: true))
-                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineJoin: .round))
+                    .foregroundStyle(Tone.ink)
+                    .lineStyle(StrokeStyle(lineWidth: Stroke.block, lineJoin: .miter))
             }
             if let last = points.last {
                 PointMark(x: .value("Day", last.day.date), y: .value("Puzzle rating", Double(last.rating)))
-                    .foregroundStyle(Theme.brassLine(scheme)).symbolSize(90).accessibilityHidden(true)
+                    .foregroundStyle(Tone.hot).symbol(.square).symbolSize(100).accessibilityHidden(true)
             }
         }
         .chartYScale(domain: floor...top)
         .chartYAxis(.hidden)
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 3)) { _ in
-                AxisValueLabel(format: long ? .dateTime.month(.wide) : .dateTime.day().month(.abbreviated)).foregroundStyle(Theme.secondary(scheme)).font(.caption)
+                AxisValueLabel(format: long ? .dateTime.month(.wide) : .dateTime.day().month(.abbreviated)).foregroundStyle(Tone.soft).font(.caption)
             }
         }
         .frame(height: 150)
@@ -180,11 +180,10 @@ private struct RatingCurve: View {
     private var long: Bool { points.last!.day.days(since: points[0].day) > 62 }
 }
 
-/// The month as a calendar of squares. A day of practice is filled, and today has a brass frame.
+/// The month as a calendar of squares. A day of practice is filled, and today has a hot frame.
 private struct Month: View {
     let month: PracticeMonth
     let today: LocalDay
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.calendar) private var calendar
 
     var body: some View {
@@ -196,9 +195,9 @@ private struct Month: View {
                         let day = week * 7 + column - blank
                         if month.practised.indices.contains(day) {
                             let isToday = month.first.adding(day) == today
-                            RoundedRectangle(cornerRadius: 5)
-                                .fill(month.practised[day] ? Theme.main(scheme) : Theme.pill(scheme))
-                                .overlay { if isToday { RoundedRectangle(cornerRadius: 5).strokeBorder(Theme.brassLine(scheme), lineWidth: 2.5) } }
+                            Rectangle()
+                                .fill(month.practised[day] ? Tone.ink : .wash)
+                                .overlay { if isToday { Rectangle().strokeBorder(.hot, lineWidth: Stroke.block) } }
                                 .frame(width: 24, height: 24)
                         } else {
                             Color.clear.frame(width: 24, height: 24)
@@ -221,19 +220,18 @@ private struct Month: View {
 private struct ThemeLine: View {
     let name: String
     let result: ThemeResult
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize > .xLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
+        let layout = typeSize > .xLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.m))
         layout {
-            Text(verbatim: name).frame(width: typeSize > .xLarge ? nil : 150, alignment: .leading)
+            Text(verbatim: name).voice(.action).frame(width: typeSize > .xLarge ? nil : 150, alignment: .leading)
             GeometryReader { proxy in
-                Capsule().fill(Theme.pill(scheme))
-                Capsule().fill(Theme.main(scheme)).frame(width: max(proxy.size.width * CGFloat(result.percent) / 100, 8)).opacity(result.percent > 0 ? 1 : 0)
+                Rectangle().fill(.wash)
+                Rectangle().fill(.ink).frame(width: max(proxy.size.width * CGFloat(result.percent) / 100, 8)).opacity(result.percent > 0 ? 1 : 0)
             }
-            .frame(height: 8)
-            Text(verbatim: "\(result.percent)%").foregroundStyle(Theme.secondary(scheme)).frame(minWidth: 48, alignment: .trailing)
+            .frame(height: Stroke.turn)
+            Text(verbatim: "\(result.percent)%").foregroundStyle(.soft).frame(minWidth: 48, alignment: .trailing)
         }
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: name))

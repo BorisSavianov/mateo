@@ -82,6 +82,9 @@ final class PuzzlesTests: XCTestCase {
         expect(element("puzzle-title"), "to move")
         try app.audit()
         press("show-solution")
+        let title = element("puzzle-title"), next = app.buttons["next-puzzle"].firstMatch
+        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(title.frame.maxY, next.frame.minY, "the buttons don't cover how it went")
         press("next-puzzle")
     }
 

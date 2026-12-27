@@ -5,13 +5,12 @@ struct ActionLabel: View {
     let title: LocalizedStringKey
     let symbol: String
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.legibilityWeight) private var weight
     /// Side by side, one height for every symbol, so the words under them line up. Stacked, as at the largest
     /// sizes, each takes the height it needs.
     @ScaledMetric(relativeTo: .body) private var symbolHeight = 22
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: Space.s) {
             Image(systemName: symbol).imageScale(.large).frame(height: typeSize.isAccessibilitySize ? nil : symbolHeight).accessibilityHidden(true)
             Text(title)
                 .voice(.action)
@@ -21,19 +20,16 @@ struct ActionLabel: View {
     }
 }
 
-/// Bare words on the iPhone, a mulberry pill on the Mac.
+/// The buttons under the boards of the test screens.
 struct ActionStyle: ButtonStyle {
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .foregroundStyle(Theme.text(scheme))
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            #if os(macOS)
-            .background(Theme.pill(scheme), in: .rect(cornerRadius: 16))
-            #endif
+            .foregroundStyle(.ink)
+            .padding(.vertical, Space.s)
+            .frame(maxWidth: .infinity, minHeight: Target.bar)
+            .background(.wash)
             .contentShape(.rect)
             .opacity(enabled ? configuration.isPressed ? 0.55 : 1 : 0.45)
     }

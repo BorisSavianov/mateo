@@ -5,8 +5,6 @@ import SwiftUI
 /// The version, the dedication, and what the app is made of (D-046, F41).
 struct AboutScreen: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
     @State private var license: Part?
 
     struct Part: Identifiable {
@@ -36,23 +34,23 @@ struct AboutScreen: View {
                 Spacer()
                 Button("Done") { dismiss() }
                     .voice(.action)
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: Target.least, minHeight: Target.least)
                     .contentShape(.rect)
                     .buttonStyle(.plain)
                     .keyboardShortcut(.cancelAction)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 16)
+            .padding(.horizontal, Space.xl)
+            .padding(.top, Space.l)
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: "Mateo").voice(.clock).accessibilityAddTraits(.isHeader)
-                        Text("Version \(Self.version)").foregroundStyle(Theme.secondary(scheme)).accessibilityIdentifier("version")
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    VStack(alignment: .leading, spacing: Space.xs) {
+                        Text(verbatim: "Mateo").voice(.headline).accessibilityAddTraits(.isHeader)
+                        Text("Version \(Self.version)").foregroundStyle(.soft).accessibilityIdentifier("version")
                     }
                     Text("For Mateo, who got me playing again, and who'd sooner sacrifice his queen than his tiramisu.")
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("What it's made of").font(.subheadline).foregroundStyle(Theme.secondary(scheme)).accessibilityAddTraits(.isHeader)
-                            .padding(.bottom, 6)
+                        Text("What it's made of").font(.subheadline).foregroundStyle(.soft).accessibilityAddTraits(.isHeader)
+                            .padding(.bottom, Space.s)
                         ForEach(Part.all) { part in
                             if let page = part.page {
                                 Link(destination: page) { line(part, symbol: "arrow.up.right") }.buttonStyle(.plain)
@@ -63,10 +61,10 @@ struct AboutScreen: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(24)
+                .padding(Space.xl)
             }
         }
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .background(PageBackground())
         .sheet(item: $license) { LicenseText(part: $0) }
         #if os(macOS)
@@ -75,18 +73,19 @@ struct AboutScreen: View {
     }
 
     private func line(_ part: Part, symbol: String) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: Space.m) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(part.name)
-                Text(part.license).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
+                Text(part.license).font(.subheadline).foregroundStyle(.soft)
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
-            Image(systemName: symbol).imageScale(.small).foregroundStyle(Theme.secondary(scheme)).accessibilityHidden(true)
+            Image(systemName: symbol).imageScale(.small).foregroundStyle(.soft).accessibilityHidden(true)
         }
-        .padding(.vertical, 8)
-        .frame(minHeight: 44)
+        .padding(.vertical, Space.s)
+        .frame(minHeight: Target.least)
         .contentShape(.rect)
+        .overlay(alignment: .bottom) { Rule() }
     }
 
     private static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
@@ -96,22 +95,21 @@ private struct LicenseText: View {
     let part: AboutScreen.Part
     @State private var paragraphs: [String] = []
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         VStack(spacing: 0) {
             ScreenHeader(title: String(localized: part.name), close: { dismiss() })
-                .padding(.horizontal, 12)
-                .padding(.top, 12)
+                .padding(.horizontal, Space.m)
+                .padding(.top, Space.m)
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 10) {
+                LazyVStack(alignment: .leading, spacing: Space.s) {
                     ForEach(paragraphs.indices, id: \.self) { Text(verbatim: paragraphs[$0]).font(.callout) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(24)
+                .padding(Space.xl)
             }
         }
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .background(PageBackground())
         .task { paragraphs = Self.text(part.file) }
         #if os(macOS)

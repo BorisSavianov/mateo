@@ -2,14 +2,12 @@ import XCTest
 
 extension XCUIApplication {
     /// Apple's accessibility check on what's shown, without its known false reports.
-    /// - dark: on the dark page's soft light it also reports words that a picture shows at more than 8 to 1.
-    ///   ContrastTests measures every colour there instead. See BoardScreenTests too.
     /// - inAList: rows of a list leave the screen as the words grow, which it takes for words that don't.
-    /// - withPictures: it takes the ivory piece on a style's square for words.
+    /// - withPictures: it takes the white piece on a style's square for words.
     /// - overCutRows: in the short list of moves it reports rows that are cut in half or have scrolled away, without
     ///   saying which element it means (found by asking for each). Complaints with a name still count.
     /// - inASheet: a sheet scrolls once its words are too large for it, which it takes for clipping.
-    @MainActor func audit(dark: Bool = false, inAList: Bool = false, withPictures: Bool = false, inASheet: Bool = false,
+    @MainActor func audit(inAList: Bool = false, withPictures: Bool = false, inASheet: Bool = false,
                           overCutRows: Bool = false,
                           file: StaticString = #filePath, line: UInt = #line) throws {
         sleep(1) // nothing is still coming in or going out
@@ -21,7 +19,6 @@ extension XCUIApplication {
         let styles = ["Natural", "Aggressive", "Solid", "Tricky"]
         var found: [String] = [] // all of them, so that one run shows everything
         try performAccessibilityAudit { issue in
-            if dark, issue.auditType == .contrast { return true }
             if withPictures, issue.auditType == .contrast, issue.element.map({ styles.contains($0.label) }) ?? true { return true }
             // A button that can't be pressed just now is meant to be pale.
             if issue.auditType == .contrast, issue.element?.isEnabled == false { return true }

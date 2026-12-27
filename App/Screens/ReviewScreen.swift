@@ -28,6 +28,8 @@ struct ReviewScreen: View {
     @State private var answered: Set<Int> = []
     /// Looking at what's there while the review isn't finished.
     @State private var browsing = false
+    /// Goes up twice for each `!!` or `??` shown, for two taps.
+    @State private var stamps = 0
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -88,6 +90,8 @@ struct ReviewScreen: View {
             .onChange(of: model.state) { _, new in if new == .finished { Task { await showForTests() } } }
             #endif
             .onChange(of: walk.path) { moved() }
+            .onChange(of: pin.map { "\($0.square.name) \($0.label)" }) { stampAloud() }
+            .sensoryFeedback(.impact(flexibility: .rigid), trigger: stamps) { _, _ in app.haptics }
             .onChange(of: tab) { moved() }
             .onChange(of: showsProgress) { moved() }
             .onChange(of: model.figures.key.count) { if !better.isOn { show() } }
@@ -207,6 +211,17 @@ struct ReviewScreen: View {
         if better.isOn || walk.isInBranch { return nil }
         if tab == .moments, answered.contains(place), model.explanation(at: place)?.givesItAway == true { return nil }
         return model.pin(at: place)
+    }
+
+    /// `!!` and `??` are heard and felt as they land.
+    private func stampAloud() {
+        guard tab != .summary, !showsProgress, pin?.label.isStamped == true else { return }
+        app.hear([.stamp])
+        stamps += 1
+        Task {
+            try? await Task.sleep(for: .seconds(Motion.stampGap))
+            stamps += 1
+        }
     }
 
     /// The position whose best moves aren't in the review: one between key moments, or one of your own.

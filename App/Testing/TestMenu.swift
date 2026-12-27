@@ -1,10 +1,10 @@
 #if MATEO_TEST && os(iOS)
+import BoardUI
 import SwiftUI
 
 /// The checks only the test version has.
 struct TestMenu: View {
     let model: BoardModel
-    @Environment(\.colorScheme) private var scheme
     @State private var check: Check?
 
     private enum Check: String, Identifiable {
@@ -19,7 +19,7 @@ struct TestMenu: View {
             Button { check = .devices } label: { Text(verbatim: "Devices") }
         } label: {
             ActionLabel(title: "Checks", symbol: "checklist")
-                .foregroundStyle(Theme.text(scheme))
+                .foregroundStyle(.ink)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .contentShape(.rect)

@@ -517,6 +517,14 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Rationale:** you asked for drama and personality after using the built app, and for a design judged on the running app. You chose it after running all three.
 - **What it replaces:** D-020 to D-025 and D-030 in how things look, sound and move. What they say about behaviour stands. Your request is in [brief.md](../design/redesign/brief.md).
 
+### D-066: Choices made while building the look
+
+- **Date:** 2026-12-27
+- **Decision:** Claude's choices, open to objection. (1) The large type grows with your text size without a ceiling and shrinks only to keep a word whole. (2) Empty and failed screens show a chess mark instead of a picture of a board: `1.`, `?` or `?!`. (3) The new sounds are calculated with Python alone, so no package has to be downloaded. (4) The first look's drawings, piece renders and pin files are removed.
+- **Alternatives considered:** keeping the large type from growing past a limit, and keeping the old files beside the new ones.
+- **Rationale:** (1) Apple's accessibility check counts type that stops growing as only partly following your setting. (4) The repository's history keeps every old file.
+- **What it changes:** how it looks at the largest text sizes, which you may want to see on your iPhone.
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.

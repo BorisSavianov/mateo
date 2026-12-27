@@ -2,6 +2,8 @@ import Foundation
 
 /// The steps space comes in.
 public enum Space {
+    /// Room for the close, minimise and zoom buttons at the top left of a Mac window.
+    public static let windowButtons: CGFloat = 84
     public static let xs: CGFloat = 4
     public static let s: CGFloat = 8
     public static let m: CGFloat = 12

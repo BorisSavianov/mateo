@@ -58,6 +58,20 @@ import Testing
         #expect(apart(.increased) > apart(.standard))
     }
 
+    /// Where a piece may go is a dark square with a pale edge: one of the two stands out on either square.
+    @Test(arguments: schemes, contrasts) func targetsStandOutOnBothSquares(scheme: ColorScheme, contrast: ColorSchemeContrast) {
+        for square in [Tone.squareLight, .squareDark] {
+            let ground = square.hex(scheme, contrast)
+            let found = max(Self.ratio(BoardPalette.blackHex, ground), Self.ratio(BoardPalette.chalkHex, ground))
+            #expect(found >= 3, "on \(square.name): \(found)")
+        }
+    }
+
+    /// Vermilion as a symbol or a large word on a field.
+    @Test(arguments: schemes, contrasts) func theHotColourShowsOnAField(scheme: ColorScheme, contrast: ColorSchemeContrast) {
+        #expect(Self.ratio(Tone.hot.hex(scheme, contrast), Tone.wash.hex(scheme, contrast)) >= 3)
+    }
+
     /// The last move, the chosen square and check tint a square: the coordinate on it must still read.
     @Test(arguments: schemes, contrasts) func coordinatesReadOnEverySquare(scheme: ColorScheme, contrast: ColorSchemeContrast) {
         let palette = BoardPalette(scheme: scheme, contrast: contrast)

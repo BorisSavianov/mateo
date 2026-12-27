@@ -126,7 +126,7 @@ final class BoardScreenTests: XCTestCase {
         move("e4", "d5")
         sleep(1) // let the trays finish changing over
         XCTAssertLessThan(brightness(), 0.4, "the screen really is dark")
-        try audit(dark: true)
+        try audit()
     }
 
     func testThePromotionChoiceAndAFinishedGamePassTheAudit() throws {
@@ -244,7 +244,7 @@ final class BoardScreenTests: XCTestCase {
         return (0.2126 * CGFloat(pixel[0]) + 0.7152 * CGFloat(pixel[1]) + 0.0722 * CGFloat(pixel[2])) / 255
     }
 
-    private func audit(dark: Bool = false) throws { try app.audit(dark: dark) }
+    private func audit() throws { try app.audit() }
 
     func testLargestTextSize() throws {
         launch(textSize: "UICTContentSizeCategoryAccessibilityXXXL")

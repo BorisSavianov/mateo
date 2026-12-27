@@ -92,7 +92,7 @@ if [[ $platform == ios ]]; then
   # The simulator takes paths as its own, under its data folder.
   root=$HOME/Library/Developer/CoreSimulator/Devices/$udid/data
 else
-  app=$PWD/build/dd/Build/Products/Debug/MateoTest.app
+  app=${MATEO_APP:-$PWD/build/dd/Build/Products/Debug/MateoTest.app}
 fi
 
 for look in $looks; do

@@ -220,7 +220,7 @@ Each journey is tried from beginning to end on your devices before 1.0.
 
 ### J4: Learning from a loss
 
-1. The game ends. The trays show the result, with Review and Play again. Nothing opens by itself.
+1. The game ends. The bands show the result, with Review and Play again. Nothing opens by itself.
 2. You press Review. The graph grows while Stockfish works. The summary shows accuracy, move counts and the opening.
 3. You choose Key moments. The board shows your move with its pin. If the app can prove what was wrong, it says so and numbers the squares.
 4. You press Find a better move and try your ideas on the board.
@@ -265,23 +265,16 @@ Each journey is tried from beginning to end on your devices before 1.0.
 
 ## 8. UX and design specification
 
-The [design document](chess-design.md) has the colours, sizes, durations and 24 drawings. You approved the look (D-020 to D-025).
+The [design document](chess-design.md) says what each screen does. The look is "Double bang" (D-065), in [redesign/design.md](../design/redesign/design.md). It replaced the first look (D-020 to D-025 and D-030).
 
-- **Not drawn yet:** Settings and About, the analysis board, scanning, pairing, importing, Recently Deleted, choosing the starting puzzle rating, and on the Mac New game, Puzzles and Progress. They follow the same rules, and you judge each one in the milestone that builds it.
-- **Sentences in the drawings are examples.** The app writes its own only where it can prove them.
-
-| ![Playing on the iPhone: full-width board, the side to move is lit](../design/screens/PhonePlay.webp) | ![A key moment on the iPhone: pin, numbered squares and the reason](../design/screens/PhoneReview.webp) |
-|---|---|
-| Playing | A key moment |
-
-![A key moment on the Mac: the board with its pin and arrows, the reason beside it, the graph below](../design/screens/MacReview.webp)
+- **Sentences in the app are written only where it can prove them.**
 
 ### Look
 
-- **A travel chess set in a leather case:** mulberry leather, ivory and plum pieces on brass feet. The board is the only rich thing on screen.
-- **Colours:** mulberry for the main buttons, plum and ivory for the pieces, and brass for marks on the board, selections and rulers. There is one board design, in Light, Dark and high contrast (D-023).
-- **Type:** Futura for names, clocks and moves. SF Pro for everything you read.
-- **Pieces:** ready-made images, modelled for this app (D-030).
+- **Chess's own marks are the voice:** `!! ! ?! ? ?? + #`, very large, on paper and ink with one vermilion for what to do now.
+- **Flat and printed:** no shadows, gradients or textures. Square corners and ruled rows.
+- **Type:** SF Compressed Black for the voice. SF Pro for everything you read.
+- **Pieces:** flat silhouettes drawn in code, made for this app.
 
 ### Navigation
 
@@ -298,8 +291,8 @@ The iPhone has them as four tabs. The Mac has them in the sidebar, with the anal
 
 - **Moving:** press a piece and then a square, or drag it. An illegal move puts it back without a message.
 - **During a game** on the iPhone, everything you press is below the board, in reach of one thumb.
-- **Turn:** the side to move is lit, the other in shade.
-- **Reviews:** pins with their own shape and sign, brass arrows, and numbers that link the text to squares. In scores and on the graph, plus means White is ahead (D-022).
+- **Turn:** the side to move has a vermilion bar, and your band floods when your turn arrives.
+- **Reviews:** pins with their own shape and sign, arrows, and numbers that link the text to squares. In scores and on the graph, plus means White is ahead (D-022).
 - **Motion:** short, never in your way, and replaced by fades with Reduce Motion.
 - **Sound and haptics:** quiet, separate switches, never needed to understand anything.
 - **States:** the design has texts for the main empty, loading and failed states. The rest are written with their screens.

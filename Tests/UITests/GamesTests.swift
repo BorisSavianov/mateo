@@ -279,18 +279,18 @@ final class GamesTests: XCTestCase {
         XCUIDevice.shared.appearance = .dark
         launch()
         counts(3)
-        try app.audit(dark: true, inAList: true)
+        try app.audit(inAList: true)
         line("Won in 4 moves").tap()
         appears(square("f7"))
-        try app.audit(dark: true)
+        try app.audit()
         press("close")
         press("more")
         press("Set up a position")
         press("set-up")
         appears(element("setup-done"))
-        try app.audit(dark: true)
+        try app.audit()
         press("close")
-        try app.audit(dark: true)
+        try app.audit()
     }
 
     func testAtTheLargestTextSize() throws {

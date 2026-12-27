@@ -63,7 +63,7 @@ struct RootView: View {
     }
 
     private var playing: some View {
-        HStack(spacing: 32) {
+        HStack(spacing: Space.xxl) {
             BoardView(controller: app.board, style: .framed, use: app.place == .game ? .withoutKeys : .picture)
                 .layoutPriority(1)
                 .accessibilityHidden(app.place != .game)
@@ -96,7 +96,7 @@ struct RootView: View {
                     sections.transition(.opacity)
                 }
             case .newGame:
-                NewGameScreen(app: app).padding(.horizontal, 16).frame(maxWidth: 560).transition(.opacity)
+                NewGameScreen(app: app).padding(.horizontal, Space.l).frame(maxWidth: 560).transition(.opacity)
             case .game:
                 if let game = app.game { GameScreen(app: app, game: game, board: board).id(ObjectIdentifier(game)).transition(.opacity) }
             case .clock:
@@ -105,8 +105,8 @@ struct RootView: View {
                 if let link = app.link { LinkScreen(app: app, link: link).transition(.opacity) }
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: app.puzzles?.session.map(ObjectIdentifier.init))
-        .animation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.35), value: app.place)
+        .animation(.easeInOut(duration: Motion.fade), value: app.puzzles?.session.map(ObjectIdentifier.init))
+        .animation(reduceMotion ? .easeInOut(duration: Motion.fade) : .smooth(duration: Motion.screen), value: app.place)
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active: app.appeared()
@@ -131,7 +131,7 @@ struct RootView: View {
                 .accessibilityIdentifier("section-\(section.rawValue)")
             }
         }
-        .tint(Theme.accent(scheme))
+        .tint(Tone.hot.color(scheme))
     }
 
     /// The game is saved within the time iOS always gives. Asking for more makes sure of it.
@@ -169,21 +169,19 @@ import AppKit
 private struct GameHeader: View {
     let app: AppModel
     let game: GameModel
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: Space.l) {
             Button { app.finishLater() } label: {
-                HStack(spacing: 4) { Image(systemName: "chevron.left"); Text("Play") }.contentShape(.rect)
+                HStack(spacing: Space.xs) { Image(systemName: "chevron.left"); Text("Play") }.voice(.action).contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Theme.secondary(scheme))
+            .foregroundStyle(.soft)
             if let opening = game.opening {
-                Text(verbatim: opening).voice(.action).foregroundStyle(Theme.text(scheme))
+                Text(verbatim: opening).voice(.action).foregroundStyle(.ink)
             }
         }
-        .padding(.leading, 84)
+        .padding(.leading, Space.windowButtons)
         .frame(height: 40)
         .ignoresSafeArea()
     }

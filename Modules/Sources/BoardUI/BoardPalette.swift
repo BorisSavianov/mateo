@@ -26,8 +26,9 @@ public struct BoardPalette: Equatable, Sendable {
     func color(_ tone: Tone) -> Color { tone.color(scheme, contrast) }
 
     /// The darkest and the palest of the design, for edges that must show on any square.
-    var black: Color { Color(hex: 0x101012) }
-    var chalk: Color { Color(hex: 0xF2F1EC) }
+    static let blackHex: UInt32 = 0x101012, chalkHex: UInt32 = 0xF2F1EC
+    var black: Color { Color(hex: Self.blackHex) }
+    var chalk: Color { Color(hex: Self.chalkHex) }
 
     /// What tints a whole square.
     public enum Mark: CaseIterable, Sendable { case lastMove, selected, check }

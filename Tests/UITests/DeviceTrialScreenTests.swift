@@ -17,10 +17,8 @@ final class DeviceTrialScreenTests: XCTestCase {
         app.descendants(matching: .any)["square-\(name)"].firstMatch
     }
 
-    private func audit(dark: Bool = false) throws {
+    private func audit() throws {
         try app.performAccessibilityAudit { issue in
-            // In Dark the check faults the soft light on the page (A-046), at times under a button's name. See Audit.swift.
-            if dark, issue.auditType == .contrast { return true }
             print("AUDIT", issue.compactDescription, issue.detailedDescription, issue.element?.debugDescription ?? "no element")
             return false
         }
@@ -50,7 +48,7 @@ final class DeviceTrialScreenTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["run-link"].waitForExistence(timeout: 5))
         sleep(1)
-        try audit(dark: true)
+        try audit()
     }
 
     func testItWorksAtTheLargestTextSize() {

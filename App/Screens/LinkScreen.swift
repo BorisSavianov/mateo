@@ -21,29 +21,27 @@ struct LinkScreen: View {
 private struct LinkLobby: View {
     let app: AppModel
     @Bindable var link: LinkModel
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
         VStack(spacing: 0) {
             ScreenHeader(title: String(localized: LinkWording.play)) { app.closeLink() }
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) { content }
+                VStack(alignment: .leading, spacing: Space.l) { content }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 12)
+                    .padding(.vertical, Space.m)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .frame(maxWidth: 560)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Space.l)
     }
 
     @ViewBuilder private var content: some View {
         if let note = link.note { Text(verbatim: note).accessibilityIdentifier("link-note") }
         if !link.isOn {
             Text("The board is on both devices, and each of you moves on your own. They find each other over the local network, so nothing goes over the internet.")
-            Text("Your device will ask whether Mateo may find devices on your network.").foregroundStyle(Theme.secondary(scheme))
+            Text("Your device will ask whether Mateo may find devices on your network.").foregroundStyle(.soft)
             Button { link.turnOn() } label: { Text("Find \(LinkWording.other)") }.buttonStyle(MainButton()).accessibilityIdentifier("link-on")
         } else if let old = link.session.updateNeeded {
             title(old.updateText)
@@ -75,7 +73,7 @@ private struct LinkLobby: View {
     }
 
     @ViewBuilder private var looking: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Space.m) {
             title(String(localized: LinkWording.looking))
             ProgressView().controlSize(.small).accessibilityHidden(true)
         }
@@ -83,17 +81,20 @@ private struct LinkLobby: View {
         if link.carrier.pairingFailed {
             Text("The devices weren't paired. Try again on both.").accessibilityIdentifier("pairing-failed")
         }
-        VStack(alignment: .leading, spacing: 8) {
-            Text("They know each other through iCloud Keychain. If that doesn't work, pair them with a code.").foregroundStyle(Theme.secondary(scheme))
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("They know each other through iCloud Keychain. If that doesn't work, pair them with a code.").foregroundStyle(.soft)
             Button("Pair with a code") { link.carrier.pair() }.buttonStyle(QuietButton()).accessibilityIdentifier("pair")
-            Text("Press it on both devices. You have two minutes.").font(.subheadline).foregroundStyle(Theme.secondary(scheme))
+            Text("Press it on both devices. You have two minutes.").font(.subheadline).foregroundStyle(.soft)
         }
     }
 
     @ViewBuilder private func pairing(_ code: String) -> some View {
         title(String(localized: "Do both devices show this code?"))
         Text(verbatim: "\(code.prefix(3)) \(code.suffix(3))")
-            .voice(.headline)
+            .voice(.shout)
+            .minimumScaleFactor(0.5)
+            .lineLimit(1)
+            .foregroundStyle(.hot)
             .frame(maxWidth: .infinity)
             .accessibilityLabel(Text(verbatim: code.map(String.init).joined(separator: " ")))
             .accessibilityIdentifier("pairing-code")
@@ -102,7 +103,8 @@ private struct LinkLobby: View {
     }
 
     @ViewBuilder private var inviting: some View {
-        Label { Text("\(LinkWording.otherTitle) is nearby") } icon: { Image(systemName: "checkmark.circle").foregroundStyle(Theme.accent(scheme)) }
+        Label { Text("\(LinkWording.otherTitle) is nearby") } icon: { Image(systemName: "checkmark").foregroundStyle(.hot) }
+            .voice(.name)
             .accessibilityIdentifier("nearby")
         Choice(title: "You play", selection: $link.side,
                options: [(.white, StatusWording.name(.white)), (.black, StatusWording.name(.black)), (nil, String(localized: "Either"))])
@@ -115,7 +117,6 @@ private struct LinkLobby: View {
 struct InvitationCard: View {
     let link: LinkModel
     let invitation: LinkInvitation
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
@@ -135,7 +136,6 @@ struct InvitationCard: View {
 private struct LinkTable: View {
     let app: AppModel
     @Bindable var link: LinkModel
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var boardHeight: CGFloat?
     /// What has been typed of a move (Mac).
@@ -151,30 +151,31 @@ private struct LinkTable: View {
             }
     }
 
-    private func tray(_ side: Side, boardEdge: VerticalEdge? = nil, slim: Bool = false) -> Tray {
+    private func tray(_ side: Side, boardEdge: VerticalEdge? = nil, slim: Bool = false, large: Bool = false) -> Tray {
         Tray(side: side, status: LinkWording.status(for: side, in: link), captured: link.shown.captured(by: side),
              active: link.session.isLive && !link.lookingBack && link.shown.position.sideToMove == side, boardEdge: boardEdge,
-             name: side == link.session.human ? String(localized: "You") : LinkWording.otherTitle, clock: link.clock, slim: slim)
+             name: side == link.session.human ? String(localized: "You") : LinkWording.otherTitle, clock: link.clock, slim: slim, large: large,
+             stamp: link.session.human.flatMap { ChessMark.band(side, you: $0, in: link.shown) })
     }
 
     /// Dimmed while the clocks stand still, so that it's clear why nothing can be moved.
     private var board: some View {
         BoardView(controller: link.board, style: Self.style, use: Self.use)
-            .overlay { if waits { Color.black.opacity(0.35).allowsHitTesting(false).accessibilityHidden(true) } }
-            .animation(.easeInOut(duration: 0.3), value: waits)
+            .overlay { if waits { Rectangle().fill(.paper.opacity(0.6)).allowsHitTesting(false).accessibilityHidden(true) } }
+            .animation(.easeInOut(duration: Motion.fade), value: waits)
     }
 
     #if os(macOS)
     private static let style = BoardView.Style.framed, use = BoardView.Use.withoutKeys
 
     private var content: some View {
-        HStack(spacing: 32) {
+        HStack(spacing: Space.xxl) {
             board.layoutPriority(1).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boardHeight = $0 }
-            VStack(spacing: 14) {
-                tray(bottom.opposite).clipShape(.rect(cornerRadius: 14))
+            VStack(spacing: Space.m) {
+                tray(bottom.opposite)
                 MoveList(moves: link.moves, place: link.place) { link.look(at: $0) }.frame(maxHeight: .infinity)
                 TypedMove(typed: typed.text, asks: !link.board.movers.isEmpty)
-                tray(bottom).clipShape(.rect(cornerRadius: 14))
+                tray(bottom)
                 actions
             }
             .frame(minWidth: 336, maxWidth: 420)
@@ -192,12 +193,12 @@ private struct LinkTable: View {
     private var content: some View {
         GeometryReader { proxy in
             if proxy.size.width > proxy.size.height {
-                HStack(spacing: 16) {
+                HStack(spacing: Space.l) {
                     board.layoutPriority(1).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boardHeight = $0 }
                     ScrollView {
-                        VStack(spacing: 8) {
-                            tray(bottom.opposite).clipShape(.rect(cornerRadius: 14))
-                            tray(bottom).clipShape(.rect(cornerRadius: 14))
+                        VStack(spacing: Space.s) {
+                            tray(bottom.opposite)
+                            tray(bottom)
                             actions
                         }
                     }
@@ -205,8 +206,8 @@ private struct LinkTable: View {
                     .frame(minWidth: 210)
                     .frame(height: boardHeight)
                 }
-                .padding(.vertical, 8)
-                .padding(.trailing, 8)
+                .padding(.vertical, Space.s)
+                .padding(.trailing, Space.s)
                 .frame(maxHeight: .infinity)
             } else {
                 let small = proxy.size.height < 700
@@ -214,12 +215,12 @@ private struct LinkTable: View {
                     VStack(spacing: 0) {
                         tray(bottom.opposite, boardEdge: .bottom, slim: small)
                         board.frame(width: proxy.size.width, height: proxy.size.width)
-                        tray(bottom, boardEdge: .top, slim: small)
+                        tray(bottom, boardEdge: .top, slim: small, large: !small && !typeSize.isAccessibilitySize)
                         if !typeSize.isAccessibilitySize {
                             GameRuler(count: link.moves.count, place: link.place, lastMove: link.lastMove) { link.look(at: $0) }
-                                .padding(.horizontal, 12).padding(.top, small ? 0 : 10)
+                                .padding(.horizontal, Space.m).padding(.top, small ? 0 : 10)
                         }
-                        actions.padding(.top, 8).padding(.horizontal, 16)
+                        actions.padding(.top, Space.s).padding(.horizontal, Space.l)
                     }
                     .frame(minHeight: proxy.size.height)
                 }
@@ -230,19 +231,19 @@ private struct LinkTable: View {
     #endif
 
     @ViewBuilder private var actions: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-        VStack(alignment: .leading, spacing: 10) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.s))
+        VStack(alignment: .leading, spacing: Space.s) {
             if link.isOver {
                 layout {
                     Button("Review") { if let id = link.table { app.openReview(of: id) } }.accessibilityIdentifier("review")
                     Button("Done") { link.done() }.accessibilityIdentifier("done")
                 }
             } else if !link.session.isConnected {
-                Text(LinkWording.lost).foregroundStyle(Theme.text(scheme)).fixedSize(horizontal: false, vertical: true)
+                Text(LinkWording.lost).foregroundStyle(.ink).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("link-lost")
                 Button("Finish later") { link.finishLater() }.accessibilityIdentifier("finish-later")
             } else if link.session.drawOffered {
-                Text("\(LinkWording.otherTitle) offers a draw.").foregroundStyle(Theme.text(scheme)).accessibilityIdentifier("draw-offer")
+                Text("\(LinkWording.otherTitle) offers a draw.").foregroundStyle(.ink).accessibilityIdentifier("draw-offer")
                 layout {
                     Button("Accept the draw") { link.session.acceptDraw() }.accessibilityIdentifier("accept-draw")
                     Button("Play on") { link.session.declineDraw() }.accessibilityIdentifier("decline-draw")
@@ -259,7 +260,7 @@ private struct LinkTable: View {
         }
         .buttonStyle(QuietButton())
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 8)
+        .padding(.bottom, Space.s)
     }
 }
 

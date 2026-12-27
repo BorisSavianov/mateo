@@ -7,11 +7,14 @@ Read [brief.md](brief.md) first, then this. The screens and states are listed in
 - Branch `redesign`, made from `milestone-3`, in the worktree `.claude/worktrees/milestone-3`. Not merged, not pushed.
 - Stage 1 (audit): done.
 - Stage 2 (three directions): done. **Chosen: Double bang** (D-065), described in [design.md](design.md). Don't stop to ask about design again.
-- Stage 3 (design system, pieces, iPhone game): in progress.
+- Stage 3 (design system, pieces, iPhone game): done.
+- Stage 4 (every screen): in progress. Play, New game, game on both devices, puzzles, Games and Review are redesigned.
 
 ## Next step
 
-The design tokens in `Modules/Sources/BoardUI/Design/`, then pieces, board, marks and pins, then the iPhone game screen. Delete `prototypes/` in stage 5.
+Analysis board, Progress, chess clock, device link, settings, scanning, About and navigation. Then icon, launch colour, sounds and haptics. Delete `prototypes/` in stage 5.
+
+No box is ticked yet: the redesigned screens still need their Dark and Mac pictures and a clean run of the screen tests.
 
 ## Checklist
 
@@ -62,4 +65,5 @@ A box is ticked when the screen and all its states in `audit.md` are redesigned 
 
 ## Faults in behaviour found on the way
 
-None yet. Layout faults are listed in `audit.md`.
+- Review marks on a framed (Mac) board were placed for the old, wider frame. Repaired with the redesign.
+- Layout faults of the old screens are listed in `audit.md`.

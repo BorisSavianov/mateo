@@ -1,21 +1,13 @@
-// Draws the app icon: the ivory knight on a mulberry leather square, a light square's edge above.
+// Draws the app icon: a heavy ink `!!` with square dots on a vermilion field (D-065).
 //
-//   swiftc -O docs/design/pieces/pieces.swift -o build/pieces && build/pieces build/icon 1400 30 n
-//   swiftc -O Scripts/make-icon.swift -o build/make-icon && build/make-icon build/icon
+//   swiftc -O Scripts/make-icon.swift -o build/make-icon && build/make-icon
 import CoreGraphics
 import Foundation
 import ImageIO
 
-let renders = URL(filePath: CommandLine.arguments[1])
 let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 let icons = root.appending(path: "App/Assets.xcassets/AppIcon.appiconset")
 let sRGB = CGColorSpace(name: CGColorSpace.sRGB)!
-
-func image(_ url: URL) -> CGImage {
-    guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-          let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { fatalError("cannot read \(url.path)") }
-    return image
-}
 
 func color(_ hex: UInt32) -> CGColor {
     CGColor(colorSpace: sRGB, components: [CGFloat(hex >> 16 & 0xFF) / 255, CGFloat(hex >> 8 & 0xFF) / 255, CGFloat(hex & 0xFF) / 255, 1])!
@@ -37,21 +29,18 @@ func save(_ picture: CGImage, _ name: String) {
 /// The full square picture at 1024 pixels. Core Graphics counts from the bottom.
 let picture: CGImage = {
     let c = canvas(1024, opaque: true)
-    c.setFillColor(color(0x875064))
+    c.setFillColor(color(0xC52E13))
     c.fill(CGRect(x: 0, y: 0, width: 1024, height: 1024))
-    c.setFillColor(color(0xC9ABB1))
-    c.fill(CGRect(x: 0, y: 1024 - 68, width: 1024, height: 68))
-    let grain = image(root.appending(path: "Modules/Sources/BoardUI/Resources/Art.xcassets/grain.imageset/grain.png"))
-    c.saveGState()
-    c.setBlendMode(.softLight)
-    c.setAlpha(0.6)
-    c.draw(grain, in: CGRect(x: 0, y: 0, width: 512, height: 512), byTiling: true)
-    c.restoreGState()
-    // The knight stands in the middle of the render; this makes it about three quarters as tall as the icon.
-    let side: CGFloat = 1540
-    let box = CGRect(x: 512 - side / 2, y: 512 - side / 2 - 6, width: side, height: side)
-    c.draw(image(renders.appending(path: "sn.png")), in: box)
-    c.draw(image(renders.appending(path: "wn.png")), in: box)
+    c.setFillColor(color(0x101012))
+    // Each mark is a stroke that narrows downwards over a square dot, as in the heaviest compressed type.
+    for middle in [CGFloat(383), 641] {
+        c.move(to: CGPoint(x: middle - 104, y: 858))
+        c.addLine(to: CGPoint(x: middle + 104, y: 858))
+        c.addLine(to: CGPoint(x: middle + 68, y: 392))
+        c.addLine(to: CGPoint(x: middle - 68, y: 392))
+        c.fillPath()
+        c.fill(CGRect(x: middle - 90, y: 166, width: 180, height: 170))
+    }
     return c.makeImage()!
 }()
 

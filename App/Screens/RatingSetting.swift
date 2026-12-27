@@ -1,3 +1,4 @@
+import BoardUI
 import SwiftUI
 
 /// Your Chess.com rating, if you like. Reviews use it to judge what players at your level find.
@@ -27,9 +28,9 @@ struct RatingSetting: View {
             }
         } footer: {
             Text("Your rapid rating, if you have one. Reviews use it to judge what players at your level find.")
-                .foregroundStyle(Theme.secondary(scheme))
+                .foregroundStyle(.soft)
         }
-        .listRowBackground(Theme.pill(scheme))
+        .listRowBackground(Tone.wash.color(scheme))
         .task(id: app.database != nil) {
             let rating = try? await app.database?.chessComRating()
             saved = rating.flatMap { $0 }

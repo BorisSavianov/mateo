@@ -7,6 +7,7 @@ import SwiftUI
 struct PuzzleScreen: View {
     let puzzles: PuzzlesModel
     let session: PuzzleSession
+    @Environment(\.boardHaptics) private var haptics
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -32,18 +33,28 @@ struct PuzzleScreen: View {
                         VStack(spacing: Space.l) {
                             board
                             words.padding(.horizontal, Space.margin)
+                            // Large buttons held at the bottom would cover the words, so they follow them.
+                            if typeSize.isAccessibilitySize { buttons.padding(.horizontal, Space.margin) }
                         }
                         // On a wide screen the board leaves room for the words.
                         .frame(maxWidth: max(proxy.size.height * 0.62, 320))
                         .frame(maxWidth: .infinity)
                     }
                     .scrollBounceBehavior(.basedOnSize)
-                    buttons.padding(.horizontal, Space.margin).padding(.top, Space.s)
+                    if !typeSize.isAccessibilitySize { buttons.padding(.horizontal, Space.margin).padding(.top, Space.s) }
                 }
                 .padding(.bottom, Space.s)
             }
         }
         .foregroundStyle(.ink)
+        .sensoryFeedback(trigger: session.stage) { _, stage in
+            guard haptics else { return nil }
+            return switch stage {
+            case .solved: .success
+            case .wrong: .impact(weight: .light)
+            case .waiting, .yourMove, .shown, .finished: nil
+            }
+        }
         .onChange(of: session.stage) { _, stage in
             // What the words below the board say, for those who don't see them change.
             if stage != .waiting { AccessibilityNotification.Announcement(String(localized: title)).post() }
@@ -178,6 +189,8 @@ private struct Progressed: View {
                 .overlay(alignment: .bottom) { if place == index { Rectangle().fill(.hot).frame(height: Stroke.block) } }
             }
         }
+        .frame(minHeight: Target.least) // the squares are one element to VoiceOver, and need its full size
+        .contentShape(.rect)
         .accessibilityElement()
         .accessibilityLabel(Text(index < results.count ? "Puzzle \(index + 1) of \(results.count), \(results.count { $0 == true }) solved" : "\(results.count { $0 == true }) of \(results.count) solved"))
         .accessibilityIdentifier("puzzle-progress")

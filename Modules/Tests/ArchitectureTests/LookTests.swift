@@ -3,16 +3,6 @@ import Testing
 
 /// A screen takes its colours, faces, spacing, corners and timings from the design system.
 @Suite struct LookTests {
-    /// Screens not yet redesigned. A name leaves this list when its screen does.
-    static let stillOld: Set<String> = [
-        "AboutScreen.swift", "ActionLabel.swift", "AnalysisScreen.swift",
-        "ClockScreen.swift", "LinkScreen.swift",
-        "ProgressScreen.swift",
-        "RatingSetting.swift",
-        "RootView.swift", "ScanScreen.swift",
-        "SettingsScreen.swift",
-    ]
-
     static let app = URL(filePath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         .appending(path: "App")
@@ -37,11 +27,7 @@ import Testing
             #expect(!names.isEmpty, "\(folder) has no source files")
             for name in names.sorted() {
                 let faults = try Self.faults(in: String(contentsOf: root.appending(path: name), encoding: .utf8))
-                if Self.stillOld.contains(name) {
-                    #expect(!faults.isEmpty, "\(name) is clean: take it off the list")
-                } else {
-                    #expect(faults.isEmpty, "\(name): \(faults.joined(separator: "; "))")
-                }
+                #expect(faults.isEmpty, "\(name): \(faults.joined(separator: "; "))")
             }
         }
     }

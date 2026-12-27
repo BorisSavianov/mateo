@@ -21,5 +21,9 @@ public enum Motion {
     public static let topple = 0.5
     public static let arrow = 0.22
     /// What stands in for movement with Reduce Motion.
+    /// Between the two taps of a double stamp, as in its sound.
+    public static let stampGap = 0.11
+    /// From one screen to another.
+    public static let screen = 0.25
     public static let fade = 0.15
 }

@@ -181,7 +181,7 @@ struct SavedGameScreen: View {
     private var steps: some View {
         GeometryReader { proxy in
             Group {
-                if proxy.size.width > 620 {
+                if proxy.size.width > 540 { // beside each other the board is larger, even in the smallest window
                     HStack(spacing: Space.l) {
                         board.layoutPriority(1)
                         VStack(spacing: Space.s) {
@@ -193,7 +193,7 @@ struct SavedGameScreen: View {
                             ruler
                             reviewButton
                         }
-                        .frame(width: 260)
+                        .frame(width: min(260, proxy.size.width * 0.4))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {

@@ -30,8 +30,12 @@ struct TransferScreen: View {
         .interactiveDismissDisabled()
         .presentationDetents([.large]) // with the list showing above, the audit reads it as unlabelled text
         #if os(macOS)
-        .frame(width: 420, height: 440)
+        .frame(width: 420, height: asksWho ? 620 : 440) // the names to choose from need the room
         #endif
+    }
+
+    private var asksWho: Bool {
+        if case .imported(let summary) = transfer.step { !summary.players.isEmpty } else { false }
     }
 
     private func title(_ text: String) -> some View {

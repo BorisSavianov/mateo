@@ -42,13 +42,13 @@ struct AnalysisScreen: View {
                     if model.setup?.isScanned == true, let close { close() } else { model.setup = nil }
                 }
             } else {
-                VStack(spacing: 8) {
+                VStack(spacing: Space.s) {
                     ScreenHeader(title: String(localized: "Analysis board"), close: close) { menu }
                     content
                 }
             }
         }
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .onChange(of: showsEngine) { _, on in
             engine.follow(on ? model.position : nil)
             if !on { giveBack() }
@@ -96,8 +96,8 @@ struct AnalysisScreen: View {
 
     /// The switch, and the lines under it. Pressing a line plays its first move.
     private var engineLines: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Toggle("Engine", isOn: $showsEngine).toggleStyle(.switch).frame(minHeight: 44).accessibilityIdentifier("engine-switch")
+        VStack(alignment: .leading, spacing: Space.s) {
+            Toggle("Engine", isOn: $showsEngine).toggleStyle(.switch).tint(Tone.hot.color(scheme)).voice(.action).frame(minHeight: Target.least).accessibilityIdentifier("engine-switch")
             if showsEngine {
                 EngineLinesView(title: "Best moves", engine: engine, oneRow: !typeSize.isAccessibilitySize, point: point) { line, _ in
                     if let first = line.first { model.board.play(first) }
@@ -110,8 +110,7 @@ struct AnalysisScreen: View {
 
     private var status: some View {
         Text(verbatim: added ? String(localized: "Added to Games") : model.state)
-            .font(.subheadline)
-            .foregroundStyle(Theme.secondary(scheme))
+            .voice(.name)
             .multilineTextAlignment(.center)
             .accessibilityIdentifier("status")
     }
@@ -121,8 +120,8 @@ struct AnalysisScreen: View {
     }
 
     private var actions: some View {
-        let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-        return VStack(spacing: 8) {
+        let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.s))
+        return VStack(spacing: Space.s) {
             pair {
                 Button("Set up") { model.beginSetup() }.accessibilityIdentifier("set-up")
                 Button("FEN") { sheet = .fen }.accessibilityIdentifier("fen")
@@ -151,10 +150,10 @@ struct AnalysisScreen: View {
     private var content: some View {
         GeometryReader { proxy in
             let wide = proxy.size.width > 620
-            let layout = wide ? AnyLayout(HStackLayout(spacing: 20)) : AnyLayout(VStackLayout(spacing: 10))
+            let layout = wide ? AnyLayout(HStackLayout(spacing: Space.l)) : AnyLayout(VStackLayout(spacing: Space.s))
             layout {
                 BoardView(controller: model.board, style: .framed).layoutPriority(1)
-                VStack(spacing: 10) {
+                VStack(spacing: Space.s) {
                     status
                     engineLines
                     if wide { moveList(scrolls: true).frame(maxHeight: .infinity) }
@@ -170,16 +169,16 @@ struct AnalysisScreen: View {
     private var content: some View {
         GeometryReader { proxy in
             if proxy.size.width > proxy.size.height {
-                HStack(spacing: 16) {
+                HStack(spacing: Space.l) {
                     BoardView(controller: model.board).layoutPriority(1)
-                    ScrollView { VStack(spacing: 10) { status; ruler; engineLines; actions; if !model.moves.isEmpty { moveList(scrolls: false) } } }
+                    ScrollView { VStack(spacing: Space.s) { status; ruler; engineLines; actions; if !model.moves.isEmpty { moveList(scrolls: false) } } }
                         .scrollBounceBehavior(.basedOnSize)
                         .frame(minWidth: 210)
                 }
-                .padding(.bottom, 8)
+                .padding(.bottom, Space.s)
             } else {
                 ScrollView {
-                    VStack(spacing: 10) {
+                    VStack(spacing: Space.s) {
                         status
                         BoardView(controller: model.board)
                         ruler
@@ -187,7 +186,7 @@ struct AnalysisScreen: View {
                         actions
                         if !model.moves.isEmpty { moveList(scrolls: false) }
                     }
-                    .padding(.bottom, 8)
+                    .padding(.bottom, Space.s)
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
@@ -201,21 +200,20 @@ private struct SetupScreen: View {
     let model: AnalysisModel
     let newPhoto: (() -> Void)?
     let close: () -> Void
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Space.s) {
             ScreenHeader(title: model.setup?.isScanned == true ? String(localized: "Check the position") : String(localized: "Set up a position"), close: close)
             if let setup = model.setup {
                 GeometryReader { proxy in
                     if proxy.size.width > proxy.size.height {
-                        HStack(spacing: 16) {
+                        HStack(spacing: Space.l) {
                             board(setup).layoutPriority(1)
                             ScrollView { controls(setup) }.scrollBounceBehavior(.basedOnSize).frame(minWidth: 280, maxWidth: 360)
                         }
                     } else {
-                        ScrollView { VStack(spacing: 12) { board(setup); controls(setup) } }.scrollBounceBehavior(.basedOnSize)
+                        ScrollView { VStack(spacing: Space.m) { board(setup); controls(setup) } }.scrollBounceBehavior(.basedOnSize)
                     }
                 }
             }
@@ -227,21 +225,22 @@ private struct SetupScreen: View {
     }
 
     private func controls(_ setup: Setup) -> some View {
-        VStack(spacing: 14) {
+        VStack(spacing: Space.m) {
             if setup.isScanned { compare(setup) }
             Text("Choose a piece, then press the squares for it")
-                .font(.subheadline).foregroundStyle(Theme.secondary(scheme)).multilineTextAlignment(.center)
-            VStack(spacing: 4) {
+                .font(.subheadline).foregroundStyle(.soft).multilineTextAlignment(.center)
+            VStack(spacing: Space.xs) {
                 ForEach(Side.allCases, id: \.self) { side in
-                    HStack(spacing: 4) {
+                    HStack(spacing: Space.xs) {
                         ForEach(PieceKind.allCases.reversed(), id: \.self) { kind in choice(Piece(side: side, kind: kind), setup) }
                     }
                 }
                 Button { model.setup?.chosen = nil } label: {
                     Label("Take a piece away", systemImage: "eraser")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(setup.chosen == nil ? Theme.chosen(scheme) : .clear, in: .rect(cornerRadius: 10))
-                        .foregroundStyle(setup.chosen == nil ? Theme.chosenText(scheme) : Theme.text(scheme))
+                        .frame(maxWidth: .infinity, minHeight: Target.least)
+                        .background(setup.chosen == nil ? Tone.ink : .paper, ignoresSafeAreaEdges: [])
+                        .foregroundStyle(setup.chosen == nil ? .paper : .ink)
+                        .overlay { Rectangle().strokeBorder(.ink, lineWidth: Stroke.hair) }
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -253,7 +252,7 @@ private struct SetupScreen: View {
             if let problem = setup.problem {
                 Text(verbatim: problem).multilineTextAlignment(.center).accessibilityIdentifier("problem")
             }
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.s))
             layout {
                 if setup.isScanned, let newPhoto {
                     Button("New photo", action: newPhoto).accessibilityIdentifier("new-photo")
@@ -266,20 +265,20 @@ private struct SetupScreen: View {
             .buttonStyle(QuietButton())
             Button("Done") { model.finishSetup() }.buttonStyle(MainButton()).accessibilityIdentifier("setup-done")
         }
-        .padding(.bottom, 8)
+        .padding(.bottom, Space.s)
     }
 
     /// The photo, to compare with the board above it.
     private func compare(_ setup: Setup) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.m))
         return layout {
             if let photo = setup.photo {
                 Image(photo.image, scale: 1, label: Text("Your photo"))
                     .resizable()
                     .frame(width: 132, height: 132)
-                    .clipShape(.rect(cornerRadius: 8))
+                    .border(.ink, width: Stroke.block)
             }
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Text("Is everything where it is on your board?")
                 if !setup.doubtful.isEmpty { Text("The squares with a frame are worth a second look.") }
             }
@@ -304,9 +303,9 @@ private struct SetupScreen: View {
     private func choice(_ piece: Piece, _ setup: Setup) -> some View {
         Button { model.setup?.chosen = piece } label: {
             PieceImage(piece)
-                .scaleEffect(1.5)
                 .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 48)
-                .background(setup.chosen == piece ? Theme.brassLine(scheme).opacity(0.5) : Theme.pill(scheme), in: .rect(cornerRadius: 10))
+                // Solid like the square of a piece picked up.
+                .background(setup.chosen == piece ? Tone.hot : .wash, ignoresSafeAreaEdges: [])
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -321,13 +320,12 @@ private struct FENSheet: View {
     @State private var text = ""
     @State private var wrong = false
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 14) {
+            VStack(spacing: Space.m) {
                 ScreenHeader(title: String(localized: "Position (FEN)"), close: { dismiss() })
-                HStack(spacing: 4) {
+                HStack(spacing: Space.xs) {
                     TextField(text: $text, axis: .vertical) { Text("FEN") }
                         .font(.body.monospaced())
                         .textFieldStyle(.plain)
@@ -338,14 +336,14 @@ private struct FENSheet: View {
                         .accessibilityIdentifier("fen-text")
                     // Emptied first, so that pasting puts in the whole position and nothing else.
                     if !text.isEmpty {
-                        Button { text = "" } label: { Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44).contentShape(.rect) }
+                        Button { text = "" } label: { Image(systemName: "xmark").font(.body.weight(.bold)).frame(width: Target.least, height: Target.least).contentShape(.rect) }
                             .buttonStyle(.plain)
-                            .foregroundStyle(Theme.secondary(scheme))
+                            .foregroundStyle(.soft)
                             .accessibilityLabel(Text("Clear text"))
                     }
                 }
-                .padding(12)
-                .background(Theme.pill(scheme), in: .rect(cornerRadius: 12))
+                .padding(Space.m)
+                .overlay { Rectangle().strokeBorder(.ink, lineWidth: Stroke.block) }
                 if wrong { Text("That isn't a position.").accessibilityIdentifier("problem") }
                 Button("Copy") { Pasteboard.copy(text) }.buttonStyle(QuietButton())
                 Button("Load this position") {
@@ -359,9 +357,9 @@ private struct FENSheet: View {
                 .buttonStyle(MainButton())
                 .accessibilityIdentifier("load-fen")
             }
-            .padding(20)
+            .padding(Space.l)
         }
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .background(PageBackground())
         .onAppear { text = model.position.fen }
         .onChange(of: text) { wrong = false }
@@ -381,11 +379,10 @@ private struct AddSheet: View {
     @State private var result: GameResult?
     @State private var failed = false
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 14) {
+            VStack(spacing: Space.m) {
                 ScreenHeader(title: String(localized: "Add to Games"), close: { dismiss() })
                 field("White", $white, id: "white-name")
                 field("Black", $black, id: "black-name")
@@ -398,9 +395,9 @@ private struct AddSheet: View {
                 if failed { Text("It couldn't be saved.") }
                 Button("Add") { add() }.buttonStyle(MainButton()).accessibilityIdentifier("add")
             }
-            .padding(20)
+            .padding(Space.l)
         }
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .background(PageBackground())
         #if os(macOS)
         .frame(width: 420, height: 340)
@@ -408,12 +405,12 @@ private struct AddSheet: View {
     }
 
     private func field(_ title: LocalizedStringKey, _ text: Binding<String>, id: String) -> some View {
-        TextField(text: text, prompt: Text(title).foregroundStyle(Theme.secondary(scheme))) { Text(title) }
+        TextField(text: text, prompt: Text(title).foregroundStyle(.soft)) { Text(title) }
             .textFieldStyle(.plain)
             .autocorrectionDisabled()
-            .padding(.horizontal, 14)
-            .frame(minHeight: 44)
-            .background(Theme.pill(scheme), in: .rect(cornerRadius: 12))
+            .padding(.horizontal, Space.m)
+            .frame(minHeight: Target.least)
+            .overlay { Rectangle().strokeBorder(.ink, lineWidth: Stroke.block) }
             .accessibilityIdentifier(id)
     }
 

@@ -37,6 +37,7 @@
 		220A06391CFFFC43AA9A8F3B /* SavedGameModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62DF1B8B537BE603A7AA69FF /* SavedGameModel.swift */; };
 		2221F19D787FC8EAFC23BA3D /* Review in Frameworks */ = {isa = PBXBuildFile; productRef = 7247916C0A40F20E2A9DB974 /* Review */; };
 		22354B880986C6506C179C93 /* ScanModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67F28C0DF2CCC04A462B42AE /* ScanModel.swift */; };
+		2394A4E60EE621D003A09585 /* stamp-2.wav in Resources */ = {isa = PBXBuildFile; fileRef = 8AC8E5EAC70D8B880707DF5C /* stamp-2.wav */; };
 		25AE41952D31FCF1545EC119 /* Scanning in Frameworks */ = {isa = PBXBuildFile; productRef = 01E82BEA7F5FD1DBC49BBEAE /* Scanning */; };
 		25D3B9CEA120B577515BBDF2 /* ChecksScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61322F379861D8C9C5B74BB /* ChecksScreen.swift */; };
 		2DC21B63004A48B49645C9D6 /* game-over-1.wav in Resources */ = {isa = PBXBuildFile; fileRef = C02E9BA4FA8499F24E93A2EF /* game-over-1.wav */; };
@@ -54,6 +55,7 @@
 		390A542C6481118679DDFB0B /* AdvantageGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B63DAE3994969EA4FDFA243 /* AdvantageGraph.swift */; };
 		39121AC299DC6A6924FF9A57 /* ReviewEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868AD26455CECA2BBA2A1AE4 /* ReviewEngineTests.swift */; };
 		394FCC4FBA9A97564C656545 /* wrong-3.wav in Resources */ = {isa = PBXBuildFile; fileRef = 76F0DBABDA52892F3EC92022 /* wrong-3.wav */; };
+		3A1F982E36D72DB9ECC0D81D /* stamp-1.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57EAC5FE0841D22C97DAB555 /* stamp-1.wav */; };
 		3B1546D7331113773B98CE4A /* EngineMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F228A36E502962F5A495BD78 /* EngineMemory.swift */; };
 		3BCA7F25D17B3B962B97556B /* MoveList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6A8AE7A580436089A5A5877 /* MoveList.swift */; };
 		3D11359D48EE6CB41A9781B9 /* ChecksScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61322F379861D8C9C5B74BB /* ChecksScreen.swift */; };
@@ -90,7 +92,6 @@
 		55C4473FB52055D6F5FE8AFB /* TransferModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7DB52C185B96C1F2C8ECAA5 /* TransferModel.swift */; };
 		56D77E4BD7B63435BBAF523A /* ScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE7F6D4EA364E8CA5027D58 /* ScanTests.swift */; };
 		574A2F3027D4580EB65965E3 /* CheckScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC132DDF9E295BC81602AC9 /* CheckScreens.swift */; };
-		57EB6500554B2E65A0FEDC94 /* ActionLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2FEE5618F139C97663E432D /* ActionLabel.swift */; };
 		592D69092B039BEF69C3BCB5 /* Elements.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EF96E5E454DC2C9360091EE /* Elements.swift */; };
 		5A9E77F067C355AF7690CFAA /* Opponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC6CA6F5694783D48C7778AF /* Opponents.swift */; };
 		5AD6ED26C9DB9EC6F754B5CB /* CheckScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC132DDF9E295BC81602AC9 /* CheckScreens.swift */; };
@@ -118,6 +119,7 @@
 		6E4FF92C578CD031E3113E44 /* Sections.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5EE43DA39E9775D60E0AD48 /* Sections.swift */; };
 		6F546D2BBABDE084DE4B1288 /* ReviewParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F2640D58E884FD11D0FCE06 /* ReviewParts.swift */; };
 		70AC46B2DD1F100CC3B7BFCA /* SyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 650DBC9DEE1C9C2518A7E9F5 /* SyncTests.swift */; };
+		71FCB7D51F53FFCD34D01230 /* stamp-1.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57EAC5FE0841D22C97DAB555 /* stamp-1.wav */; };
 		73085317EA11545153109E08 /* TestScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4206C6EC001C5750996A9D32 /* TestScreen.swift */; };
 		7356C8F69B4957B3B0E059EB /* SavedGameModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62DF1B8B537BE603A7AA69FF /* SavedGameModel.swift */; };
 		73F68C49CDF2833C27163543 /* TestHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF7BA98263A8486ED31FA402 /* TestHooks.swift */; };
@@ -130,6 +132,7 @@
 		79F37B32B4B8C78BC54CCF32 /* check-3.wav in Resources */ = {isa = PBXBuildFile; fileRef = 241916A1C4EFD7A4DB4D198F /* check-3.wav */; };
 		7A686F94942454D400B93CAB /* Explanation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100A20758C9092158DF17AB3 /* Explanation.swift */; };
 		7B26ADAA4DC3A22BAEDC8F90 /* check-2.wav in Resources */ = {isa = PBXBuildFile; fileRef = AA85D90137B91752CE869D70 /* check-2.wav */; };
+		7D0DFBDF2F60765709CD56AB /* ActionLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F3F9A586971154D224FC1E8 /* ActionLabel.swift */; };
 		7DBD2F8BBEB6A23A01A04021 /* GameScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB28332F034F8480692A6118 /* GameScreen.swift */; };
 		7DE61961A328B92907E426B2 /* wrong-2.wav in Resources */ = {isa = PBXBuildFile; fileRef = 7D5514E7930A510EE4E45F34 /* wrong-2.wav */; };
 		7F2F61202D4FD4FEF5ECE44D /* ScanScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A1E6B424D8942C58469F21 /* ScanScreenTests.swift */; };
@@ -199,7 +202,6 @@
 		B57CDC9C97E506EF9EC100B6 /* ReviewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A66C5FB487D4528475875D53 /* ReviewModel.swift */; };
 		B57F5A060BEE778088E8FD56 /* PretendScan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05ACBC3A558A1F4B7DCCDD99 /* PretendScan.swift */; };
 		B5C8F1169A2576DBB35BEA89 /* check-3.wav in Resources */ = {isa = PBXBuildFile; fileRef = 241916A1C4EFD7A4DB4D198F /* check-3.wav */; };
-		B6915F6F73939E417343106D /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A7BBEA61ED73514FA823E35 /* Theme.swift */; };
 		B7E0102936AC5CFC854A9973 /* DatabasePractice.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1F9DAF38D8352B9FD158AC7 /* DatabasePractice.swift */; };
 		B94F457BC1EA9F2DBD61A2F7 /* PuzzlesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B7FBE21FF79037D73BAE84 /* PuzzlesModel.swift */; };
 		BBCA8F4FC2F906C944D21571 /* EngineLines.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ED9AAB48C8B4D8D2B3D2680 /* EngineLines.swift */; };
@@ -223,7 +225,6 @@
 		C9B825CA346BF0B3D5836CE7 /* PatternNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320DBC1800E140CDDB66DCDE /* PatternNames.swift */; };
 		C9EDA1172ECFE8260C2A68FD /* TestHooksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20AAC86CCF853F1AD7BB2A74 /* TestHooksTests.swift */; };
 		CA00AEC62C25058192B4D01B /* LinkScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE654B0AB7E4D3BC9796A635 /* LinkScreenTests.swift */; };
-		CA4C689220180A946ECB27EC /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A7BBEA61ED73514FA823E35 /* Theme.swift */; };
 		CAC83B05081B27134B87A4B7 /* ClockScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C50063F9DB2509DA2FAED4D0 /* ClockScreen.swift */; };
 		CAE905EB3993EAB519855E0D /* RealGames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51367418F73092B7D0774F1F /* RealGames.swift */; };
 		CAF882DFCDC0770D79BC2DE4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 19FF23C8DC24FDA86019A2CA /* Assets.xcassets */; };
@@ -235,7 +236,6 @@
 		CE93BBEEB3C9BFC52E8FB6CB /* LineWalk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AC9CAF8B46949E4205185A9 /* LineWalk.swift */; };
 		CFC7FA0E943D3D9C1F1E5439 /* game-over-1.wav in Resources */ = {isa = PBXBuildFile; fileRef = C02E9BA4FA8499F24E93A2EF /* game-over-1.wav */; };
 		D0BF3A860ECF7B124701382B /* Maia3.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 6B38F14EE3FAD5DE390F8A7E /* Maia3.mlpackage */; };
-		D0D93CEEE0274F2071EF46D4 /* ActionLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2FEE5618F139C97663E432D /* ActionLabel.swift */; };
 		D28C8EC0DEC1EB957F61B69E /* EngineLines.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ED9AAB48C8B4D8D2B3D2680 /* EngineLines.swift */; };
 		D358CA2D0D5C5C8FF1E888E6 /* EngineMeasureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C67528F0E47189B53D08FF0 /* EngineMeasureTests.swift */; };
 		D4274F614C0C458FC0A5EE1F /* set-down-6.wav in Resources */ = {isa = PBXBuildFile; fileRef = 00D2E8F4A06D47F28448F28F /* set-down-6.wav */; };
@@ -254,6 +254,7 @@
 		D9C98437FBDADF95C89E489C /* ReviewWording.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BB1C2EF97AF95CBFC3F3E05 /* ReviewWording.swift */; };
 		DA7622F866DAA1137C7914EA /* GameModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87CC1439F5CD2E9463861D80 /* GameModel.swift */; };
 		DBB228BB30B844D158F3792F /* AnalysisModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7DE5C50E1DA8A3B88890E24 /* AnalysisModel.swift */; };
+		DBC23517269E278C5FEDD006 /* ActionLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F3F9A586971154D224FC1E8 /* ActionLabel.swift */; };
 		DBC8131B246F6252DE1CEE08 /* NewGameScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F75992D8BA3F6EA43531D7C /* NewGameScreen.swift */; };
 		DC66B69FDF15FBE1B961057F /* tick-2.wav in Resources */ = {isa = PBXBuildFile; fileRef = 5EC4A38F4D8BA3CAC08922D7 /* tick-2.wav */; };
 		DD64F2B5BDBBEE01BE4043C9 /* LinkModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7917AE399F3D82F8AE2FB989 /* LinkModelTests.swift */; };
@@ -278,6 +279,7 @@
 		E6C3E434C26D20472F3BA3FE /* game-over-2.wav in Resources */ = {isa = PBXBuildFile; fileRef = 412A48DAB0A2B3CE11C70963 /* game-over-2.wav */; };
 		E82C910A7EC7D7EB412CEEB9 /* ScanScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CE2D61974617AFE66892AE1 /* ScanScreen.swift */; };
 		E8AD3E6BE88535DA53D23464 /* ChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = 65D04B8A95ECF19AF5EA00BE /* ChessCore */; };
+		E90E8839978F8AEE6CBFCF0E /* stamp-2.wav in Resources */ = {isa = PBXBuildFile; fileRef = 8AC8E5EAC70D8B880707DF5C /* stamp-2.wav */; };
 		EA05369A09A051432B4144E3 /* BoardUI in Frameworks */ = {isa = PBXBuildFile; productRef = BE3275A1A627B99798B9AB15 /* BoardUI */; };
 		EACDEA41EAD6302DD11B7757 /* AnalysisScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B85DF15755A0B4D6E45CF3E9 /* AnalysisScreen.swift */; };
 		ECC282A156314A7F17E0FB4C /* Audit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0444C823CE8FF6005E69F68F /* Audit.swift */; };
@@ -343,7 +345,6 @@
 		1520594987AAB7E3272C0767 /* ProgressScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressScreen.swift; sourceTree = "<group>"; };
 		1644EF89C8614F4983ADA66C /* LiveCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveCamera.swift; sourceTree = "<group>"; };
 		19FF23C8DC24FDA86019A2CA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		1A7BBEA61ED73514FA823E35 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		1B278ABEB410C2C1529C286D /* DeviceTrialScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceTrialScreen.swift; sourceTree = "<group>"; };
 		20AAC86CCF853F1AD7BB2A74 /* TestHooksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestHooksTests.swift; sourceTree = "<group>"; };
 		21D12A23C270E7AD1EE7C721 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
@@ -364,6 +365,7 @@
 		3AC9CAF8B46949E4205185A9 /* LineWalk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineWalk.swift; sourceTree = "<group>"; };
 		3C22762B964558ADA85C3F58 /* set-down-4.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "set-down-4.wav"; sourceTree = "<group>"; };
 		3EF96E5E454DC2C9360091EE /* Elements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Elements.swift; sourceTree = "<group>"; };
+		3F3F9A586971154D224FC1E8 /* ActionLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionLabel.swift; sourceTree = "<group>"; };
 		412A48DAB0A2B3CE11C70963 /* game-over-2.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "game-over-2.wav"; sourceTree = "<group>"; };
 		4206C6EC001C5750996A9D32 /* TestScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestScreen.swift; sourceTree = "<group>"; };
 		45142D5560C8805F1E6AC195 /* TestCollection.sqlite */ = {isa = PBXFileReference; lastKnownFileType = file; path = TestCollection.sqlite; sourceTree = "<group>"; };
@@ -377,6 +379,7 @@
 		4DD50C94E427CBFA1FE48EB0 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		51367418F73092B7D0774F1F /* RealGames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealGames.swift; sourceTree = "<group>"; };
 		51B07DC1CBA8DE46A4D38BB5 /* LinkModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkModel.swift; sourceTree = "<group>"; };
+		57EAC5FE0841D22C97DAB555 /* stamp-1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "stamp-1.wav"; sourceTree = "<group>"; };
 		58A9310DF15EA9C7E1459A12 /* capture-4.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "capture-4.wav"; sourceTree = "<group>"; };
 		5BF630C16EF97142477D0FCE /* MateoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MateoApp.swift; sourceTree = "<group>"; };
 		5CE2D61974617AFE66892AE1 /* ScanScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanScreen.swift; sourceTree = "<group>"; };
@@ -412,6 +415,7 @@
 		81A087D956D174C8B108EBB3 /* PlayScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayScreen.swift; sourceTree = "<group>"; };
 		868AD26455CECA2BBA2A1AE4 /* ReviewEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewEngineTests.swift; sourceTree = "<group>"; };
 		87CC1439F5CD2E9463861D80 /* GameModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameModel.swift; sourceTree = "<group>"; };
+		8AC8E5EAC70D8B880707DF5C /* stamp-2.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "stamp-2.wav"; sourceTree = "<group>"; };
 		8B63DAE3994969EA4FDFA243 /* AdvantageGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvantageGraph.swift; sourceTree = "<group>"; };
 		8C2B2BF8BCA8380E4D9ED3A2 /* LinkKeychainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkKeychainTests.swift; sourceTree = "<group>"; };
 		8CF2D59D567B836288488516 /* ActionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionBar.swift; sourceTree = "<group>"; };
@@ -473,7 +477,6 @@
 		DE16EEA737BE69C1BAD69863 /* ActionLabelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionLabelTests.swift; sourceTree = "<group>"; };
 		DF7BA98263A8486ED31FA402 /* TestHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestHooks.swift; sourceTree = "<group>"; };
 		E0905F3ADEDB95381F2E0997 /* MateoTest.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MateoTest.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		E2FEE5618F139C97663E432D /* ActionLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionLabel.swift; sourceTree = "<group>"; };
 		E4601FE686F568CD9A5B5B38 /* solved-1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "solved-1.wav"; sourceTree = "<group>"; };
 		E47FBBB5570F2896DCE1E398 /* GamesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamesModel.swift; sourceTree = "<group>"; };
 		E5EE43DA39E9775D60E0AD48 /* Sections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sections.swift; sourceTree = "<group>"; };
@@ -632,6 +635,8 @@
 				00D2E8F4A06D47F28448F28F /* set-down-6.wav */,
 				E4601FE686F568CD9A5B5B38 /* solved-1.wav */,
 				D3DBCFA70BCFF3F6AA7A4D6F /* solved-2.wav */,
+				57EAC5FE0841D22C97DAB555 /* stamp-1.wav */,
+				8AC8E5EAC70D8B880707DF5C /* stamp-2.wav */,
 				69E78AA41DAC6F8C1C0CB0BD /* tick-1.wav */,
 				5EC4A38F4D8BA3CAC08922D7 /* tick-2.wav */,
 				C3D747BA2EA9B9DD70EDB490 /* wrong-1.wav */,
@@ -732,7 +737,6 @@
 			isa = PBXGroup;
 			children = (
 				92F7BECC36B565E911E59644 /* AboutScreen.swift */,
-				E2FEE5618F139C97663E432D /* ActionLabel.swift */,
 				8B63DAE3994969EA4FDFA243 /* AdvantageGraph.swift */,
 				B85DF15755A0B4D6E45CF3E9 /* AnalysisScreen.swift */,
 				C50063F9DB2509DA2FAED4D0 /* ClockScreen.swift */,
@@ -761,7 +765,6 @@
 				E5EE43DA39E9775D60E0AD48 /* Sections.swift */,
 				21D12A23C270E7AD1EE7C721 /* SettingsScreen.swift */,
 				13DE19952F7547D92676E1F9 /* StyleChoice.swift */,
-				1A7BBEA61ED73514FA823E35 /* Theme.swift */,
 				EE589536D741DD8877D2FD57 /* TransferScreen.swift */,
 				C4212EBA294BEE141440FD8C /* Tray.swift */,
 			);
@@ -823,6 +826,7 @@
 			isa = PBXGroup;
 			children = (
 				8CF2D59D567B836288488516 /* ActionBar.swift */,
+				3F3F9A586971154D224FC1E8 /* ActionLabel.swift */,
 				670E07C028FCEC9AEDE1354D /* BoardModel.swift */,
 				B69C3D9A9035E39EFA9030A9 /* BoardScreen.swift */,
 				EAC132DDF9E295BC81602AC9 /* CheckScreens.swift */,
@@ -1055,6 +1059,8 @@
 				D4274F614C0C458FC0A5EE1F /* set-down-6.wav in Resources */,
 				E229848E844A72834405FA9E /* solved-1.wav in Resources */,
 				FE584CA5BB8504A4D8381A8A /* solved-2.wav in Resources */,
+				3A1F982E36D72DB9ECC0D81D /* stamp-1.wav in Resources */,
+				2394A4E60EE621D003A09585 /* stamp-2.wav in Resources */,
 				499FF3500071AE0672C9895E /* tick-1.wav in Resources */,
 				DC66B69FDF15FBE1B961057F /* tick-2.wav in Resources */,
 				53AECDA9585EB1314BA5CC92 /* wrong-1.wav in Resources */,
@@ -1089,6 +1095,8 @@
 				9A9EA29A4AC143113AD85CBD /* set-down-6.wav in Resources */,
 				5D125E6B1EF6588419973FCD /* solved-1.wav in Resources */,
 				7969881147D3868BA8390BB4 /* solved-2.wav in Resources */,
+				71FCB7D51F53FFCD34D01230 /* stamp-1.wav in Resources */,
+				E90E8839978F8AEE6CBFCF0E /* stamp-2.wav in Resources */,
 				1C3167F62E667AE7AE790F47 /* tick-1.wav in Resources */,
 				1C7135332A8E3ADA9713CEF5 /* tick-2.wav in Resources */,
 				204C83ACFF6A92182A9DDEEA /* wrong-1.wav in Resources */,
@@ -1130,7 +1138,7 @@
 			files = (
 				E3E41DB97219D42DADC6A35B /* AboutScreen.swift in Sources */,
 				A3F6FABBA0089A5D7BEB644B /* ActionBar.swift in Sources */,
-				D0D93CEEE0274F2071EF46D4 /* ActionLabel.swift in Sources */,
+				DBC23517269E278C5FEDD006 /* ActionLabel.swift in Sources */,
 				390A542C6481118679DDFB0B /* AdvantageGraph.swift in Sources */,
 				DBB228BB30B844D158F3792F /* AnalysisModel.swift in Sources */,
 				041F159734E67327732C79A3 /* AnalysisScreen.swift in Sources */,
@@ -1215,7 +1223,6 @@
 				47EF32EC1690A22D05785AD7 /* TestHooks.swift in Sources */,
 				505A9B8919F4A74E8996C7A6 /* TestMenu.swift in Sources */,
 				73085317EA11545153109E08 /* TestScreen.swift in Sources */,
-				B6915F6F73939E417343106D /* Theme.swift in Sources */,
 				55C4473FB52055D6F5FE8AFB /* TransferModel.swift in Sources */,
 				AB63FFAEBA811CC85A8C1018 /* TransferScreen.swift in Sources */,
 				E4E2E2BDEF1A3F64F359ED7E /* Tray.swift in Sources */,
@@ -1265,7 +1272,7 @@
 			files = (
 				0C6A7390F2038DD89338D699 /* AboutScreen.swift in Sources */,
 				C2E20B951830F2E6C23E487A /* ActionBar.swift in Sources */,
-				57EB6500554B2E65A0FEDC94 /* ActionLabel.swift in Sources */,
+				7D0DFBDF2F60765709CD56AB /* ActionLabel.swift in Sources */,
 				74DD6024135F3F599D271AF5 /* AdvantageGraph.swift in Sources */,
 				C7A23F8D146D7C7C2E70924B /* AnalysisModel.swift in Sources */,
 				EACDEA41EAD6302DD11B7757 /* AnalysisScreen.swift in Sources */,
@@ -1350,7 +1357,6 @@
 				73F68C49CDF2833C27163543 /* TestHooks.swift in Sources */,
 				8368EEF062BB813B673F9229 /* TestMenu.swift in Sources */,
 				53FEDE69775A3296B3881675 /* TestScreen.swift in Sources */,
-				CA4C689220180A946ECB27EC /* Theme.swift in Sources */,
 				F32D9EBBB2AAAF7D34B0DC13 /* TransferModel.swift in Sources */,
 				8E7C57057B46E483C8F6CD1D /* TransferScreen.swift in Sources */,
 				21EE4EFF6344E6931FFD8B13 /* Tray.swift in Sources */,

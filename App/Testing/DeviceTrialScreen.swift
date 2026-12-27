@@ -6,7 +6,6 @@ import SwiftUI
 struct DeviceTrialScreen: View {
     var close: (() -> Void)?
     @Bindable private var trial = DeviceTrial.shared
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -19,7 +18,7 @@ struct DeviceTrialScreen: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PageBackground())
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .onChange(of: trial.board.game.moves) { trial.boardChanged() }
         .task { trial.begin() }
     }

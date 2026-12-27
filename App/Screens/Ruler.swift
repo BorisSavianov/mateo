@@ -2,6 +2,7 @@ import BoardUI
 import SwiftUI
 
 /// A ruler of moves with a solid marker. You drag along it, press an end, or use the arrows.
+/// The marker is one piece: with a gap under its bar it would read as `!`, which means a strong move.
 struct Ruler: View {
     /// How many marks there are, and where the marker stands, from 0 to `count`.
     let count: Int
@@ -41,7 +42,7 @@ struct Ruler: View {
                 }
                 let x = inset + (CGFloat(place) - first) * spacing
                 context.fill(Path(CGRect(x: x - 2.5, y: base - 24, width: 5, height: 24)), with: .style(Tone.hot))
-                context.fill(Path(CGRect(x: x - 6, y: base + 2, width: 12, height: 8)), with: .style(Tone.hot))
+                context.fill(Path(CGRect(x: x - 6, y: base, width: 12, height: 8)), with: .style(Tone.hot))
             }
             .contentShape(.rect)
             .gesture(DragGesture(minimumDistance: 0)

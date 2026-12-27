@@ -2,6 +2,11 @@ import BoardUI
 import Review
 import SwiftUI
 
+extension MoveLabel {
+    /// Loud enough to be heard and felt when a review shows it.
+    var isStamped: Bool { self == .brilliant || self == .blunder }
+}
+
 /// The stamp that names a kind of move (D-021): the chess mark on a square, a diamond or a circle, so that
 /// shape, sign and colour all differ.
 struct Pin: View {

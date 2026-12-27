@@ -10,7 +10,6 @@ struct ClockScreen: View {
     @State private var asks = false
     @State private var choosesTime = false
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         GeometryReader { proxy in
@@ -67,12 +66,14 @@ struct ClockScreen: View {
         }
         .padding(wide ? .vertical : .horizontal, 24)
         .frame(width: wide ? 76 : nil, height: wide ? nil : 76)
-        .background(Color("Page"))
+        .background(.paper, ignoresSafeAreaEdges: [])
+        .overlay(alignment: wide ? .leading : .top) { Rule(thickness: Stroke.block, upright: wide) }
+        .overlay(alignment: wide ? .trailing : .bottom) { Rule(thickness: Stroke.block, upright: wide) }
     }
 
     private func button(_ name: LocalizedStringKey, _ symbol: String, id: String, act: @escaping () -> Void) -> some View {
         Button(action: act) {
-            Image(systemName: symbol).font(.title2).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect)
+            Image(systemName: symbol).font(.title2.weight(.heavy)).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect)
         }
         .buttonStyle(DimmingStyle())
         .accessibilityLabel(Text(name))
@@ -83,10 +84,9 @@ struct ClockScreen: View {
 /// Dimmed while it can't be pressed.
 private struct DimmingStyle: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
-    @Environment(\.colorScheme) private var scheme
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.foregroundStyle(Theme.text(scheme)).opacity(enabled ? configuration.isPressed ? 0.55 : 1 : 0.35)
+        configuration.label.foregroundStyle(.ink).opacity(enabled ? configuration.isPressed ? 0.55 : 1 : 0.35)
     }
 }
 
@@ -95,8 +95,6 @@ private struct ClockHalf: View {
     let model: ClockModel
     let player: ChessClock.Player
     let turned: Bool
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
 
     private var lit: Bool {
         switch model.clock.phase { case .running(player), .paused(player): true; default: false }
@@ -118,19 +116,19 @@ private struct ClockHalf: View {
     var body: some View {
         let reading = model.reading(player)
         Button { model.press(player) } label: {
-            VStack(spacing: 8) {
+            VStack(spacing: Space.s) {
                 Text(verbatim: reading.text)
-                    .voice(.bigClock)
+                    .voice(.shout)
                     .foregroundStyle(lit ? .onHot : .soft)
                     .lineLimit(1)
                     .minimumScaleFactor(0.3)
                 Text(verbatim: words)
-                    .font(.title3)
+                    .voice(.name)
                     .foregroundStyle(lit ? .onHot : lost ? .ink : .soft)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
             }
-            .padding(24)
+            .padding(Space.xl)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .rotationEffect(.degrees(turned ? 180 : 0))
             .contentShape(.rect)
@@ -156,17 +154,16 @@ private struct ClockTimes: View {
     let underWay: Bool
     let use: (TimeControl) -> Void
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: Space.l) {
             HStack {
                 Spacer()
-                Button("Done") { dismiss() }.frame(minWidth: 44, minHeight: 44).contentShape(.rect).buttonStyle(.plain)
+                Button("Done") { dismiss() }.voice(.action).frame(minWidth: Target.least, minHeight: Target.least).contentShape(.rect).buttonStyle(.plain)
             }
             ScrollView { TimeChoice(clock: $control, offersNone: false, grew: {}) }.scrollBounceBehavior(.basedOnSize)
             if underWay {
-                Text("The clock starts again with the new times.").font(.subheadline).foregroundStyle(Theme.secondary(scheme)).multilineTextAlignment(.center)
+                Text("The clock starts again with the new times.").font(.subheadline).foregroundStyle(.soft).multilineTextAlignment(.center)
             }
             Button("Use these times") {
                 if let control { use(control) }
@@ -175,8 +172,8 @@ private struct ClockTimes: View {
             .buttonStyle(MainButton())
             .accessibilityIdentifier("use-times")
         }
-        .padding(20)
-        .foregroundStyle(Theme.text(scheme))
+        .padding(Space.l)
+        .foregroundStyle(.ink)
         .background(PageBackground())
         .presentationDetents([.medium, .large])
     }

@@ -2,6 +2,8 @@ import AVFoundation
 
 public enum BoardSound: String, CaseIterable, Sendable {
     case setDown = "set-down", capture, check, gameOver = "game-over", solved, wrong, tick
+    /// A brilliant move or a blunder shown in a review.
+    case stamp
 
     /// What is heard at each of the board's moments. Picking up and dragging are silent, and a check or an end is
     /// also a move.

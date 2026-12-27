@@ -60,7 +60,7 @@ public struct BoardView: View {
                 .frame(width: proxy.size.width, height: proxy.size.height)
         }
         .aspectRatio(1, contentMode: .fit)
-        .sensoryFeedback(trigger: controller.feedback) { _, new in haptics && use != .picture ? new.map { Self.haptic($0.kind) } : nil }
+        .sensoryFeedback(trigger: controller.feedback) { _, new in haptics && use != .picture ? new.flatMap { Self.haptic($0.kind) } : nil }
         .onChange(of: controller.announcement) { _, new in
             if let new, use != .picture { AccessibilityNotification.Announcement(new.text).post() }
         }
@@ -160,19 +160,19 @@ public struct BoardView: View {
             }
     }
 
-    private static func haptic(_ kind: BoardController.Feedback.Kind) -> SensoryFeedback {
+    /// What the finger or the trackpad is told at each of the board's moments (design.md).
+    static func haptic(_ kind: BoardController.Feedback.Kind) -> SensoryFeedback? {
         #if os(macOS)
         switch kind {
-        case .pickUp: .selection
         case .hover: .alignment
-        case .setDown, .capture, .gameOver: .levelChange
-        case .check: .warning
+        case .setDown, .capture: .levelChange
+        case .pickUp, .check, .gameOver: nil
         }
         #else
         switch kind {
         case .pickUp, .hover: .selection
-        case .setDown: .impact(weight: .light)
-        case .capture, .gameOver: .impact(weight: .medium)
+        case .setDown: .impact(flexibility: .rigid)
+        case .capture, .gameOver: .impact(weight: .heavy)
         case .check: .warning
         }
         #endif

@@ -32,4 +32,22 @@ import Testing
         await BoardSounds(files: []).play(BoardSound.allCases)
         await Self.sounds(["set-down-1", "nonsense-1"]).play(BoardSound.allCases)
     }
+
+    /// The app ships two or more variations of every sound, so that a repeated move doesn't sound like a machine.
+    @Test(arguments: BoardSound.allCases) func theAppHasEverySound(sound: BoardSound) throws {
+        let folder = URL(filePath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "App/Sounds")
+        let files = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        #expect(files.filter { $0.hasPrefix("\(sound.rawValue)-") && $0.hasSuffix(".wav") }.count >= 2, "\(sound.rawValue)")
+    }
+
+    #if os(macOS)
+    /// The trackpad says only that a piece is over a square or has landed (design.md).
+    @MainActor @Test func theTrackpadIsQuietWhereTheDesignSaysSo() {
+        #expect(BoardView.haptic(.pickUp) == nil && BoardView.haptic(.check) == nil && BoardView.haptic(.gameOver) == nil)
+        #expect(BoardView.haptic(.hover) == .alignment)
+        #expect(BoardView.haptic(.setDown) == .levelChange && BoardView.haptic(.capture) == .levelChange)
+    }
+    #endif
 }

@@ -95,7 +95,7 @@ final class PlayTests: XCTestCase {
         app.launchArguments += ["-trouble", "full"]
         launch()
         XCTAssertTrue(app.staticTexts["No room left"].waitForExistence(timeout: 10))
-        try app.audit(dark: true)
+        try app.audit()
         press("Try again")
         XCTAssertTrue(app.buttons["new-game"].firstMatch.waitForExistence(timeout: 10))
     }
@@ -330,14 +330,14 @@ final class PlayTests: XCTestCase {
         XCUIDevice.shared.appearance = .dark
         launch(games: Self.games)
         XCTAssertTrue(app.buttons["continue"].waitForExistence(timeout: 5))
-        try app.audit(dark: true)
+        try app.audit()
         press("new-game")
         XCTAssertTrue(app.buttons["start-game"].waitForExistence(timeout: 5))
-        try app.audit(dark: true)
+        try app.audit()
         press("Close")
         press("continue")
         XCTAssertTrue(tray("white").waitForExistence(timeout: 5))
-        try app.audit(dark: true)
+        try app.audit()
     }
 
     func testAGameAtTheLargestTextSize() throws {

@@ -350,11 +350,9 @@ private struct Filters: View {
     @Binding var filter: LibraryFilter
     let months: [String]
     let openings: [String]
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.s))
-        layout {
+        WrappingRow(spacing: Space.s) {
             Chip(name: filter.result.map(resultName) ?? String(localized: "Result"), chosen: filter.result != nil) {
                 Picker("Result", selection: $filter.result) {
                     Text("Any result").tag(LibraryFilter.Result?.none)
@@ -413,6 +411,7 @@ private struct Chip<Content: View>: View {
             .voice(.action)
             .foregroundStyle(chosen ? .paper : .ink)
             .padding(.horizontal, Space.m)
+            .padding(.vertical, Space.xs) // room for letters that hang below the line
             .frame(minHeight: Target.least)
             .background(chosen ? Tone.ink : .paper, ignoresSafeAreaEdges: [])
             .overlay { Rectangle().strokeBorder(.ink, lineWidth: Stroke.hair) }
