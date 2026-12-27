@@ -244,16 +244,7 @@ final class BoardScreenTests: XCTestCase {
         return (0.2126 * CGFloat(pixel[0]) + 0.7152 * CGFloat(pixel[1]) + 0.0722 * CGFloat(pixel[2])) / 255
     }
 
-    /// Apple's accessibility check. The failing element is printed, which the failure itself doesn't say.
-    private func audit(dark: Bool = false) throws {
-        try app.performAccessibilityAudit { issue in
-            // In Dark the check reports contrast with no element for the soft light on the page, even on a
-            // screen with nothing on it. Only that is passed over; ContrastTests measures every word instead.
-            if dark, issue.auditType == .contrast, issue.element == nil { return true }
-            print("AUDIT", issue.compactDescription, issue.detailedDescription, issue.element?.debugDescription ?? "no element")
-            return false
-        }
-    }
+    private func audit(dark: Bool = false) throws { try app.audit(dark: dark) }
 
     func testLargestTextSize() throws {
         launch(textSize: "UICTContentSizeCategoryAccessibilityXXXL")

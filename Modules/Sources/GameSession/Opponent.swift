@@ -9,6 +9,13 @@ public struct ReplyRequest: Sendable, Equatable {
     public let game: Game
     /// Milliseconds left on the opponent's clock, or nil without one.
     public let remaining: Int?
+
+    public init(id: String, log: String, game: Game, remaining: Int?) {
+        self.id = id
+        self.log = log
+        self.game = game
+        self.remaining = remaining
+    }
 }
 
 public struct Reply: Sendable, Equatable {
