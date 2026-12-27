@@ -139,10 +139,11 @@ struct ReviewScreen: View {
         case "moment", "answer", "tried":
             open(.moments, at: wanted > 0 ? wanted : model.moments.first { model.isSlip($0.place) }?.place)
             try? await Task.sleep(for: .milliseconds(300))
-            guard part != "moment", let moment = model.moment(at: place) else { return }
-            better.begin(moment)
-            try? await Task.sleep(for: .milliseconds(300))
-            if part == "answer", let first = moment.line.first { board.play(first) } else { board.play(moment.played) }
+            if part != "moment", let moment = model.moment(at: place) {
+                better.begin(moment)
+                try? await Task.sleep(for: .milliseconds(300))
+                if part == "answer", let first = moment.line.first { board.play(first) } else { board.play(moment.played) }
+            }
         case "moves":
             open(.moves, at: wanted)
         case "line":

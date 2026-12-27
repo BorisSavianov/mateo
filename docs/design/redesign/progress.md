@@ -6,12 +6,12 @@ Read [brief.md](brief.md) first, then this. The screens and states are listed in
 
 - Branch `redesign`, made from `milestone-3`, in the worktree `.claude/worktrees/milestone-3`. Not merged, not pushed.
 - Stage 1 (audit): done.
-- Stage 2 (three directions): in progress. No direction is chosen yet.
+- Stage 2 (three directions): shown, see [directions.md](directions.md). **Waiting for the choice.** Recommended: Double bang.
 - Stages 3 to 5: wait for the choice.
 
 ## Next step
 
-Build the three prototypes in `prototypes/`, photograph them, critique them, show them and wait.
+Wait for the choice. Then write `design.md` (stage 3), delete `prototypes/`, and build the pieces and board first.
 
 ## Checklist
 
@@ -52,7 +52,8 @@ A box is ticked when the screen and all its states in `audit.md` are redesigned 
 - Don't edit `capture.sh` while it runs. Run one review state at a time across devices: two engines at once are very slow.
 - Test simulators made for this work, to delete at the end: "Mateo 16" and "Mateo SE".
 - `Vendor` in this worktree is a link to the main checkout's. Don't delete it.
-- Disk: about 11 GB free on 27 December 2026. `build/` holds about 1.2 GB.
+- "Before" pictures for the final report are in `before/`.
+- Disk: about 8 GB free on 27 December 2026. `build/` holds about 1.2 GB. `build/proto` holds the prototypes and their pictures.
 
 ## Unresolved
 
