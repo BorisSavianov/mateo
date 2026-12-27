@@ -52,10 +52,10 @@ public final class GameDatabase: Sendable {
 
     /// Keep it in the Keychain, on this device only, and give it to `open` the next time.
     public let deviceID: String
-    let pool: DatabasePool
-    private let clock: @Sendable () -> Date
+    let pool: any DatabaseWriter
+    let clock: @Sendable () -> Date
 
-    private init(pool: DatabasePool, deviceID: String, clock: @escaping @Sendable () -> Date) {
+    init(pool: any DatabaseWriter, deviceID: String, clock: @escaping @Sendable () -> Date) {
         self.pool = pool
         self.deviceID = deviceID
         self.clock = clock
@@ -191,6 +191,10 @@ public final class GameDatabase: Sendable {
             record.set("now", now.map { .array($0.map(JSON.int)) } ?? .null)
             if !aids.isEmpty { record.set("aids", .array(Set(record.aids + aids).sorted().map(JSON.int))) }
             record.set("played", stamp.json)
+            // Deleted on the other device while it was open here: playing on keeps it.
+            if record.isDeleted, events.count > (try Self.game(game.id, db)?.events.count ?? 0) {
+                return try Self.save(Self.marked(record, false, stamp), db, gone: .some(nil))
+            }
             try Self.save(record, db)
         }
     }
@@ -234,18 +238,18 @@ public final class GameDatabase: Sendable {
         }
     }
 
-    private static func marked(_ record: GameRecord, _ deleted: Bool, _ stamp: Stamp) -> GameRecord {
+    static func marked(_ record: GameRecord, _ deleted: Bool, _ stamp: Stamp) -> GameRecord {
         var record = record
         record.set("del", .object(["on": .bool(deleted), "at": stamp.json, "seen": deleted ? .string(record.seen) : .null]))
         return record
     }
 
-    private static func game(_ id: String, _ db: Database) throws -> GameRecord? {
+    static func game(_ id: String, _ db: Database) throws -> GameRecord? {
         try Data.fetchOne(db, sql: "select body from record where name = ?", arguments: ["game-" + id]).map { try GameRecord($0) }
     }
 
     /// Writes the record and everything worked out from it. `gone` changes only with a deletion.
-    private static func save(_ record: GameRecord, _ db: Database, gone: Date?? = .none) throws {
+    static func save(_ record: GameRecord, _ db: Database, gone: Date?? = .none) throws {
         try put("game-" + record.id, kind: 1, record.json, db)
         if case .some(let date) = gone {
             try db.execute(sql: "update record set gone = ? where name = ?", arguments: [date?.timeIntervalSince1970, "game-" + record.id])
@@ -287,11 +291,11 @@ public final class GameDatabase: Sendable {
             ?? .object(["v": .int(1), "e": .object([:])])
     }
 
-    private static func local(_ key: String, _ db: Database) throws -> JSON? {
+    static func local(_ key: String, _ db: Database) throws -> JSON? {
         try Data.fetchOne(db, sql: "select value from state where key = ?", arguments: [key]).map { try JSON($0) }
     }
 
-    private static func setLocal(_ key: String, _ value: JSON, _ db: Database) throws {
+    static func setLocal(_ key: String, _ value: JSON, _ db: Database) throws {
         try db.execute(sql: "insert into state (key, value) values (?, ?) on conflict (key) do update set value = excluded.value",
                        arguments: [key, value.data])
     }
@@ -301,12 +305,12 @@ public final class GameDatabase: Sendable {
 
     // MARK: Transactions
 
-    private func read<T: Sendable>(_ body: @escaping @Sendable (Database) throws -> T) async throws -> T {
+    func read<T: Sendable>(_ body: @escaping @Sendable (Database) throws -> T) async throws -> T {
         do { return try await pool.read(body) } catch { throw DatabaseProblem(error) }
     }
 
     /// One transaction with a stamp of its own, later than every one before, whatever the device's clock says.
-    private func write<T: Sendable>(_ body: @escaping @Sendable (Database, Stamp) throws -> T) async throws -> T {
+    func write<T: Sendable>(_ body: @escaping @Sendable (Database, Stamp) throws -> T) async throws -> T {
         do {
             return try await pool.write { [clock, deviceID] db in
                 let last = try Self.local("stamp", db)?.int ?? 0
@@ -335,7 +339,7 @@ public final class GameDatabase: Sendable {
     static let reasons = ["checkmate", "resignation", "time", "stalemate", "repetition", "fifty", "material", "time-material", "agreement", "other"]
     static let kinds: [GameRecord.Kind] = [.computer, .devices, .imported, .board]
 
-    private static func list(_ game: GameRecord, _ db: Database) throws {
+    static func list(_ game: GameRecord, _ db: Database) throws {
         try db.execute(sql: "delete from search where id = ?", arguments: [game.id])
         try db.execute(sql: "delete from library where id = ?", arguments: [game.id])
         guard !game.isEmptied else { return }
