@@ -337,6 +337,92 @@ import Testing
         #expect(pair.mac.isLive && pair.phone.isLive && pair.agrees)
         #expect(pair.mac.current?.id == id && pair.mac.current?.logText == "e2e4 e7e5")
     }
+    /// A Mac that forgot the iPhone's resignation in a power cut, and opens that game again. The iPhone, whose
+    /// latest game is another one by then, is about to offer its own version back.
+    private func forgottenResignation() -> LinkPair {
+        var pair = LinkPair.playing()
+        pair.play("e2e4")
+        pair.play("e7e5")
+        let before = (games: pair.saved[.mac]!, memory: pair.memory[.mac]!)
+        pair.act(.iphone, .resign)
+        pair.act(.mac, .invite(side: .white, control: nil, start: nil))
+        pair.act(.iphone, .accept)
+        pair.disconnect()
+        pair.mac = LinkMachine(role: .mac, device: "macdevic", memory: before.memory,
+                               games: before.games.values.compactMap(LinkGame.init(record:)), seed: 5, begun: { "" })
+        pair.connect(deliver: false)
+        pair.deliver(to: .iphone) // the Mac's hello
+        pair.deliver(to: .mac) // the iPhone's hello and its latest game
+        pair.deliver(to: .iphone) // the Mac's game, which lacks the resignation
+        return pair
+    }
+
+    @Test func aResignationTheMacForgotEndsTheGameAlsoAfterItsNextMove() {
+        var pair = forgottenResignation()
+        pair.act(.mac, .move(Move(uci: "g1f3")!), deliver: false)
+        pair.deliver()
+        #expect(pair.mac.current?.logText == "e2e4 e7e5 g1f3 1-0:resignation")
+        #expect(pair.agrees && !pair.mac.isLive && !pair.phone.isLive && pair.closed[.iphone] == [])
+    }
+
+    @Test func aResignationTheMacForgotIsOfferedAgainAtTheNextConnection() {
+        var pair = forgottenResignation()
+        pair.act(.mac, .move(Move(uci: "g1f3")!), deliver: false)
+        pair.disconnect() // the offer and the news of the move are lost
+        pair.connect()
+        #expect(pair.mac.current?.logText == "e2e4 e7e5 g1f3 1-0:resignation")
+        #expect(pair.agrees && !pair.mac.isLive && !pair.phone.isLive)
+    }
+
+    @Test func aRepeatedGameDoesNotDropAMoveStillOnTheWay() {
+        var pair = LinkPair.playing(mac: .black)
+        pair.act(.iphone, .move(Move(uci: "e2e4")!), deliver: false)
+        pair.again(from: .mac) { if case .game = $0 { true } else { false } }
+        #expect(pair.phone.current?.logText == "e2e4" && pair.saved[.iphone]!.count == 1 && !pair.phone.isMyTurn)
+        pair.deliver()
+        #expect(pair.agrees && pair.mac.current?.logText == "e2e4" && pair.closed[.iphone] == [])
+    }
+
+    /// The Mac answers a move it has had already with the whole game, while the iPhone's clock runs.
+    @Test func aRepeatedGameDoesNotGiveTimeBack() {
+        var pair = LinkPair.playing()
+        pair.play("e2e4")
+        pair.play("e7e5")
+        pair.play("g1f3")
+        pair.wait(5)
+        pair.again(from: .iphone) { if case .made = $0 { true } else { false } }
+        pair.deliver()
+        pair.wait(5)
+        pair.play("b8c6")
+        #expect(pair.phone.current?.clocks.black == 594_000 && pair.agrees) // 602 less 10, and 2 added
+    }
+
+    /// Rule 9: the clock running on the other device stops, and the time since the last move isn't counted.
+    @Test func aRepeatedGameDoesNotCommitPartOfATurn() {
+        var pair = LinkPair.playing()
+        pair.play("e2e4")
+        pair.play("e7e5")
+        pair.play("g1f3")
+        pair.wait(5)
+        pair.again(from: .iphone) { if case .made = $0 { true } else { false } }
+        pair.deliver()
+        pair.wait(5)
+        pair.act(.mac, .resign)
+        #expect(pair.phone.current?.clocks.black == 602_000 && pair.agrees)
+    }
+
+    /// Nothing is kept of a game without a move, so the device that resigned may not even have it after a restart.
+    @Test(arguments: [LinkRole.mac, .iphone]) func resigningBeforeTheFirstMoveHoldsWhenTheNewsIsLost(who: LinkRole) {
+        var pair = LinkPair.playing()
+        pair.act(who, .resign, deliver: false)
+        pair.disconnect()
+        pair[who] = LinkMachine(role: who, device: who == .mac ? "macdevic" : "phonedev", memory: pair.memory[who]!,
+                                seed: 5, begun: { "" })
+        pair.connect()
+        #expect(!pair.mac.isLive && !pair.phone.isLive && pair.mac.memory.open == nil && pair.phone.memory.open == nil)
+        #expect(pair.saved[.mac]!.isEmpty && pair.saved[.iphone]!.isEmpty)
+    }
+
     @Test func aLostConnectionStopsTheClockAndTheGameReopens() {
         var pair = LinkPair.playing()
         pair.play("e2e4")

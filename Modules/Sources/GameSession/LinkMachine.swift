@@ -224,7 +224,7 @@ public struct LinkMachine: Sendable {
         case .mine(let record):
             guard role == .mac else { break }
             let theirs = record.flatMap { LinkGame(record: $0) }
-            if !isReady || theirs.map(isBehind) == true { compare(theirs, at: time, &effects) }
+            if !isReady || theirs.map(hasNews) == true { compare(theirs, at: time, &effects) }
         case .game(let record, let open, let inv):
             guard role == .iphone else { break }
             let game = record.flatMap { LinkGame(record: $0) }
@@ -296,10 +296,21 @@ public struct LinkMachine: Sendable {
 
     // MARK: After every new connection
 
-    /// Whether that version of a game has everything this one has, and more.
-    private func isBehind(_ other: LinkGame) -> Bool {
-        guard let mine = games[other.id] else { return false }
-        return other.log.count > mine.log.count && other.log.starts(with: mine.log)
+    /// Whether the iPhone's version of a game holds something the Mac still has to take: more events after its
+    /// own, or the iPhone player's resignation.
+    private func hasNews(_ theirs: LinkGame) -> Bool {
+        guard let mine = games[theirs.id], !mine.isOver else { return false }
+        return Self.isAhead(theirs, of: mine) || Self.endsInResignation(theirs, of: mine.macSide.opposite)
+    }
+
+    /// Whether `game` has everything `other` has, and more.
+    private static func isAhead(_ game: LinkGame, of other: LinkGame) -> Bool {
+        game.log.count > other.log.count && game.log.starts(with: other.log)
+    }
+
+    private static func endsInResignation(_ game: LinkGame, of side: Side) -> Bool {
+        guard case .end(let outcome)? = game.log.last, outcome.reason == .resignation else { return false }
+        return game.maker(of: .end(outcome)) == side
     }
 
     /// The Mac compares the two logs, saves the result and answers with the game.
@@ -356,9 +367,10 @@ public struct LinkMachine: Sendable {
     /// The iPhone shows exactly what the Mac says.
     private mutating func adopt(_ theirs: LinkGame?, open isOpen: Bool, invitation: Int?, at time: Duration,
                                 _ effects: inout [LinkEffect]) {
-        // The Mac can lose moves to a power cut, also in a game that isn't this device's latest. It gets them back.
+        // The Mac can lose events to a power cut, also in a game that isn't this device's latest. It gets them
+        // back: moves if nothing else has happened since, this player's resignation also after another move.
         if !isReady, !offeredBack, let theirs, let mine = games[theirs.id],
-           mine.log.count > theirs.log.count, mine.log.starts(with: theirs.log) {
+           Self.isAhead(mine, of: theirs) || !theirs.isOver && Self.endsInResignation(mine, of: side(in: mine)) {
             offeredBack = true
             greeted = time
             effects.append(.send(.mine(game: mine.record)))
@@ -367,14 +379,25 @@ public struct LinkMachine: Sendable {
         let wasReady = isReady
         isReady = true
         awaitingDraw = false
-        unconfirmed = []
+        // Within a connection, the Mac's game may have been sent before it had this device's latest events, which
+        // are still on their way.
+        let underWay = wasReady && theirs.map(lacksOnlyUnconfirmed) == true
+        if !underWay { unconfirmed = [] }
+        // Then, and with a game that holds nothing new, a running clock runs on: none of this turn counts yet.
+        let runsOn = isOpen && wasReady && theirs.map {
+            !$0.isOver && $0.id == memory.open && (underWay || $0.log == games[$0.id]?.log)
+        } == true
         let previous = memory
         if let theirs {
             let mine = games[theirs.id]
-            stopClock(at: time, charging: !theirs.isOver && theirs.id == memory.open)
-            theirsSince = nil
+            if !runsOn {
+                stopClock(at: time, charging: !theirs.isOver && theirs.id == memory.open)
+                theirsSince = nil
+            }
             var game = theirs
-            if var kept = mine {
+            if underWay, let mine {
+                game = mine
+            } else if var kept = mine {
                 kept.replace(with: theirs)
                 // Within a connection, the clock of this device's player is this device's to measure.
                 if wasReady, kept.log == mine!.log { kept.clocks[side(in: kept)] = mine!.clocks[side(in: kept)] }
@@ -410,6 +433,11 @@ public struct LinkMachine: Sendable {
         }
         if memory != previous { effects.append(.remember(memory)) }
         startClock(at: time)
+    }
+
+    private func lacksOnlyUnconfirmed(_ theirs: LinkGame) -> Bool {
+        guard theirs.id == current?.id, let mine = games[theirs.id], Self.isAhead(mine, of: theirs) else { return false }
+        return (theirs.log.count..<mine.log.count).allSatisfy { index in unconfirmed.contains { $0.index == index } }
     }
 
     // MARK: Moves
@@ -552,6 +580,9 @@ public struct LinkMachine: Sendable {
         case .resign:
             if isLive, let game = open {
                 awaitingDraw = false
+                // Nothing is kept of a game without a move. So that this holds also if the news never arrives,
+                // the game counts as left, too.
+                if !game.hasMoves, let invitation = memory.invitation { memory.left.insert(invitation) }
                 make(.end(Outcome(side(in: game) == .white ? .black : .white, .resignation)), at: time, &effects)
             }
         case .offerDraw:
