@@ -7,6 +7,7 @@ struct PlayScreen: View {
     let app: AppModel
     let board: Namespace.ID
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showsSettings = false
     @State private var showsChecks = false
     @State private var deleting: UnfinishedGame?
@@ -43,7 +44,7 @@ struct PlayScreen: View {
         GeometryReader { proxy in
             if proxy.size.width > proxy.size.height {
                 HStack(spacing: Space.l) {
-                    picture.padding(.vertical, Space.s)
+                    picture.padding(.vertical, Space.s).padding(.leading, Space.margin)
                     ScrollView { VStack(alignment: .leading, spacing: 0) { title; standing; list } }.scrollBounceBehavior(.basedOnSize)
                 }
                 .padding(.trailing, Space.margin)
@@ -53,13 +54,21 @@ struct PlayScreen: View {
                         title.padding(.horizontal, Space.margin)
                         standing.padding(.horizontal, Space.margin)
                         // Small enough that the button and the other ways to play fit under it.
-                        picture.frame(maxWidth: .infinity).frame(maxHeight: min(proxy.size.width, proxy.size.height * 0.46))
+                        picture(proxy.size)
                         list.padding(.horizontal, Space.margin)
                     }
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
         }
+    }
+
+    /// As wide as the button under it, where there is height for that. With very large words it is
+    /// smaller, so that the button is in view.
+    private func picture(_ space: CGSize) -> some View {
+        let most = space.height * (typeSize.isAccessibilitySize ? 0.25 : 0.5)
+        return picture.frame(maxWidth: .infinity).frame(maxHeight: min(space.width - 2 * Space.margin, most))
+            .padding(.top, Space.s)
     }
 
     private var picture: some View {

@@ -338,9 +338,12 @@ struct ReviewScreen: View {
         HStack(spacing: Space.m) {
             closeButton
             if showsProgress {
-                title(model.you == nil ? String(localized: "Reviewing the game") : String(localized: "Reviewing your game"))
-                    .frame(maxWidth: .infinity)
-                Color.clear.frame(width: 44, height: 1)
+                Text(model.you == nil ? "Reviewing the game" : "Reviewing your game")
+                    .voice(.name)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
             } else {
                 #if os(macOS)
                 title(ReviewWording.headline(model.record, you: model.you, halfMoves: model.moveCount))
@@ -416,6 +419,9 @@ struct ReviewScreen: View {
                             .padding(.horizontal, Space.xs)
                             .frame(maxWidth: .infinity, minHeight: Target.least)
                             .background(isChosen ? Tone.ink : .paper, ignoresSafeAreaEdges: [])
+                            .overlay(alignment: .leading) {
+                                if option.value != tabNames.first?.value { Rectangle().fill(.ink).frame(width: Stroke.hair) }
+                            }
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)

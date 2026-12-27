@@ -67,6 +67,19 @@ final class PuzzlesTests: XCTestCase {
         try app.audit()
     }
 
+    /// The thing to press is above the tabs without scrolling, however large the words.
+    func testTheMainButtonIsInViewAtTheLargestText() {
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        open()
+        let start = app.buttons["start-puzzles"].firstMatch
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(start.frame.maxY, app.tabBars.firstMatch.frame.minY, "Start is under the tabs")
+        app.buttons["section-play"].tap()
+        let new = app.buttons["new-game"].firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(new.frame.maxY, app.tabBars.firstMatch.frame.minY, "New game is under the tabs")
+    }
+
     func testTheLargestText() throws {
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         open()
@@ -134,8 +147,6 @@ final class PuzzlesTests: XCTestCase {
         app.buttons["section-progress"].tap()
         XCTAssertTrue(element("puzzle-rating").waitForExistence(timeout: 10))
         XCTAssertLessThan(element("puzzle-rating").frame.height, 450, "the name wraps letter by letter")
-        let from = app.staticTexts["curve-from"].firstMatch, to = app.staticTexts["curve-to"].firstMatch
-        XCTAssertTrue(from.exists && to.exists, "the graph's dates are words of their own at this size")
-        XCTAssertFalse(from.frame.intersects(to.frame), "the dates overlap")
+        XCTAssertTrue(app.staticTexts["curve-range"].exists, "the graph's dates are words of their own at this size")
     }
 }

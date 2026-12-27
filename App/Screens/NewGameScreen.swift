@@ -87,7 +87,8 @@ struct NewGameScreen: View {
                 Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(.ink).accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity, minHeight: isShort ? Target.least : Target.bar)
-            .overlay(alignment: .top) { Rule() }
+            // Close under the times, their own edge is rule enough.
+            .overlay(alignment: .top) { if !isShort { Rule() } }
             .overlay(alignment: .bottom) { Rule() }
             .contentShape(.rect)
         }

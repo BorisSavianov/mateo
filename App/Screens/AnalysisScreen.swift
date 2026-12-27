@@ -98,6 +98,7 @@ struct AnalysisScreen: View {
     private var engineLines: some View {
         VStack(alignment: .leading, spacing: Space.s) {
             Toggle("Engine", isOn: $showsEngine).toggleStyle(.switch).tint(Tone.hot.color(scheme)).voice(.action).frame(minHeight: Target.least).accessibilityIdentifier("engine-switch")
+                .padding(.trailing, Space.xs) // the switch draws a little past its own edge
             if showsEngine {
                 EngineLinesView(title: "Best moves", engine: engine, oneRow: !typeSize.isAccessibilitySize, point: point) { line, _ in
                     if let first = line.first { model.board.play(first) }
@@ -111,7 +112,7 @@ struct AnalysisScreen: View {
     private var status: some View {
         Text(verbatim: added ? String(localized: "Added to Games") : model.state)
             .voice(.name)
-            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("status")
     }
 
@@ -211,8 +212,9 @@ private struct SetupScreen: View {
                     if proxy.size.width > proxy.size.height {
                         HStack(spacing: Space.l) {
                             board(setup).layoutPriority(1)
-                            ScrollView { controls(setup) }.scrollBounceBehavior(.basedOnSize).frame(minWidth: 280, maxWidth: 360)
+                            ScrollView { controls(setup) }.scrollBounceBehavior(.basedOnSize).frame(minWidth: 280, maxWidth: 420)
                         }
+                        .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
                     } else {
                         ScrollView { VStack(spacing: Space.m) { board(setup); controls(setup) } }.scrollBounceBehavior(.basedOnSize)
                     }
@@ -223,6 +225,10 @@ private struct SetupScreen: View {
 
     private func board(_ setup: Setup) -> some View {
         SetupBoard(pieces: setup.pieces, flipped: model.board.flipped, marked: setup.doubtful) { model.setup?.press($0) }
+            #if os(macOS)
+            .padding(Stroke.block)
+            .overlay { Rectangle().strokeBorder(.ink, lineWidth: Stroke.block).aspectRatio(1, contentMode: .fit) }
+            #endif
     }
 
     private func controls(_ setup: Setup) -> some View {
@@ -299,6 +305,7 @@ private struct SetupScreen: View {
                 if on { model.setup?.castling.insert(letter) } else { model.setup?.castling.remove(letter) }
             })
             .tint(Tone.hot.color(scheme))
+            .padding(.trailing, Space.xs)
         }
     }
 
@@ -380,6 +387,7 @@ private struct AddSheet: View {
     @State private var black = ""
     @State private var result: GameResult?
     @State private var failed = false
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -388,12 +396,20 @@ private struct AddSheet: View {
                 ScreenHeader(title: String(localized: "Add to Games"), close: { dismiss() })
                 field("White", $white, id: "white-name")
                 field("Black", $black, id: "black-name")
-                Picker("Result", selection: $result) {
-                    Text("No result").tag(GameResult?.none)
-                    Text("White won").tag(Optional(GameResult.white))
-                    Text("Black won").tag(Optional(GameResult.black))
-                    Text("Draw").tag(Optional(GameResult.draw))
+                HStack(spacing: Space.m) {
+                    Text("Result").voice(.action)
+                    Spacer(minLength: 0)
+                    Picker("Result", selection: $result) {
+                        Text("No result").tag(GameResult?.none)
+                        Text("White won").tag(Optional(GameResult.white))
+                        Text("Black won").tag(Optional(GameResult.black))
+                        Text("Draw").tag(Optional(GameResult.draw))
+                    }
+                    .labelsHidden()
+                    .tint(Tone.ink.color(scheme))
                 }
+                .frame(minHeight: Target.bar)
+                .overlay(alignment: .bottom) { Rule() }
                 if failed { Text("It couldn't be saved.") }
                 Button("Add") { add() }.buttonStyle(MainButton()).accessibilityIdentifier("add")
             }

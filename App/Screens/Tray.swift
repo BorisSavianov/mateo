@@ -113,7 +113,8 @@ struct Tray: View {
                 Text(verbatim: status.isEmpty ? " " : Self.sentence(said.head))
                     .voice(voice)
                     .foregroundStyle(flooded ? Tone.onHot : active ? .hot : .ink)
-                    .lineLimit(2)
+                    // A few words shrink to fit one line rather than wrap.
+                    .lineLimit(said.head.count <= 18 ? 1 : 2)
                     .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -147,9 +148,12 @@ struct Tray: View {
         } else {
             HStack(spacing: Space.xs) {
                 if let stamp { Stamp(mark: stamp, voice: .name).id(stamp) }
-                Text(status)
-                    .font(.subheadline)
-                    .foregroundStyle(active ? ink : quiet)
+                // At the largest sizes there is no headline below, so whose move it is speaks in the voice here.
+                if typeSize.isAccessibilitySize && active {
+                    Text(status).voice(.name).foregroundStyle(.hot)
+                } else {
+                    Text(status).font(.subheadline).foregroundStyle(active ? ink : quiet)
+                }
             }
         }
     }
@@ -233,7 +237,8 @@ struct TurnBar: View {
 
     var body: some View {
         let share = clock?.frame(side)?.share
-        Rectangle().fill(active ? Tone.wash : .paper)
+        // A clock's bar lies on a track, so that a short one doesn't read as a broken rule.
+        Rectangle().fill(active || share != nil ? Tone.wash : .paper)
             .frame(height: active ? Stroke.turn : Stroke.block)
             .overlay(alignment: .leading) {
                 Rectangle().fill(active ? Tone.hot : .ink)

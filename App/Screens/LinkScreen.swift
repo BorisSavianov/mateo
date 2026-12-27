@@ -52,6 +52,7 @@ private struct LinkLobby: View {
             title(String(localized: "This isn't possible here"))
             Text("This copy of Mateo has no place to keep the key that connects your devices.")
         } else if link.carrier.isRefused {
+            Stamp(mark: "?!", voice: .headline)
             title(String(localized: "Not allowed yet"))
             Text(LinkWording.refused).accessibilityIdentifier("link-refused")
         } else if !link.session.isConnected {
@@ -172,10 +173,10 @@ private struct LinkTable: View {
         HStack(spacing: Space.xxl) {
             board.layoutPriority(1).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boardHeight = $0 }
             VStack(spacing: Space.m) {
-                tray(bottom.opposite)
+                tray(bottom.opposite, boardEdge: .bottom)
                 MoveList(moves: link.moves, place: link.place) { link.look(at: $0) }.frame(maxHeight: .infinity)
                 TypedMove(typed: typed.text, asks: !link.board.movers.isEmpty)
-                tray(bottom)
+                tray(bottom, boardEdge: .top, large: true).fixedSize(horizontal: false, vertical: true)
                 actions
             }
             .frame(minWidth: 336, maxWidth: 420)
@@ -230,42 +231,63 @@ private struct LinkTable: View {
                 GameRuler(count: link.moves.count, place: link.place, lastMove: link.lastMove) { link.look(at: $0) }
                     .padding(.horizontal, Space.m).padding(.top, small ? 0 : 10)
             }
-            actions.padding(.top, Space.s).padding(.horizontal, Space.l)
+            Spacer(minLength: 0)
+            actions.padding(.top, Space.s)
         }
     }
     #endif
 
-    @ViewBuilder private var actions: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.s))
+    private var actions: some View {
         VStack(alignment: .leading, spacing: Space.s) {
             if link.isOver {
-                layout {
-                    Button("Review") { if let id = link.table { app.openReview(of: id) } }.accessibilityIdentifier("review")
-                    Button("Done") { link.done() }.accessibilityIdentifier("done")
+                row {
+                    cell("Review", id: "review", main: true) { if let id = link.table { app.openReview(of: id) } }
+                    cell("Done", id: "done") { link.done() }
                 }
             } else if !link.session.isConnected {
-                Text(LinkWording.lost).foregroundStyle(.ink).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("link-lost")
-                Button("Finish later") { link.finishLater() }.accessibilityIdentifier("finish-later")
+                said(LinkWording.lost, id: "link-lost")
+                row { cell("Finish later", id: "finish-later") { link.finishLater() } }
             } else if link.session.drawOffered {
-                Text("\(LinkWording.otherTitle) offers a draw.").foregroundStyle(.ink).accessibilityIdentifier("draw-offer")
-                layout {
-                    Button("Accept the draw") { link.session.acceptDraw() }.accessibilityIdentifier("accept-draw")
-                    Button("Play on") { link.session.declineDraw() }.accessibilityIdentifier("decline-draw")
+                said("\(LinkWording.otherTitle) offers a draw.", id: "draw-offer")
+                row {
+                    cell("Accept the draw", id: "accept-draw") { link.session.acceptDraw() }
+                    cell("Play on", id: "decline-draw") { link.session.declineDraw() }
                 }
             } else {
-                layout {
-                    Button("Offer draw") { link.session.offerDraw() }
+                row {
+                    cell("Offer draw", id: "offer-draw") { link.session.offerDraw() }
                         .disabled(!link.session.isLive || link.session.drawPending || link.moves.isEmpty)
-                        .accessibilityIdentifier("offer-draw")
-                    Button("Resign") { link.asksToResign = true }.disabled(!link.canResign).accessibilityIdentifier("resign")
-                    Button("Finish later") { link.finishLater() }.accessibilityIdentifier("finish-later")
+                    cell("Resign", id: "resign") { link.asksToResign = true }.disabled(!link.canResign)
+                    cell("Finish later", id: "finish-later") { link.finishLater() }
                 }
             }
         }
-        .buttonStyle(QuietButton())
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, Space.s)
+    }
+
+    private func said(_ words: LocalizedStringResource, id: String) -> some View {
+        Text(words).foregroundStyle(.ink).fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Space.margin)
+            .accessibilityIdentifier(id)
+    }
+
+    /// The same row as under a game against the computer: ruled cells on the iPhone, buttons on the Mac.
+    private func row(@ViewBuilder _ cells: () -> some View) -> some View {
+        #if os(macOS)
+        HStack(spacing: Space.s) { cells() }
+        #else
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        return layout { cells() }.overlay(alignment: .top) { Rule(thickness: Stroke.block) }
+        #endif
+    }
+
+    @ViewBuilder private func cell(_ title: LocalizedStringKey, id: String, main: Bool = false, perform: @escaping () -> Void) -> some View {
+        let button = Button(title, action: perform).accessibilityIdentifier(id)
+        #if os(macOS)
+        if main { button.buttonStyle(MainButton()) } else { button.buttonStyle(QuietButton()) }
+        #else
+        button.buttonStyle(CellStyle(main: main))
+        #endif
     }
 }
 

@@ -42,7 +42,7 @@ private struct PuzzlesHome: View {
         GeometryReader { proxy in
             if proxy.size.width > proxy.size.height {
                 HStack(spacing: Space.xxl) {
-                    if showsBoard { picture }
+                    if showsBoard { picture.padding(.leading, Space.margin) }
                     ScrollView { VStack(alignment: .leading, spacing: 0) { SectionTitle("Puzzles"); standing; list } }.scrollBounceBehavior(.basedOnSize)
                         .frame(minWidth: 280, maxWidth: 420)
                 }
@@ -54,7 +54,7 @@ private struct PuzzlesHome: View {
                         SectionTitle("Puzzles").padding(.horizontal, Space.margin)
                         standing.padding(.horizontal, Space.margin)
                         // Small enough that the button and the other puzzles fit under it.
-                        if showsBoard { picture.frame(maxWidth: .infinity).frame(maxHeight: min(proxy.size.width, proxy.size.height * 0.46)) }
+                        if showsBoard { picture(proxy.size) }
                         list.padding(.horizontal, Space.margin)
                     }
                 }
@@ -66,6 +66,12 @@ private struct PuzzlesHome: View {
     }
 
     private var showsBoard: Bool { puzzles.shown != nil }
+
+    private func picture(_ space: CGSize) -> some View {
+        let most = space.height * (typeSize.isAccessibilitySize ? 0.25 : 0.5)
+        return picture.frame(maxWidth: .infinity).frame(maxHeight: min(space.width - 2 * Space.margin, most))
+            .padding(.top, Space.s)
+    }
 
     private var picture: some View {
         BoardView(controller: puzzles.board, style: .framed, use: .picture).accessibilityHidden(true)

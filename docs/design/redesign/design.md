@@ -60,7 +60,7 @@ Every role grows with Dynamic Type, without a ceiling: the largest follow the la
 - Rules are `ink`: 1.5 points between rows, 3 points round a block or above a section, and a 10-point `hot` bar for the side to move.
 - Corners are square. The only rounded things are the system's own: the tab bar, menus, switches and sheets.
 - A press target is at least 44 points.
-- There are no cards. Sections are divided by rules, and lists are ruled rows.
+- There are no cards. Sections are divided by rules, and lists are ruled rows. The one exception is the Settings window on the Mac, which stays the system's form.
 
 ## Light
 
@@ -156,6 +156,7 @@ A flat ink line over a tinted area, a rule across the middle, pins as stamps, an
 - **A band** belongs to a player: name, clock, what is happening and what they've taken. During a game, yours is the large one.
 - **A screen** opens with its name in the voice, and divides what follows with rules.
 - **One main action** is a solid `hot` bar, full width on the iPhone. Others are cells in a ruled row. A choice of a few is a row of cells with the chosen one solid ink.
+- **Short and large:** a short screen sets its choices closer rather than cutting one in half. At the largest text sizes the picture of the board on Play and Puzzles is smaller, so that the main button is in view.
 - **Empty and failed states** speak chess too: `1.` for a list not yet started, `?` for something not yet known, `?!` for something that went wrong, with a sentence and a way out.
 - **iPhone:** the four tabs stay the system's own tab bar. **Mac:** the system sidebar. Both are kept on purpose, for VoiceOver, large text and the platform's habits.
 

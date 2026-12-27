@@ -72,7 +72,8 @@ struct GameRuler: View {
     var body: some View {
         HStack(spacing: Space.xs) {
             arrow("chevron.left", "Previous move", id: "previous-move", -1).disabled(place == 0)
-            Ruler(count: count, place: place, tallEvery: 2, ahead: ahead, move: look)
+            // With no moves yet, faint marks still make it a ruler.
+            Ruler(count: count, place: place, tallEvery: 2, ahead: count == 0 ? max(ahead, 40) : ahead, move: look)
                 .accessibilityElement()
                 .accessibilityLabel(Text("Moves"))
                 .accessibilityValue(Text(verbatim: value))

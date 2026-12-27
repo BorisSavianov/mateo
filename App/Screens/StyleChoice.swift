@@ -41,6 +41,8 @@ struct StyleChoice: View {
                 Rectangle().fill(chosen ? AnyShapeStyle(Tone.hot) : AnyShapeStyle(index.isMultiple(of: 2) ? palette.light : palette.dark))
                     .aspectRatio(1, contentMode: .fit)
                     .frame(maxHeight: isShort ? 56 : 96)
+                    // In high contrast a white square is the colour of the page, so it gets an edge.
+                    .overlay { if contrast == .increased || highContrast { Rectangle().strokeBorder(.ink, lineWidth: Stroke.hair).aspectRatio(1, contentMode: .fit) } }
                     .overlay { PieceImage(Piece(side: .white, kind: Self.pieces[option]!)).allowsHitTesting(false) }
                 Text(verbatim: GameWording.name(option))
                     .voice(.action)

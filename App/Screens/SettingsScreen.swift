@@ -17,26 +17,33 @@ struct SettingsForm: View {
                     Text("Natural").tag(Pace.natural)
                     Text("Instant").tag(Pace.instant)
                 }
+                .tint(Tone.ink.color(scheme))
+            } header: {
+                SectionRule()
             } footer: {
                 note("At a natural pace the computer takes a little time for its moves, and more for a hard one.")
             }
-            .listRowBackground(Tone.wash.color(scheme))
+            .ruledRows(scheme)
             Section {
                 Toggle("Computer can resign", isOn: $app.computerResigns)
+            } header: {
+                SectionRule()
             } footer: {
                 note("It gives up only when it's far behind and has nothing left to hope for.")
             }
-            .listRowBackground(Tone.wash.color(scheme))
+            .ruledRows(scheme)
             Section {
                 if !app.player.isEmpty { Toggle("Sounds", isOn: $app.sounds) }
                 #if os(iOS)
                 Toggle("Haptics", isOn: $app.haptics)
                 #endif
                 Toggle("High contrast board", isOn: $app.highContrast)
+            } header: {
+                SectionRule()
             } footer: {
                 note("The board also turns to high contrast when Increase Contrast is on in the system's settings.")
             }
-            .listRowBackground(Tone.wash.color(scheme))
+            .ruledRows(scheme)
             RatingSetting(app: app)
             if let sync = app.sync { SyncSection(sync: sync) }
             #if os(iOS)
@@ -53,8 +60,10 @@ struct SettingsForm: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("about")
+            } header: {
+                SectionRule()
             }
-            .listRowBackground(Tone.wash.color(scheme))
+            .ruledRows(scheme)
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
@@ -72,6 +81,26 @@ struct SettingsForm: View {
 
     private func note(_ words: LocalizedStringKey) -> some View {
         Text(words).foregroundStyle(.soft)
+    }
+}
+
+extension View {
+    /// Rows lie on the page, ruled. The Mac's Settings window stays the system's form.
+    func ruledRows(_ scheme: ColorScheme) -> some View {
+        #if os(iOS)
+        listRowBackground(Tone.paper.color(scheme)).listRowSeparatorTint(Tone.ink.color(scheme))
+        #else
+        listRowBackground(Tone.wash.color(scheme))
+        #endif
+    }
+}
+
+/// The rule that opens a section of settings.
+struct SectionRule: View {
+    var body: some View {
+        #if os(iOS)
+        Rule(thickness: Stroke.block)
+        #endif
     }
 }
 
@@ -96,11 +125,13 @@ private struct SyncSection: View {
                 if sync.status == .full || sync.status == .failing { Button("Try again") { Task { await sync.tryAgain() } } }
             }
             ForEach(sync.heldLines, id: \.self) { Text(verbatim: $0) }
-        } footer: {
+        } header: {
+                SectionRule()
+            } footer: {
             Text("Your games, puzzles and settings are the same on your Mac and iPhone. They go through your own iCloud, and only you can read them.")
                 .foregroundStyle(.soft)
         }
-        .listRowBackground(Tone.wash.color(scheme))
+        .ruledRows(scheme)
     }
 }
 
@@ -124,10 +155,12 @@ private struct ScanSection: View {
                     installed = store.isInstalled
                 }
                 .accessibilityIdentifier("delete-scanning")
+            } header: {
+                SectionRule()
             } footer: {
                 Text("It takes up 23 MB. The next time you scan a board, you can download it again.").foregroundStyle(.soft)
             }
-            .listRowBackground(Tone.wash.color(scheme))
+            .ruledRows(scheme)
         }
     }
 }

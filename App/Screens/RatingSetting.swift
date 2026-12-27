@@ -26,11 +26,13 @@ struct RatingSetting: View {
                     .accessibilityLabel(Text("Chess.com rating"))
                     .accessibilityIdentifier("rating")
             }
+        } header: {
+            SectionRule()
         } footer: {
             Text("Your rapid rating, if you have one. Reviews use it to judge what players at your level find.")
                 .foregroundStyle(.soft)
         }
-        .listRowBackground(Tone.wash.color(scheme))
+        .ruledRows(scheme)
         .task(id: app.database != nil) {
             let rating = try? await app.database?.chessComRating()
             saved = rating.flatMap { $0 }

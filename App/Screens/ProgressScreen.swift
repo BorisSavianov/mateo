@@ -158,19 +158,13 @@ private struct RatingCurve: View {
             chart
             // Large words on an axis run into each other, so the first and last date stand under the graph instead.
             if typeSize.isAccessibilitySize {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: Space.l) { date(points[0], "curve-from").fixedSize(); Spacer(minLength: 0); date(points[points.count - 1], "curve-to").fixedSize() }
-                    VStack(alignment: .leading, spacing: Space.xs) { date(points[0], "curve-from"); date(points[points.count - 1], "curve-to") }
-                }
+                Text("\(points[0].day.date, format: format) to \(points[points.count - 1].day.date, format: format)")
+                    .font(.caption).foregroundStyle(.soft).accessibilityIdentifier("curve-range")
             }
         }
     }
 
     private var format: Date.FormatStyle { long ? .dateTime.month(.wide) : .dateTime.day().month(.abbreviated) }
-
-    private func date(_ point: ProgressFigures.RatingPoint, _ id: String) -> some View {
-        Text(point.day.date, format: format).font(.caption).foregroundStyle(.soft).accessibilityIdentifier(id)
-    }
 
     private var chart: some View {
         let ratings = points.map(\.rating), lowest = ratings.min()!, highest = ratings.max()!

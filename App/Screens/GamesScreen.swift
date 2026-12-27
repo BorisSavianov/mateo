@@ -101,7 +101,7 @@ struct GamesScreen: View {
             .padding(.horizontal, Space.margin)
             .fullScreenCover(item: $shown) { shown in
                 screen(shown)
-                    .padding(.horizontal, Space.m)
+                    .padding(.horizontal, Space.margin)
                     .background(PageBackground())
                     .environment(\.boardHighContrast, app.highContrast)
                     .environment(\.boardHaptics, app.haptics)

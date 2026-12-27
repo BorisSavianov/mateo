@@ -98,17 +98,16 @@ private struct ScanNote: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Space.l) {
+            VStack(alignment: .leading, spacing: Space.l) {
                 Stamp(mark: "?!", voice: .headline)
                 Text(title).voice(.name).accessibilityAddTraits(.isHeader)
                 Text(words).foregroundStyle(.soft)
                 Button(button, action: press).buttonStyle(MainButton()).accessibilityIdentifier("go-on")
                 Button("Set up by hand", action: byHand).buttonStyle(QuietButton()).accessibilityIdentifier("by-hand")
             }
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: 400)
-            .frame(maxWidth: .infinity)
-            .padding(.top, Space.xxxl)
+            .frame(maxWidth: 400, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, Space.xl)
         }
         .scrollBounceBehavior(.basedOnSize)
     }

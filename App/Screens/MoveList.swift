@@ -39,9 +39,9 @@ struct MoveList: View {
             if scrolls {
                 ScrollViewReader { reader in
                     ScrollView { rows }
-                        .onChange(of: place, initial: true) { _, place in
-                            reader.scrollTo(number + (place + (first == .white ? 0 : 1) - 1) / 2)
-                        }
+                        .onChange(of: place, initial: true) { _, place in reader.scrollTo(row(of: place)) }
+                        // When the list gets shorter, as at the end of a game, the move shown stays whole.
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { _ in reader.scrollTo(row(of: place)) }
                         // Your line stands under the move it replaces, so it comes into view by itself.
                         .onChange(of: shownRow) { _, row in if let row { reader.scrollTo(row, anchor: .center) } }
                 }
@@ -52,6 +52,8 @@ struct MoveList: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Moves"))
     }
+
+    private func row(of place: Int) -> Int { number + (place + (first == .white ? 0 : 1) - 1) / 2 }
 
     /// The line of your own that holds what the board shows.
     private var shownRow: [Move]? {

@@ -63,6 +63,7 @@ struct BeatenKing: View {
             let lying = fallen || reduceMotion
             PieceGlyph(piece, palette: palette).equatable()
                 .rotationEffect(.degrees(lying ? 90 : 0))
+                .scaleEffect(lying ? 0.86 : 1) // clear of the letters along the edge
                 // Lying, it rests on the line it stood on.
                 .offset(y: lying ? proxy.size.height * 0.14 : 0)
                 .animation(reduceMotion ? nil : .easeIn(duration: Motion.topple), value: fallen)
