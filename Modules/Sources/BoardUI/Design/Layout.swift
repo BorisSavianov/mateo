@@ -29,6 +29,17 @@ public enum Stroke {
     public static let turn: CGFloat = 10
 }
 
+/// A screen with little height sets its choices closer together, so that all of them are in view.
+public enum Short {
+    #if os(macOS)
+    public static let screen: CGFloat = 760
+    /// What the column beside a small board may grow to.
+    public static let column: CGFloat = 620
+    #else
+    public static let screen: CGFloat = 720
+    #endif
+}
+
 /// How large a thing you press is.
 public enum Target {
     public static let least: CGFloat = 44

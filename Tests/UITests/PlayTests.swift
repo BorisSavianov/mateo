@@ -55,6 +55,16 @@ final class PlayTests: XCTestCase {
     }
 
     /// On a full device you can play on, and the tray says what isn't saved.
+    /// Every choice for a new game is there to see before anything is scrolled, also on the smallest iPhone.
+    func testANewGamesChoicesStandAboveTheStartButton() {
+        launch()
+        press("new-game")
+        let start = app.buttons["start-game"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        let last = element("choose-opening")
+        XCTAssertLessThanOrEqual(last.frame.maxY, start.frame.minY, "The opening is under the start button")
+    }
+
     func testAFullDeviceSaysThatNothingIsSaved() throws {
         app.launchArguments += ["-nospace", "YES"]
         launch(replies: "e7e5 b8c6")

@@ -8,6 +8,7 @@ import SwiftUI
 struct NewGameScreen: View {
     @Bindable var app: AppModel
     @State private var choosesOpening = false
+    @State private var isShort = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -38,8 +39,9 @@ struct NewGameScreen: View {
                 .buttonStyle(MainButton())
                 .keyboardShortcut(.defaultAction)
                 .accessibilityIdentifier("start-game")
-                .padding(.vertical, Space.m)
+                .padding(.vertical, isShort ? Space.xs : Space.m)
         }
+        .onGeometryChange(for: Bool.self) { $0.size.height < Short.screen } action: { isShort = $0 }
         .foregroundStyle(.ink)
         .sheet(isPresented: $choosesOpening) {
             if let openings = app.openings { OpeningScreen(list: openings, opening: $app.choice.opening) }
@@ -55,20 +57,20 @@ struct NewGameScreen: View {
     }
 
     private func choices(showTime: @escaping () -> Void) -> some View {
-        VStack(spacing: Space.xl) {
+        VStack(spacing: isShort ? Space.xs : Space.xl) {
             if let start = app.newGameStart {
                 Text(start.sideToMove == .white ? "From your position, with White to move" : "From your position, with Black to move")
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("from-position")
             }
             strength
-            if app.choice.strength != .stockfish { StyleChoice(style: $app.choice.style) }
+            if app.choice.strength != .stockfish { StyleChoice(style: $app.choice.style, isShort: isShort) }
             Choice(title: "You play", selection: $app.choice.side,
                    options: [(.white, StatusWording.name(.white)), (.black, StatusWording.name(.black)), (nil, String(localized: "Either"))])
             TimeChoice(clock: $app.choice.clock, grew: showTime).id("time")
             if app.newGameStart == nil, app.choice.strength != .stockfish, let openings = app.openings { opening(openings) }
         }
-        .padding(.vertical, Space.m)
+        .padding(.vertical, isShort ? Space.xs : Space.m)
     }
 
     private func opening(_ openings: OpeningList) -> some View {
@@ -84,7 +86,7 @@ struct NewGameScreen: View {
                 if typeSize.isAccessibilitySize { Spacer(minLength: 0) }
                 Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(.ink).accessibilityHidden(true)
             }
-            .frame(maxWidth: .infinity, minHeight: Target.bar)
+            .frame(maxWidth: .infinity, minHeight: isShort ? Target.least : Target.bar)
             .overlay(alignment: .top) { Rule() }
             .overlay(alignment: .bottom) { Rule() }
             .contentShape(.rect)
@@ -100,7 +102,7 @@ struct NewGameScreen: View {
         let isStockfish = app.choice.strength == .stockfish
         return VStack(spacing: Space.s) {
             Text(verbatim: GameWording.name(app.choice.strength))
-                .voice(.headline)
+                .voice(isShort ? .title : .headline)
                 .foregroundStyle(.hot)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)

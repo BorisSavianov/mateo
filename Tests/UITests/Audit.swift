@@ -12,7 +12,8 @@ extension XCUIApplication {
                           file: StaticString = #filePath, line: UInt = #line) throws {
         sleep(1) // nothing is still coming in or going out
         let bar = tabBars.firstMatch.exists ? tabBars.firstMatch.frame : .null
-        let lists = scrollViews.allElementsBoundByIndex.map(\.frame)
+        // A list of settings is a collection view.
+        let lists = (scrollViews.allElementsBoundByIndex + collectionViews.allElementsBoundByIndex).map(\.frame)
         // On the closed Duo more words are cut by the lower edge, which it reports without saying where. It also takes
         // 43.99999999999997 points for too small. PlayTests measures those buttons itself.
         let isShort = max(frame.width, frame.height) < 700

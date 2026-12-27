@@ -6,6 +6,7 @@ import SwiftUI
 /// The four styles as four squares of the board, the chosen one solid.
 struct StyleChoice: View {
     @Binding var style: Style
+    var isShort = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -39,7 +40,7 @@ struct StyleChoice: View {
             VStack(spacing: Space.xs) {
                 Rectangle().fill(chosen ? AnyShapeStyle(Tone.hot) : AnyShapeStyle(index.isMultiple(of: 2) ? palette.light : palette.dark))
                     .aspectRatio(1, contentMode: .fit)
-                    .frame(maxHeight: 96)
+                    .frame(maxHeight: isShort ? 56 : 96)
                     .overlay { PieceImage(Piece(side: .white, kind: Self.pieces[option]!)).allowsHitTesting(false) }
                 Text(verbatim: GameWording.name(option))
                     .voice(.action)

@@ -77,7 +77,8 @@ struct RootView: View {
                 }
             }
             .frame(minWidth: app.place == .play ? 280 : 336, maxWidth: 420)
-            .frame(height: boardHeight)
+            // A new game has more to show than a small board is tall.
+            .frame(minHeight: boardHeight, maxHeight: app.place == .newGame ? boardHeight.map { max($0, Short.column) } : boardHeight)
         }
         .padding(EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 36))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
