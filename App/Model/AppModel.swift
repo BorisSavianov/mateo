@@ -37,6 +37,8 @@ final class AppModel {
     var section = AppSection.play
     private(set) var puzzles: PuzzlesModel?
     private(set) var progress: ProgressModel?
+    /// nil in a build without iCloud.
+    private(set) var sync: SyncModel?
     /// Set by the Mac's menu and sidebar until Games has done it.
     var wantsImport = false
     var wantsSearch = false
@@ -75,15 +77,18 @@ final class AppModel {
     @ObservationIgnored private let opponent: (GameRecord, EngineLoaders) -> any Opponent
     @ObservationIgnored private let hint: GameModel.HintSource?
     @ObservationIgnored private let keeper: DeviceIDKeeper
+    @ObservationIgnored private let cloud: @MainActor () -> (any CloudService)?
+    @ObservationIgnored private var emptying: Task<Void, Never>?
     @ObservationIgnored private var keptChoice: JSON?
     @ObservationIgnored private var reading = false
     @ObservationIgnored private var keeping: Task<Void, Never>?
 
     init(folder: URL = TestHooks.folder, keeper: DeviceIDKeeper = TestHooks.keeper,
-         hint: GameModel.HintSource? = TestHooks.hint,
+         cloud: @escaping @MainActor () -> (any CloudService)? = TestHooks.cloud, hint: GameModel.HintSource? = TestHooks.hint,
          opponent: @escaping (GameRecord, EngineLoaders) -> any Opponent = TestHooks.opponent) {
         self.folder = folder
         self.keeper = keeper
+        self.cloud = cloud
         self.opponent = opponent
         self.hint = hint
         board.movers = []
@@ -106,12 +111,11 @@ final class AppModel {
                 let database = try await GameDatabase.open(in: folder, keptDeviceID: id, hasKeychain: kept != .noKeychain)
                 keeper.keep(database.deviceID)
                 await TestHooks.fill(database)
-                // Deleted games are gone after thirty days. There is no syncing to wait for yet.
-                _ = try? await database.empty(cloudOff: true)
                 await readSettings(database)
                 library = .ready(database)
                 openPuzzles(database)
                 await refresh()
+                await openSync(database)
                 return
             } catch DatabaseProblem.unavailable {
                 // Before the first unlock after a restart. It's neither damaged nor empty, so the app waits.
@@ -133,6 +137,8 @@ final class AppModel {
             _ = try GameDatabase.setAside(in: folder)
             if withCopy { try GameDatabase.useLastCopy(in: folder) }
             await open()
+            // The copy has an old bookmark.
+            if withCopy { await sync?.getEverythingAgain() }
         } catch {
             library = .failed(error as? DatabaseProblem ?? .other("\(error)"))
         }
@@ -280,6 +286,7 @@ final class AppModel {
             Task { [engines] in _ = try? await engines.stockfish.stockfish() }
         }
         place = .game
+        if sync?.openGame != record.id { sync?.follow(record.id) }
         if isVisible { game?.enter() }
     }
 
@@ -287,6 +294,7 @@ final class AppModel {
         guard let game else { return }
         await game.leave()
         self.game = nil
+        sync?.follow(nil)
         await engines.stockfish.release()
         await refresh()
     }
@@ -325,6 +333,64 @@ final class AppModel {
         place = .play
     }
 
+    // MARK: iCloud
+
+    #if os(macOS)
+    static let otherDevice = "iPhone"
+    #else
+    static let otherDevice = "Mac"
+    #endif
+
+    private func openSync(_ database: GameDatabase) async {
+        guard let service = cloud() else {
+            // Deleted games are gone after thirty days. With iCloud, sync sees to it.
+            emptying = Task {
+                repeat { _ = try? await database.empty(cloudOff: true) } while (try? await Task.sleep(for: .seconds(86_400))) != nil
+            }
+            return
+        }
+        let syncer = Syncer(database: database, service: service)
+        #if MATEO_TEST
+        // The test version leaves the real iCloud alone until you switch it on.
+        if service is AppleCloud {
+            if (try? await database.local("cloudAsked")) == nil {
+                await syncer.setOn(false)
+                try? await database.setLocal("cloudAsked", .bool(true))
+            }
+            TestHooks.registerForPushes()
+        }
+        #endif
+        let sync = SyncModel(syncer: syncer, database: database, otherDevice: Self.otherDevice)
+        self.sync = sync
+        if isVisible { await sync.opened() }
+    }
+
+    /// Something came from the other device: the settings, the lists and the board are read again.
+    func arrived() async {
+        guard let database else { return }
+        await finishKeeping()
+        await readSettings(database)
+        await puzzles?.refresh()
+        await progress?.refresh()
+        if let game { await followArrival(in: game, database) }
+        await refresh()
+    }
+
+    private func followArrival(in game: GameModel, _ database: GameDatabase) async {
+        await game.session.finishSaving()
+        // Our own moves may have become the second version, which is then the one on the board.
+        let id = sync?.openGame ?? game.savedID
+        guard let record = try? await database.game(id), !record.log.isEmpty, game === self.game else { return }
+        let words = sync?.notice
+        if record.log != game.session.state.logText {
+            guard let state = UnfinishedGame(record).state else { return }
+            await game.leave()
+            guard game === self.game else { return }
+            open(record, state)
+        }
+        self.game?.notice = words
+    }
+
     // MARK: Leaving the app
 
     @ObservationIgnored private var isVisible = true
@@ -333,12 +399,16 @@ final class AppModel {
     func appeared() {
         isVisible = true
         game?.enter()
+        Task { [sync] in await sync?.opened() }
     }
 
     func disappeared() async {
         isVisible = false
         await game?.leave()
     }
+
+    /// The iPhone app is no longer in front: what waits goes to iCloud in the time that's left.
+    func sendAll() async { await sync?.left() }
 
     /// Gives the opponent's memory back. It's loaded again when it's needed.
     func hear(_ sounds: [BoardSound]) {

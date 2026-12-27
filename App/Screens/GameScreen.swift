@@ -37,7 +37,7 @@ struct GameScreen: View {
         return Tray(side: side,
                     status: GameWording.status(for: side, you: game.you, in: shown, lastMove: game.lastMove, lookingBack: game.lookingBack,
                                                hint: game.hint, draw: game.session.drawOffer,
-                                               failed: game.session.opponentFailed, problem: game.savingProblem),
+                                               failed: game.session.opponentFailed, problem: game.savingProblem, notice: game.notice),
                     captured: shown.captured(by: side),
                     active: !game.lookingBack && !game.isOver && shown.position.sideToMove == side,
                     boardEdge: boardEdge,

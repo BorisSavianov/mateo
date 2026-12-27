@@ -12,6 +12,8 @@ struct MainButton: ButtonStyle {
         configuration.label
             .font(.custom(Lettering.face(weight), size: 19, relativeTo: .title3))
             .foregroundStyle(.white)
+            // A word is never broken. Beside other things the button keeps its width, and they give way.
+            .fixedSize(horizontal: !wide, vertical: false)
             .padding(.horizontal, 24)
             .padding(.vertical, 10)
             .frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? 54 : 46)

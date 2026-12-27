@@ -82,7 +82,13 @@ private struct GameCommands: Commands {
         }
         CommandGroup(replacing: .textEditing) { Button("Search Games") { app.searchGames() }.keyboardShortcut("f") }
         CommandGroup(replacing: .undoRedo) { Entry(app: app, kind: .takeBack).keyboardShortcut("z") }
-        CommandGroup(replacing: .pasteboard) { Entry(app: app, kind: .copy).keyboardShortcut("c") }
+        // In a text field these do what they do everywhere. Elsewhere, Copy takes the position on the board.
+        CommandGroup(replacing: .pasteboard) {
+            Button("Cut") { Typing.send(#selector(NSText.cut(_:))) }.keyboardShortcut("x")
+            Entry(app: app, kind: .copy).keyboardShortcut("c")
+            Button("Paste") { Typing.send(#selector(NSText.paste(_:))) }.keyboardShortcut("v")
+            Button("Select All") { Typing.send(#selector(NSText.selectAll(_:))) }.keyboardShortcut("a")
+        }
         CommandGroup(before: .toolbar) {
             ForEach(Array(AppSection.main.enumerated()), id: \.element) { index, section in
                 Button { app.go(to: section) } label: { Text(section.name) }
@@ -107,6 +113,12 @@ private struct GameCommands: Commands {
     }
 }
 
+/// Words being typed, which come before the board.
+@MainActor private enum Typing {
+    static var field: NSTextView? { NSApp.keyWindow?.firstResponder as? NSTextView }
+    static func send(_ action: Selector) { NSApp.sendAction(action, to: nil, from: nil) }
+}
+
 private struct Entry: View {
     enum Kind { case newGame, takeBack, copy, previous, next, turn, hint, offerDraw, startAgain, finishLater, resign }
     let app: AppModel
@@ -118,8 +130,8 @@ private struct Entry: View {
         // Entries with a shortcut are never dimmed. A menu learns that an entry is no longer dimmed only when it's
         // opened, and until then its shortcut would do nothing. The model knows when there's nothing to do.
         case .newGame: Button("New Game") { app.chooseNewGame() }
-        case .takeBack: Button("Take Back") { app.game?.takeBack() }
-        case .copy: Button("Copy Position") { copy() }
+        case .takeBack: Button("Take Back") { if let field = Typing.field { field.undoManager?.undo() } else { app.game?.takeBack() } }
+        case .copy: Button("Copy Position") { if Typing.field != nil { Typing.send(#selector(NSText.copy(_:))) } else { copy() } }
         case .previous: Button("Previous Move") { app.game?.step(-1) }.disabled(game == nil || game?.place == 0)
         case .next: Button("Next Move") { app.game?.step(1) }.disabled(game?.lookingBack != true)
         case .turn: Button("Turn Board") { app.board.turn() }

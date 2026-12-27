@@ -29,6 +29,8 @@ final class GameModel {
     private(set) var opening: String?
     /// Why the last change isn't saved.
     private(set) var savingProblem: DatabaseProblem?
+    /// What happened to this game on the other device, until your next move.
+    var notice: String?
     /// The game on the board, and its last move in words.
     private(set) var shown: Game
     private(set) var lastMove: String?
@@ -39,6 +41,9 @@ final class GameModel {
     var question: Question?
     private(set) var lastTouch = ContinuousClock.now
 
+    @ObservationIgnored private let saver: GameSaver
+    /// Where the moves are saved: this game, or its second version if both devices played on.
+    var savedID: String { saver.saved.withLock(\.id) }
     @ObservationIgnored private let names: OpeningNames?
     @ObservationIgnored private var noted: [Move] = []
     @ObservationIgnored private let hintSource: HintSource
@@ -52,7 +57,7 @@ final class GameModel {
         self.names = names
         you = record.you ?? .white
         shown = state.game
-        let saver = GameSaver(database: database, record: record)
+        saver = GameSaver(database: database, record: record)
         session = GameSession(id: record.id, state: state, human: you, pace: pace, aids: record.aids, opponent: opponent, store: saver)
         saver.report.withLock { $0 = { [weak self] in self?.savingProblem = $0 } }
         session.onChange = { [weak self] in self?.changed() }
@@ -142,6 +147,7 @@ final class GameModel {
 
     private func played(_ move: Move) {
         touched()
+        notice = nil
         // The board already shows it. If the game refuses it, for example because time just ran out, it goes back.
         do { try session.play(move) } catch { board.follow(game) }
     }
@@ -222,19 +228,25 @@ final class GameModel {
 /// Hands the game's states to the database, and tells the screen when one couldn't be saved.
 private final class GameSaver: GameStore {
     let report = OSAllocatedUnfairLock<(@MainActor @Sendable (DatabaseProblem?) -> Void)?>(initialState: nil)
+    let saved: OSAllocatedUnfairLock<GameRecord>
     private let database: GameDatabase
-    private let record: GameRecord
 
     init(database: GameDatabase, record: GameRecord) {
         self.database = database
-        self.record = record
+        saved = OSAllocatedUnfairLock(initialState: record)
     }
 
     func save(_ snapshot: GameSnapshot) async throws {
         let tell = report.withLock { $0 }
+        let record = saved.withLock { $0 }, now = snapshot.now.map { [$0.white, $0.black] }
         do {
-            try await database.savePlay(of: record, log: snapshot.log, left: snapshot.left, now: snapshot.now.map { [$0.white, $0.black] },
-                                        aids: snapshot.aids)
+            do {
+                try await database.savePlay(of: record, log: snapshot.log, left: snapshot.left, now: now, aids: snapshot.aids)
+            } catch DatabaseProblem.outdated {
+                // The other device's moves came first. Ours are kept beside them, and the game goes on there.
+                let id = try await database.keepPlaying(record, log: snapshot.log, left: snapshot.left, now: now)
+                if id != record.id, let second = try await database.game(id) { saved.withLock { $0 = second } }
+            }
             await tell?(nil)
         } catch {
             await tell?(error as? DatabaseProblem ?? .other("\(error)"))

@@ -59,6 +59,13 @@ struct Sidebar: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("sidebar-import")
             Spacer(minLength: 0)
+            if let line = app.sync?.line {
+                SettingsLink { Text(verbatim: line).font(.caption).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Theme.secondary(scheme))
+                    .padding(.horizontal, 10)
+                    .accessibilityIdentifier("sync-line")
+            }
         }
         .foregroundStyle(Theme.text(scheme))
         .padding(EdgeInsets(top: 52, leading: 10, bottom: 16, trailing: 10))

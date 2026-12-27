@@ -51,8 +51,9 @@ enum GameWording {
     /// What stands under the name of `side`. The last move belongs to the side that isn't to move.
     static func status(for side: Side, you: Side, in game: Game, lastMove: String?, lookingBack: Bool = false,
                        hint: GameModel.Hint = .none, draw: GameSession.DrawOffer = .none,
-                       failed: Bool = false, problem: DatabaseProblem? = nil) -> String {
+                       failed: Bool = false, problem: DatabaseProblem? = nil, notice: String? = nil) -> String {
         if side == you, let problem { return saving(problem) }
+        if side == you, let notice, !lookingBack, game.outcome == nil { return notice }
         if game.outcome != nil { return StatusWording.status(for: side, in: game, lastMove: lastMove) }
         var parts: [String] = []
         if side != you, draw != .none, !lookingBack {

@@ -109,7 +109,9 @@ targets:
   MateoTests:
     type: bundle.unit-test
     supportedDestinations: [iOS, macOS]
-    sources: [Tests/AppTests]
+    sources:
+      - path: Tests/AppTests
+      - path: Modules/Tests/StorageTests/PretendCloud.swift
     dependencies:
       - target: MateoTest
     settings:

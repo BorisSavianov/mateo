@@ -306,6 +306,20 @@ final class PlayTests: XCTestCase {
         try app.audit()
     }
 
+    func testSettingsSayWhyNothingSyncs() throws {
+        app.launchArguments += ["-cloud", "signedOut"]
+        launch()
+        press("settings")
+        let line = app.staticTexts["sync-line"].firstMatch
+        for _ in 0..<6 where !(line.exists && line.isHittable) { app.swipeUp(velocity: .slow) }
+        XCTAssertEqual(line.label, "Not syncing. You're signed out of iCloud.")
+        try app.audit(inAList: true)
+        let toggle = app.switches["sync"].firstMatch
+        XCTAssertEqual(toggle.value as? String, "1")
+        toggle.switches.firstMatch.tap()
+        XCTAssertTrue(line.waitForNonExistence(timeout: 5))
+    }
+
     /// The words that `audit(inAList:)` can't judge.
     func testSettingsGrowWithTheTextSize() {
         launch(textSize: Self.largest)

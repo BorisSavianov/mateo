@@ -19,11 +19,18 @@ struct RootView: View {
             .environment(\.boardHaptics, app.haptics)
             .onChange(of: app.puzzles?.board.feedback) { _, new in if app.puzzles?.session != nil, let new { app.hear(BoardSound.heard(for: new.kind)) } }
             .onChange(of: app.board.feedback) { _, new in if app.place == .game, let new { app.hear(BoardSound.heard(for: new.kind)) } }
+            .onChange(of: app.sync?.arrivals) { old, _ in if old != nil { Task { await app.arrived() } } }
             .task { await app.open() }
     }
 
     #if os(macOS)
-    @ViewBuilder private var content: some View {
+    private var content: some View {
+        places.background(WindowWatcher { visible in
+            Task { if visible { app.appeared() } else { await app.disappeared() } }
+        })
+    }
+
+    @ViewBuilder private var places: some View {
         if let puzzles = app.puzzles, let session = puzzles.session {
             PuzzleScreen(puzzles: puzzles, session: session).id(ObjectIdentifier(session))
                 .padding(EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 20))
@@ -61,9 +68,6 @@ struct RootView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .topLeading) { if let game = app.game { GameHeader(app: app, game: game) } }
         .typesMoves(app.place == .game ? app.game : nil)
-        .background(WindowWatcher { visible in
-            Task { if visible { app.appeared() } else { await app.disappeared() } }
-        })
     }
     #else
     private var content: some View {
@@ -119,6 +123,7 @@ struct RootView: View {
         Task {
             await app.disappeared()
             await app.rest()
+            await app.sendAll()
             UIApplication.shared.endBackgroundTask(task)
         }
     }

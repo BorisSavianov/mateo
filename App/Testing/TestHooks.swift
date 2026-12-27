@@ -3,6 +3,11 @@ import Foundation
 import GameSession
 import Storage
 import Training
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 /// Where the app keeps its data and who answers your moves. The test version can be started differently.
 enum TestHooks {
@@ -31,6 +36,21 @@ enum TestHooks {
         }
         #endif
         return engines.opponent(for: record)
+    }
+
+    /// iCloud is in the test version only, until it has run on your devices.
+    /// -cloud on, signedOut or unavailable is a pretend one in that state.
+    @MainActor static func cloud() -> (any CloudService)? {
+        #if MATEO_TEST
+        switch UserDefaults.standard.string(forKey: "cloud") {
+        case "on": return StillCloud(signedIn: .signedIn("test"))
+        case "signedOut": return StillCloud(signedIn: .signedOut)
+        case "unavailable": return StillCloud(signedIn: .unavailable)
+        default: return isFresh ? nil : DeviceTrial.container.map { AppleCloud(container: $0) }
+        }
+        #else
+        return nil
+        #endif
     }
 
     /// nil is the app's own.
@@ -112,6 +132,15 @@ enum TestHooks {
     }
 
     #if MATEO_TEST
+    /// So that iCloud can say when something changed.
+    @MainActor static func registerForPushes() {
+        #if os(macOS)
+        NSApplication.shared.registerForRemoteNotifications()
+        #else
+        UIApplication.shared.registerForRemoteNotifications()
+        #endif
+    }
+
     private static var arguments: [String] { ProcessInfo.processInfo.arguments }
     private static var isFresh: Bool {
         arguments.contains("-fresh") || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
