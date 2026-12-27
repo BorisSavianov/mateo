@@ -1,0 +1,218 @@
+import XCTest
+
+/// Games, a saved game, Recently Deleted and the analysis board, each shown on its own.
+@MainActor
+final class GamesTests: XCTestCase {
+    private var app: XCUIApplication!
+    private static let largest = "UICTContentSizeCategoryAccessibilityXXXL"
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        XCUIDevice.shared.appearance = .light
+        app = XCUIApplication()
+        app.launchArguments = ["-fresh", "YES"]
+    }
+
+    private func launch(_ screen: String = "games", sample: Bool = true, on: String? = nil, textSize: String? = nil, more: [String] = []) {
+        app.launchArguments += ["-screen", screen] + more
+        if sample { app.launchArguments += ["-import", "sample"] }
+        if let on { app.launchArguments += ["-on", on] }
+        if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
+        app.launch()
+    }
+
+    private func element(_ name: String) -> XCUIElement { app.descendants(matching: .any)[name].firstMatch }
+    private func square(_ name: String) -> XCUIElement { element("square-\(name)") }
+    private var lines: XCUIElementQuery { app.buttons.matching(identifier: "game-line") }
+    private func line(_ words: String) -> XCUIElement { lines.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch }
+    private func words(_ text: String) -> XCUIElement { app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
+
+    private func appears(_ element: XCUIElement, _ name: String = "", line: UInt = #line) {
+        XCTAssertTrue(element.waitForExistence(timeout: 10), name, line: line)
+    }
+
+    private func reads(_ element: XCUIElement, _ label: String, line: UInt = #line) {
+        let read = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", label), object: element)
+        XCTAssertEqual(XCTWaiter.wait(for: [read], timeout: 10), .completed, "reads \(element.exists ? element.label : "nothing")", line: line)
+    }
+
+    private func counts(_ count: Int, line: UInt = #line) {
+        let counted = XCTNSPredicateExpectation(predicate: NSPredicate(format: "count == \(count)"), object: lines)
+        XCTAssertEqual(XCTWaiter.wait(for: [counted], timeout: 10), .completed, "\(lines.count) games", line: line)
+    }
+
+    private func press(_ name: String, line: UInt = #line) {
+        let button = app.buttons[name].firstMatch
+        appears(button, name, line: line)
+        // What doesn't fit is reached by scrolling.
+        for _ in 0..<8 where !button.isHittable { app.swipeUp() }
+        button.tap()
+    }
+
+    func testAnEmptyListSaysWhatWillAppear() throws {
+        launch(sample: false)
+        appears(words("No games yet"))
+        appears(app.buttons["Play a game"])
+        appears(app.buttons["import"])
+        try app.audit()
+    }
+
+    func testImportingAsksWhichPlayerYouAre() throws {
+        launch(sample: false, on: "import")
+        appears(words("3 of 4 games added"))
+        appears(words("Game 4 has an illegal move at move 2."))
+        appears(words("Which player are you?"))
+        try app.audit()
+        press("Me, 2 games")
+        press("import-done")
+        counts(3)
+        appears(line("Won in 4 moves"))
+    }
+
+    func testSearchingAndFiltering() throws {
+        launch()
+        counts(3)
+        let field = app.textFields["search"] // the keyboard has a key of the same name
+        field.tap()
+        field.typeText("won")
+        counts(1)
+        appears(line("Won in 4 moves"))
+        press("Clear search")
+        counts(3)
+        press("Result")
+        press("Lost")
+        counts(1)
+        appears(line("Lost in 10 moves"))
+    }
+
+    func testSteppingThroughAGame() throws {
+        launch()
+        line("Won in 4 moves").tap()
+        appears(square("f7"))
+        reads(square("f7"), "f7, white queen")
+        press("previous-move")
+        reads(square("f7"), "f7, black pawn")
+        press("next-move")
+        reads(square("f7"), "f7, white queen")
+        try app.audit()
+        press("close")
+        counts(3)
+    }
+
+    func testAGameThatPlaysOnAfterADrawByRuleIsShownWhole() throws {
+        launch()
+        line("Draw in 5 moves").tap()
+        appears(square("e5"))
+        reads(square("e5"), "e5, black pawn")
+        press("previous-move")
+        reads(square("e5"), "e5, empty")
+    }
+
+    func testDeletingAndRestoring() throws {
+        launch()
+        line("Won in 4 moves").tap()
+        press("more")
+        press("Delete")
+        press("confirm-delete")
+        counts(2)
+        press("recently-deleted")
+        appears(words("30 days left"))
+        try app.audit()
+        press("restore")
+        appears(words("Nothing deleted"))
+        press("close")
+        counts(3)
+    }
+
+    func testChoosingYourSide() throws {
+        launch()
+        line("Draw in 5 moves").tap()
+        press("more")
+        press("I played White")
+        press("close")
+        appears(line("Drew in 5 moves"))
+    }
+
+    func testSettingUpAPositionAndAddingIt() throws {
+        launch("analysis", sample: false)
+        press("set-up")
+        press("Clear")
+        press("white king")
+        square("e1").tap()
+        press("black king")
+        square("e8").tap()
+        press("white pawn")
+        square("e2").tap()
+        reads(square("e2"), "e2, white pawn")
+        try app.audit()
+        press("setup-done")
+        reads(square("e2"), "e2, white pawn")
+        square("e2").tap()
+        square("e4").tap()
+        reads(square("e4"), "e4, white pawn")
+        reads(element("status"), "Black to move")
+        try app.audit()
+        press("add-to-games")
+        try app.audit()
+        press("add")
+        reads(element("status"), "Added to Games")
+    }
+
+    func testAPositionThatCantBeSaysWhy() {
+        launch("analysis", sample: false)
+        press("set-up")
+        press("Clear")
+        press("setup-done")
+        reads(element("problem"), "Each side needs exactly one king.")
+    }
+
+    func testPastingAPosition() throws {
+        launch("analysis", sample: false)
+        press("fen")
+        let field = element("fen-text")
+        appears(field)
+        try app.audit() // before the keyboard is up, whose own suggestions the check finds fault with
+        press("Clear text")
+        field.tap()
+        field.typeText("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1")
+        press("load-fen")
+        reads(square("e2"), "e2, white pawn")
+        reads(square("d2"), "d2, empty")
+    }
+
+    func testEveryScreenPassesTheAuditInDark() throws {
+        XCUIDevice.shared.appearance = .dark
+        launch()
+        counts(3)
+        try app.audit(dark: true)
+        line("Won in 4 moves").tap()
+        appears(square("f7"))
+        try app.audit(dark: true)
+        press("close")
+        press("more")
+        press("Set up a position")
+        press("set-up")
+        appears(element("setup-done"))
+        try app.audit(dark: true)
+        press("close")
+        try app.audit(dark: true)
+    }
+
+    func testAtTheLargestTextSize() throws {
+        launch(textSize: Self.largest)
+        appears(lines.firstMatch)
+        try app.audit()
+        lines.firstMatch.tap()
+        appears(square("e2"))
+        try app.audit()
+        press("close")
+        press("Add")
+        press("Set up a position")
+        appears(element("status"))
+        try app.audit()
+        press("set-up")
+        appears(square("e2"))
+        try app.audit()
+    }
+}

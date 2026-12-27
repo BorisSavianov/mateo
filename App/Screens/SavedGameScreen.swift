@@ -1,0 +1,189 @@
+import BoardUI
+import ChessCore
+import GameSession
+import Storage
+import SwiftUI
+
+/// A saved game: the board with both sides around it, and a ruler to step through the moves.
+struct SavedGameScreen: View {
+    let app: AppModel
+    let model: SavedGameModel
+    let close: () -> Void
+    /// Opens the analysis board with this game as far as it is shown.
+    let analyse: (Position, [Move]) -> Void
+    /// Told when the game has changed or was deleted.
+    let changed: () -> Void
+    @State private var export = TransferModel()
+    @State private var deleting = false
+    @FocusState private var focused: Bool
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var bottom: Side { model.board.flipped ? .black : .white }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ScreenHeader(title: LibraryWording.headline(model.line), close: close) { menu }
+            content
+        }
+        .foregroundStyle(Theme.text(scheme))
+        .focusable()
+        .focusEffectDisabled()
+        .focused($focused)
+        .onAppear { focused = true }
+        .onKeyPress(keys: [.leftArrow], phases: [.down, .repeat]) { _ in model.step(-1); return .handled }
+        .onKeyPress(keys: [.rightArrow], phases: [.down, .repeat]) { _ in model.step(1); return .handled }
+        .confirmationDialog(Text("Delete this game?"), isPresented: $deleting, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) { delete() }.accessibilityIdentifier("confirm-delete")
+        } message: { Text("It stays in Recently Deleted for 30 days.") }
+        .fileExporter(isPresented: Binding { export.file != nil } set: { if !$0 { export.fileSaved() } }, item: export.file,
+                      contentTypes: [PGNDocument.type], defaultFilename: "Mateo game") { _ in export.fileSaved() }
+    }
+
+    private var about: String {
+        var parts: [String] = []
+        if let opening = model.line.opening { parts.append(opening) }
+        if let control = model.record.clock.flatMap({ TimeControl($0) }) { parts.append(GameWording.time(control)) }
+        if model.record.begun != nil { parts.append(LibraryWording.day(model.record.begun)) }
+        if model.replay.isCut { parts.append(String(localized: "The rest of this game can't be read")) }
+        return parts.joined(separator: ", ")
+    }
+
+    private var menu: some View {
+        MoreMenu {
+            Button("Turn board", systemImage: "arrow.up.arrow.down") { model.board.turn() }
+            Button("Copy position (FEN)", systemImage: "doc.on.doc") { Pasteboard.copy(model.position.fen) }
+            Button("Analyze from here", systemImage: "square.grid.3x3") {
+                analyse(model.replay.start, Array(model.replay.moves.prefix(model.ply)))
+            }
+            Button("Export game", systemImage: "square.and.arrow.up") {
+                if let database = app.database { export.export([model.line.id], from: database) }
+            }
+            if model.line.kind == .imported || model.line.kind == .devices {
+                Section {
+                    side("I played White", .white)
+                    side("I played Black", .black)
+                    side("Neither was me", nil)
+                }
+            }
+            Button("Delete", systemImage: "trash", role: .destructive) { deleting = true }
+        }
+    }
+
+    private func side(_ title: LocalizedStringKey, _ side: Side?) -> some View {
+        Button {
+            Task {
+                guard let database = app.database else { return }
+                try? await database.setSide(model.line.id, side)
+                await model.refresh(database)
+                if let side { model.board.face(side) }
+                changed()
+            }
+        } label: {
+            if model.line.you == side { Label(title, systemImage: "checkmark") } else { Text(title) }
+        }
+    }
+
+    private func delete() {
+        Task {
+            try? await app.database?.setDeleted(model.line.id, true)
+            close()
+        }
+    }
+
+    private func tray(_ side: Side, boardEdge: VerticalEdge?) -> Tray {
+        Tray(side: side, status: model.status(side), captured: model.replay.captured(by: side, at: model.ply),
+             active: model.ply < model.count && model.position.sideToMove == side, boardEdge: boardEdge, name: model.name(side))
+    }
+
+    private var ruler: some View {
+        GameRuler(count: model.count, place: model.ply, lastMove: model.lastMove) { model.look(at: $0) }
+    }
+
+    private var board: some View {
+        BoardView(controller: model.board, style: Self.style, use: .withoutKeys)
+    }
+
+    private var aboutText: some View {
+        Text(verbatim: about)
+            .font(.subheadline)
+            .foregroundStyle(Theme.secondary(scheme))
+            .multilineTextAlignment(.center)
+            .accessibilityIdentifier("about")
+    }
+
+    #if os(macOS)
+    private static let style = BoardView.Style.framed
+
+    private var content: some View {
+        VStack(spacing: 8) {
+            aboutText
+            GeometryReader { proxy in
+                if proxy.size.width > 620 {
+                    HStack(spacing: 20) {
+                        board.layoutPriority(1)
+                        VStack(spacing: 10) {
+                            card(bottom.opposite)
+                            MoveList(moves: model.replay.notation, place: model.ply, firstNumber: model.replay.start.fullmoveNumber,
+                                     blackFirst: model.replay.start.sideToMove == .black) { model.look(at: $0) }
+                                .frame(maxHeight: .infinity)
+                            card(bottom)
+                            ruler
+                        }
+                        .frame(width: 260)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    VStack(spacing: 10) {
+                        card(bottom.opposite)
+                        board.layoutPriority(1)
+                        card(bottom)
+                        ruler
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+        }
+    }
+
+    private func card(_ side: Side) -> some View {
+        tray(side, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
+    }
+    #else
+    private static let style = BoardView.Style.plain
+
+    private var content: some View {
+        GeometryReader { proxy in
+            if proxy.size.width > proxy.size.height {
+                HStack(spacing: 16) {
+                    board.layoutPriority(1)
+                    ScrollView {
+                        VStack(spacing: 8) {
+                            aboutText
+                            tray(bottom.opposite, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
+                            ruler
+                            tray(bottom, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
+                        }
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .frame(minWidth: 210)
+                }
+                .padding(.bottom, 8)
+            } else {
+                // With larger words the screen scrolls, so that the board keeps its size.
+                ScrollView {
+                    VStack(spacing: 0) {
+                        aboutText.padding(.bottom, 10)
+                        tray(bottom.opposite, boardEdge: .bottom)
+                        board
+                        tray(bottom, boardEdge: .top)
+                        ruler.padding(.top, 10)
+                    }
+                    .frame(minHeight: proxy.size.height, alignment: .top)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+        }
+    }
+    #endif
+}

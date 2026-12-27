@@ -32,6 +32,10 @@ import Testing
         ("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq e6 0 1", .enPassant),
         ("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - x 1", .counter),
         ("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 0", .counter),
+        // Counting on from a huge number would overflow and stop the app.
+        ("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100001 1", .counter),
+        ("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 100001", .counter),
+        ("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 9223372036854775807", .counter),
         ("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKKNR w - - 0 1", .kings),
         ("8/8/8/8/8/8/8/4K3 w - - 0 1", .kings),
         ("4k2P/8/8/8/8/8/8/4K3 w - - 0 1", .pawnOnEndRank),
@@ -39,6 +43,14 @@ import Testing
     ])
     func impossiblePositionsAreRefused(fen: String, error: FENError) {
         #expect(throws: error) { try Position(fen: fen) }
+    }
+
+    @Test func aPastedPositionMayLackItsCountersButMustBePossible() {
+        #expect(Position(pasted: " 4k3/8/8/8/8/8/8/4K3 w - -\n")?.fen == "4k3/8/8/8/8/8/8/4K3 w - - 0 1")
+        #expect(Position(pasted: "4k3/8/8/8/8/8/8/4K3 w - - 0 100001") == nil)
+        #expect(Position(pasted: "4k3/qqqqqqqq/8/8/8/8/8/4K3 w - - 0 1") != nil)
+        #expect(Position(pasted: "qqqqkqqq/qqqqqqqq/8/8/8/8/8/4K3 w - - 0 1") == nil)
+        #expect(Position(pasted: "a position") == nil)
     }
 
     @Test func castlingRightsWithoutTheirPiecesAreDropped() throws {

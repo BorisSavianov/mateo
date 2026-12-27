@@ -174,6 +174,12 @@ extension Outcome {
 }
 
 extension Position {
+    /// A position as someone might paste it: the counters may be missing, and positions that no game could
+    /// come near are refused.
+    public init?(pasted text: String) {
+        self.init(pgnFEN: text.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
     /// A position from a file's `FEN` tag, or nil if no game could have reached anything like it.
     /// The counters may be missing, and are kept small so that counting on can't overflow.
     init?(pgnFEN text: String) {

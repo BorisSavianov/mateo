@@ -48,7 +48,7 @@ public struct GameRow: Sendable, Equatable {
 public final class GameDatabase: Sendable {
     static let fileName = "Games.sqlite"
     /// Goes up when the lists are worked out differently. They are then rebuilt from the records.
-    static let derived = 1
+    static let derived = 2
 
     /// Keep it in the Keychain, on this device only, and give it to `open` the next time.
     public let deviceID: String
@@ -257,7 +257,7 @@ public final class GameDatabase: Sendable {
         try list(record, db)
     }
 
-    private static func put(_ name: String, kind: Int, _ json: JSON, _ db: Database) throws {
+    static func put(_ name: String, kind: Int, _ json: JSON, _ db: Database) throws {
         try db.execute(sql: """
             insert into record (name, kind, body, unsent, edit) values (?, ?, ?, 1, 1)
             on conflict (name) do update set body = excluded.body, unsent = 1, edit = edit + 1
@@ -286,7 +286,7 @@ public final class GameDatabase: Sendable {
     public func local(_ key: String) async throws -> JSON? { try await read { try Self.local(key, $0) } }
     public func setLocal(_ key: String, _ value: JSON) async throws { try await write { db, _ in try Self.setLocal(key, value, db) } }
 
-    private static func settings(_ db: Database) throws -> JSON {
+    static func settings(_ db: Database) throws -> JSON {
         try Data.fetchOne(db, sql: "select body from record where name = 'settings'").map { try JSON($0) }
             ?? .object(["v": .int(1), "e": .object([:])])
     }
@@ -341,33 +341,34 @@ public final class GameDatabase: Sendable {
     static let kinds: [GameRecord.Kind] = [.computer, .devices, .imported, .board]
 
     static func list(_ game: GameRecord, _ db: Database) throws {
-        try db.execute(sql: "delete from search where id = ?", arguments: [game.id])
+        // The opening name is filled in separately (`nameOpenings`), and stays while the moves do.
+        let opening = try String.fetchOne(db, sql: "select opening from library where id = ? and moves = ?",
+                                          arguments: [game.id, game.halfMoves])
+        // A line of `search` has the row number of its line in `library`, so that it's found at once.
+        try db.execute(sql: "delete from search where rowid = (select rowid from library where id = ?)", arguments: [game.id])
         try db.execute(sql: "delete from library where id = ?", arguments: [game.id])
         guard !game.isEmptied else { return }
         let end = game.end, played = Double(game.played.milliseconds) / 1000, white = name(game, "white"), black = name(game, "black")
-        let result = end.flatMap { results.firstIndex(of: $0.result) }
+        let result = end.flatMap { results.firstIndex(of: $0.result) }, you = try side(of: game, db)
         let person = game.computer.flatMap { $0.isStockfish ? nil : $0 }
         let counted = game.kind == .computer && end != nil && game.start == nil && !game.hasTakeback && !game.hasAids
             && !game.isDeleted && game.computer?.engine.hasPrefix("maia3") == true
         try db.execute(sql: """
             insert into library (id, of, kind, begun, played, ended, finished, deleted, result, how, white, black, you,
-                                 setting, style, label, counted, moves)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                 setting, style, label, counted, moves, opening)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, arguments: [
                 game.id, game.json["of"]?.string, game.kind.flatMap(kinds.firstIndex(of:)), game.begun, played, end == nil ? nil : played,
                 game.isFinished, game.isDeleted ? Stamp(game.json["del"]?["at"]).map { Double($0.milliseconds) / 1000 } : nil,
-                result, end.flatMap { reasons.firstIndex(of: $0.reason) }, white, black, game.you.map { $0 == .white ? 0 : 1 },
-                person?.setting, person?.style, person?.label, counted, game.halfMoves,
+                result, end.flatMap { reasons.firstIndex(of: $0.reason) }, white, black, you.map { $0 == .white ? 0 : 1 },
+                person?.setting, person?.style, person?.label, counted, game.halfMoves, opening,
             ])
-        var words = [white, black]
-        if let result {
-            words.append(["White won", "Black won", "draw"][result])
-            if let you = game.you { words.append(result == 2 ? "drew" : (result == 0) == (you == .white) ? "won" : "lost") }
-        }
-        try db.execute(sql: "insert into search (id, words) values (?, ?)", arguments: [game.id, words.joined(separator: " ")])
+        try db.execute(sql: "insert or replace into search (rowid, id, words) values (?, ?, ?)",
+                       arguments: [db.lastInsertedRowID, game.id,
+                                   words(of: game, white: white, black: black, result: result, you: you, opening: opening)])
     }
 
-    private static func name(_ game: GameRecord, _ side: String) -> String {
+    static func name(_ game: GameRecord, _ side: String) -> String {
         let player = game.json[side]
         if let name = player?["name"]?.string { return name }
         if let computer = ComputerPlayer(player) { return computer.isStockfish ? "Stockfish" : "Computer (about \(computer.label))" }

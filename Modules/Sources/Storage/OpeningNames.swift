@@ -28,7 +28,7 @@ public struct OpeningLine: Sendable, Equatable, Identifiable {
 /// The opening names in the app's own file, which never changes (Scripts/make-collection.py).
 public final class OpeningNames: Sendable {
     /// No named line is longer.
-    private static let longest = 40
+    static let longest = 40
     private let file: DatabaseQueue
 
     public init(contentsOf url: URL) throws {
@@ -50,8 +50,14 @@ public final class OpeningNames: Sendable {
     /// The last name the game reached. It goes by the positions, so another order of moves finds it too.
     public func name(of game: Game) throws -> Opening? {
         guard game.start == .start else { return nil }
-        var position = game.start, reached: [String] = []
-        for move in game.moves.prefix(Self.longest) {
+        return try name(after: game.moves)
+    }
+
+    /// The same for moves from the usual starting position.
+    public func name(after moves: [Move]) throws -> Opening? {
+        var position = Position.start, reached: [String] = []
+        for move in moves.prefix(Self.longest) {
+            guard position.legalMoves().contains(move) else { break }
             position = position.applying(move)
             reached.append(position.fen.split(separator: " ").prefix(4).joined(separator: " "))
         }

@@ -36,6 +36,10 @@ final class AppModel {
     /// Which section is behind a game.
     var section = AppSection.play
     private(set) var puzzles: PuzzlesModel?
+    private(set) var progress: ProgressModel?
+    /// Set by the Mac's menu and sidebar until Games has done it.
+    var wantsImport = false
+    var wantsSearch = false
     private(set) var library = Library.opening
     private(set) var unfinished: [UnfinishedGame] = []
     private(set) var game: GameModel?
@@ -83,6 +87,9 @@ final class AppModel {
         self.opponent = opponent
         self.hint = hint
         board.movers = []
+        #if MATEO_TEST
+        if let start = TestHooks.screen.flatMap(AppSection.init) { section = start }
+        #endif
     }
 
     var database: GameDatabase? { if case .ready(let database) = library { database } else { nil } }
@@ -99,6 +106,8 @@ final class AppModel {
                 let database = try await GameDatabase.open(in: folder, keptDeviceID: id, hasKeychain: kept != .noKeychain)
                 keeper.keep(database.deviceID)
                 await TestHooks.fill(database)
+                // Deleted games are gone after thirty days. There is no syncing to wait for yet.
+                _ = try? await database.empty(cloudOff: true)
                 await readSettings(database)
                 library = .ready(database)
                 openPuzzles(database)
@@ -189,16 +198,18 @@ final class AppModel {
     // MARK: Going places
 
     /// To a section from anywhere, as the Mac's menu does. An open game is kept for later.
-    func go(to section: AppSection) {
-        Task {
-            if place != .play {
-                await close()
-                chessClock = nil
-                place = .play
-            }
-            if puzzles?.session != nil { await puzzles?.leave() }
-            self.section = section
+    func go(to section: AppSection) { Task { await reach(section) } }
+    func importGames() { Task { await reach(.games); wantsImport = true } }
+    func searchGames() { Task { await reach(.games); wantsSearch = true } }
+
+    private func reach(_ section: AppSection) async {
+        if place != .play {
+            await close()
+            chessClock = nil
+            place = .play
         }
+        if puzzles?.session != nil { await puzzles?.leave() }
+        self.section = section
     }
 
     func chooseNewGame() {
@@ -283,9 +294,10 @@ final class AppModel {
     // MARK: Puzzles
 
     private func openPuzzles(_ database: GameDatabase) {
-        let puzzles = PuzzlesModel(collection: TestHooks.puzzles, store: DatabasePractice(database: database), today: { TestHooks.today })
+        let puzzles = PuzzlesModel(collection: TestHooks.puzzles, store: DatabasePractice(database: database, now: TestHooks.now), today: { TestHooks.today })
         puzzles.hear = { [weak self] in self?.hear($0) }
         self.puzzles = puzzles
+        progress = ProgressModel(database: database, patterns: TestHooks.collection.flatMap { try? PuzzlePatterns(contentsOf: $0) }, today: { TestHooks.today })
     }
 
     // MARK: The chess clock

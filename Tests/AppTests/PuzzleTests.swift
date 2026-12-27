@@ -166,3 +166,23 @@ actor MemoryPractice: PracticeStore {
         #expect(app.place == .play && app.game == nil && app.unfinished.count == 1)
     }
 }
+
+/// The same through the app's own database.
+@Suite struct DatabasePracticeTests {
+    @Test func attemptsAndTheStartComeBack() async throws {
+        let folder = URL.temporaryDirectory.appending(path: "Practice-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let database = try await GameDatabase.open(in: folder, keptDeviceID: nil, hasKeychain: false), store = DatabasePractice(database: database)
+        try await store.chooseStart(950)
+        let card = PuzzleCard(id: "t0001", fen: "", line: "", opponentMovesFirst: true, rating: 1010, deviation: 80, kind: .daily)
+        try await store.add(AttemptNote(card: card, solved: false, wrong: "e2e4", milliseconds: 31_000))
+        try await store.add(AttemptNote(card: PuzzleCard(id: "g:7", fen: "", line: "", opponentMovesFirst: false, kind: .own), solved: true, wrong: nil, milliseconds: 5))
+        let practice = try await store.practice()
+        #expect(practice.starts.map(\.rating) == [950])
+        let attempts = practice.attempts.sorted { $0.stamp < $1.stamp }
+        #expect(attempts.map(\.puzzle) == ["t0001", "g:7"] && attempts.map(\.kind) == [.daily, .own])
+        #expect(attempts[0].rating == 1010 && attempts[0].deviation == 80 && attempts[0].wrong == "e2e4" && !attempts[0].solved && attempts[0].milliseconds == 31_000)
+        #expect(attempts[1].rating == nil && attempts[1].solved && attempts[0].day == LocalDay(Date(), in: .current))
+        #expect(practice.own.isEmpty)
+    }
+}

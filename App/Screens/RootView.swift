@@ -33,10 +33,8 @@ struct RootView: View {
                 if app.place != .play || app.section == .play {
                     playing
                 } else {
-                    switch app.section {
-                    case .play: EmptyView()
-                    case .puzzles: PuzzlesScreen(app: app).padding(EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 20))
-                    }
+                    SectionScreen(app: app, section: app.section)
+                        .padding(app.section == .games ? EdgeInsets() : EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 20))
                 }
             }
         }
@@ -100,13 +98,10 @@ struct RootView: View {
 
     private var sections: some View {
         TabView(selection: Bindable(app).section) {
-            ForEach(AppSection.allCases) { section in
+            ForEach(AppSection.main) { section in
                 Tab(value: section) {
                     Group {
-                        switch section {
-                        case .play: PlayScreen(app: app, board: board)
-                        case .puzzles: PuzzlesScreen(app: app)
-                        }
+                        if section == .play { PlayScreen(app: app, board: board) } else { SectionScreen(app: app, section: section) }
                     }
                     .background(PageBackground())
                 } label: {

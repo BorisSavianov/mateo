@@ -36,16 +36,16 @@ final class PuzzlesTests: XCTestCase {
         open()
         press("start-puzzles")
         XCTAssertTrue(element("start-rating").waitForExistence(timeout: 5))
-        try audit(inASheet: true)
+        try app.audit(inASheet: true)
         press("choose-start")
         expect(element("puzzle-title"), "to move")
         XCTAssertTrue(app.tabBars.firstMatch.waitForNonExistence(timeout: 3))
-        try audit()
+        try app.audit()
         press("show-solution")
         expect(element("puzzle-title"), "The solution")
         XCTAssertTrue(element("puzzle-rating").waitForExistence(timeout: 5))
         expect(element("puzzle-progress"), "Puzzle 1 of 10, 0 solved")
-        try audit()
+        try app.audit()
         press("look-again")
         press("next-puzzle")
         expect(element("puzzle-progress"), "Puzzle 2 of 10")
@@ -64,14 +64,14 @@ final class PuzzlesTests: XCTestCase {
         press("done")
         expect(element("daily"), "missed")
         XCTAssertFalse(element("daily").isEnabled)
-        try audit()
+        try app.audit()
     }
 
     func testTheLargestText() throws {
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         open()
         XCTAssertTrue(element("daily").waitForExistence(timeout: 5))
-        try audit()
+        try app.audit()
         let start = app.buttons["start-puzzles"].firstMatch
         for _ in 0..<4 where !start.isHittable { app.swipeUp(velocity: .slow) }
         start.tap()
@@ -80,7 +80,7 @@ final class PuzzlesTests: XCTestCase {
         for _ in 0..<4 where !choose.isHittable { app.swipeUp(velocity: .slow) }
         choose.tap()
         expect(element("puzzle-title"), "to move")
-        try audit()
+        try app.audit()
         press("show-solution")
         press("next-puzzle")
     }
@@ -92,20 +92,25 @@ final class PuzzlesTests: XCTestCase {
         XCTAssertTrue(element("own").waitForExistence(timeout: 5))
         XCTAssertFalse(element("daily").exists)
         XCTAssertFalse(element("start-puzzles").exists)
-        try audit()
+        try app.audit()
     }
 
-    /// A sheet scrolls once its words are too large for it, which the check takes for clipping. testTheLargestText
-    /// uses the sheet at that size.
-    private func audit(inASheet: Bool = false) throws {
-        sleep(1) // nothing is still coming in or going out
-        let bar = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame : .null
-        try app.performAccessibilityAudit { issue in
-            // Words that scroll under the tab bar's glass are measured through it.
-            if inASheet, issue.auditType == .textClipped { return true }
-            if issue.auditType == .contrast, let element = issue.element, element.frame.intersects(bar) { return true }
-            print("AUDIT", issue.compactDescription, issue.detailedDescription, issue.element?.debugDescription ?? "no element")
-            return false
-        }
+    /// What the puzzles leave on Progress, and what it says before there's anything.
+    func testProgress() throws {
+        app.launch()
+        app.tabBars.buttons["Progress"].tap()
+        XCTAssertTrue(app.buttons["go-to-puzzles"].waitForExistence(timeout: 10))
+        try app.audit()
+        press("go-to-puzzles")
+        press("daily")
+        press("choose-start")
+        press("show-solution")
+        press("next-puzzle")
+        press("done")
+        app.tabBars.buttons["Progress"].tap()
+        XCTAssertTrue(element("puzzle-rating").waitForExistence(timeout: 5))
+        expect(element("practice-days"), "1 day, of practice in ")
+        expect(element("strength"), "after 10 more finished games")
+        try app.audit()
     }
 }

@@ -50,6 +50,11 @@ struct MateoApp: App {
         #if MATEO_TEST
         if TestHooks.startsOnBoard {
             BoardScreen(model: checks)
+        } else if TestHooks.screen == "analysis" {
+            TestScreen(app: model)
+                #if os(macOS)
+                .task { if Snapshot.wanted { await Snapshot.take(model) } }
+                #endif
         } else {
             RootView(app: model)
                 #if os(macOS)
@@ -71,11 +76,15 @@ private struct GameCommands: Commands {
     let app: AppModel
 
     var body: some Commands {
-        CommandGroup(replacing: .newItem) { Entry(app: app, kind: .newGame).keyboardShortcut("n") }
+        CommandGroup(replacing: .newItem) {
+            Entry(app: app, kind: .newGame).keyboardShortcut("n")
+            Button("Import a PGN File…") { app.importGames() }.keyboardShortcut("o")
+        }
+        CommandGroup(replacing: .textEditing) { Button("Search Games") { app.searchGames() }.keyboardShortcut("f") }
         CommandGroup(replacing: .undoRedo) { Entry(app: app, kind: .takeBack).keyboardShortcut("z") }
         CommandGroup(replacing: .pasteboard) { Entry(app: app, kind: .copy).keyboardShortcut("c") }
         CommandGroup(before: .toolbar) {
-            ForEach(Array(AppSection.allCases.enumerated()), id: \.element) { index, section in
+            ForEach(Array(AppSection.main.enumerated()), id: \.element) { index, section in
                 Button { app.go(to: section) } label: { Text(section.name) }
                     .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")))
             }

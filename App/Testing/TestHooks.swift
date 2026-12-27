@@ -42,8 +42,8 @@ enum TestHooks {
         return nil
     }
 
-    /// The app's own puzzles. -puzzles test takes the small collection made for the tests, and none takes none.
-    static var puzzles: PuzzleCollection? {
+    /// The app's own file. -puzzles test takes the small one made for the tests, and none takes none.
+    static var collection: URL? {
         #if MATEO_TEST
         let choice = UserDefaults.standard.string(forKey: "puzzles")
         if choice == "none" { return nil }
@@ -51,8 +51,10 @@ enum TestHooks {
         #else
         let name = "Collection"
         #endif
-        return Bundle.main.url(forResource: name, withExtension: "sqlite").flatMap { try? PuzzleCollection(contentsOf: $0) }
+        return Bundle.main.url(forResource: name, withExtension: "sqlite")
     }
+
+    static var puzzles: PuzzleCollection? { collection.flatMap { try? PuzzleCollection(contentsOf: $0) } }
 
     /// -today 2027-01-03 makes it that day for the puzzles.
     static var today: LocalDay {
@@ -60,6 +62,13 @@ enum TestHooks {
         if let day = UserDefaults.standard.string(forKey: "today").flatMap({ LocalDay($0) }) { return day }
         #endif
         return LocalDay(Date(), in: .current)
+    }
+
+    @Sendable static func now() -> Date {
+        #if MATEO_TEST
+        if UserDefaults.standard.string(forKey: "today") != nil { return today.date }
+        #endif
+        return Date()
     }
 
     /// Puts games into a fresh database, for pictures and tests.
@@ -75,6 +84,30 @@ enum TestHooks {
             let now = control.map { [$0.base * 1000 - 4_400 * (parts.count / 2), $0.base * 1000 - 3_900 * (parts.count / 2)] }
             try? await database.savePlay(of: record, log: parts.dropFirst(2).joined(separator: " "), left: left, now: now)
         }
+        // -practice sample puts in twelve weeks of puzzles from the test collection.
+        if isFresh, UserDefaults.standard.string(forKey: "practice") == "sample", let puzzles {
+            var store = DatabasePractice(database: database), left = (try? puzzles.puzzles(rated: 600...1900)) ?? [], seed = 7
+            let start = today.date
+            store.now = { start.addingTimeInterval(-84 * 86_400) }
+            try? await store.chooseStart(950)
+            for day in 0..<84 where day % 7 != 2 && day % 5 != 1 {
+                store.now = { start.addingTimeInterval(Double(day - 83) * 86_400) }
+                for _ in 0..<2 where !left.isEmpty {
+                    seed = (seed * 1103 + 12_345) % 65_536
+                    guard let puzzle = try? puzzles.puzzle(left.remove(at: seed % left.count)) else { continue }
+                    let card = PuzzleCard(id: puzzle.id, fen: "", line: "", opponentMovesFirst: true, rating: puzzle.rating, deviation: puzzle.deviation, kind: .session)
+                    try? await store.add(AttemptNote(card: card, solved: seed % 100 < 45 + day / 3, wrong: nil, milliseconds: 20_000))
+                }
+            }
+        }
+        // -import sample puts in some imported games, of which "Me" is you. -trash YES deletes the latest.
+        if isFresh, UserDefaults.standard.string(forKey: "import") == "sample" {
+            _ = try? await database.importGames(Data(samplePGN.utf8))
+            try? await database.setName("Me", on: [.chessCom], isYou: true)
+        }
+        if isFresh, UserDefaults.standard.bool(forKey: "trash"), let latest = try? await database.library(limit: 1).first {
+            try? await database.setDeleted(latest.id, true)
+        }
         #endif
     }
 
@@ -86,6 +119,54 @@ enum TestHooks {
 
     /// The checks and the measurements use the board for two.
     static var startsOnBoard: Bool { ["-board", "-measure", "-devices", "-position"].contains { arguments.contains($0) } }
+
+    /// -screen puzzles, games or progress starts in that section, and analysis shows that board alone.
+    static var screen: String? { UserDefaults.standard.string(forKey: "screen") }
+    /// -on game, deleted, import or setup goes on from there.
+    static var gamesPlace: String? { UserDefaults.standard.string(forKey: "on") }
+
+    /// Games as two websites write them, one of them broken.
+    static let samplePGN = """
+        [Event "Live Chess"]
+        [Site "Chess.com"]
+        [Date "2026.12.26"]
+        [White "Me"]
+        [Black "Anna"]
+        [Result "1-0"]
+        [TimeControl "600"]
+        [Termination "Me won by checkmate"]
+
+        1. e4 {[%clk 0:09:58]} e5 {[%clk 0:09:56]} 2. Bc4 {[%clk 0:09:50]} Nc6 {[%clk 0:09:41]} 3. Qh5 {[%clk 0:09:45]} Nf6 {[%clk 0:09:30]} 4. Qxf7# 1-0
+
+        [Event "Live Chess"]
+        [Site "Chess.com"]
+        [Date "2026.12.21"]
+        [White "Ben"]
+        [Black "Me"]
+        [Result "1-0"]
+        [TimeControl "900+10"]
+        [Termination "Ben won by resignation"]
+
+        1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6 7. Bh4 b6 8. cxd5 Nxd5 9. Bxe7 Qxe7 10. Nxd5 exd5 1-0
+
+        [Event "Rated Rapid game"]
+        [Site "Chess.com"]
+        [Date "2026.11.03"]
+        [White "Cara"]
+        [Black "Dan"]
+        [Result "1/2-1/2"]
+
+        1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 5. e4 e5 1/2-1/2
+
+        [Event "Broken"]
+        [Site "Chess.com"]
+        [White "Me"]
+        [Black "Eve"]
+        [Result "*"]
+
+        1. e4 e5 2. Ke3 *
+
+        """
 
     /// -show puzzles, start, puzzle, solved, missed, clock, new, stockfish, game, back, hint or over goes there first, for a picture. It takes the latest game.
     @MainActor static func show(_ app: AppModel) async {

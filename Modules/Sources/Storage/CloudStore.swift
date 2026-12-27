@@ -324,6 +324,7 @@ extension GameDatabase {
             on conflict (name) do update set unsent = excluded.unsent,
               edit = edit + (body is not excluded.body), body = excluded.body
             """, arguments: [name, kind, json.data, unsent])
+        if kind == 2 { try Self.listDay(json, db) }
         guard kind == 1, let game = try? GameRecord(json) else { return }
         if game.isEmptied || !game.isDeleted {
             try db.execute(sql: "update record set gone = null where name = ?", arguments: [name])
@@ -358,8 +359,10 @@ extension GameDatabase {
     /// Removes the contents of games that have been deleted for thirty days. With iCloud on, only those it
     /// has. Emptying is a change like any other, so it is sent. `Syncer` does this; a build without iCloud
     /// calls it when it starts and once a day.
-    public func empty(cloudOff: Bool) async throws {
+    @discardableResult
+    public func empty(cloudOff: Bool) async throws -> Int {
         try await write { [clock] db, _ in
+            var count = 0
             let rows = try Row.fetchAll(db, sql: """
                 select name, body from record where gone <= ? and held is null and (unsent = 0 or ?)
                 """, arguments: [clock().timeIntervalSince1970 - thirtyDays, cloudOff])
@@ -368,7 +371,9 @@ extension GameDatabase {
                 var rest: [String: JSON] = ["gone": .bool(true), "id": .string(game.id)]
                 for key in ["v", "of", "del"] { rest[key] = game.json[key] }
                 try self.store(row["name"], .object(rest), unsent: true, db)
+                count += 1
             }
+            return count
         }
     }
 

@@ -67,7 +67,7 @@ final class PlayTests: XCTestCase {
         move("h5", "f7")
         expect(tray("white"), "CONTAINS", "Wins by checkmate")
         expect(tray("black"), "CONTAINS", "Checkmated")
-        try audit()
+        try app.audit()
         press("play-again")
         expect(square("e2"), "==", "e2, white pawn")
         XCTAssertEqual(tray("white").label, "You, Your move")
@@ -135,7 +135,7 @@ final class PlayTests: XCTestCase {
         expect(tray("white"), "CONTAINS", "Try the knight on b1")
         press("hint")
         expect(tray("white"), "CONTAINS", "Knight to c3")
-        try audit()
+        try app.audit()
         move("d2", "d3")
         XCTAssertFalse(tray("white").label.contains("Knight to c3"))
     }
@@ -157,7 +157,7 @@ final class PlayTests: XCTestCase {
         press("choose-opening")
         let search = app.textFields["opening-search"]
         XCTAssertTrue(search.waitForExistence(timeout: 5))
-        try audit()
+        try app.audit()
         search.tap()
         search.typeText("najdorf")
         let found = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sicilian Defense: Najdorf Variation'")).firstMatch
@@ -191,7 +191,7 @@ final class PlayTests: XCTestCase {
         press("chess-clock")
         let near = element("clock-near"), far = element("clock-far")
         XCTAssertTrue(near.waitForExistence(timeout: 5))
-        try audit()
+        try app.audit()
         far.tap() // starts the near side
         near.tap()
         far.tap()
@@ -252,38 +252,38 @@ final class PlayTests: XCTestCase {
     func testEveryScreenPassesTheAudit() throws {
         launch(games: Self.games)
         XCTAssertTrue(app.buttons["continue"].waitForExistence(timeout: 5))
-        try audit()
+        try app.audit()
         press("settings")
         XCTAssertTrue(app.switches["Haptics"].waitForExistence(timeout: 5))
-        try audit(inAList: true)
+        try app.audit(inAList: true)
         press("Done")
         press("new-game")
         XCTAssertTrue(app.buttons["start-game"].waitForExistence(timeout: 5))
-        try audit(withPictures: true)
+        try app.audit(withPictures: true)
         press("Close")
         press("continue")
         XCTAssertTrue(tray("white").waitForExistence(timeout: 5))
-        try audit()
+        try app.audit()
     }
 
     func testEveryScreenPassesTheAuditInDark() throws {
         XCUIDevice.shared.appearance = .dark
         launch(games: Self.games)
         XCTAssertTrue(app.buttons["continue"].waitForExistence(timeout: 5))
-        try audit(dark: true)
+        try app.audit(dark: true)
         press("new-game")
         XCTAssertTrue(app.buttons["start-game"].waitForExistence(timeout: 5))
-        try audit(dark: true)
+        try app.audit(dark: true)
         press("Close")
         press("continue")
         XCTAssertTrue(tray("white").waitForExistence(timeout: 5))
-        try audit(dark: true)
+        try app.audit(dark: true)
     }
 
     func testAGameAtTheLargestTextSize() throws {
         launch(replies: "e7e5", textSize: Self.largest)
         XCTAssertTrue(app.buttons["new-game"].waitForExistence(timeout: 5))
-        try audit()
+        try app.audit()
         startAsWhite()
         move("e2", "e4")
         expect(square("e5"), "==", "e5, black pawn")
@@ -303,7 +303,7 @@ final class PlayTests: XCTestCase {
             XCTAssertTrue(button.isHittable, name)
             XCTAssertGreaterThanOrEqual(min(button.frame.width, button.frame.height), 44, name)
         }
-        try audit()
+        try app.audit()
     }
 
     /// The words that `audit(inAList:)` can't judge.
@@ -315,25 +315,6 @@ final class PlayTests: XCTestCase {
             for _ in 0..<12 where !(words.exists && words.isHittable) { app.swipeUp(velocity: .slow) }
             XCTAssertTrue(words.isHittable, name)
             XCTAssertGreaterThan(words.frame.height, 50, "\(name) at the largest text size")
-        }
-    }
-
-    /// While the check makes the text larger, a list's last rows leave the screen, and it reports one of them, each
-    /// time another, as text that doesn't grow. So in a list `testSettingsGrowWithTheTextSize` measures that instead.
-    private func audit(dark: Bool = false, inAList: Bool = false, withPictures: Bool = false) throws {
-        sleep(1) // nothing is still coming in or going out
-        let bar = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame : .null
-        try app.performAccessibilityAudit { issue in
-            // Words that scroll under the tab bar's glass are measured through it.
-            if issue.auditType == .contrast, let element = issue.element, element.frame.intersects(bar) { return true }
-            // On the dark page's soft light the check also reports words that a picture shows at more than 8 to 1.
-            // ContrastTests measures every colour there instead. See BoardScreenTests too.
-            if dark, issue.auditType == .contrast { return true }
-            // It takes the ivory piece on a style's square for words. The words are below it, in measured colours.
-            if withPictures, issue.auditType == .contrast, issue.element == nil { return true }
-            if inAList, issue.auditType == .dynamicType { return true }
-            print("AUDIT", issue.compactDescription, issue.detailedDescription, issue.element?.debugDescription ?? "no element")
-            return false
         }
     }
 }
