@@ -49,10 +49,14 @@ The database with 20,000 games of 20 half-moves, release build, on 27 December 2
 | One step in that game | under 0.1 ms | 50 ms, 100 at worst |
 | Importing 1,000 games | 0.3 s | 2 s, 5 at worst |
 | Importing 20,000 games | 4.1 s | |
-| "Which player are you?" for all 20,000 | 3.7 s | |
+| "Which player are you?" for all 20,000 | 3.7 s, later 25 s | |
 | Filling in 20,000 opening names, in the background | 5.1 s | |
 | Exporting 20,000 games | 6.2 s | |
-| Rebuilding the lists after an update | 3.4 s | |
+| Rebuilding the lists after an update | 3.4 to 6.2 s | seconds |
+
+**Measured again after joining the rest of `milestone-3`,** with under 6 GB of the disk free: "Which player are you?" took 25 s twice, export 16 to 18 s and import 5 to 7 s. Why isn't known. The disk and the other builds may be the reason, or the added work on reviews and your own lines. Measure these again on a quiet Mac. Opening the list and searching were unchanged.
+
+Every saved game finds its line in the search table by row number, and `ListPlanTests` asks SQLite how it will do it. By any other column, rebuilding 20,000 games takes many minutes.
 
 To measure again: `MATEO_LIBRARY_GAMES=20000 swift test -c release --filter speedOfALargeLibrary` in `Modules`. Run it at normal priority or `taskpolicy -c utility`. With `taskpolicy -b` the disk is held back, and writing took 20 to 40 times as long.
 
