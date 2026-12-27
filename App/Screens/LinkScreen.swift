@@ -210,22 +210,27 @@ private struct LinkTable: View {
                 .padding(.trailing, Space.s)
                 .frame(maxHeight: .infinity)
             } else {
-                let small = proxy.size.height < 700
-                ScrollView {
-                    VStack(spacing: 0) {
-                        tray(bottom.opposite, boardEdge: .bottom, slim: small)
-                        board.frame(width: proxy.size.width, height: proxy.size.width)
-                        tray(bottom, boardEdge: .top, slim: small, large: !small && !typeSize.isAccessibilitySize)
-                        if !typeSize.isAccessibilitySize {
-                            GameRuler(count: link.moves.count, place: link.place, lastMove: link.lastMove) { link.look(at: $0) }
-                                .padding(.horizontal, Space.m).padding(.top, small ? 0 : 10)
-                        }
-                        actions.padding(.top, Space.s).padding(.horizontal, Space.l)
-                    }
-                    .frame(minHeight: proxy.size.height)
+                // As in a game: only larger words make it scroll. Otherwise your clock shrinks to what is left.
+                if typeSize > .large {
+                    ScrollView { portrait(proxy).frame(minHeight: proxy.size.height) }.scrollBounceBehavior(.basedOnSize)
+                } else {
+                    portrait(proxy).frame(maxHeight: .infinity)
                 }
-                .scrollBounceBehavior(.basedOnSize)
             }
+        }
+    }
+
+    private func portrait(_ proxy: GeometryProxy) -> some View {
+        let small = proxy.size.height < 700
+        return VStack(spacing: 0) {
+            tray(bottom.opposite, boardEdge: .bottom, slim: small)
+            board.frame(width: proxy.size.width, height: proxy.size.width)
+            tray(bottom, boardEdge: .top, slim: small, large: !small && !typeSize.isAccessibilitySize)
+            if !typeSize.isAccessibilitySize {
+                GameRuler(count: link.moves.count, place: link.place, lastMove: link.lastMove) { link.look(at: $0) }
+                    .padding(.horizontal, Space.m).padding(.top, small ? 0 : 10)
+            }
+            actions.padding(.top, Space.s).padding(.horizontal, Space.l)
         }
     }
     #endif

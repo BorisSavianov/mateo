@@ -45,6 +45,12 @@ final class LinkScreenTests: XCTestCase {
         add(picture)
     }
 
+    /// On the screen without scrolling, clear of the bar that goes Home.
+    private func seenWhole(_ name: String, line: UInt = #line) {
+        let button = app.buttons[name].firstMatch
+        XCTAssertLessThanOrEqual(button.frame.maxY, app.frame.maxY - 34, "\(name) is cut off", line: line)
+    }
+
     private func move(_ from: String, _ to: String) {
         element("square-\(from)").tap()
         element("square-\(to)").tap()
@@ -74,6 +80,7 @@ final class LinkScreenTests: XCTestCase {
         expect(element("tray-white"), "Clocks paused")
         try app.audit()
         keep("link-lost")
+        seenWhole("finish-later")
         press("finish-later")
         press("close")
         expect(element("continue"), "Continue")
@@ -89,6 +96,7 @@ final class LinkScreenTests: XCTestCase {
         move("h5", "f7")
         see("review")
         keep("link-over")
+        seenWhole("done")
         press("done")
         see("nearby")
     }
