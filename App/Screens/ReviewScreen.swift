@@ -594,11 +594,18 @@ struct ReviewScreen: View {
                 }
             } else {
                 graph(words: false, height: 56)
-                HStack(spacing: 8) {
-                    placeTitle
-                    steps.frame(width: 112)
+                // As tall as its words, and scrolling where larger ones leave no room for them.
+                ScrollView {
+                    VStack(spacing: 8) {
+                        HStack(spacing: 8) {
+                            placeTitle
+                            steps.frame(width: 112)
+                        }
+                        lines
+                    }
                 }
-                lines
+                .scrollBounceBehavior(.basedOnSize)
+                .fixedSize(horizontal: false, vertical: true)
                 moveList(scrolls: true)
             }
             #endif
