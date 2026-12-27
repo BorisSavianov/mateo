@@ -37,7 +37,7 @@ The histories differ from the throwaway ones of Phase 5 in three ways. A key add
 
 ## How it's connected to the app
 
-Points 1 to 8 are done, except that the released version still has no iCloud. Point 9 waits for milestone 11, and point 10 for the review screens.
+All points are done, except that the released version still has no iCloud.
 
 1. Make a `SyncModel` only in a build with iCloud, from the Info keys `MateoAccount` and `MateoICloudContainer`:
    `SyncModel(syncer: Syncer(database: database, service: AppleCloud(container: name)), database: database, otherDevice: "iPhone")`
@@ -48,8 +48,8 @@ Points 1 to 8 are done, except that the released version still has no iCloud. Po
 6. Read the settings and the lists again when `arrivals` goes up.
 7. In a build without iCloud, call `GameDatabase.empty(cloudOff: true)` when the app starts and once a day.
 8. After a damaged file is replaced, the new database fetches everything by itself. After `useLastCopy`, also call `getEverythingAgain()`, because the copy has an old bookmark.
-9. When milestone 11 is connected: section 11, rule 18 (don't send the open game while the devices are linked) isn't built.
-10. When milestone 7 is connected: a review that saves as it goes should be sent only when it ends or you leave it (section 9). Sync doesn't tell a running review from any other change.
+9. While the devices play over their own connection, `SyncModel.hold` keeps that game back (section 11, rule 18).
+10. It also keeps a game back while its review is running, until it ends or you leave it (section 9).
 11. Records are written in `store` in `CloudStore.swift`, both your own practice entries and received ones. A list worked out from day records belongs there, and in `rebuildLists`.
 
 ## Choices made while building

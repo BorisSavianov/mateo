@@ -76,20 +76,19 @@ The documents leave these open. They stand unless you object.
 - **A saved game only ever gets longer.** The database refuses a log that doesn't begin with the saved one.
 - **After a failed update the copy becomes the database again,** and the next try makes a new copy. Otherwise a second failure could bring back an older state.
 
-- **There's no tab bar or sidebar yet.** Play is the only place that exists. They come with the second one.
 - **Play again and Start again use the same choices,** with the same colour. "Either" is drawn only on the New game screen.
 - **A game without a move isn't kept,** so leaving one at once leaves nothing behind.
 - **On the Mac, New game and Play change only the column beside the board.** The board stays where it is.
 - **The arrow keys work in the window, not as menu shortcuts.** As shortcuts they'd be taken from Settings too.
 - **New Game and Take Back are never dimmed in the Mac's menus.** Dimmed, their shortcuts stayed dead until the menu was opened. With nothing to do, they do nothing.
 - **Take Back while looking back only returns to the game,** so a move you can't see is never taken back.
-- **"A close game for you" is left out of New game** until the app can estimate your rating.
+- **"A close game for you" appears on New game from ten counted games on,** as a button under the ruler.
 
 **Still open:** search as the data reference describes it also finds lost games under "won", because their words include "Black won". This matters when search is built.
 
 ## Built at the same time
 
-Other sessions build parts of later milestones on their own branches, cut from this one: reading and writing PGN files (5), move labels and accuracy (7), the puzzle rating (9), and the reasons for moves (8). All four are merged into this branch, and no screen uses them yet.
+Other sessions build parts of later milestones on their own branches, cut from this one: reading and writing PGN files (5), move labels and accuracy (7), the puzzle rating (9), and the reasons for moves (8). All four are merged into this branch and have their screens.
 
 ## Not done yet
 

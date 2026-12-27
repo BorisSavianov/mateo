@@ -1,6 +1,6 @@
 # Milestone 11: Mac against iPhone
 
-**Status:** the part without screens is built and tested without real devices. **The milestone isn't finished.** There are no screens, nothing has run between the two devices, and the roadmap's items listed under "Not done" remain.
+**Status:** built with its screens and tested without real devices. **The milestone isn't finished.** Nothing has run between the two devices, and the roadmap's items listed under "Not done" remain. Only the test version offers it.
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-11-mac-against-iphone), [data reference](chess-data-reference.md) sections 3, 11, 12 and 19, [architecture](chess-architecture.md), D-055 and D-057.
 
@@ -16,7 +16,9 @@
 | `DeviceLink/KeyUpload` | The second upload after a minute (D-057) |
 | `DeviceLink` connection | The other device's key, and a connection that carries only `pair` while pairing is open |
 | `Storage/GameDatabase+Link` | Saving the official game, removing a game without a move, the open game |
-| `App/Model/LinkPlay` | Joins the three, in `MateoTest` only |
+| `App/Model/LinkPlay` | Joins the three |
+| `App/Model/LinkModel`, `App/Screens/LinkScreen` | The screens: finding the other device, pairing, inviting, the board, a lost link |
+| `App/Testing/PretendLink` | A second device inside the app, for tests and pictures |
 
 A module may use only ChessCore, so `GameSession` states what it needs as two protocols and the app provides them.
 
@@ -33,14 +35,16 @@ The app makes one `LinkedSession` and one `LinkCarrier` for it (`App/Model/LinkP
 - **Going on:** nothing to do: the carrier keeps calling and the two compare the game when they meet. `finishLater()` closes the game until one of you calls `resume`.
 - **Leaving:** `stop()` when the app leaves the front or the iPhone locks.
 
-The app has to do this itself:
+The app does the rest: the clocks, no "Resign" before the first move, a screen that stays on, going on only by invitation, and words for a refused local network. The released version still lacks the two local network keys of `Info-Test.plist` and the network entitlements. They're added once a game has been played between your devices.
 
-- `GameClock.follow` takes a `GameSession`. It needs the clocks, the time control, whose turn it is and whether a clock runs.
-- Don't offer "Resign" before the first move: a game without a move keeps nothing, so such a resignation can be lost.
-- Keep the iPhone's screen on and the Mac awake while `isLive`.
-- Don't open a device game as a computer game. `AppModel` treats every unfinished record as one, and a device game has no `you`.
-- Explain the local network request at the first use, and a refusal.
-- Give the `Mateo` target `DeviceLink`, the two local network keys of `Info-Test.plist` and the network entitlements, and remove `#if MATEO_TEST` from `LinkPlay`.
+## Screens
+
+- **"Play someone on your Mac"** stands on Play, and "on your iPhone" on the Mac. The first time, it explains itself, and only then does the app look for the other device or ask for the local network.
+- **An invitation appears on Play,** with the side and the time, and with Accept and Not now.
+- **During a game** you can offer a draw, resign or finish later. There are no takebacks and no hints.
+- **A lost link** dims the board and stops the clocks. The game goes on by itself once the other device is back.
+- **Leaving the screen** finishes an open game later and takes back an invitation.
+- **Tests:** eight app tests and six screen tests with the pretend second device, in light, dark and the largest text. Both sides run the real `LinkedSession`, but not the real connection.
 
 ## Choices where the documents were unclear
 
@@ -101,7 +105,6 @@ The check excuses these, which follow from the faults themselves:
 
 ## Not done
 
-- Screens, and the permission and awake handling that go with them
 - Limits for finding, connecting again and answering
 - The hour in which the devices play each other on battery power without a Wi-Fi network
 - Your game with a lock, a call and another room

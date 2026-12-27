@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-5-your-games), [design](chess-design.md), [data reference](chess-data-reference.md).
 
-**Status: built and passing its tests on the Mac and in the simulator of the iPhone 17, not yet reachable from the app's own screens.** Written on 27 December 2026, on a branch that starts from `milestone-3`.
+**Status: built, part of the app and passing its tests in the simulator.** Your own Chess.com file hasn't been tried, and nothing has run on a real iPhone. The milestone isn't finished.
 
 ## Built
 
@@ -29,9 +29,6 @@
 
 ## Not built, or not finished
 
-- **The tab bar and sidebar aren't part of this work.** `GamesScreen(app:)` and `AnalysisScreen(app:)` are what they show. Tests and pictures can open each alone, with `-screen games` or `-screen analysis`.
-- **No advantage graph and no review** in the list or on a game. They're milestone 7.
-- **No engine** on the analysis board. It's milestone 8.
 - **One line only** on the analysis board: playing from an earlier move replaces what followed.
 - **No real file from Chess.com or Lichess has been read.** The tests use files written the way those sites write them. Your own file, compared with another program's reading, is still to do.
 - **Nothing has run on a real iPhone,** and nothing was measured there.

@@ -1,10 +1,10 @@
-# Milestone 7: reviews, what they say
+# Milestone 7: reviews, what happened
 
 **Goal:** after a game, a review on the device: a graph, a label for every move, accuracy and the key moments, saved in the game's record.
 
-**Spec:** [roadmap](chess-roadmap.md#milestone-7-reviews-what-they-say), [data reference](chess-data-reference.md), [design](chess-design.md), [performance](chess-performance.md). Built by Claude, without helpers.
+**Spec:** [roadmap](chess-roadmap.md#milestone-7-reviews-what-happened), [data reference](chess-data-reference.md), [design](chess-design.md), [performance](chess-performance.md). Built by Claude, without helpers.
 
-**State:** incomplete. The modules are tested on the Mac and the app in the iOS simulator. Three screen tests still fail Apple's accessibility check, nothing is measured, and nothing was tried on the iPhone.
+**State:** incomplete. It's built, joined to the rest of the app and tested in the simulator. The test with 40 games hasn't run, nothing is measured, and nothing was tried on the iPhone.
 
 ## What was built
 
@@ -21,7 +21,7 @@
 
 ## How the screen is opened
 
-For whoever adds the ways in (the Games list and the end of a game):
+It opens from the end of a game and from a saved game (`AppModel.openReview`).
 
 - `ReviewScreen(app:record:close:)` fills the whole window or screen. Without `close` it dismisses itself.
 - `SmallGraph(graph:)` draws the small graph of a row, from `library.graph`. The same row has `accuracyWhite`, `accuracyBlack` and `opening`.
@@ -41,7 +41,7 @@ For whoever adds the ways in (the Games list and the end of a game):
 
 - Module tests on the Mac: all pass except speed limits. Three failed while the Mac was heavily loaded. On a quiet Mac two of them passed, and `takesWellUnderATenthOfASecond` (milestone 8's reasons) still took 0.61 s under `taskpolicy -b`.
 - App tests in the simulator: 70 pass. `ReviewEngineTests` is skipped unless asked for.
-- Screen tests in the simulator: the largest text size and stopping and continuing pass. The full walk, dark and the iPhone on its side fail Apple's accessibility check.
+- Screen tests in the simulator: all seven pass, with the exceptions listed in [milestone 8](chess-milestone-8.md).
 - The real app builds for the simulator.
 
 ## Apple's accessibility check
@@ -54,7 +54,7 @@ For whoever adds the ways in (the Games list and the end of a game):
 | Contrast of a disabled button | "Previous moment" at the first moment | Only what can be done is offered |
 | Contrast of the score on the graph | `.position` gave it the whole graph as its frame | An alignment guide |
 
-**Still open:** "potentially inaccessible text" and "contrast failed", with no element named, on the summary and the key moments. A clipped text complaint of the same kind came before them. Taking the graph's words out does not clear them. An untested guess: the marks drawn on the pins, which the check may read as text.
+**Cleared later:** the last complaints, without an element named, came from the table of counts, the score on the graph and the dark pills behind the scores. Each row of the table is now read as one, the score is an element of its own, and the pills are pale.
 
 ## Measurements
 
@@ -62,14 +62,10 @@ None. The test for 40 games twice, random stops, time and memory is written (`Re
 
 ## Not done
 
-- The Mac app was never built or run: the 40 games, time, memory and smoothness on the Mac are open.
+- The 40 games, time, memory and smoothness on the Mac are open.
 - Nothing was run on the iPhone: speed, memory, heat, battery, the saving mode on a hot device and the 40 games there.
-- The older screen tests (play and board) were not run again, though the move list and Settings changed. The rating field and the Games list's small graph have no test and were not looked at.
-- The ways into the screen belong to another part of the app.
 - Six searches instead of four were not compared.
 - VoiceOver was not tried by hand. Apple's automatic check and the audio graph's description are in place.
-- Your own estimate of your level (from your games) doesn't exist yet, so that step of the level rules is skipped.
-- "Find a better move" and the reasons belong to milestone 8.
 
 ## Wishes for the documents
 

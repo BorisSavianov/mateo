@@ -469,6 +469,14 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Rationale:** You chose to loosen the target, and Claude took 1 in 5 after 30 puzzles. Puzzles 50 to 250 points below your rating say too little for 1 in 8: in three runs of 1,000 players, 155 to 180 were further off.
 - **What it changes:** the choice of puzzles stays as it was. The rating settles a little later than the first simulation promised.
 
+### D-060: Milestones 4 to 12 are built before milestone 3 is accepted
+
+- **Date:** 2026-12-27
+- **Decision:** You asked Claude to finish everything and to work through the night without you. So the parts of all milestones were built side by side and joined on the branch `milestone-3`. No milestone counts as finished until your own check and the measurements on both devices are done.
+- **Alternatives considered:** one milestone at a time with your check after each, as planned before.
+- **Rationale:** your words. Claude made the open choices itself and wrote each one down, in the progress notes of the milestone it belongs to under "Choices made while building". They stand unless you object.
+- **What it changes:** your checks come together at the end instead of one by one.
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.

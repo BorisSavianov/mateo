@@ -123,6 +123,5 @@ The documents leave these open. They stand unless you object.
 
 ## Not done
 
-- **The Progress screen, the suggestion on New game, the rating field in Settings, and the level of new reviews.** They belong to the app.
 - **The speed at normal priority,** on the Mac and on an iPhone. Nothing ran on an iPhone at all.
 - **Your check:** do the figures match what you remember, and is the suggested opponent fair?
