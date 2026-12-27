@@ -14,6 +14,7 @@ struct MarksLayer: View {
     let cursor: Square?
     var hint: BoardController.Hint?
     var differentiate = false
+    var beaten: Square?
 
     var body: some View {
         let size = geometry.squareSize
@@ -40,7 +41,8 @@ struct MarksLayer: View {
                 Rectangle().fill(palette.fill(.check))
                     .overlay { Rectangle().strokeBorder(palette.color(.onHot), lineWidth: max(2, size * 0.04)).padding(size * 0.06) }
                     .overlay(alignment: .topTrailing) {
-                        Text(verbatim: "+").font(Voice.font(size: size * 0.38)).foregroundStyle(palette.color(.onHot))
+                        // A beaten king lies down, which says more than the sign would.
+                        Text(verbatim: checked == beaten ? "" : "+").font(Voice.font(size: size * 0.38)).foregroundStyle(palette.color(.onHot))
                             .padding(.trailing, size * 0.13).padding(.top, size * 0.02)
                     }
                     .placed(on: checked, geometry)

@@ -175,25 +175,27 @@ private struct DeleteButton: View {
 private struct LatestGame: View {
     let saved: UnfinishedGame
     let delete: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let title = GameWording.title(saved)
         let yours = saved.state.map { $0.game.position.sideToMove == (saved.record.played ?? .white) } ?? false
-        HStack(alignment: .bottom, spacing: Space.s) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: Tray.sentence(title))
-                    .voice(.headline)
-                    .foregroundStyle(yours ? .hot : .ink)
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(2)
-                    .accessibilityLabel(Text(verbatim: title))
+        VStack(alignment: .leading, spacing: 0) {
+            // The words have the whole width, and shrink before they break.
+            Text(verbatim: Tray.sentence(title))
+                .voice(.headline)
+                .foregroundStyle(yours ? .hot : .ink)
+                .minimumScaleFactor(0.5)
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                .accessibilityLabel(Text(verbatim: title))
+            HStack(spacing: Space.s) {
                 Text(verbatim: GameWording.detail(saved)).font(.subheadline).foregroundStyle(.soft)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                DeleteButton(ask: delete)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            DeleteButton(ask: delete)
         }
-        .padding(.vertical, Space.s)
+        .padding(.top, Space.s)
+        .accessibilityElement(children: .contain)
     }
 }
 

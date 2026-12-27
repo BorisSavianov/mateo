@@ -41,7 +41,24 @@ struct PieceSilhouette: View {
     }
 }
 
-/// One piece, for places off the board such as the pieces taken.
+/// One piece as a flat shape in the colour of the words around it, for the pieces taken. Whose they
+/// were is said by the band they stand in, and a small two-coloured piece turns hollow on a dark page.
+public struct PieceMark: View {
+    private let kind: PieceKind
+
+    public init(_ kind: PieceKind) { self.kind = kind }
+
+    public var body: some View {
+        Canvas { context, size in
+            context.scaleBy(x: size.width / 100, y: size.height / 100)
+            for part in PieceShapes.figure(kind).body { context.fill(part, with: .foreground) }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .accessibilityHidden(true)
+    }
+}
+
+/// One piece, for places off the board.
 public struct PieceImage: View {
     private let piece: Piece
     @Environment(\.colorScheme) private var scheme

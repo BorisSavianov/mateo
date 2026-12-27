@@ -86,7 +86,7 @@ public struct BoardView: View {
             SquaresLayer(geometry: geometry, palette: palette)
             MarksLayer(geometry: geometry, palette: palette, lastMove: controller.lastMove, selected: controller.selected,
                        targets: targets, hover: controller.drag?.over, checked: controller.checkedKing, cursor: controller.cursor, hint: controller.hint,
-                       differentiate: differentiate)
+                       differentiate: differentiate, beaten: controller.beatenKing)
             ForEach(controller.notes?.arrows ?? [], id: \.self) { NoteArrow(move: $0, geometry: geometry, palette: palette) }
             CoordinatesLayer(geometry: geometry, palette: palette, marks: tints)
             PiecesLayer(geometry: geometry, palette: palette, pieces: controller.pieces, selected: controller.selected,

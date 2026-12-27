@@ -20,9 +20,6 @@ struct MoveList: View {
     var scrolls = true
     let look: (Int) -> Void
 
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
-
     private struct Pair: Identifiable {
         let id: Int
         /// Nil where the game began with the other side's move.
@@ -63,10 +60,10 @@ struct MoveList: View {
     }
 
     private var rows: some View {
-        LazyVStack(spacing: 2) {
+        LazyVStack(spacing: 0) {
             ForEach(pairs) { pair in
-                HStack(spacing: 8) {
-                    Text(verbatim: "\(pair.id)").font(.subheadline).foregroundStyle(Theme.secondary(scheme))
+                HStack(spacing: Space.s) {
+                    Text(verbatim: "\(pair.id)").font(.subheadline).foregroundStyle(.soft)
                         .frame(width: 34, alignment: .leading)
                     ForEach(0..<2, id: \.self) { column in
                         if column < pair.moves.count, let move = pair.moves[column] {
@@ -85,7 +82,7 @@ struct MoveList: View {
                 }
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Space.xs)
     }
 
     /// The half-moves of a pair, and after the last move also the one that would follow.
@@ -97,18 +94,18 @@ struct MoveList: View {
     private func cell(_ at: Int, _ text: String) -> some View {
         let shown = at == place && walk?.isInBranch != true, pin = pins[at]
         return Button { look(at) } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: Space.s) {
                 Text(verbatim: text)
                     .voice(.action)
-                    .foregroundStyle(shown ? .white : Theme.text(scheme))
+                    .foregroundStyle(shown ? .paper : .ink)
                 Spacer(minLength: 0)
                 if let pin { Pin(label: pin, size: 18) }
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
+            .padding(.horizontal, Space.s)
+            .padding(.vertical, Space.xs)
             // In a review a row is tall enough to press.
             .frame(minHeight: pins.isEmpty ? nil : 36)
-            .background(shown ? Theme.main(scheme) : .clear, in: .rect(cornerRadius: 6))
+            .background(shown ? Tone.ink : .paper)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
         }

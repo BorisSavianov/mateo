@@ -68,14 +68,14 @@ struct NewGameScreen: View {
             TimeChoice(clock: $app.choice.clock, grew: showTime).id("time")
             if app.newGameStart == nil, app.choice.strength != .stockfish, let openings = app.openings { opening(openings) }
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, Space.m)
     }
 
     private func opening(_ openings: OpeningList) -> some View {
         let name = app.choice.opening.flatMap(openings.name) ?? String(localized: "Their choice")
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs)) : AnyLayout(HStackLayout(spacing: Space.m))
         return Button { choosesOpening = true } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: Space.m) {
                 layout {
                     Text("Opening").voice(.action).fixedSize()
                     if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
@@ -98,7 +98,7 @@ struct NewGameScreen: View {
     private var strength: some View {
         let strengths = NewGameChoice.Strength.all(shift: app.strength?.shift ?? 0), place = strengths.firstIndex(of: app.choice.strength) ?? 0
         let isStockfish = app.choice.strength == .stockfish
-        return VStack(spacing: 6) {
+        return VStack(spacing: Space.s) {
             Text(verbatim: GameWording.name(app.choice.strength))
                 .voice(.headline)
                 .foregroundStyle(.hot)
@@ -160,11 +160,11 @@ struct TimeChoice: View {
     }
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: Space.m) {
             Choice(title: "Time for each side", selection: segment,
                    options: TimeControl.main.map { (.main($0), GameWording.time($0)) } + [(.other, String(localized: "Other"))])
             if segment.wrappedValue == .other {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: Space.s)], spacing: Space.s) {
                     ForEach(TimeControl.other, id: \.self) { control in
                         chip(GameWording.time(control), chosen: !isCustom && clock == control) { custom = false; clock = control }
                     }
@@ -203,7 +203,7 @@ private struct CustomTime: View {
     let choose: (TimeControl) -> Void
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Space.s) {
             Stepper(value: Binding { max(control.base / 60, 1) } set: { set(minutes: $0, control.increment) }, in: 1...180) {
                 Text("\(max(control.base / 60, 1)) minutes")
             }

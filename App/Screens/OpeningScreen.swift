@@ -14,7 +14,7 @@ struct OpeningScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
+            HStack(spacing: Space.m) {
                 if let family {
                     Button { self.family = nil } label: {
                         Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 44).contentShape(.rect)
@@ -33,8 +33,8 @@ struct OpeningScreen: View {
                     .buttonStyle(.plain)
                     .keyboardShortcut(.cancelAction)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
+            .padding(.horizontal, Space.xl)
+            .padding(.top, Space.m)
             if family == nil {
                 TextField(text: $search, prompt: Text("Search").foregroundStyle(.soft)) { Text("Search by name or code") }
                     .textFieldStyle(.plain)
@@ -107,7 +107,7 @@ struct OpeningScreen: View {
     private func row(_ name: String, detail: String, chosen: Bool, choose: @escaping () -> Void) -> some View {
         Button(action: choose) {
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: name)
                     Text(verbatim: detail).font(.subheadline).foregroundStyle(.soft)
                 }

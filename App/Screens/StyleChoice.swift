@@ -14,10 +14,10 @@ struct StyleChoice: View {
     private static let pieces: [Style: PieceKind] = [.natural: .pawn, .aggressive: .queen, .solid: .rook, .tricky: .knight]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Text("Style").font(.subheadline).foregroundStyle(.soft)
             if typeSize.isAccessibilitySize {
-                VStack(spacing: 8) { ForEach(Style.allCases, id: \.self) { row($0) } }
+                VStack(spacing: Space.s) { ForEach(Style.allCases, id: \.self) { row($0) } }
             } else {
                 HStack(alignment: .top, spacing: Space.xs) { ForEach(Array(Style.allCases.enumerated()), id: \.element) { square($1, $0) } }
             }

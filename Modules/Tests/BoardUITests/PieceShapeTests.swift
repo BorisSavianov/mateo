@@ -5,6 +5,21 @@ import Testing
 
 /// All six kinds must be told apart at a glance on a 44-point square.
 @Suite struct PieceShapeTests {
+    @MainActor @Test func aTakenPieceIsDrawnInTheColourOfTheWordsBesideIt() throws {
+        let mark = PieceMark(.knight).foregroundStyle(Color(.sRGB, red: 1, green: 0, blue: 0)).frame(width: 40, height: 40)
+        let image = try #require(ImageRenderer(content: mark).cgImage)
+        var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        try pixels.withUnsafeMutableBytes { bytes in
+            let context = try #require(CGContext(data: bytes.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8,
+                                                 bytesPerRow: image.width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        }
+        let solid = stride(from: 0, to: pixels.count, by: 4).filter { pixels[$0 + 3] == 255 }
+        #expect(solid.count > 200)
+        #expect(solid.allSatisfy { pixels[$0] > 240 && pixels[$0 + 1] < 40 && pixels[$0 + 2] < 40 })
+    }
+
     /// Which of the pixels of a 44-pixel square the piece covers.
     static func silhouette(_ kind: PieceKind, mirrored: Bool = false) throws -> [Bool] {
         let side = 44

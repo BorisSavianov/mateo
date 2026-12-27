@@ -158,11 +158,12 @@ struct Tray: View {
         // Each piece overlaps the next, and more so where room is short.
         HStack(spacing: 0) {
             ForEach(Array(captured.enumerated()), id: \.offset) { _, kind in
-                PieceImage(Piece(side: side.opposite, kind: kind))
+                PieceMark(kind)
                     .frame(width: height, height: height)
                     .frame(minWidth: 8, maxWidth: height * 0.55)
             }
         }
+        .foregroundStyle(quiet)
         .accessibilityHidden(true)
     }
 
