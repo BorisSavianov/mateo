@@ -6,10 +6,12 @@ import Testing
 @Suite struct VariationsTests {
     static func moves(_ text: String) -> [Move] { text.split(separator: " ").map { Move(uci: String($0))! } }
     static let line = moves("e2e4 e7e5 f1c4 g8f6")
+    /// Held by the suite: a `Folder` used only for its address is removed at once, and the database makes it again for good.
+    let folder = Folder()
 
     /// A database with one game of four half-moves.
-    static func database(_ log: String = "e2e4 e7e5 f1c4 g8f6 1-0:resignation") async throws -> (GameDatabase, String) {
-        let database = try await GameDatabase.open(in: Folder().url, keptDeviceID: nil)
+    func database(_ log: String = "e2e4 e7e5 f1c4 g8f6 1-0:resignation") async throws -> (GameDatabase, String) {
+        let database = try await GameDatabase.open(in: folder.url, keptDeviceID: nil)
         let game = GameRecord.againstComputer(begun: .now, clock: nil, human: .white, computer: ComputerPlayer(setting: 1067, label: 1000))
         try await database.savePlay(of: game, log: log, left: [], now: nil)
         return (database, game.id)
@@ -26,7 +28,7 @@ import Testing
     }
 
     @Test func aLineIsKeptBesideTheGame() async throws {
-        let (database, id) = try await Self.database()
+        let (database, id) = try await self.database()
         try await database.addVariation(id, Self.moves("e2e4 e7e5 g1f3 b8c6"))
         try await database.addVariation(id, Self.moves("e2e4 e7e5 g1f3 g8f6"))
         try await database.addVariation(id, Self.moves("e2e4 e7e5 b1c3"))
@@ -38,7 +40,7 @@ import Testing
     }
 
     @Test func theGamesOwnMovesAreNoVariation() async throws {
-        let (database, id) = try await Self.database()
+        let (database, id) = try await self.database()
         try await database.addVariation(id, Self.line)
         let before = try await database.game(id)?.json["notes"]
         #expect(try await Self.tree(database, id).isEmpty)
@@ -47,7 +49,7 @@ import Testing
 
     /// Removing a line takes what follows it too, and adding it again brings only that move back.
     @Test func removing() async throws {
-        let (database, id) = try await Self.database()
+        let (database, id) = try await self.database()
         try await database.addVariation(id, Self.moves("e2e4 e7e5 g1f3 b8c6 f1b5"))
         try await database.removeVariation(id, Self.moves("e2e4 e7e5 g1f3 b8c6"))
         #expect(try await Self.tree(database, id).moves(after: Self.moves("e2e4 e7e5 g1f3")).isEmpty)
@@ -73,7 +75,7 @@ import Testing
     }
 
     @Test func aFilesOwnVariationsAreThereAndCanBeRemoved() async throws {
-        let database = try await GameDatabase.open(in: Folder().url, keptDeviceID: nil)
+        let database = try await GameDatabase.open(in: folder.url, keptDeviceID: nil)
         _ = try await database.importGames(Data("[White \"A\"]\n[Black \"B\"]\n[Result \"*\"]\n\n1. e4 e5 (1... c5 2. Nf3 (2. Nc3)) (1... e6) 2. Nf3 *\n".utf8))
         let id = try #require(try await database.library().first).id
         let first = Self.moves("e2e4"), sicilian = Self.moves("e2e4 c7c5")
@@ -88,7 +90,7 @@ import Testing
     }
 
     @Test func yourLinesAreInTheExport() async throws {
-        let (database, id) = try await Self.database()
+        let (database, id) = try await self.database()
         try await database.addVariation(id, Self.moves("e2e4 e7e5 g1f3 b8c6"))
         try await database.addVariation(id, Self.moves("e2e4 e7e5 g1f3 g8f6"))
         let written = String(decoding: try await database.exportPGN([id]).data, as: UTF8.self)
@@ -96,7 +98,7 @@ import Testing
     }
 
     @Test func nonsenseIsLeftAlone() async throws {
-        let (database, id) = try await Self.database()
+        let (database, id) = try await self.database()
         try await database.setNote(id, "l:ffffffffffff", .object(["m": .string("a1a1"), "from": .string("nowhere"), "n": .int(1)]))
         try await database.setNote(id, "l:eeeeeeeeeeee", .string("x"))
         #expect(try await Self.tree(database, id).isEmpty)
