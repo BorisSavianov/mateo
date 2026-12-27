@@ -115,6 +115,7 @@ final class AppModel {
         GameDatabase.listFigures.withLock { [names] figures in figures = { ListFigures($0, names: names) } }
         while true {
             do {
+                try await TestHooks.trouble(in: folder)
                 let kept = keeper.read()
                 let id: String? = if case .id(let id) = kept { id } else { nil }
                 let database = try await GameDatabase.open(in: folder, keptDeviceID: id, hasKeychain: kept != .noKeychain)

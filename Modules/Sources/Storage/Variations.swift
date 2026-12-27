@@ -45,8 +45,19 @@ public struct Variations: Sendable, Equatable {
                 place = steps[place]!.from
             }
         }
+        show(beside: replay.moves, from: replay.start)
+    }
+
+    /// Lines that aren't in a record yet, such as those of the analysis board. Each starts at the first move.
+    public init(lines: [[Move]], beside own: [Move], start: Position) {
+        for line in lines { _ = adding(line, own: own) }
+        show(beside: own, from: start)
+    }
+
+    /// Finds the branches among the steps, and leaves out what can't be reached or played.
+    private mutating func show(beside main: [Move], from start: Position) {
         var own: Set<String> = []
-        for count in 1...max(replay.moves.count, 1) { own.insert(Self.place(after: replay.moves.prefix(count))) }
+        for count in 1...max(main.count, 1) { own.insert(Self.place(after: main.prefix(count))) }
         let shown = steps.filter { !$0.value.isOff && !own.contains($0.key) }.values
         for (from, moves) in Dictionary(grouping: shown, by: \.from) {
             branches[from] = moves.sorted { ($0.order, $0.stamp, $0.move.uci) < ($1.order, $1.stamp, $1.move.uci) }.map(\.move)
@@ -60,10 +71,10 @@ public struct Variations: Sendable, Equatable {
             if !legal.isEmpty { reached[place] = legal }
             for move in legal { walk(position.applying(move), moves + [move]) }
         }
-        var position = replay.start
-        for count in 0...replay.moves.count {
-            walk(position, Array(replay.moves.prefix(count)))
-            if count < replay.moves.count { position = position.applying(replay.moves[count]) }
+        var position = start
+        for count in 0...main.count {
+            walk(position, Array(main.prefix(count)))
+            if count < main.count { position = position.applying(main[count]) }
         }
         branches = reached
     }
@@ -93,6 +104,13 @@ public struct Variations: Sendable, Equatable {
     private func nextOrder(_ from: String) -> Int { (steps.values.filter { $0.from == from }.map(\.order).max() ?? 0) + 1 }
 
     // MARK: Changes, as entries of the notes
+
+    /// The notes of a new game that brings these lines with it.
+    static func notes(of lines: [[Move]], beside own: [Move]) -> JSON {
+        var tree = Variations(lines: [], beside: own, start: .start), notes: [String: JSON] = [:]
+        for line in lines { notes.merge(tree.adding(line, own: own).mapValues { .array([$0, Stamp.never.json]) }) { $1 } }
+        return .object(notes)
+    }
 
     /// What to write so that `line`, from the start of the game, is there. `own` are the game's moves.
     fileprivate mutating func adding(_ line: [Move], own: [Move]) -> [String: JSON] {

@@ -187,6 +187,35 @@ final class GamesTests: XCTestCase {
         XCTAssertTrue(element("best-lines").waitForExistence(timeout: 30), "and the next position's")
     }
 
+    /// The first line stays when another one is played beside it, and any of them can be opened, shortened and removed.
+    func testSeveralLinesOnTheAnalysisBoard() throws {
+        launch("analysis", sample: false)
+        appears(square("e2"))
+        for (from, to) in [("e2", "e4"), ("e7", "e5"), ("g1", "f3")] { square(from).tap(); square(to).tap() }
+        reads(square("f3"), "f3, white knight")
+        press("previous-move")
+        press("previous-move")
+        reads(square("e5"), "e5, empty")
+        square("c7").tap()
+        square("c5").tap()
+        reads(square("c5"), "c5, black pawn")
+        let own = app.buttons["1…c5"].firstMatch
+        XCTAssertTrue(own.waitForExistence(timeout: 5), "the second line stands in the list")
+        XCTAssertTrue(app.buttons["Nf3"].firstMatch.exists, "and the first one is still there")
+        keepPicture("analysis-second-line")
+        try app.audit(inAList: true)
+        app.buttons["Nf3"].firstMatch.tap()
+        reads(square("f3"), "f3, white knight")
+        own.tap()
+        reads(square("c5"), "c5, black pawn")
+        press("previous-move")
+        press("more")
+        press("Remove what follows")
+        XCTAssertFalse(own.waitForExistence(timeout: 1))
+        XCTAssertFalse(app.buttons["Nf3"].exists)
+        XCTAssertTrue(app.buttons["e4"].exists)
+    }
+
     private func keepPicture(_ name: String) {
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         picture.name = name
@@ -212,7 +241,7 @@ final class GamesTests: XCTestCase {
         square("e4").tap()
         reads(square("e4"), "e4, white pawn")
         reads(element("status"), "Black to move")
-        try app.audit()
+        try app.audit(inAList: true)
         press("add-to-games")
         try app.audit()
         press("add")

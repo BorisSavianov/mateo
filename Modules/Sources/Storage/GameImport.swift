@@ -186,9 +186,9 @@ extension GameRecord {
         return merged
     }
 
-    /// A position and its moves from the analysis board. Without a move there's nothing to keep.
+    /// A position, its moves and the lines beside them from the analysis board. Without a move there's nothing to keep.
     public static func fromBoard(id: String = newID(), begun: Date, zone: TimeZone = .current, start: Position?, moves: [Move],
-                                 white: String? = nil, black: String? = nil, result: GameResult? = nil) -> GameRecord {
+                                 lines: [[Move]] = [], white: String? = nil, black: String? = nil, result: GameResult? = nil) -> GameRecord {
         var game = Game(start: start ?? .start)
         for move in moves where (try? game.play(move)) == nil { break }
         var outcome: Outcome?
@@ -220,7 +220,7 @@ extension GameRecord {
         all["now"] = .null
         all["aids"] = .array([])
         all["played"] = never.json
-        all["notes"] = .object([:])
+        all["notes"] = Variations.notes(of: lines, beside: moves)
         all["del"] = notDeleted(never)
         return try! GameRecord(.object(all))
     }
@@ -233,6 +233,8 @@ extension GameDatabase {
         try await write { db, stamp in
             var record = record
             record.set("played", stamp.json)
+            // iCloud takes no larger record.
+            guard record.json.data.count <= Self.recordLimit else { throw DatabaseProblem.other("This game has too many lines.") }
             try Self.save(record, db, gone: .some(nil))
         }
     }

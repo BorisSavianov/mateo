@@ -244,6 +244,15 @@ func newGame(_ id: String, clock: String? = "600+0", human: Side = .white) -> Ga
         #expect(try await open().unfinished().isEmpty)
     }
 
+    /// A backup may bring back only the main file. SQLite can't open that one for reading alone.
+    @Test func theMainFileAloneOpensToo() async throws {
+        var database: GameDatabase? = try await open()
+        try await database!.savePlay(of: newGame("a"), log: "e2e4", left: [1], now: nil)
+        try close(&database)
+        for ending in ["-wal", "-shm"] { try? FileManager.default.removeItem(at: URL(filePath: folder.file.path + ending)) }
+        #expect(try await open().game("a")?.log == "e2e4")
+    }
+
     @Test func damageInTheMiddleIsNoticedWhenItIsRead() async throws {
         var database: GameDatabase? = try await open()
         for number in 0..<300 { try await database!.savePlay(of: newGame("\(number)"), log: "e2e4 e7e5 g1f3", left: [1, 1, 1], now: nil) }

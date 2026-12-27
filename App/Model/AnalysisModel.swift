@@ -5,16 +5,14 @@ import Observation
 import Scanning
 import Storage
 
-/// The analysis board: a position, the line played from it, and setting up another one.
+/// The analysis board: a position, the lines played from it, and setting up another one.
 @MainActor
 @Observable
 final class AnalysisModel {
-    private(set) var start = Position.start
-    private(set) var moves: [Move] = []
-    /// Half-moves on the board.
-    private(set) var ply = 0
-    /// The position before each move, and after the last one.
-    private(set) var positions = [Position.start]
+    /// The first line played, the others beside it, and where you are.
+    private(set) var walk = LineWalk(start: .start, moves: [], variations: Variations(lines: [], beside: [], start: .start))
+    /// The lines beside the first one, each from the start, in the order they were made.
+    private(set) var lines: [[Move]] = []
     private(set) var notation: [String] = []
     let board = BoardController()
     /// The pieces being set up, or nil while playing.
@@ -23,17 +21,26 @@ final class AnalysisModel {
     init() {
         board.movers = [.white, .black]
         board.onPlay = { [weak self] in self?.played($0) }
+        listen()
     }
 
-    var position: Position { positions[ply] }
-    var count: Int { moves.count }
+    var start: Position { walk.start }
+    /// The first line, which becomes the game when it's added to Games.
+    var moves: [Move] { walk.moves }
+    /// The moves that lead to what the board shows.
+    var path: [Move] { walk.path }
+    var position: Position { walk.position }
+    /// Half-moves on the board, and in the whole line that is open.
+    var ply: Int { path.count }
+    var count: Int { walk.line.count }
 
     var lastMove: String? {
-        ply > 0 ? BoardWording.move(moves[ply - 1], in: positions[ply - 1]) : nil
+        path.last.map { BoardWording.move($0, in: path.dropLast().reduce(start) { $0.applying($1) }) }
     }
 
     /// What has happened on the board, in words.
     var state: String {
+        let position = position
         if position.legalMoves().isEmpty {
             return position.isCheck ? String(localized: "Checkmate") : String(localized: "Stalemate")
         }
@@ -41,45 +48,99 @@ final class AnalysisModel {
         return position.isCheck ? String(localized: "\(toMove), in check") : toMove
     }
 
-    /// A move made on the board. One made earlier in the line replaces what followed it.
+    /// A move made on the board. At the end of the first line it goes on with it. Anywhere else it starts a line beside it,
+    /// unless a line has it already.
     private func played(_ move: Move) {
-        let before = position
-        notation.removeSubrange(ply...)
-        moves.removeSubrange(ply...)
-        positions.removeSubrange((ply + 1)...)
-        notation.append(before.san(for: move))
-        moves.append(move)
-        positions.append(before.applying(move))
-        ply += 1
+        if !walk.isInBranch, walk.place == moves.count {
+            replace(moves: moves + [move], lines: lines, at: moves + [move])
+        } else {
+            walk.play(move)
+        }
         // A draw by rule doesn't stop an analysis board.
         if board.game.outcome != nil, !position.legalMoves().isEmpty { show() }
     }
 
-    func look(at place: Int) {
-        ply = min(max(place, 0), count)
-        show()
-    }
+    /// Goes to a place in the line that is open.
+    func look(at place: Int) { go(along: Array(walk.line.prefix(max(place, 0)))) }
 
     func step(_ moves: Int) { look(at: ply + moves) }
 
-    private func show() {
-        board.follow(GameReplay.board(position, after: ply > 0 ? moves[ply - 1] : nil, from: ply > 0 ? positions[ply - 1] : nil))
+    func go(along path: [Move]) {
+        walk.go(along: path)
+        show()
+    }
+
+    /// Goes to a move of the first line, whichever line is open.
+    func lookInFirstLine(at place: Int) { go(along: Array(moves.prefix(place))) }
+
+    /// Shows on the board where you are, unless it's there already.
+    func show() {
+        guard board.game.position != position || board.game.moves.isEmpty != path.isEmpty || board.game.outcome != nil else { return }
+        board.follow(GameReplay.board(position, after: path.last, from: path.isEmpty ? nil : path.dropLast().reduce(start) { $0.applying($1) }))
+    }
+
+    /// Whether any line goes on from here.
+    var canRemoveWhatFollows: Bool {
+        !walk.isInBranch && walk.place < moves.count || !walk.variations.moves(after: path).isEmpty
+    }
+
+    /// Takes away every move after the position on the board, in all lines that pass through it.
+    func removeWhatFollows() {
+        let path = path
+        replace(moves: walk.isInBranch ? moves : path, lines: lines.map { $0.starts(with: path) ? path : $0 }, at: path)
+    }
+
+    private func remove(_ path: [Move]) {
+        replace(moves: moves, lines: lines.map { $0.starts(with: path) ? Array(path.dropLast()) : $0 }, at: walk.path)
+    }
+
+    private func listen() {
+        walk.onChange = { [weak self] change in
+            guard let self else { return }
+            switch change {
+            case .added(let line): replace(moves: moves, lines: lines + [line], at: line)
+            case .removed(let path): remove(path)
+            }
+        }
+    }
+
+    /// Takes over other moves. What a line has in common with the first one alone is no line, and neither is the start of another.
+    private func replace(moves: [Move], lines: [[Move]], at path: [Move]) {
+        var kept: [[Move]] = []
+        for line in lines where !moves.starts(with: line) && !kept.contains(where: { $0.starts(with: line) }) {
+            // A longer line takes the place of its own beginning, so the order of the lines stays.
+            if let shorter = kept.firstIndex(where: { line.starts(with: $0) }) { kept[shorter] = line } else { kept.append(line) }
+        }
+        self.lines = kept
+        let start = start
+        walk = LineWalk(start: start, moves: moves, variations: Variations(lines: kept, beside: moves, start: start))
+        listen()
+        var position = start
+        notation = moves.map { move in
+            defer { position = position.applying(move) }
+            return position.san(for: move)
+        }
+        go(along: path)
     }
 
     /// Starts again from that position.
-    func load(_ position: Position, moves: [Move] = [], at ply: Int? = nil) {
-        start = position
-        self.moves = []
-        positions = [position]
-        notation = []
-        for move in moves {
-            guard let last = positions.last, last.legalMoves().contains(move) else { break }
-            notation.append(last.san(for: move))
-            self.moves.append(move)
-            positions.append(last.applying(move))
-        }
+    func load(_ position: Position, moves: [Move] = [], at ply: Int? = nil) { load(position, moves: moves, lines: [], at: ply.map { Array(moves.prefix($0)) }) }
+
+    private func load(_ position: Position, moves: [Move], lines: [[Move]], at path: [Move]?) {
+        let moves = Self.legal(moves, from: position)
+        walk = LineWalk(start: position, moves: [], variations: Variations(lines: [], beside: [], start: position))
         setup = nil
-        look(at: ply ?? self.moves.count)
+        replace(moves: moves, lines: lines.map { Self.legal($0, from: position) }, at: Self.legal(path ?? moves, from: position))
+    }
+
+    /// The moves up to the first that can't be played.
+    private static func legal(_ moves: [Move], from start: Position) -> [Move] {
+        var position = start
+        return Array(moves.prefix { move in
+            guard position.legalMoves().contains(move) else { return false }
+            position = position.applying(move)
+            return true
+        })
     }
 
     // MARK: Keeping it
@@ -88,12 +149,16 @@ final class AnalysisModel {
     func restore(_ database: GameDatabase) async {
         guard let kept = try? await database.local("analysis"), let fen = kept["start"]?.string, let start = try? Position(fen: fen)
         else { return }
-        let moves = (kept["moves"]?.string ?? "").split(separator: " ").compactMap { Move(uci: String($0)) }
-        load(start, moves: moves, at: kept["ply"]?.int)
+        func moves(_ json: JSON?) -> [Move] { (json?.string ?? "").split(separator: " ").compactMap { Move(uci: String($0)) } }
+        let first = moves(kept["moves"])
+        // Before there were several lines, only the place in the one was kept.
+        load(start, moves: first, lines: (kept["lines"]?.array ?? []).map(moves),
+             at: kept["path"].map(moves) ?? kept["ply"]?.int.map { Array(first.prefix(max($0, 0))) })
     }
 
     var kept: JSON {
-        .object(["start": .string(start.fen), "moves": .string(moves.map(\.uci).joined(separator: " ")), "ply": .int(ply)])
+        func text(_ moves: [Move]) -> JSON { .string(moves.map(\.uci).joined(separator: " ")) }
+        return .object(["start": .string(start.fen), "moves": text(moves), "lines": .array(lines.map(text)), "path": text(path)])
     }
 
     func keep(_ database: GameDatabase) async {
@@ -101,7 +166,7 @@ final class AnalysisModel {
     }
 
     func record(white: String, black: String, result: GameResult?) -> GameRecord {
-        .fromBoard(begun: .now, start: start, moves: moves, white: white, black: black, result: result)
+        .fromBoard(begun: .now, start: start, moves: moves, lines: lines, white: white, black: black, result: result)
     }
 
     // MARK: Setting up

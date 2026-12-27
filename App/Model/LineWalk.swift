@@ -2,7 +2,7 @@ import ChessCore
 import Observation
 import Storage
 
-/// Where you are in a reviewed game: a place in the game itself, and any moves of your own from there.
+/// Where you are in a reviewed game or on the analysis board: a place in the game itself, and any moves of your own from there.
 @MainActor
 @Observable
 final class LineWalk {
@@ -60,6 +60,14 @@ final class LineWalk {
     private var next: Move? {
         if !isInBranch, place < moves.count { return moves[place] }
         return variations.moves(after: path).first
+    }
+
+    /// The line that is open: what the board shows, and what follows it.
+    var line: [Move] {
+        if !isInBranch { return moves }
+        var line = path
+        while let next = variations.moves(after: line).first { line.append(next) }
+        return line
     }
 
     func step(_ direction: Int) {

@@ -54,6 +54,60 @@ final class PlayTests: XCTestCase {
         XCTAssertTrue(square("e2").waitForExistence(timeout: 5))
     }
 
+    /// On a full device you can play on, and the tray says what isn't saved.
+    func testAFullDeviceSaysThatNothingIsSaved() throws {
+        app.launchArguments += ["-nospace", "YES"]
+        launch(replies: "e7e5 b8c6")
+        startAsWhite()
+        move("e2", "e4")
+        expect(square("e5"), "==", "e5, black pawn")
+        expect(tray("white"), "CONTAINS", "Not saved, your iPhone is full")
+        try app.audit()
+        move("g1", "f3")
+        expect(square("c6"), "==", "c6, black knight")
+    }
+
+    func testADamagedFileGivesWayToTheLastCopy() throws {
+        app.launchArguments += ["-trouble", "copy"]
+        launch(games: Self.games)
+        XCTAssertTrue(app.staticTexts["Your games can't be read"].waitForExistence(timeout: 10))
+        try app.audit()
+        let copy = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Use the copy from'")).firstMatch
+        XCTAssertTrue(copy.exists)
+        copy.tap()
+        XCTAssertTrue(app.buttons["continue"].firstMatch.waitForExistence(timeout: 10), "the copy's games are back")
+        XCTAssertFalse(app.staticTexts["Your games can't be read"].exists)
+    }
+
+    func testADamagedFileWithoutACopyStartsAgain() throws {
+        app.launchArguments += ["-trouble", "damaged"]
+        launch(textSize: Self.largest)
+        XCTAssertTrue(app.staticTexts["Your games can't be read"].waitForExistence(timeout: 10))
+        try app.audit()
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Use the copy from'")).firstMatch.exists)
+        app.swipeUp() // out from under the tab bar
+        press("Start without old games")
+        XCTAssertTrue(app.buttons["new-game"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    func testNoRoomAtTheStartCanBeTriedAgain() throws {
+        XCUIDevice.shared.appearance = .dark
+        app.launchArguments += ["-trouble", "full"]
+        launch()
+        XCTAssertTrue(app.staticTexts["No room left"].waitForExistence(timeout: 10))
+        try app.audit(dark: true)
+        press("Try again")
+        XCTAssertTrue(app.buttons["new-game"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    func testGamesOfANewerVersionAskForTheUpdate() throws {
+        app.launchArguments += ["-trouble", "newer"]
+        launch()
+        XCTAssertTrue(app.staticTexts["Update Mateo"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Try again"].exists)
+        try app.audit()
+    }
+
     func testAWholeGame() throws {
         launch(replies: "e7e5 b8c6 g8f6")
         startAsWhite()

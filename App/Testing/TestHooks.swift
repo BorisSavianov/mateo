@@ -124,6 +124,39 @@ enum TestHooks {
     }
 
     /// Puts games into a fresh database, for pictures and tests.
+    /// Before the first opening in a fresh copy, -trouble damaged, copy, newer or full makes a file that can't be used,
+    /// and says what to throw where no file could. copy leaves a good one of an earlier version beside the damaged one.
+    @MainActor static func trouble(in folder: URL) async throws {
+        #if MATEO_TEST
+        guard isFresh, !hadTrouble, let trouble = UserDefaults.standard.string(forKey: "trouble") else { return }
+        hadTrouble = true
+        switch trouble {
+        case "newer": throw DatabaseProblem.newer
+        case "full": throw DatabaseProblem.full
+        default: break
+        }
+        let files = FileManager.default, file = folder.appending(path: "Games.sqlite")
+        if trouble == "copy" {
+            // Closed again at the end of this scope, so everything is in the one file.
+            do { await fill(try await GameDatabase.open(in: folder, keptDeviceID: nil)) }
+            try files.moveItem(at: file, to: folder.appending(path: "Games version 1.sqlite"))
+            for ending in ["-wal", "-shm"] { try? files.removeItem(at: folder.appending(path: "Games.sqlite" + ending)) }
+        }
+        try files.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data(repeating: 7, count: 20_000).write(to: file)
+        #endif
+    }
+    #if MATEO_TEST
+    @MainActor private static var hadTrouble = false
+    #endif
+
+    /// -nospace YES: no move can be saved, as on a full device.
+    static func checkSpace() throws {
+        #if MATEO_TEST
+        if isFresh, UserDefaults.standard.bool(forKey: "nospace") { throw DatabaseProblem.full }
+        #endif
+    }
+
     static func fill(_ database: GameDatabase) async {
         #if MATEO_TEST
         // -games "w 600+0 e2e4 e7e5;b - d2d4": your side, the clock, and the moves. The last one is the latest.

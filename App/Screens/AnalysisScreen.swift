@@ -66,6 +66,8 @@ struct AnalysisScreen: View {
             if TestHooks.gamesPlace == "setup" { model.beginSetup() }
             #endif
         }
+        // Pressing a move in a line moves only the walk.
+        .onChange(of: model.path) { model.show() }
         .onChange(of: model.kept) {
             added = false
             if let database = app.database { Task { await model.keep(database) } }
@@ -83,6 +85,7 @@ struct AnalysisScreen: View {
             Button("Turn board", systemImage: "arrow.up.arrow.down") { model.board.turn() }
             Button("Set up a position", systemImage: "square.grid.3x3") { model.beginSetup() }
             Button("Copy position (FEN)", systemImage: "doc.on.doc") { Pasteboard.copy(model.position.fen) }
+            Button("Remove what follows", systemImage: "scissors") { model.removeWhatFollows() }.disabled(!model.canRemoveWhatFollows)
             Button("New board", systemImage: "arrow.counterclockwise") { model.load(.start) }
         }
     }
@@ -136,9 +139,10 @@ struct AnalysisScreen: View {
         .buttonStyle(QuietButton())
     }
 
-    private var moveList: some View {
-        MoveList(moves: model.notation, place: model.ply, first: model.start.sideToMove,
-                 number: model.start.fullmoveNumber) { model.look(at: $0) }
+    /// The first line, and the others under the move they replace.
+    private func moveList(scrolls: Bool) -> some View {
+        MoveList(moves: model.notation, place: model.ply, first: model.start.sideToMove, number: model.start.fullmoveNumber,
+                 walk: model.walk, scrolls: scrolls) { model.lookInFirstLine(at: $0) }
     }
 
     #if os(macOS)
@@ -151,7 +155,7 @@ struct AnalysisScreen: View {
                 VStack(spacing: 10) {
                     status
                     engineLines
-                    if wide { moveList.frame(maxHeight: .infinity) }
+                    if wide { moveList(scrolls: true).frame(maxHeight: .infinity) }
                     ruler
                     actions
                 }
@@ -166,7 +170,7 @@ struct AnalysisScreen: View {
             if proxy.size.width > proxy.size.height {
                 HStack(spacing: 16) {
                     BoardView(controller: model.board).layoutPriority(1)
-                    ScrollView { VStack(spacing: 10) { status; ruler; engineLines; actions } }
+                    ScrollView { VStack(spacing: 10) { status; ruler; engineLines; actions; if !model.moves.isEmpty { moveList(scrolls: false) } } }
                         .scrollBounceBehavior(.basedOnSize)
                         .frame(minWidth: 210)
                 }
@@ -179,6 +183,7 @@ struct AnalysisScreen: View {
                         ruler
                         engineLines
                         actions
+                        if !model.moves.isEmpty { moveList(scrolls: false) }
                     }
                     .padding(.bottom, 8)
                 }

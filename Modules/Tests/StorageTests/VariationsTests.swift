@@ -103,4 +103,17 @@ import Testing
         try await database.setNote(id, "l:eeeeeeeeeeee", .string("x"))
         #expect(try await Self.tree(database, id).isEmpty)
     }
+
+    @Test func linesFromABoardBecomeNotes() throws {
+        func moves(_ text: String) -> [Move] { text.split(separator: " ").compactMap { Move(uci: String($0)) } }
+        let own = moves("e2e4 e7e5"), lines = [moves("e2e4 c7c5 g1f3"), moves("d2d4"), moves("e2e4 c7c5 b1c3")]
+        let tree = Variations(lines: lines, beside: own, start: .start)
+        #expect(tree.moves(after: moves("e2e4")) == moves("c7c5"))
+        #expect(tree.moves(after: moves("e2e4 c7c5")) == moves("g1f3 b1c3"))
+        #expect(tree.moves(after: []) == moves("d2d4"))
+        let record = GameRecord.fromBoard(begun: .now, start: nil, moves: own, lines: lines)
+        #expect(Variations(record) == Variations(try GameRecord(record.json)))
+        for path in ["", "e2e4", "e2e4 c7c5"].map(moves) { #expect(Variations(record).moves(after: path) == tree.moves(after: path)) }
+        #expect(GameRecord.fromBoard(begun: .now, start: nil, moves: own).json["notes"].map { "\($0)" } == GameRecord.fromBoard(begun: .now, start: nil, moves: own, lines: []).json["notes"].map { "\($0)" })
+    }
 }

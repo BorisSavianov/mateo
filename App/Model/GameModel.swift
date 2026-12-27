@@ -241,6 +241,7 @@ private final class GameSaver: GameStore {
         let record = saved.withLock { $0 }, now = snapshot.now.map { [$0.white, $0.black] }
         do {
             do {
+                try TestHooks.checkSpace()
                 try await database.savePlay(of: record, log: snapshot.log, left: snapshot.left, now: now, aids: snapshot.aids)
             } catch DatabaseProblem.outdated {
                 // The other device's moves came first. Ours are kept beside them, and the game goes on there.

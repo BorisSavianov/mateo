@@ -100,7 +100,11 @@ public final class GameDatabase: Sendable {
         guard FileManager.default.fileExists(atPath: path) else { return false }
         var configuration = Configuration()
         configuration.readonly = true
-        return try DatabaseQueue(path: path, configuration: configuration).read { try migrator.hasBeenSuperseded($0) }
+        // SQLite can't open the main file alone just for reading, as when a backup brought back nothing else. Without the
+        // side file nothing waits there, so what the main file holds is all.
+        let alone = !FileManager.default.fileExists(atPath: path + "-wal")
+        let place = alone ? URL(filePath: path).absoluteString + "?immutable=1" : path
+        return try DatabaseQueue(path: place, configuration: configuration).read { try migrator.hasBeenSuperseded($0) }
     }
 
     private static func update(_ pool: DatabasePool, in folder: URL, with migrator: DatabaseMigrator) async throws {

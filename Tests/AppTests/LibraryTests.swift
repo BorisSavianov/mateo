@@ -55,14 +55,67 @@ import Testing
         #expect(LibraryWording.added(try await database.importGames(Data())) == "No games in this file")
     }
 
-    @Test func theAnalysisBoardKeepsOneLine() throws {
+    private func play(_ moves: String, on model: AnalysisModel) {
+        for move in moves.split(separator: " ") { model.board.play(Move(uci: String(move))!) }
+    }
+
+    @Test func theAnalysisBoardKeepsEveryLine() throws {
         let model = AnalysisModel()
-        for move in ["e2e4", "e7e5", "g1f3"] { model.board.play(Move(uci: move)!) }
-        #expect(model.notation == ["e4", "e5", "Nf3"] && model.ply == 3)
+        play("e2e4 e7e5 g1f3", on: model)
+        #expect(model.notation == ["e4", "e5", "Nf3"] && model.ply == 3 && !model.walk.isInBranch)
         model.look(at: 1)
         #expect(model.board.game.position == model.position && model.position.sideToMove == .black)
-        model.board.play(Move(uci: "c7c5")!)
-        #expect(model.notation == ["e4", "c5"] && model.count == 2)
+        play("c7c5 g1f3", on: model)
+        #expect(model.notation == ["e4", "e5", "Nf3"], "the first line stays")
+        #expect(model.walk.isInBranch && model.ply == 3 && model.count == 3)
+        #expect(model.walk.rows(at: 1).map { $0.moves.map(\.uci) } == [["c7c5", "g1f3"]])
+        // Back and forward stay in the line that was open.
+        model.step(-1)
+        #expect(model.path.map(\.uci) == ["e2e4", "c7c5"] && model.count == 3)
+        // A move another line has already only goes there.
+        model.look(at: 1)
+        play("e7e5", on: model)
+        #expect(!model.walk.isInBranch && model.ply == 2 && model.count == 3)
+        // At its end the first line grows.
+        model.look(at: 3)
+        play("b8c6", on: model)
+        #expect(model.moves.count == 4 && !model.walk.isInBranch)
+    }
+
+    @Test func whatFollowsOnTheAnalysisBoardCanGo() throws {
+        let model = AnalysisModel()
+        play("e2e4 e7e5 g1f3 b8c6", on: model)
+        model.look(at: 2)
+        play("b1c3 g8f6", on: model)
+        model.look(at: 0)
+        play("d2d4", on: model)
+        // In a line of its own, only that line gets shorter.
+        model.walk.go(along: ["e2e4", "e7e5", "b1c3"].map { Move(uci: $0)! })
+        #expect(model.canRemoveWhatFollows)
+        model.removeWhatFollows()
+        #expect(model.walk.rows(at: 2).map { $0.moves.map(\.uci) } == [["b1c3"]] && model.moves.count == 4)
+        // In the first line, the lines that leave it later go with it.
+        model.walk.go(to: 1)
+        model.removeWhatFollows()
+        #expect(model.moves.map(\.uci) == ["e2e4"] && model.lines.map { $0.map(\.uci) } == [["d2d4"]])
+        #expect(!model.canRemoveWhatFollows && model.board.game.position == model.position)
+        // A line can go from its first move on.
+        model.walk.remove([Move(uci: "d2d4")!])
+        #expect(model.lines.isEmpty && model.walk.variations.isEmpty)
+    }
+
+    @Test func theLinesOfTheAnalysisBoardAreAddedToGames() async throws {
+        let database = try await database()
+        let model = AnalysisModel()
+        play("e2e4 e7e5", on: model)
+        model.look(at: 1)
+        play("c7c5 g1f3", on: model)
+        let record = model.record(white: "", black: "", result: nil)
+        try await database.add(record)
+        let saved = try #require(try await database.game(record.id))
+        #expect(Variations(saved).moves(after: [Move(uci: "e2e4")!]).map(\.uci) == ["c7c5"])
+        #expect(Variations(saved).moves(after: ["e2e4", "c7c5"].map { Move(uci: $0)! }).map(\.uci) == ["g1f3"])
+        #expect(GameReplay(saved)?.moves.map(\.uci) == ["e2e4", "e7e5"])
     }
 
     @Test func aDrawByRuleDoesNotStopTheAnalysisBoard() throws {
@@ -81,6 +134,17 @@ import Testing
         let other = AnalysisModel()
         await other.restore(database)
         #expect(other.start == model.start && other.moves == model.moves && other.ply == 1)
+        model.board.play(Move(uci: "e8e7")!)
+        model.look(at: 1)
+        model.board.play(Move(uci: "e8d7")!)
+        await model.keep(database)
+        let third = AnalysisModel()
+        await third.restore(database)
+        #expect(third.lines == model.lines && third.path == model.path && third.walk.isInBranch)
+        // The version before kept only one line and how far you were in it.
+        try await database.setLocal("analysis", .object(["start": .string(Position.start.fen), "moves": .string("e2e4 e7e5"), "ply": .int(1)]))
+        await third.restore(database)
+        #expect(third.moves.count == 2 && third.ply == 1 && third.lines.isEmpty)
     }
 
     @Test func settingUpAPosition() throws {
