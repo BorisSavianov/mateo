@@ -86,6 +86,28 @@ final class GamesTests: XCTestCase {
         appears(line("Lost in 10 moves"))
     }
 
+    /// Through the system's own file windows, both ways.
+    func testAnExportedFileCanBeImportedAgain() {
+        launch()
+        counts(3)
+        press("Add")
+        press("Export all games")
+        let save = app.buttons["DOCPicker.actionButton"]
+        appears(save, "the system's save window")
+        save.tap()
+        // The simulator keeps the file from the last run.
+        let replace = app.buttons["Replace"]
+        if replace.waitForExistence(timeout: 3) { replace.tap() }
+        press("Add")
+        press("Import a PGN file")
+        let file = app.cells.matching(NSPredicate(format: "label CONTAINS %@", "Mateo games")).firstMatch
+        appears(file, "the saved file")
+        file.tap()
+        appears(words("3 were already in your games."))
+        press("import-done")
+        counts(3)
+    }
+
     func testSteppingThroughAGame() throws {
         launch()
         line("Won in 4 moves").tap()
