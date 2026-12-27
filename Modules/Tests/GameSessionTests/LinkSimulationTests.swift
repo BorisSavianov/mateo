@@ -7,6 +7,8 @@ import Testing
 @Suite struct LinkSimulationTests {
     private static var environment: [String: String] { ProcessInfo.processInfo.environment }
     private static var evenings: Int { environment["MATEO_LINK_EVENINGS"].flatMap(Int.init) ?? 1_000 }
+    /// The first seed, so that a long run can be made in parts.
+    private static var first: UInt64 { environment["MATEO_LINK_FROM"].flatMap(UInt64.init) ?? 0 }
 
     private struct Result: Sendable {
         var totals = LinkWorld.Totals()
@@ -48,6 +50,14 @@ import Testing
     }
 
     @Test func noGameEndsWithDifferentPositionsOrClocks() async {
+        if let list = Self.environment["MATEO_LINK_SEEDS"] {
+            for seed in list.split(separator: ",").compactMap({ UInt64($0) }) {
+                let world = LinkWorld(seed: seed)
+                world.play()
+                print("REPLAY \(seed) \(world.wrong.sorted())")
+            }
+            return
+        }
         if let seed = Self.environment["MATEO_LINK_SEED"].flatMap(UInt64.init) {
             let world = LinkWorld(seed: seed)
             world.trace = []
@@ -56,8 +66,8 @@ import Testing
             #expect(world.wrong == [], "seed \(seed)")
             return
         }
-        let result = await Self.run(0..<UInt64(Self.evenings))
-        print("Link simulation: \(Self.evenings) evenings, wrong \(result.count) \(result.wrong.mapValues { $0.prefix(5) })")
+        let result = await Self.run(Self.first..<Self.first + UInt64(Self.evenings))
+        print("Link simulation: \(Self.evenings) evenings from \(Self.first), wrong \(result.count) \(result.wrong.mapValues { $0.prefix(5) })")
         print("Link simulation: \(result.totals)")
         #expect(result.wrong.isEmpty)
         #expect(result.totals.games > Self.evenings && result.totals.finished > Self.evenings / 2)
