@@ -24,21 +24,33 @@ extension LinkedSession: ClockSource {
 }
 
 /// What both clocks show. Each side's reading changes only when its words do, so a running clock
-/// redraws a few digits once a second and nothing else.
+/// redraws a few digits and nothing else.
 @MainActor
 @Observable
 final class GameClock {
     struct Reading: Equatable {
         /// `7:48`, or `19.9` in the last 20 seconds.
         var text: String
-        var spoken: String
-        /// What is left of the time at the start, from 0 to 1.
+        /// The same with zeros: no time with as many digits is wider. The clock keeps this much room, so that a new
+        /// digit doesn't lay out everything around it again.
+        var room: String
+        var spoken: String { Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide)) }
+        /// What is left of the time at the start, from 0 to 1, in whole seconds.
         var share: Double
+        private var seconds: Int
 
         init(left: Int, of base: Int) {
             text = Self.text(left)
-            spoken = Duration.seconds((left + 999) / 1000).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide))
-            share = min(Double(left) / Double(base * 1000), 1)
+            room = String(text.map { $0.isNumber ? "0" : $0 })
+            seconds = (left + 999) / 1000
+            share = min(Double(seconds) / Double(base), 1)
+        }
+
+        /// Everything but the digits, which changes once a second also while tenths run.
+        var withoutDigits: Reading {
+            var rest = self
+            rest.text = ""
+            return rest
         }
 
         static func text(_ left: Int) -> String {
@@ -54,12 +66,16 @@ final class GameClock {
 
     private(set) var white: Reading?
     private(set) var black: Reading?
+    /// The same without the digits, for whatever needn't be drawn ten times a second.
+    private(set) var whiteFrame: Reading?
+    private(set) var blackFrame: Reading?
     /// Told at each full second of the last ten, while that side's clock runs.
     @ObservationIgnored var onLastSeconds: (@MainActor (Side) -> Void)?
     @ObservationIgnored private var lastSecond: Int?
     @ObservationIgnored private var ticking: Task<Void, Never>?
 
     subscript(side: Side) -> Reading? { side == .white ? white : black }
+    func frame(_ side: Side) -> Reading? { side == .white ? whiteFrame : blackFrame }
 
     /// Milliseconds until the words for this much time change.
     nonisolated static func untilNext(_ left: Int) -> Int {
@@ -93,11 +109,16 @@ final class GameClock {
         guard let clocks = session.clocks, let base = session.clockBase else {
             if white != nil { white = nil }
             if black != nil { black = nil }
+            if whiteFrame != nil { whiteFrame = nil }
+            if blackFrame != nil { blackFrame = nil }
             return
         }
         let next = (Reading(left: clocks.white, of: base), Reading(left: clocks.black, of: base))
         if white != next.0 { white = next.0 }
         if black != next.1 { black = next.1 }
+        let frames = (next.0.withoutDigits, next.1.withoutDigits)
+        if whiteFrame != frames.0 { whiteFrame = frames.0 }
+        if blackFrame != frames.1 { blackFrame = frames.1 }
         let side = session.runningSide
         let second = Self.lastSecond(side.map { clocks[$0] })
         if let side, let second, let before = lastSecond, second < before { onLastSeconds?(side) }

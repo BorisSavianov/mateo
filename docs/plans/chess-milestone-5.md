@@ -79,3 +79,4 @@ The documents leave these open. They stand unless you object.
 - **A game already held but unreadable by this version counts as known** and is left as it is.
 - **Exporting from the list gives one file** named "Mateo games".
 - **"Which player are you?" lists your games again 100 at a time,** so a move in a game you're playing doesn't wait for all of them.
+- **Copy on the Mac takes the position** while a game or the analysis board is open, unless you're typing.

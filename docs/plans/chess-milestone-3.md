@@ -80,6 +80,8 @@ The documents leave these open. They stand unless you object.
 - **A game without a move isn't kept,** so leaving one at once leaves nothing behind.
 - **On the Mac, New game and Play change only the column beside the board.** The board stays where it is.
 - **The arrow keys work in the window, not as menu shortcuts.** As shortcuts they'd be taken from Settings too.
+- **The Mac's sidebar is the one that was drawn,** not Apple's own.
+- **The About page lists the five largest parts that come from others.** The AGPL and CC0 are linked, not shown in full.
 - **New Game and Take Back are never dimmed in the Mac's menus.** Dimmed, their shortcuts stayed dead until the menu was opened. With nothing to do, they do nothing.
 - **Take Back while looking back only returns to the game,** so a move you can't see is never taken back.
 - **"A close game for you" appears on New game from ten counted games on,** as a button under the ruler.
@@ -90,10 +92,26 @@ The documents leave these open. They stand unless you object.
 
 Other sessions build parts of later milestones on their own branches, cut from this one: reading and writing PGN files (5), move labels and accuracy (7), the puzzle rating (9), and the reasons for moves (8). All four are merged into this branch and have their screens.
 
+## Measured on the Mac
+
+| What | Result | Limit |
+|---|---|---|
+| Start until the first screen | 0.29 to 0.34 s, five starts | 0.6 s |
+| First screen | 107 MB at most | 150 MB |
+| Playing with Maia-3 | 161 MB at most | 200 MB |
+| Pieces sliding | 1.0 and 2.6 ms late per second, 17% of one core | 10 ms, 25% |
+| A piece being dragged | None late, 12% | 10 ms, 25% |
+| A button shows its reaction | 33 ms | 100 ms |
+| Running clock | 0.9% | 2% |
+| Running clock with tenths | 4.6% | 5% |
+
+- **The tenths took 8.8% at first.** Every new digit made the whole strip measure itself again. The clock now keeps its room, and only the digits change ten times a second.
+- **The longest pause while a piece slid** was 83 milliseconds in one run and 47 in the other. The limit for not responding is 100.
+
 ## Not done yet
 
 - **Everything on a real iPhone:** Maia-3's speed, memory and answers there, haptics, the screen staying on, and a phone call during a game
-- **Every measurement of the app itself:** memory while playing, the running clock, saving when you leave, and coming back
+- **Measurements on the iPhone,** and on both devices how fast the game is saved when you leave and ready when you come back
 - **The messages for a full device and a damaged file** were tested without their screens.
 - **The rest of your check:** a game on the iPhone with the phone locked in the middle and a call, and on each device a game left, continued and finished
 

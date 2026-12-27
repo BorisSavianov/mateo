@@ -21,6 +21,8 @@ import Testing
         }
         try await database.setName("Me", on: [.chessCom], isYou: false)
         try await database.nameOpenings(library.openings())
+        try await database.saveLinked(LinkStoreTests.official("a", log: "e2e4", left: "[null]"))
+        try await database.removeLinked("a")
 
         let plans = try await database.pool.write { db in
             db.trace(options: [])
@@ -29,7 +31,7 @@ import Testing
                 .flatMap { try Row.fetchAll(db, sql: "explain query plan " + $0).map { $0["detail"] as String } }
                 .filter { $0.contains("VIRTUAL TABLE") }
         }
-        #expect(plans.count >= 6) // three games relisted and their names
+        #expect(plans.count >= 7) // three games relisted, their names, and one between devices
         // SQLite writes `0:=` when the table is asked for one row number.
         #expect(plans.allSatisfy { $0.hasSuffix(":=") }, "\(Set(plans))")
     }

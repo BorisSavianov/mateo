@@ -26,7 +26,7 @@ enum EngineMemory {
         for cycle in 1...10 {
             do {
                 let start = ContinuousClock.now
-                let engine = try await Stockfish(network: network, searches: searches)
+                let engine = try Stockfish(network: network, searches: searches)
                 let ready = ContinuousClock.now - start
                 await withTaskGroup { group in
                     for index in 0..<max(searches, positions.count) {

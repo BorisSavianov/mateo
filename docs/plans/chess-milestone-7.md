@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-7-reviews-what-happened), [data reference](chess-data-reference.md), [design](chess-design.md), [performance](chess-performance.md). Built by Claude, without helpers.
 
-**State:** incomplete. It's built, joined to the rest of the app and tested in the simulator. The Mac's figures are measured. Smoothness during a review isn't, and nothing was tried on the iPhone.
+**State:** incomplete. It's built, joined to the rest of the app and tested in the simulator. The Mac's figures are measured, with one open point. Nothing was tried on the iPhone.
 
 ## What was built
 
@@ -71,11 +71,12 @@ A release build and the first ten of the 120 real games, of 40 to 106 half-moves
 - **The first point missed its limit twice in 17 reviews** (1.5 and 1.6 seconds), each time right after other programs had been busy. Five repeats on a quiet Mac all took 0.47. Loading Stockfish takes 0.15 seconds of that. The cause isn't proven.
 - **Memory:** 566 MB at most, against a limit of 700. Ten reviews in a row left 6 MB more, against 20.
 - **Stopped at random points 23 times in three games,** the reviews ended with the same figures as without a stop. Stopping took less than 5 milliseconds.
-FORTY
+- **Forty real games reviewed twice gave the same figures and labels both times.** The middle one took 13.3 seconds. The slowest took 19.9, just inside the limit of 20.
+- **Smooth while it runs:** 1.9 to 3.8 milliseconds late per second in three whole reviews, against a limit of 10. The longest pause was 34 milliseconds.
 
 ## Not done
 
-- Smoothness during a review on the Mac (`-measure-review`) is open, and so is the cause of the two slow first points.
+- The cause of the two slow first points is open.
 - Nothing was run on the iPhone: speed, memory, heat, battery, the saving mode on a hot device and the 40 games there.
 - Six searches instead of four were not compared.
 - VoiceOver was not tried by hand. Apple's automatic check and the audio graph's description are in place.

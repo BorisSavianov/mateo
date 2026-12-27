@@ -59,6 +59,14 @@ The app does the rest: the clocks, no "Resign" before the first move, a screen t
 9. Resigning before the first move also counts the game as left, so that it stays closed if the resignation never arrives and the device that made it has restarted.
 10. A `game` that lacks only events still on their way doesn't remove them, and one with nothing new doesn't interrupt a running clock.
 
+**On the screens:**
+
+- **Only the test version offers it** until you've played a game between your real devices.
+- **The app looks for the other device only after you ask,** once on each device.
+- **An accepted game opens over anything else.** What was open is kept for later.
+- **"Continue" on such a game sends an invitation** to go on.
+- **iCloud gets the game only after the link or the game has ended.**
+
 ## Test results
 
 Measured on a MacBook Air (M4), Release builds, without real devices.

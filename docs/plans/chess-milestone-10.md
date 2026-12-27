@@ -78,6 +78,12 @@ The documents leave these open. They stand unless you object.
 
 - **The ruler moves with the shift:** it offers every round rating that an opponent really plays at. With a shift of 100 it runs from 700 to 2150.
 - **Finished games keep the label they began with.**
+- **If the labels move, your chosen strength goes to the nearest one offered.**
+
+**Screen**
+
+- **Figures that aren't there yet show what they need,** such as how many games are missing. Themes appear from five puzzles on.
+- **"A close game for you" is a button under the ruler.** It never chooses by itself.
 - **Settings beyond the table** count as its nearest end.
 
 **Puzzles**

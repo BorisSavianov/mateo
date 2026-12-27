@@ -32,7 +32,7 @@ extension GameDatabase {
         try await write { db, _ in
             guard try Self.game(id, db)?.kind == .devices else { return }
             try db.execute(sql: "delete from record where name = ?", arguments: ["game-" + id])
-            try db.execute(sql: "delete from search where id = ?", arguments: [id])
+            try db.execute(sql: "delete from search where rowid = (select rowid from library where id = ?)", arguments: [id])
             try db.execute(sql: "delete from library where id = ?", arguments: [id])
         }
     }

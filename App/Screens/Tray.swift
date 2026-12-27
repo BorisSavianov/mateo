@@ -121,23 +121,45 @@ struct ClockFace: View {
     let clock: GameClock
     let side: Side
     let active: Bool
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
-        if let reading = clock[side] {
-            Text(verbatim: reading.text)
-                .font(.custom(Lettering.face(weight), size: 38, relativeTo: .largeTitle))
-                .foregroundStyle(active ? Theme.text(scheme) : Theme.secondary(scheme))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+        if let reading = clock.frame(side) {
+            ClockDigits(text: reading.room, active: active).hidden()
+                .overlay(alignment: .trailing) { RunningDigits(clock: clock, side: side, active: active) }
                 .fixedSize(horizontal: false, vertical: true)
                 .layoutPriority(1)
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("\(StatusWording.name(side))'s clock"))
                 .accessibilityValue(Text(verbatim: reading.spoken))
                 .accessibilityAddTraits(.updatesFrequently)
                 .accessibilityIdentifier("clock-\(side == .white ? "white" : "black")")
         }
+    }
+}
+
+/// The only part that redraws ten times a second.
+private struct RunningDigits: View {
+    let clock: GameClock
+    let side: Side
+    let active: Bool
+
+    var body: some View {
+        if let text = clock[side]?.text { ClockDigits(text: text, active: active) }
+    }
+}
+
+private struct ClockDigits: View {
+    let text: String
+    let active: Bool
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.legibilityWeight) private var weight
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(.custom(Lettering.face(weight), size: 38, relativeTo: .largeTitle))
+            .foregroundStyle(active ? Theme.text(scheme) : Theme.secondary(scheme))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
     }
 }
 
@@ -149,7 +171,7 @@ struct TimeLine: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        if let reading = clock?[side] {
+        if let reading = clock?.frame(side) {
             Rectangle().fill(Color.black.opacity(scheme == .dark ? 0.6 : 0.25))
                 .overlay(alignment: .leading) {
                     Rectangle().fill(Theme.brassLine(scheme).opacity(active ? 1 : 0.45))

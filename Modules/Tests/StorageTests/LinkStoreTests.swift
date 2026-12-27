@@ -11,7 +11,7 @@ import Testing
     }
 
     /// A record as the Mac sends it: without notes and review.
-    private func official(_ id: String, log: String, left: String = "[]", more: String = "") throws -> GameRecord {
+    static func official(_ id: String, log: String, left: String = "[]", more: String = "") throws -> GameRecord {
         try GameRecord(Data("""
         {"v":1,"id":"\(id)","of":null,"kind":"devices","begun":"2027-01-05T19:42:10+02:00","start":null,\
         "white":{"device":"mac"},"black":{"device":"iphone"},"clock":null,"log":"\(log)","left":\(left),"now":null,\
@@ -21,11 +21,11 @@ import Testing
 
     @Test func savedReplacedAndListed() async throws {
         let database = try await open()
-        try await database.saveLinked(official("a", log: "e2e4 e7e5", left: "[null,null]"))
+        try await database.saveLinked(Self.official("a", log: "e2e4 e7e5", left: "[null,null]"))
         #expect(try await database.game("a")?.log == "e2e4 e7e5")
         #expect(try await database.unfinished().map(\.id) == ["a"])
         // The iPhone's own move gives way to the Mac's end.
-        try await database.saveLinked(official("a", log: "e2e4 0-1:resignation", left: "[null,null]"))
+        try await database.saveLinked(Self.official("a", log: "e2e4 0-1:resignation", left: "[null,null]"))
         #expect(try await database.game("a")?.log == "e2e4 0-1:resignation")
         #expect(try await database.unfinished().isEmpty)
         #expect(try await database.linkedGames().map(\.id) == ["a"])
@@ -33,8 +33,8 @@ import Testing
 
     @Test func notesAndUnknownKeysStay() async throws {
         let database = try await open()
-        try await database.saveLinked(official("a", log: "e2e4", left: "[null]", more: #","notes":{"you":["w",[5,"x"]]},"later":7"#))
-        try await database.saveLinked(official("a", log: "e2e4 e7e5", left: "[null,null]"))
+        try await database.saveLinked(Self.official("a", log: "e2e4", left: "[null]", more: #","notes":{"you":["w",[5,"x"]]},"later":7"#))
+        try await database.saveLinked(Self.official("a", log: "e2e4 e7e5", left: "[null,null]"))
         let game = try #require(try await database.game("a"))
         #expect(game.you == .white && game.json["later"] == .int(7))
         #expect(game.played.device == database.deviceID)
@@ -42,7 +42,7 @@ import Testing
 
     @Test func theSameAgainWritesNothing() async throws {
         let database = try await open()
-        let game = try official("a", log: "e2e4", left: "[null]")
+        let game = try Self.official("a", log: "e2e4", left: "[null]")
         try await database.saveLinked(game)
         let first = try #require(try await database.game("a"))
         clock.set(1_800_000_100)
@@ -52,7 +52,7 @@ import Testing
 
     @Test func aGameWithoutAMoveAfterAllIsRemoved() async throws {
         let database = try await open()
-        try await database.saveLinked(official("a", log: "e2e4", left: "[null]"))
+        try await database.saveLinked(Self.official("a", log: "e2e4", left: "[null]"))
         try await database.removeLinked("a")
         #expect(try await database.game("a") == nil)
         #expect(try await database.unfinished().isEmpty)
