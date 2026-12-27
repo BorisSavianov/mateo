@@ -238,9 +238,10 @@ extension GameDatabase {
     }
 
     /// Says whether a name in imported games is yours, and works out your side again in the games that have it.
+    /// Says whether a name is yours, and lists the imported games under it again.
     public func setName(_ name: String, on sites: [GameSite], isYou: Bool) async throws {
-        try await write { db, stamp in
-            guard case .object(var all) = try Self.settings(db) else { return }
+        let ids = try await write { db, stamp -> [String] in
+            guard case .object(var all) = try Self.settings(db) else { return [] }
             var entries: [String: JSON] = [:]
             if case .object(let kept)? = all["e"] { entries = kept }
             for site in sites { entries["name:\(site.rawValue):\(name)"] = .array([.bool(isYou), stamp.json]) }
@@ -250,8 +251,14 @@ extension GameDatabase {
             let lowered = name.lowercased()
             let games = try Row.fetchAll(db, sql: "select id, white, black from library where kind = ?",
                                          arguments: [Self.kinds.firstIndex(of: .imported)])
-            for row in games where (row["white"] as String).lowercased() == lowered || (row["black"] as String).lowercased() == lowered {
-                if let record = try Self.game(row["id"], db) { try Self.list(record, db) }
+            return games.filter { ($0["white"] as String).lowercased() == lowered || ($0["black"] as String).lowercased() == lowered }
+                .map { $0["id"] }
+        }
+        // In groups, so that a move of a game you're playing doesn't wait for thousands of games.
+        for first in stride(from: 0, to: ids.count, by: 100) {
+            let group = Array(ids[first..<min(first + 100, ids.count)])
+            try await write { db, _ in
+                for id in group { if let record = try Self.game(id, db) { try Self.list(record, db) } }
             }
         }
     }

@@ -186,6 +186,15 @@ import Testing
         }
         try await took("one more game") { _ = try await database!.importGames(Data(pgn(moves: "1. b4").utf8)) }
         try await took("export") { _ = try await database!.exportPGN() }
+        // Stepping, in a game as long as one may be.
+        let knights = (0..<500).map { "\(2 * $0 + 1). Nf3 Nf6 \(2 * $0 + 2). Ng1 Ng8" }.joined(separator: " ")
+        _ = try await database!.importGames(Data(pgn(white: "Longest", moves: knights, result: "*").utf8))
+        let id = try #require(try await database!.library(.init(words: "longest")).first).id
+        var replay: GameReplay?
+        try await took("open the longest game") { replay = try await database!.game(id).flatMap(GameReplay.init) }
+        let longest = try #require(replay)
+        #expect(longest.moves.count == 2000)
+        try await took("2,000 steps through it") { for ply in 1...2000 { _ = longest.game(at: ply) } }
         try await database!.pool.write { try $0.execute(sql: "update state set value = '0' where key = 'derived'") }
         try close(&database)
         try await took("rebuild on opening") { database = try await open() }
