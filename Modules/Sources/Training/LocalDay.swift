@@ -37,9 +37,27 @@ public struct LocalDay: Sendable, Hashable, Comparable, CustomStringConvertible 
     }
 
     public var description: String {
-        let noon = Date(timeIntervalSince1970: Double(number) * 86_400 + 43_200)
-        let parts = Self.calendar.dateComponents([.year, .month, .day], from: noon)
+        let parts = parts
         return String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
+    }
+
+    public var year: Int { parts.year! }
+    /// 1 to 12.
+    public var month: Int { parts.month! }
+    public var dayOfMonth: Int { parts.day! }
+    /// Counted as `Calendar` does: 1 is Sunday.
+    public var weekday: Int { parts.weekday! }
+
+    /// A moment of this day in a time zone, for a chart or a formatter that wants a date.
+    public func noon(in timeZone: TimeZone) -> Date {
+        var local = Self.calendar
+        local.timeZone = timeZone
+        return local.date(from: DateComponents(year: year, month: month, day: dayOfMonth, hour: 12))!
+    }
+
+    private var parts: DateComponents {
+        let noon = Date(timeIntervalSince1970: Double(number) * 86_400 + 43_200)
+        return Self.calendar.dateComponents([.year, .month, .day, .weekday], from: noon)
     }
 
     public func days(since other: LocalDay) -> Int { number - other.number }
