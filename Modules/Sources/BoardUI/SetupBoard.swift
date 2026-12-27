@@ -27,7 +27,7 @@ public struct SetupBoard: View {
                 CoordinatesLayer(geometry: geometry, palette: palette, marks: [:])
                 // In reading order, as VoiceOver meets them.
                 ForEach((0..<64).map { geometry.square(column: $0 % 8, row: $0 / 8) }, id: \.self) { square in
-                    cell(square, size: geometry.squareSize, outlined: palette.highContrast)
+                    cell(square, size: geometry.squareSize, palette: palette)
                         .position(geometry.center(of: square))
                 }
             }
@@ -39,22 +39,21 @@ public struct SetupBoard: View {
         .accessibilityLabel(Text("Chess board", bundle: #bundle))
     }
 
-    private func cell(_ square: Square, size: CGFloat, outlined: Bool) -> some View {
+    private func cell(_ square: Square, size: CGFloat, palette: BoardPalette) -> some View {
         Button { press(square) } label: {
             ZStack {
                 if let piece = pieces[square] {
-                    PieceArt.image(piece, outlined: outlined)
-                        .resizable()
-                        .frame(width: size * PieceArt.scale, height: size * PieceArt.scale)
-                        .allowsHitTesting(false) // the art is larger than its square
+                    PieceGlyph(piece, palette: palette)
+                        .frame(width: size, height: size)
+                        .allowsHitTesting(false)
                 }
             }
             .frame(width: size, height: size)
             .overlay {
                 if marked.contains(square) {
-                    // Light within dark, so that it shows on either square.
-                    Rectangle().strokeBorder(.black, lineWidth: 4)
-                    Rectangle().strokeBorder(Color(hex: 0xEDB650), lineWidth: 3)
+                    // Pale within dark, so that it shows on either square.
+                    Rectangle().strokeBorder(palette.black, lineWidth: 5)
+                    Rectangle().strokeBorder(palette.color(.hot), lineWidth: 3)
                 }
             }
             .contentShape(.rect)

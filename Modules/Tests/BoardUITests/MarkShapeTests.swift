@@ -4,13 +4,13 @@ import Testing
 @testable import BoardUI
 
 /// Accessibility requirement 6: with Differentiate Without Color, the last move and the chosen
-/// square have outlines of their own, so neither is told by its tint alone.
+/// square have outlines of their own, so neither is told by its colour alone.
 @MainActor @Suite struct MarkShapeTests {
     let geometry = BoardGeometry(side: 400, flipped: false)
     let move = Move(from: Square("e2")!, to: Square("e4")!)
 
-    /// Which points along the top edge of a square are solid, as an outline is and a tint is not.
-    private func solid(along square: Square, differentiate: Bool) throws -> [Bool] {
+    /// Which points along the top edge of a square carry the outline's near-black, which no tint is.
+    private func outlined(along square: Square, differentiate: Bool) throws -> [Bool] {
         let layer = MarksLayer(geometry: geometry, palette: BoardPalette(scheme: .light, contrast: .standard), lastMove: move,
                                selected: Square("b1")!, targets: [:], hover: nil, checked: nil, cursor: nil, differentiate: differentiate)
         let image = try #require(ImageRenderer(content: layer).cgImage)
@@ -23,22 +23,23 @@ import Testing
         }
         let frame = geometry.frame(of: square)
         return (4..<Int(frame.width) - 4).map { x in
-            pixels[((Int(frame.minY) + 1) * image.width + Int(frame.minX) + x) * 4 + 3] > 240
+            let at = ((Int(frame.minY) + 1) * image.width + Int(frame.minX) + x) * 4
+            return pixels[at + 3] > 240 && pixels[at] < 60 && pixels[at + 1] < 60 && pixels[at + 2] < 60
         }
     }
 
-    @Test func withoutTheSettingTheDestinationAndTheChoiceAreTintOnly() throws {
-        #expect(try !solid(along: move.to, differentiate: false).contains(true))
-        #expect(try !solid(along: Square("b1")!, differentiate: false).contains(true))
+    @Test func withoutTheSettingThereIsNoOutline() throws {
+        #expect(try !outlined(along: move.to, differentiate: false).contains(true))
+        #expect(try !outlined(along: Square("b1")!, differentiate: false).contains(true))
     }
 
     @Test func theChosenSquareGetsAnUnbrokenOutline() throws {
-        #expect(try !solid(along: Square("b1")!, differentiate: true).contains(false))
+        #expect(try !outlined(along: Square("b1")!, differentiate: true).contains(false))
     }
 
     @Test(arguments: ["e2", "e4"])
     func theLastMoveGetsABrokenOutline(square: String) throws {
-        let edge = try solid(along: Square(square)!, differentiate: true)
+        let edge = try outlined(along: Square(square)!, differentiate: true)
         #expect(edge.contains(true) && edge.contains(false))
     }
 }

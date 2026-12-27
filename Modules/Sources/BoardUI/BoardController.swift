@@ -84,7 +84,7 @@ public final class BoardController {
     public private(set) var promotion: Promotion?
     public private(set) var lastMove: Move?
     /// How long the last move takes to slide, in seconds.
-    public private(set) var slideDuration: Double = 0.2
+    public private(set) var slideDuration = Motion.slide(squares: 4)
     public private(set) var flipped = false
     /// The keyboard's place on the board, shown once an arrow key is used.
     public private(set) var cursor: Square?
@@ -264,7 +264,7 @@ public final class BoardController {
             if other.outcome != nil { send(.gameOver) }
         } else {
             game = other
-            slideDuration = 0.25
+            slideDuration = Motion.slide(squares: 7)
             tokens.match(other.position)
             lastMove = other.moves.last
             announcement = nil
@@ -325,7 +325,7 @@ public final class BoardController {
         notes = nil
         // A dragged piece is already there and only has to land.
         let distance = hypot(Double(move.to.file - move.from.file), Double(move.to.rank - move.from.rank))
-        slideDuration = dragged ? 0.1 : 0.2 + 0.15 * min(max(distance - 1, 0) / 6, 1)
+        slideDuration = dragged ? Motion.drop : Motion.slide(squares: distance)
         tokens.apply(move, in: before)
         lastMove = move
         deselect()

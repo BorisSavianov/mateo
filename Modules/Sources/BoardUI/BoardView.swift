@@ -12,9 +12,9 @@ import SwiftUI
 public struct BoardView: View {
     private let meter: (any TouchMeter)?
     public enum Style: Sendable {
-        /// Edge to edge, with coordinates in the corners of the outer squares (iPhone).
+        /// Edge to edge (iPhone).
         case plain
-        /// In a leather frame with a brass line and coordinates on it (Mac).
+        /// Inside a heavy ink rule (Mac).
         case framed
     }
 
@@ -51,13 +51,12 @@ public struct BoardView: View {
     public var body: some View {
         GeometryReader { proxy in
             let outer = min(proxy.size.width, proxy.size.height)
-            // The frame is 4.5% of the whole on each side.
-            let border = style == .framed ? (outer * 0.045).rounded() : 0
+            let border = style == .framed ? Stroke.block : 0
             let geometry = BoardGeometry(side: outer - 2 * border, flipped: controller.flipped)
             let palette = BoardPalette(scheme: scheme, contrast: highContrast ? .increased : contrast)
             board(geometry, palette)
                 .padding(border)
-                .background { if style == .framed { BoardFrame(geometry: geometry, border: border, palette: palette) } }
+                .background { if style == .framed { Rectangle().fill(.ink) } }
                 .frame(width: proxy.size.width, height: proxy.size.height)
         }
         .aspectRatio(1, contentMode: .fit)
@@ -89,19 +88,19 @@ public struct BoardView: View {
                        targets: targets, hover: controller.drag?.over, checked: controller.checkedKing, cursor: controller.cursor, hint: controller.hint,
                        differentiate: differentiate)
             ForEach(controller.notes?.arrows ?? [], id: \.self) { NoteArrow(move: $0, geometry: geometry, palette: palette) }
-            if style == .plain { CoordinatesLayer(geometry: geometry, palette: palette, marks: tints) }
-            PiecesLayer(geometry: geometry, pieces: controller.pieces, selected: controller.selected,
+            CoordinatesLayer(geometry: geometry, palette: palette, marks: tints)
+            PiecesLayer(geometry: geometry, palette: palette, pieces: controller.pieces, selected: controller.selected,
                         dragged: controller.drag?.from, beatenKing: controller.beatenKing, movedTo: controller.lastMove?.to,
-                        slide: controller.slideDuration, outlined: palette.highContrast)
+                        slide: controller.slideDuration)
                 .accessibilityHidden(true) // the squares of the layer above speak for the pieces
-            if let numbers = controller.notes?.numbers { NumbersLayer(numbers: numbers, geometry: geometry) }
+            if let numbers = controller.notes?.numbers { NumbersLayer(numbers: numbers, geometry: geometry, palette: palette) }
             if let hint = controller.hint, let to = hint.to { HintArrow(from: hint.from, to: to, geometry: geometry, palette: palette) }
             if use != .picture { AccessibilityLayer(controller: controller, geometry: geometry) }
         }
         .frame(width: geometry.side, height: geometry.side)
         .contentShape(.rect)
         .gesture(touches(geometry), isEnabled: use != .picture)
-        .overlay { FloatingPiece(controller: controller, geometry: geometry, outlined: palette.highContrast) }
+        .overlay { FloatingPiece(controller: controller, geometry: geometry, palette: palette) }
         .overlay {
             if let promotion = controller.promotion {
                 PromotionStrip(geometry: geometry, palette: palette, promotion: promotion,
@@ -184,35 +183,4 @@ extension EnvironmentValues {
     /// High contrast chosen by hand. The system's Increase Contrast turns it on by itself.
     @Entry public var boardHighContrast = false
     @Entry public var boardHaptics = true
-}
-
-/// The Mac's leather frame around the board, with its brass line and coordinates.
-struct BoardFrame: View {
-    let geometry: BoardGeometry
-    let border: CGFloat
-    let palette: BoardPalette
-    @Environment(\.legibilityWeight) private var weight
-
-    var body: some View {
-        let outer = geometry.side + 2 * border
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: border * 0.9)
-                .fill(LinearGradient(colors: [Color(hex: 0x7E4658), Color(hex: 0x5A2E40)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .shadow(color: .black.opacity(0.3), radius: border * 0.4, y: border * 0.2)
-            Rectangle().strokeBorder(palette.brass, lineWidth: 2)
-                .frame(width: geometry.side + 4, height: geometry.side + 4)
-                .offset(x: border - 2, y: border - 2)
-            ForEach(0..<8, id: \.self) { index in
-                let left = geometry.square(column: 0, row: index), bottom = geometry.square(column: index, row: 7)
-                Text(verbatim: String(left.rank + 1))
-                    .position(x: border / 2, y: border + (CGFloat(index) + 0.5) * geometry.squareSize)
-                Text(verbatim: String(bottom.name.prefix(1)))
-                    .position(x: border + (CGFloat(index) + 0.5) * geometry.squareSize, y: outer - border / 2)
-            }
-            .font(.custom(Lettering.face(weight), fixedSize: border * 0.5))
-            .foregroundStyle(Color(hex: 0xF3E6DE))
-        }
-        .frame(width: outer, height: outer)
-        .accessibilityHidden(true)
-    }
 }

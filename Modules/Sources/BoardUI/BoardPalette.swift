@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension Color {
-    /// A colour written as in the design documents, such as `0xEDB650`.
+    /// A colour written as in the design documents, such as `0xECEBE7`.
     public init(hex: UInt32, opacity: Double = 1) {
         self.init(.sRGB, red: Double(hex >> 16 & 0xFF) / 255, green: Double(hex >> 8 & 0xFF) / 255,
                   blue: Double(hex & 0xFF) / 255, opacity: opacity)
@@ -10,47 +10,60 @@ extension Color {
 
 /// The board's colours from the design, for Light, Dark and high contrast.
 public struct BoardPalette: Equatable, Sendable {
-    public let dark: Color
-    public let light: Color
-    public let highContrast: Bool
-    let brass = Color(hex: 0xEDB650)
-    let edge = Color(hex: 0x3A1A28)
-    let check = Color(hex: 0xBF3546)
-    let checkLine = Color(hex: 0xFFF6E8)
+    public let scheme: ColorScheme
+    public let contrast: ColorSchemeContrast
+    public var highContrast: Bool { contrast == .increased }
 
     public init(scheme: ColorScheme, contrast: ColorSchemeContrast) {
-        highContrast = contrast == .increased
-        if highContrast {
-            dark = Color(hex: 0x9C5F75)
-            light = Color(hex: 0xF6EEEF)
-        } else if scheme == .dark {
-            dark = Color(hex: 0x724254)
-            light = Color(hex: 0xAE8D96)
-        } else {
-            dark = Color(hex: 0x875064)
-            light = Color(hex: 0xC9ABB1)
-        }
+        self.scheme = scheme
+        self.contrast = contrast
     }
+
+    public var dark: Color { Color(hex: squareHex(onDark: true)) }
+    public var light: Color { Color(hex: squareHex(onDark: false)) }
+
+    /// A role's colour as this board shows it, which is in high contrast when the board is.
+    func color(_ tone: Tone) -> Color { tone.color(scheme, contrast) }
+
+    /// The darkest and the palest of the design, for edges that must show on any square.
+    var black: Color { Color(hex: 0x101012) }
+    var chalk: Color { Color(hex: 0xF2F1EC) }
 
     /// What tints a whole square.
     public enum Mark: CaseIterable, Sendable { case lastMove, selected, check }
 
-    public func fill(_ mark: Mark) -> Color {
+    private func strength(_ mark: Mark) -> Double {
         switch mark {
-        case .lastMove: brass.opacity(highContrast ? 0.7 : 0.42)
-        case .selected: brass.opacity(0.85)
-        case .check: check
+        case .lastMove: scheme == .dark || highContrast ? 0.3 : 0.36
+        case .selected, .check: 1
         }
     }
 
-    /// The colour of a letter or number written on a marked square.
-    public func ink(onDark: Bool, mark: Mark) -> Color {
-        mark == .check ? checkLine : Color(hex: 0x160A10) // brass is light enough to need dark ink on either square
+    public func fill(_ mark: Mark) -> Color { color(.hot).opacity(strength(mark)) }
+
+    func squareHex(onDark: Bool) -> UInt32 { (onDark ? Tone.squareDark : .squareLight).hex(scheme, contrast) }
+
+    /// A square with a mark on it, as it looks.
+    func tintedHex(_ mark: Mark, onDark: Bool) -> UInt32 {
+        let under = squareHex(onDark: onDark), over = Tone.hot.hex(scheme, contrast), amount = strength(mark)
+        return [16, 8, 0].reduce(0) { result, shift in
+            let a = Double(over >> shift & 0xFF), b = Double(under >> shift & 0xFF)
+            return result | UInt32((a * amount + b * (1 - amount)).rounded()) << shift
+        }
     }
 
     /// The colour of a letter or number written on a square.
-    public func ink(onDark: Bool) -> Color {
-        if highContrast { return onDark ? .white : edge }
-        return onDark ? Color(hex: 0xFFF6E8) : edge
+    func inkHex(onDark: Bool) -> UInt32 {
+        let pale = scheme == .dark && onDark
+        if highContrast { return pale ? 0xFFFFFF : 0x000000 }
+        return pale ? 0xF2F1EC : 0x101012
     }
+
+    func inkHex(onDark: Bool, mark: Mark) -> UInt32 {
+        mark == .lastMove ? inkHex(onDark: onDark) : Tone.onHot.hex(scheme, contrast)
+    }
+
+    public func ink(onDark: Bool) -> Color { Color(hex: inkHex(onDark: onDark)) }
+
+    public func ink(onDark: Bool, mark: Mark) -> Color { Color(hex: inkHex(onDark: onDark, mark: mark)) }
 }

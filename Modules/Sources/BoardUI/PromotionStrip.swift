@@ -18,10 +18,9 @@ struct PromotionStrip: View {
         VStack(spacing: 0) {
             ForEach(down ? Self.choices : Self.choices.reversed(), id: \.self) { kind in
                 Button { choose(kind) } label: {
-                    PieceImage(Piece(side: side, kind: kind))
-                        .frame(width: size * PieceArt.scale, height: size * PieceArt.scale)
+                    PieceGlyph(Piece(side: side, kind: kind), palette: palette)
                         .frame(width: size, height: size)
-                        .background(kind == .queen ? palette.brass.opacity(0.4) : .clear, in: .rect(cornerRadius: size * 0.1))
+                        .background(kind == .queen ? palette.color(.hot) : palette.color(.paper))
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -29,9 +28,7 @@ struct PromotionStrip: View {
                 .accessibilityIdentifier("promote-\(BoardWording.name(kind))")
             }
         }
-        .background(Color(hex: 0x4B2236), in: .rect(cornerRadius: size * 0.14))
-        .overlay { RoundedRectangle(cornerRadius: size * 0.14).strokeBorder(palette.brass, lineWidth: 2) }
-        .shadow(color: .black.opacity(0.35), radius: 6, y: 3)
+        .border(palette.color(.ink), width: Stroke.block)
         .position(x: (CGFloat(column) + 0.5) * size, y: down ? size * 2 : geometry.side - size * 2)
         .frame(width: geometry.side, height: geometry.side)
         .accessibilityAddTraits(.isModal)

@@ -29,7 +29,7 @@ Screens name roles, never values. The values follow Light, Dark and the system's
 | `hot` | Act now, or it just happened | `#C52E13` | `#FF5836` | `#9E230E` / `#FF8266` |
 | `onHot` | Words on `hot` | `#FFFFFF` | `#101012` | `#FFFFFF` / `#000000` |
 | `squareLight` | Light squares | `#FAF9F4` | `#9DA397` | `#FFFFFF` / `#D5D9CF` |
-| `squareDark` | Dark squares | `#A6AE9F` | `#62685E` | `#8C9484` / `#62685E` |
+| `squareDark` | Dark squares | `#A6AE9F` | `#62685E` | `#969E8E` / `#585E55` |
 
 The squares are sage and paper: quiet enough that a heavy black or white piece is the strongest thing on the board, and unlike the brown, green or blue of other chess apps.
 

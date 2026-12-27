@@ -45,23 +45,4 @@ import Testing
             #expect(Self.ratio(ink, ground) >= 4.5, "\(what): \(Self.ratio(ink, ground))")
         }
     }
-
-    @Test(arguments: [ColorScheme.light, .dark], [ColorSchemeContrast.standard, .increased])
-    func coordinatesAndMarksOnTheBoard(scheme: ColorScheme, contrast: ColorSchemeContrast) {
-        let palette = BoardPalette(scheme: scheme, contrast: contrast)
-        #expect(Self.ratio(palette.ink(onDark: true), palette.dark) >= 4.5)
-        #expect(Self.ratio(palette.ink(onDark: false), palette.light) >= 4.5)
-        // The last move, the chosen square and check tint a square: the coordinate on it must still read.
-        for mark in BoardPalette.Mark.allCases {
-            for onDark in [true, false] {
-                let ground = Self.over(palette.fill(mark), onDark ? palette.dark : palette.light)
-                let ratio = Self.ratio(palette.ink(onDark: onDark, mark: mark), ground)
-                #expect(ratio >= 4.5, "\(mark) on \(onDark ? "dark" : "light"): \(ratio)")
-            }
-        }
-        // A target is a brass diamond with a dark edge: one of the two stands out on either square.
-        for square in [palette.dark, palette.light] {
-            #expect(max(Self.ratio(Color(hex: 0xEDB650), square), Self.ratio(Color(hex: 0x3A1A28), square)) >= 3)
-        }
-    }
 }

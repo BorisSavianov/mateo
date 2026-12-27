@@ -24,9 +24,7 @@ struct MarksLayer: View {
                         .overlay {
                             if differentiate {
                                 // A shape of its own: a broken line round both squares.
-                                Rectangle().strokeBorder(palette.edge, style: StrokeStyle(lineWidth: max(2, size * 0.06), dash: [size * 0.16, size * 0.1]))
-                            } else {
-                                Rectangle().strokeBorder(palette.brass, lineWidth: square == lastMove.from ? size * 0.05 : 0)
+                                Rectangle().strokeBorder(palette.black, style: StrokeStyle(lineWidth: max(2, size * 0.06), dash: [size * 0.16, size * 0.1]))
                             }
                         }
                         .placed(on: square, geometry)
@@ -34,61 +32,80 @@ struct MarksLayer: View {
             }
             if let selected {
                 Rectangle().fill(palette.fill(.selected))
-                    .overlay { if differentiate { Rectangle().strokeBorder(palette.edge, lineWidth: max(2, size * 0.06)) } }
+                    .overlay { if differentiate { Rectangle().strokeBorder(palette.black, lineWidth: max(2, size * 0.06)) } }
                     .placed(on: selected, geometry)
             }
             if let checked {
+                // Check is told by its colour, a frame and its own mark.
                 Rectangle().fill(palette.fill(.check))
-                    .overlay { Rectangle().strokeBorder(palette.checkLine, lineWidth: max(1.5, size * 0.025)).padding(size * 0.07) }
+                    .overlay { Rectangle().strokeBorder(palette.color(.onHot), lineWidth: max(2, size * 0.04)).padding(size * 0.06) }
+                    .overlay(alignment: .topTrailing) {
+                        Text(verbatim: "+").font(Voice.font(size: size * 0.38)).foregroundStyle(palette.color(.onHot))
+                            .padding(.trailing, size * 0.13).padding(.top, size * 0.02)
+                    }
                     .placed(on: checked, geometry)
             }
             ForEach(targets.sorted { $0.key.index < $1.key.index }, id: \.key) { square, captures in
                 Group {
                     if captures {
-                        captureFrame(size: size)
+                        captureMarks(size: size)
                     } else {
-                        diamond(size: size)
+                        dot(size: size)
                     }
                 }
                 .placed(on: square, geometry)
             }
             if let hint {
-                // The same frame that marks a piece you can take: here is something to press.
-                captureFrame(size: size).placed(on: hint.from, geometry)
-                if let to = hint.to { captureFrame(size: size).placed(on: to, geometry) }
+                // The same corners that mark a piece you can take: here is something to press.
+                captureMarks(size: size).placed(on: hint.from, geometry)
+                if let to = hint.to { captureMarks(size: size).placed(on: to, geometry) }
             }
             if let hover, targets[hover] != nil {
-                Rectangle().fill(palette.brass.opacity(0.55))
-                    .overlay { Rectangle().strokeBorder(palette.edge, lineWidth: 1.5) }
+                Rectangle().fill(palette.color(.hot).opacity(0.55))
+                    .overlay { Rectangle().strokeBorder(palette.black, lineWidth: Stroke.block) }
                     .placed(on: hover, geometry)
             }
             if let cursor {
-                RoundedRectangle(cornerRadius: size * 0.08).strokeBorder(palette.edge, lineWidth: 5)
-                    .overlay { RoundedRectangle(cornerRadius: size * 0.08).strokeBorder(.white, lineWidth: 2).padding(1.5) }
+                Rectangle().strokeBorder(palette.black, lineWidth: 5)
+                    .overlay { Rectangle().strokeBorder(palette.chalk, lineWidth: 2).padding(5) }
                     .placed(on: cursor, geometry)
             }
         }
         .frame(width: geometry.side, height: geometry.side)
     }
 
-    private func diamond(size: CGFloat) -> some View {
+    /// Where a piece may go: a small solid square.
+    private func dot(size: CGFloat) -> some View {
         Rectangle()
-            .fill(palette.brass)
-            .strokeBorder(palette.edge, lineWidth: max(1.5, size * 0.03))
-            .frame(width: size * 0.22, height: size * 0.22)
-            .rotationEffect(.degrees(45))
+            .fill(palette.black)
+            .strokeBorder(palette.chalk, lineWidth: max(1, size * 0.03))
+            .frame(width: size * 0.24, height: size * 0.24)
     }
 
-    private func captureFrame(size: CGFloat) -> some View {
-        let shape = RoundedRectangle(cornerRadius: size * 0.1)
-        return shape.fill(.white.opacity(0.18))
-            .overlay { shape.strokeBorder(palette.edge, lineWidth: size * 0.09) }
-            .overlay { shape.strokeBorder(palette.brass, lineWidth: size * 0.055).padding(size * 0.018) }
-            .padding(size * 0.03)
+    /// A piece that can be taken: four heavy corners, like crop marks.
+    private func captureMarks(size: CGFloat) -> some View {
+        Corners()
+            .stroke(palette.chalk, style: StrokeStyle(lineWidth: size * 0.14, lineCap: .square))
+            .overlay { Corners().stroke(palette.black, style: StrokeStyle(lineWidth: size * 0.09, lineCap: .square)) }
+            .padding(size * 0.07)
     }
 }
 
-/// A brass arrow over the pieces, from the middle of one square to the edge of the other's middle.
+private struct Corners: Shape {
+    nonisolated func path(in rect: CGRect) -> Path {
+        let arm = rect.width * 0.26
+        var path = Path()
+        for (x, y, dx, dy) in [(rect.minX, rect.minY, 1.0, 1.0), (rect.maxX, rect.minY, -1.0, 1.0),
+                               (rect.minX, rect.maxY, 1.0, -1.0), (rect.maxX, rect.maxY, -1.0, -1.0)] {
+            path.move(to: CGPoint(x: x + arm * dx, y: y))
+            path.addLine(to: CGPoint(x: x, y: y))
+            path.addLine(to: CGPoint(x: x, y: y + arm * dy))
+        }
+        return path
+    }
+}
+
+/// An arrow from the middle of one square to the edge of the other's middle: vermilion for a hint, ink for a move being explained.
 struct HintArrow: View {
     let from: Square
     let to: Square
@@ -97,11 +114,13 @@ struct HintArrow: View {
 
     /// How much of its length is there.
     var grown: CGFloat = 1
+    /// A move being explained, rather than one to make.
+    var note = false
 
     var body: some View {
         let arrow = ArrowShape(from: geometry.center(of: from), to: geometry.center(of: to), size: geometry.squareSize, grown: grown)
-        arrow.fill(palette.brass).stroke(palette.edge, style: StrokeStyle(lineWidth: max(1.5, geometry.squareSize * 0.03), lineJoin: .round))
-            .shadow(color: .black.opacity(0.35), radius: geometry.squareSize * 0.05, y: geometry.squareSize * 0.03)
+        arrow.fill(note ? palette.black : palette.color(.hot))
+            .stroke(palette.chalk, style: StrokeStyle(lineWidth: max(1, geometry.squareSize * 0.028), lineJoin: .miter))
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
@@ -122,7 +141,7 @@ private struct ArrowShape: Shape {
 
     nonisolated func path(in _: CGRect) -> Path {
         let start = from, end = to
-        let length = max(hypot(end.x - start.x, end.y - start.y) * grown, size * 0.7), half = size * 0.05, head = size * 0.17, tip = length - size * 0.12
+        let length = max(hypot(end.x - start.x, end.y - start.y) * grown, size * 0.7), half = size * 0.065, head = size * 0.2, tip = length - size * 0.12
         var path = Path()
         path.addLines([CGPoint(x: size * 0.3, y: -half), CGPoint(x: tip - head * 1.5, y: -half), CGPoint(x: tip - head * 1.5, y: -head),
                        CGPoint(x: tip, y: 0), CGPoint(x: tip - head * 1.5, y: head), CGPoint(x: tip - head * 1.5, y: half),
@@ -141,27 +160,27 @@ struct NoteArrow: View {
     @State private var grown = false
 
     var body: some View {
-        HintArrow(from: move.from, to: move.to, geometry: geometry, palette: palette, grown: grown || reduceMotion ? 1 : 0)
-            .onAppear { withAnimation(.easeOut(duration: 0.25)) { grown = true } }
+        HintArrow(from: move.from, to: move.to, geometry: geometry, palette: palette, grown: grown || reduceMotion ? 1 : 0, note: true)
+            .onAppear { withAnimation(.easeOut(duration: Motion.arrow)) { grown = true } }
     }
 }
 
-/// The ivory tabs on the squares that sentences talk about. A pin sits on the other corner.
+/// The numbered tabs on the squares that sentences talk about. A pin sits on the other corner.
 struct NumbersLayer: View {
     let numbers: [Square: Int]
     let geometry: BoardGeometry
-    @Environment(\.legibilityWeight) private var weight
+    let palette: BoardPalette
 
     var body: some View {
-        let size = geometry.squareSize * 0.32
+        let size = geometry.squareSize * 0.34
         ZStack {
             ForEach(numbers.sorted { $0.value < $1.value }, id: \.key) { square, number in
                 Text(verbatim: "\(number)")
-                    .font(.custom(Lettering.face(weight), fixedSize: size * 0.72))
-                    .foregroundStyle(Color(hex: 0x2A141E))
+                    .font(Voice.font(size: size * 0.88))
+                    .foregroundStyle(palette.chalk)
                     .frame(width: size, height: size)
-                    .background(Color(hex: 0xFBF3E4), in: .rect(cornerRadius: size * 0.18))
-                    .shadow(color: .black.opacity(0.4), radius: size * 0.05, y: size * 0.05)
+                    .background(palette.black)
+                    .border(palette.chalk, width: max(1, size * 0.07))
                     .position(tab(on: square, size))
             }
         }
@@ -172,7 +191,7 @@ struct NumbersLayer: View {
 
     private func tab(on square: Square, _ size: CGFloat) -> CGPoint {
         let frame = geometry.frame(of: square)
-        return CGPoint(x: frame.minX + size * 0.56, y: frame.minY + size * 0.56)
+        return CGPoint(x: frame.minX + size * 0.5, y: frame.minY + size * 0.5)
     }
 }
 
