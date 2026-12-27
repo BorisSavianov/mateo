@@ -148,10 +148,11 @@ struct SavedGameScreen: View {
         VStack(alignment: .leading, spacing: Space.l) {
             GeometryReader { proxy in
                 let board = PinnedBoard(controller: model.board, pin: review.pin(at: model.ply), framed: true)
-                if proxy.size.width > 660 {
+                if proxy.size.width > 500 { // beside each other the board is larger, even in the smallest window
                     HStack(alignment: .top, spacing: Space.xl) {
                         board.frame(maxWidth: 420)
-                        ScrollView { ReviewCounts(model: review) }.scrollBounceBehavior(.basedOnSize).frame(width: 330)
+                        ScrollView { ReviewCounts(model: review, narrow: proxy.size.width < 700) }.scrollBounceBehavior(.basedOnSize)
+                            .frame(width: min(330, max(260, proxy.size.width * 0.45)))
                     }
                 } else {
                     // In a narrow window they stand one above the other, and what doesn't fit scrolls.

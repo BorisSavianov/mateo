@@ -93,7 +93,10 @@ struct MoveTitle: View {
 /// Accuracy and how many moves of each kind, for both players.
 struct ReviewCounts: View {
     let model: ReviewModel
-    @ScaledMetric(relativeTo: .subheadline) private var column = 84
+    /// Beside a board in a narrow window, the number columns give the names their room.
+    var narrow = false
+    @ScaledMetric(relativeTo: .subheadline) private var wide = 84
+    private var column: CGFloat { narrow ? wide * 2 / 3 : wide }
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// You first, if one of them is you.
@@ -152,7 +155,8 @@ struct ReviewCounts: View {
                 HStack(spacing: Space.l) {
                     Text("Accuracy").frame(maxWidth: .infinity, alignment: .leading)
                     ForEach(sides, id: \.self) { side in
-                        Text(verbatim: accuracy(side))
+                        // Not known yet is said the way a score sheet says it.
+                        Text(verbatim: accuracy(side) == "–" ? "?" : accuracy(side))
                             .voice(.clock)
                             .frame(width: column, alignment: .trailing)
                     }

@@ -200,6 +200,7 @@ private struct SetupScreen: View {
     let model: AnalysisModel
     let newPhoto: (() -> Void)?
     let close: () -> Void
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -297,6 +298,7 @@ private struct SetupScreen: View {
             Toggle(title, isOn: Binding { setup.castling.contains(letter) } set: { on in
                 if on { model.setup?.castling.insert(letter) } else { model.setup?.castling.remove(letter) }
             })
+            .tint(Tone.hot.color(scheme))
         }
     }
 
