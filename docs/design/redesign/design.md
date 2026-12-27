@@ -156,7 +156,8 @@ A flat ink line over a tinted area, a rule across the middle, pins as stamps, an
 - **A band** belongs to a player: name, clock, what is happening and what they've taken. During a game, yours is the large one.
 - **A screen** opens with its name in the voice, and divides what follows with rules.
 - **One main action** is a solid `hot` bar, full width on the iPhone. Others are cells in a ruled row. A choice of a few is a row of cells with the chosen one solid ink.
-- **Short and large:** a short screen sets its choices closer rather than cutting one in half. At the largest text sizes the picture of the board on Play and Puzzles is smaller, so that the main button is in view.
+- **Short and large:** a short screen sets its choices closer rather than cutting one in half, and a rule shows where words pass under a pinned button. At the largest text sizes the main button stays in view: the picture of the board on Play and Puzzles is smaller, a puzzle's button is held at the bottom, and a finished game's way on comes before your band. During a game the screen scrolls and the board keeps its size (D-052).
+- **On the Mac, a screen with a board** puts its title at the head of the column beside it, so that the two line up.
 - **Empty and failed states** speak chess too: `1.` for a list not yet started, `?` for something not yet known, `?!` for something that went wrong, with a sentence and a way out.
 - **iPhone:** the four tabs stay the system's own tab bar. **Mac:** the system sidebar. Both are kept on purpose, for VoiceOver, large text and the platform's habits.
 

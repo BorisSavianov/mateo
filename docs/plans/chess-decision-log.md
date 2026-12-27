@@ -525,6 +525,14 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Rationale:** (1) Apple's accessibility check counts type that stops growing as only partly following your setting. (4) The repository's history keeps every old file.
 - **What it changes:** how it looks at the largest text sizes, which you may want to see on your iPhone.
 
+### D-067: Choices made after two reviews of the pictures
+
+- **Date:** 2026-12-28
+- **Decision:** Claude's choices, open to objection. (1) On the Mac, the title of the analysis board and of "Set up a position" heads the column beside the board, and the way to a game with your iPhone has a board beside it, as "New game" does. (2) A key moment you reach on the graph that isn't one says "Not one of the key moments." (3) At the largest text sizes a finished game shows "Review" and the other ways on above your band. During a game the screen scrolls as before (D-052). (4) Settings on the iPhone is ruled rows on the page. The Mac's Settings window stays the system's form.
+- **Alternatives considered:** pinning the buttons at the bottom during a game too, which at the largest text would leave no room for your clock.
+- **Rationale:** two fresh reviewers, shown only the pictures and the design, found these unfinished or out of reach.
+- **What it changes:** how those screens look. No feature moves out of reach.
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.

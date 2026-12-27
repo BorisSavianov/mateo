@@ -8,13 +8,13 @@ You can play against a human-like opponent at the strength and in the style you 
 
 ## Known limits
 
-- It's made for one Mac (M4) and one iPhone (iPhone 16), on macOS 27 and iOS 27. The iPhone's screens are also tested in the simulator on an iPhone 18 Pro, an iPhone 17e and a closed iPhone Duo. Other devices may be slower than the [performance targets](docs/plans/chess-performance.md).
+- It's made for one Mac (M4) and one iPhone (iPhone 16), on macOS 27 and iOS 27. The iPhone's screens are tested in the simulator on an iPhone 16, and checked on an iPhone SE and a closed iPhone Duo. Other devices may be slower than the [performance targets](docs/plans/chess-performance.md).
 - Apple silicon only, and no iPad.
 - Reading a position from a photo hasn't been tried on a real board. It needs a download of 23 MB, which the app asks for first. The Mac doesn't offer it.
 - The computer's strength is an estimate on Chess.com's scale, and so is your accuracy.
 - Exporting 1,000 games takes two to three seconds.
 
-The [technical overview](docs/technical-overview.md) explains how it's put together.
+The [technical overview](docs/technical-overview.md) explains how it's put together, and the [design](docs/design/redesign/design.md) says how it looks, moves and sounds. The pieces, the icon and the sounds are the project's own, made by the code in this repository.
 
 ## Build
 
