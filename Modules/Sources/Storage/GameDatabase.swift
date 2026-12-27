@@ -233,18 +233,18 @@ public final class GameDatabase: Sendable {
         }
     }
 
-    private static func marked(_ record: GameRecord, _ deleted: Bool, _ stamp: Stamp) -> GameRecord {
+    static func marked(_ record: GameRecord, _ deleted: Bool, _ stamp: Stamp) -> GameRecord {
         var record = record
         record.set("del", .object(["on": .bool(deleted), "at": stamp.json, "seen": deleted ? .string(record.seen) : .null]))
         return record
     }
 
-    private static func game(_ id: String, _ db: Database) throws -> GameRecord? {
+    static func game(_ id: String, _ db: Database) throws -> GameRecord? {
         try Data.fetchOne(db, sql: "select body from record where name = ?", arguments: ["game-" + id]).map { try GameRecord($0) }
     }
 
     /// Writes the record and everything worked out from it. `gone` changes only with a deletion.
-    private static func save(_ record: GameRecord, _ db: Database, gone: Date?? = .none) throws {
+    static func save(_ record: GameRecord, _ db: Database, gone: Date?? = .none) throws {
         try put("game-" + record.id, kind: 1, record.json, db)
         if case .some(let date) = gone {
             try db.execute(sql: "update record set gone = ? where name = ?", arguments: [date?.timeIntervalSince1970, "game-" + record.id])
@@ -286,11 +286,11 @@ public final class GameDatabase: Sendable {
             ?? .object(["v": .int(1), "e": .object([:])])
     }
 
-    private static func local(_ key: String, _ db: Database) throws -> JSON? {
+    static func local(_ key: String, _ db: Database) throws -> JSON? {
         try Data.fetchOne(db, sql: "select value from state where key = ?", arguments: [key]).map { try JSON($0) }
     }
 
-    private static func setLocal(_ key: String, _ value: JSON, _ db: Database) throws {
+    static func setLocal(_ key: String, _ value: JSON, _ db: Database) throws {
         try db.execute(sql: "insert into state (key, value) values (?, ?) on conflict (key) do update set value = excluded.value",
                        arguments: [key, value.data])
     }
@@ -300,12 +300,12 @@ public final class GameDatabase: Sendable {
 
     // MARK: Transactions
 
-    private func read<T: Sendable>(_ body: @escaping @Sendable (Database) throws -> T) async throws -> T {
+    func read<T: Sendable>(_ body: @escaping @Sendable (Database) throws -> T) async throws -> T {
         do { return try await pool.read(body) } catch { throw DatabaseProblem(error) }
     }
 
     /// One transaction with a stamp of its own, later than every one before, whatever the device's clock says.
-    private func write<T: Sendable>(_ body: @escaping @Sendable (Database, Stamp) throws -> T) async throws -> T {
+    func write<T: Sendable>(_ body: @escaping @Sendable (Database, Stamp) throws -> T) async throws -> T {
         do {
             return try await pool.write { [clock, deviceID] db in
                 let last = try Self.local("stamp", db)?.int ?? 0
