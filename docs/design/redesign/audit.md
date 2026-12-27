@@ -12,6 +12,8 @@ Scripts/capture.sh mac <folder>
 swiftc -O Scripts/sheet.swift -o build/sheet && build/sheet sheet.png 900 6 <folder>/*.png
 ```
 
+On the iPhone the review states aren't all photographed yet: in Light none, in Dark not "tried", "moves" or "line". Settings, About and the damaged library are missing there in Light too. The Mac has all of them. They are taken at the start of stage 3.
+
 The names in the last column of the tables below are the names `capture.sh` uses.
 
 ## Screens, sheets and states
@@ -167,3 +169,4 @@ These are faults of layout. The redesign lays these screens out again, so each i
 5. Mac set-up: the board has no frame, unlike every other Mac board.
 6. Mac sheets (Add to Games, import, starting rating): oversized buttons and fields in a plain system box.
 7. A key moment with nothing to say leaves the whole column empty but for the move.
+8. iPhone key moment: the second numbered point is cut off under the buttons.

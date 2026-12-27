@@ -57,6 +57,7 @@ A box is ticked when the screen and all its states in `audit.md` are redesigned 
 
 ## Unresolved
 
+- "Before" pictures still to take on the iPhone, first thing in stage 3, after a fresh build: review-summary to review-line in Light; review-tried, review-moves and review-line in Dark; trouble-damaged, trouble-newer, about and settings.
 - Screens not photographed because they need a camera, a download, a second device or a staged fault: see the blank cells in `audit.md`.
 
 ## Faults in behaviour found on the way
