@@ -2,7 +2,9 @@
 
 A chess app for Mac and iPhone. It is being built in milestones; see the [roadmap](docs/plans/chess-roadmap.md).
 
-So far: a board on which you move both sides by the rules. The opponent and the rules of a whole game exist as code with tests, but not on a screen, and nothing is saved yet. The test version also tries the parts that were uncertain: Stockfish, the link between Mac and iPhone, and iCloud.
+You can play against a human-like opponent at the strength and in the style you choose, have a finished game reviewed with a reason for each mistake, practise with puzzles from your own games, import and export games, and follow your progress. Everything runs on your device.
+
+**It isn't finished.** Nothing has been measured or tried on a real iPhone since the first two milestones. Playing between Mac and iPhone and keeping both in step through iCloud exist only in the test version. The puzzle collection isn't included yet, and scanning a real board isn't built. The progress notes in `docs/plans` say what is open.
 
 ## Build
 
