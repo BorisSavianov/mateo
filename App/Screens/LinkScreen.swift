@@ -198,8 +198,8 @@ private struct LinkTable: View {
                     board.layoutPriority(1).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boardHeight = $0 }
                     ScrollView {
                         VStack(spacing: Space.s) {
-                            tray(bottom.opposite)
-                            tray(bottom)
+                            tray(bottom.opposite, boardEdge: .bottom)
+                            tray(bottom, boardEdge: .top, large: !typeSize.isAccessibilitySize)
                             actions
                         }
                     }

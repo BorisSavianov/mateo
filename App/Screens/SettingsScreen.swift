@@ -88,7 +88,8 @@ extension View {
     /// Rows lie on the page, ruled. The Mac's Settings window stays the system's form.
     func ruledRows(_ scheme: ColorScheme) -> some View {
         #if os(iOS)
-        listRowBackground(Tone.paper.color(scheme)).listRowSeparatorTint(Tone.ink.color(scheme))
+        // Clear, so that the page shows through in every contrast.
+        listRowBackground(Color.clear).listRowSeparatorTint(Tone.ink.color(scheme))
         #else
         listRowBackground(Tone.wash.color(scheme))
         #endif
