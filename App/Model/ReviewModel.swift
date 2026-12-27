@@ -59,7 +59,11 @@ final class ReviewModel {
         self.tools = tools
         line = ReviewedLine(record)
         variations = Variations(record)
+        you = record.you
     }
+
+    /// The side that was yours. In an imported game it can come from the name you said is you.
+    private(set) var you: Side?
 
     var moveCount: Int { line.moves.count }
     /// How many half-moves have their labels.
@@ -72,9 +76,11 @@ final class ReviewModel {
         guard state == .loading else { return }
         let stored = try? await database?.game(record.id)
         let entered = try? await database?.chessComRating()
+        let listed = try? await database?.libraryGame(record.id)
         // A screen that has gone cuts the reading short. The next one reads again.
         guard !Task.isCancelled else { return }
         record = stored.flatMap { $0 } ?? record
+        you = record.you ?? listed.flatMap { $0 }?.you
         line = ReviewedLine(record)
         variations = Variations(record)
         var position = line.start, written: [String] = []
@@ -200,7 +206,7 @@ final class ReviewModel {
     /// Of a good move, how many find it. Of a slip, how many find the best one.
     func howOften(at place: Int) -> String? {
         guard figures.found.indices.contains(place - 1), figures.found[place - 1].count == 2, let label = label(at: place) else { return nil }
-        let yours = record.you.map { $0 == line.positions[place - 1].sideToMove } ?? false
+        let yours = you.map { $0 == line.positions[place - 1].sideToMove } ?? false
         switch label {
         case .brilliant, .strong: return HowOften.words(figures.found[place - 1][0], best: false, yours: yours)
         case .inaccuracy, .mistake, .blunder, .missedWin: return HowOften.words(figures.found[place - 1][1], best: true, yours: yours)

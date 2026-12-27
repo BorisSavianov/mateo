@@ -73,7 +73,7 @@ struct ReviewScreen: View {
                 await model.load()
                 begin()
                 model.resume(after: .away) // the screen had gone and is back
-                board.face(model.record.you ?? .white)
+                board.face(model.you ?? .white)
                 place = model.state == .finished ? 0 : model.done
                 show()
                 for await _ in NotificationCenter.default.notifications(named: ProcessInfo.thermalStateDidChangeNotification) {
@@ -306,12 +306,12 @@ struct ReviewScreen: View {
         HStack(spacing: 12) {
             closeButton
             if showsProgress {
-                title(model.record.you == nil ? String(localized: "Reviewing the game") : String(localized: "Reviewing your game"))
+                title(model.you == nil ? String(localized: "Reviewing the game") : String(localized: "Reviewing your game"))
                     .frame(maxWidth: .infinity)
                 Color.clear.frame(width: 44, height: 1)
             } else {
                 #if os(macOS)
-                title(ReviewWording.headline(model.record, halfMoves: model.moveCount))
+                title(ReviewWording.headline(model.record, you: model.you, halfMoves: model.moveCount))
                 Spacer()
                 turnButton
                 tabs.frame(width: 340)
@@ -421,7 +421,7 @@ struct ReviewScreen: View {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 4) {
                         #if !os(macOS)
-                        Text(verbatim: ReviewWording.headline(model.record, halfMoves: model.moveCount))
+                        Text(verbatim: ReviewWording.headline(model.record, you: model.you, halfMoves: model.moveCount))
                             .font(.custom(Lettering.face(weight), size: 30, relativeTo: .largeTitle))
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityIdentifier("headline")

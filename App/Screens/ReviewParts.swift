@@ -99,11 +99,11 @@ struct ReviewCounts: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// You first, if one of them is you.
-    private var sides: [Side] { model.record.you == .black ? [.black, .white] : [.white, .black] }
+    private var sides: [Side] { model.you == .black ? [.black, .white] : [.white, .black] }
 
     /// "You: 72, About 1000: 82"
     private func row(_ value: (Side) -> String) -> String {
-        sides.map { "\(ReviewWording.player($0, model.record)): \(value($0))" }.joined(separator: ", ")
+        sides.map { "\(ReviewWording.player($0, model.record, you: model.you)): \(value($0))" }.joined(separator: ", ")
     }
 
     private var labels: [MoveLabel] {
@@ -126,7 +126,7 @@ struct ReviewCounts: View {
             VStack(alignment: .leading, spacing: 16) {
                 ForEach(sides, id: \.self) { side in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(verbatim: ReviewWording.player(side, model.record)).font(.headline).accessibilityAddTraits(.isHeader)
+                        Text(verbatim: ReviewWording.player(side, model.record, you: model.you)).font(.headline).accessibilityAddTraits(.isHeader)
                         Text("Accuracy \(accuracy(side))")
                         ForEach(labels, id: \.self) { label in
                             HStack(spacing: 8) {
@@ -145,7 +145,7 @@ struct ReviewCounts: View {
                 HStack(alignment: .bottom, spacing: 16) {
                     Spacer(minLength: 0)
                     ForEach(sides, id: \.self) { side in
-                        Text(verbatim: ReviewWording.player(side, model.record)).font(.subheadline)
+                        Text(verbatim: ReviewWording.player(side, model.record, you: model.you)).font(.subheadline)
                             .foregroundStyle(Theme.secondary(scheme)).multilineTextAlignment(.trailing)
                             .frame(width: column, alignment: .trailing)
                     }

@@ -156,6 +156,44 @@ final class GamesTests: XCTestCase {
         appears(line("Drew in 5 moves"))
     }
 
+    func testReviewingASavedGame() throws {
+        launch()
+        XCTAssertEqual(line("Won in 4 moves").value as? String ?? "", "")
+        line("Won in 4 moves").tap()
+        press("review")
+        XCTAssertTrue(app.buttons["open-moves"].firstMatch.waitForExistence(timeout: 120), "the review ends")
+        reads(element("headline"), "You won in 4 moves")
+        press("close-review")
+        reads(square("f7"), "f7, white queen")
+        press("close")
+        appears(line("Won in 4 moves"))
+        let reviewed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == 'Reviewed'"), object: line("Won in 4 moves"))
+        XCTAssertEqual(XCTWaiter.wait(for: [reviewed], timeout: 10), .completed, "the list has its graph")
+        keepPicture("games-reviewed")
+        try app.audit()
+    }
+
+    func testTheEngineOnTheAnalysisBoard() throws {
+        launch("analysis", sample: false)
+        appears(element("engine-switch"))
+        XCTAssertFalse(element("best-lines").exists, "off at first")
+        app.switches["engine-switch"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        XCTAssertTrue(element("best-lines").waitForExistence(timeout: 30))
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'line-'")).count, 3)
+        keepPicture("analysis-lines")
+        try app.audit()
+        press("line-1")
+        reads(element("status"), "Black to move")
+        XCTAssertTrue(element("best-lines").waitForExistence(timeout: 30), "and the next position's")
+    }
+
+    private func keepPicture(_ name: String) {
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+
     func testSettingUpAPositionAndAddingIt() throws {
         launch("analysis", sample: false)
         press("set-up")

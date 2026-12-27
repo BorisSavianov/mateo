@@ -7,18 +7,28 @@ extension XCUIApplication {
     /// - inAList: rows of a list leave the screen as the words grow, which it takes for words that don't.
     /// - withPictures: it takes the ivory piece on a style's square for words.
     /// - inASheet: a sheet scrolls once its words are too large for it, which it takes for clipping.
-    @MainActor func audit(dark: Bool = false, inAList: Bool = false, withPictures: Bool = false, inASheet: Bool = false) throws {
+    @MainActor func audit(dark: Bool = false, inAList: Bool = false, withPictures: Bool = false, inASheet: Bool = false,
+                          file: StaticString = #filePath, line: UInt = #line) throws {
         sleep(1) // nothing is still coming in or going out
         let bar = tabBars.firstMatch.exists ? tabBars.firstMatch.frame : .null
+        let lists = scrollViews.allElementsBoundByIndex.map(\.frame)
+        let styles = ["Natural", "Aggressive", "Solid", "Tricky"]
+        var found: [String] = [] // all of them, so that one run shows everything
         try performAccessibilityAudit { issue in
             if dark, issue.auditType == .contrast { return true }
-            if withPictures, issue.auditType == .contrast, issue.element == nil { return true }
+            if withPictures, issue.auditType == .contrast, issue.element.map({ styles.contains($0.label) }) ?? true { return true }
+            // A button that can't be pressed just now is meant to be pale.
+            if issue.auditType == .contrast, issue.element?.isEnabled == false { return true }
             if inAList, issue.auditType == .dynamicType { return true }
             if inASheet, issue.auditType == .textClipped { return true }
             // Words that scroll under the tab bar's glass are measured through it.
             if issue.auditType == .contrast, let element = issue.element, element.frame.intersects(bar) { return true }
-            print("AUDIT", issue.compactDescription, issue.detailedDescription, issue.element?.debugDescription ?? "no element")
-            return false
+            // So is a row cut by the edge of its list, against what covers it.
+            if issue.auditType == .contrast, let frame = issue.element?.frame,
+               lists.contains(where: { $0.minX <= frame.midX && frame.midX <= $0.maxX && !$0.contains(frame) }) { return true }
+            found.append("\(issue.compactDescription): \(issue.element.map { "\($0.label) \($0.frame)" } ?? "no element")")
+            return true
         }
+        XCTAssertEqual(found, [], file: file, line: line)
     }
 }

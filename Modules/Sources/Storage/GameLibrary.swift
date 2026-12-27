@@ -32,6 +32,8 @@ public struct LibraryGame: Sendable, Equatable, Identifiable {
     public let label: Int?
     /// How many days are left before it's gone, in Recently Deleted.
     public let daysLeft: Int?
+    /// Of a reviewed game: White's chance after every move, from 0 to 100, for the small graph.
+    public let graph: Data?
 
     init(_ row: Row, now: Date? = nil) {
         id = row["id"]
@@ -45,6 +47,7 @@ public struct LibraryGame: Sendable, Equatable, Identifiable {
         reason = (row["how"] as Int?).flatMap { GameRecord.endReasons.indices.contains($0) ? GameRecord.endReasons[$0] : nil }
         halfMoves = row["moves"]
         label = row["label"]
+        graph = row["graph"]
         // Kept as the code, a space and the name, or empty if the moves have no name.
         let named = (row["opening"] as String?).flatMap { $0.isEmpty ? nil : $0 }
         openingCode = named.map { String($0.prefix(3)) }
@@ -80,7 +83,7 @@ extension GameDatabase {
     /// How long a deleted game can be brought back (D-033).
     static let keptDays = 30
 
-    private static let columns = ["id", "of", "kind", "begun", "white", "black", "you", "result", "how", "moves", "opening", "deleted", "label"]
+    private static let columns = ["id", "of", "kind", "begun", "white", "black", "you", "result", "how", "moves", "opening", "deleted", "label", "graph"]
         .map { "library." + $0 }.joined(separator: ", ")
 
     // MARK: Lists

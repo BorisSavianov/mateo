@@ -41,14 +41,14 @@ enum ReviewWording {
     }
 
     /// How the game went, in so many moves.
-    static func headline(_ record: GameRecord, halfMoves: Int) -> String {
+    static func headline(_ record: GameRecord, you: Side?, halfMoves: Int) -> String {
         let moves = (halfMoves + 1) / 2
         let count = moves == 1 ? String(localized: "1 move") : String(localized: "\(moves) moves")
         switch record.result {
         case "1/2-1/2": return String(localized: "Draw in \(count)")
         case "1-0", "0-1":
             let winner: Side = record.result == "1-0" ? .white : .black
-            if let you = record.you {
+            if let you {
                 return winner == you ? String(localized: "You won in \(count)") : String(localized: "You lost in \(count)")
             }
             return winner == .white ? String(localized: "White won in \(count)") : String(localized: "Black won in \(count)")
@@ -61,8 +61,8 @@ enum ReviewWording {
         [opening, record.clock.flatMap { TimeControl($0) }.map { GameWording.time($0) }].compactMap { $0 }.joined(separator: ", ")
     }
 
-    static func player(_ side: Side, _ record: GameRecord) -> String {
-        if record.you == side { return String(localized: "You") }
+    static func player(_ side: Side, _ record: GameRecord, you: Side?) -> String {
+        if you == side { return String(localized: "You") }
         if let name = record.name(of: side) { return name }
         if let computer = record.computer, record.kind == .computer { return GameWording.strength(computer.label) }
         return StatusWording.name(side)

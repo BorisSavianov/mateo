@@ -406,9 +406,13 @@ private struct GameLine<Actions: View>: View {
 
     var body: some View {
         Button(action: open) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: LibraryWording.headline(game)).font(.custom(Lettering.face(weight), size: 19, relativeTo: .body))
-                Text(verbatim: LibraryWording.detail(game)).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: LibraryWording.headline(game)).font(.custom(Lettering.face(weight), size: 19, relativeTo: .body))
+                    Text(verbatim: LibraryWording.detail(game)).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let graph = game.graph { SmallGraph(graph: graph) }
             }
             .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
             .padding(.vertical, 4)
@@ -419,6 +423,7 @@ private struct GameLine<Actions: View>: View {
         .buttonStyle(.plain)
         .padding(.horizontal, -8)
         .contextMenu { actions }
+        .accessibilityValue(game.graph == nil ? Text(verbatim: "") : Text("Reviewed"))
         .accessibilityAddTraits(chosen ? .isSelected : [])
         .accessibilityIdentifier("game-line")
     }
