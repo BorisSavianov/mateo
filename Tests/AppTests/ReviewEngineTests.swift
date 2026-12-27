@@ -1,4 +1,5 @@
 import ChessCore
+import CryptoKit
 import Foundation
 import Review
 import Storage
@@ -7,6 +8,9 @@ import Testing
 
 /// How many of the 120 real games to review. Outside the suite, whose attribute can't name its own members.
 private let reviewGames = Int(ProcessInfo.processInfo.environment["MATEO_REVIEW_GAMES"] ?? "") ?? 0
+
+/// Searches side by side, to compare with the app's own four.
+private let width = Int(ProcessInfo.processInfo.environment["MATEO_REVIEW_WIDTH"] ?? "")
 
 /// Reviews with the app's own engines. They take minutes, so they run only when asked for, on a release build:
 ///
@@ -30,7 +34,9 @@ struct ReviewEngineTests {
     }
 
     private func run(_ moves: [Move], _ tools: ReviewTools) -> ReviewRun {
-        ReviewRun(start: .start, moves: moves, levels: [1230, 1230], engine: tools.engine, players: tools.players)
+        var settings = ReviewSettings()
+        if let width { settings.width = width }
+        return ReviewRun(start: .start, moves: moves, levels: [1230, 1230], settings: settings, engine: tools.engine, players: tools.players)
     }
 
     private func labels(_ figures: ReviewFigures, _ moves: [Move]) throws -> [MoveLabel?] {
@@ -65,7 +71,13 @@ struct ReviewEngineTests {
             print("M|pass \(pass + 1), median s|\(Self.seconds(sorted[sorted.count / 2]))")
             print("M|pass \(pass + 1), longest s|\(Self.seconds(sorted.last ?? .zero))")
         }
-        let labelled = try zip(first, games).map { try labels($0, $1) }.joined()
+        let each = try zip(first, games).map { try labels($0, $1) }, labelled = each.joined()
+        // Two devices that print the same line gave every move the same label, and every position the same score.
+        func fingerprint(_ words: [String]) -> String { SHA256.hash(data: Data(words.joined(separator: " ").utf8)).prefix(6).map { String(format: "%02x", $0) }.joined() }
+        for (index, own) in each.enumerated() { print("M|game \(index), labels|\(fingerprint(own.map { "\($0.map { "\($0)" } ?? "-")" }))") }
+        print("M|every label|\(fingerprint(labelled.map { "\($0.map { "\($0)" } ?? "-")" }))")
+        print("M|every score|\(fingerprint(first.map { "\($0.scores)" }))")
+        print("M|heat|\(ProcessInfo.processInfo.thermalState.rawValue)")
         for label in MoveLabel.allCases { print("M|\(label)|\(labelled.count { $0 == label })") }
     }
 
