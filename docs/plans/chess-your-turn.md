@@ -19,7 +19,7 @@ Written on 27 December 2026. Everything else is built or waits for something on 
 
 ## Try on the iPhone
 
-The new version is installed since 27 December, and so is the test version. Nothing has been measured there yet. That takes about six minutes with the phone unlocked and left alone.
+The new version is installed since 27 December, and so is the test version. Speed, smoothness and memory are measured and within their limits. What's left needs your hands.
 
 1. A game with the phone locked in the middle, and with a call
 2. The chess clock: ten moves at a real board

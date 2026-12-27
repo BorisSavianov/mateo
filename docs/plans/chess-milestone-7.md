@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-7-reviews-what-happened), [data reference](chess-data-reference.md), [design](chess-design.md), [performance](chess-performance.md). Built by Claude, without helpers.
 
-**State:** incomplete. It's built, joined to the rest of the app and tested in the simulator. The Mac's figures are measured, with one open point. Nothing was tried on the iPhone.
+**State:** incomplete. It's built, joined to the rest of the app and tested in the simulator. The Mac's figures are measured, with one open point. Three reviews were measured on the iPhone, and all met their limits.
 
 ## What was built
 
@@ -74,10 +74,21 @@ A release build and the first ten of the 120 real games, of 40 to 106 half-moves
 - **Forty real games reviewed twice gave the same figures and labels both times.** The middle one took 13.3 seconds. The slowest took 19.9, just inside the limit of 20.
 - **Smooth while it runs:** 1.9 to 3.8 milliseconds late per second in three whole reviews, against a limit of 10. The longest pause was 34 milliseconds.
 
+## Measured on the iPhone
+
+On your iPhone 16, on 27 December 2026. Each review ran on its own screen.
+
+| Game | Everything | Late frames | Most memory | Memory after |
+|---|---|---|---|---|
+| 62 half-moves | 22 s | None | 522 MB | 41 MB |
+| 48 half-moves | 14 s | None | 565 MB | 42 MB |
+| 55 half-moves | 15 s | None | 561 MB | 43 MB |
+| **Limit** | 35 s | 10 ms per second | 700 MB | none set |
+
 ## Not done
 
 - The cause of the two slow first points is open.
-- Nothing was run on the iPhone: speed, memory, heat, battery, the saving mode on a hot device and the 40 games there.
+- Not run on the iPhone: the first point and the first labels, heat, battery, the saving mode on a hot device and the 40 games there.
 - Six searches instead of four were not compared.
 - VoiceOver was not tried by hand. Apple's automatic check and the audio graph's description are in place.
 

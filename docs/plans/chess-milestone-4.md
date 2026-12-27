@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-4-the-complete-opponent), [data reference](chess-data-reference.md) section 13.
 
-**Status: everything is built and works in the simulator and on the Mac. The matches pass, and so do the Mac's limits.** You haven't heard the sounds yet, and nothing has run on a real iPhone. The milestone isn't finished.
+**Status: everything is built and works in the simulator and on the Mac. The matches pass, and so do the Mac's limits.** The iPhone meets them too. You haven't heard the sounds yet, and nothing was tried by hand on the iPhone. The milestone isn't finished.
 
 ## Built
 
@@ -61,8 +61,22 @@ The documents leave these open. They stand unless you object.
 - **The check and game-over sounds come together with the knock of the piece.**
 - **On a clock, only your own last ten seconds tick.**
 
+## Measured on the iPhone
+
+On your iPhone 16, on 27 December 2026, with 20 tries of each. The time is the one that 95 of 100 stay under.
+
+| What | Result | Limit |
+|---|---|---|
+| Natural reply | 5 ms | 100 ms |
+| Tricky reply | 100 ms | 200 ms |
+| Hint | 232 ms | 800 ms |
+| Draw offer | 127 ms | 400 ms |
+| Three best lines | 0.83 s | 2 s |
+| Stockfish as an opponent | 2.7 s | 5 s |
+| Memory with both engines | 220 to 263 MB | 450 MB |
+| Memory 2 seconds after leaving | 64 MB | 250 MB |
+
 ## Not done yet
 
 - **Your check:** a few quick games with different styles, one hint, one draw offer, and every sound once
-- **The same limits on the iPhone**
-- **Everything on a real iPhone**
+- **Trying it by hand on the iPhone**

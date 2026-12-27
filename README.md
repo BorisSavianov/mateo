@@ -4,7 +4,7 @@ A chess app for Mac and iPhone. It is being built in milestones; see the [roadma
 
 You can play against a human-like opponent at the strength and in the style you choose, have a finished game reviewed with a reason for each mistake, practise with puzzles from your own games, import and export games, and follow your progress. Everything runs on your device.
 
-**It isn't finished.** Nothing has been measured or tried on a real iPhone since the first two milestones. Playing between Mac and iPhone and keeping both in step through iCloud exist only in the test version. The puzzle collection isn't included yet, and scanning a real board isn't built. The progress notes in `docs/plans` say what is open.
+**It isn't finished.** On a real iPhone, speed and memory have been measured, but the screens haven't been tried by hand. Playing between Mac and iPhone and keeping both in step through iCloud exist only in the test version. The puzzle collection isn't included yet, and scanning a real board isn't built. The progress notes in `docs/plans` say what is open.
 
 The [technical overview](docs/technical-overview.md) explains how it's put together.
 

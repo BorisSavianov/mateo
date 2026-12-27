@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-3-a-whole-game), [architecture](chess-architecture.md), [data reference](chess-data-reference.md).
 
-**Status: the app plays whole games on the Mac and in the iPhone simulator.** The work was started on 26 December 2026, while a long iCloud measurement of milestone 2 was running. It's on the branch `milestone-3`, which holds everything from milestone 2 (finished on 27 December, D-058). It hasn't run on a real iPhone, and its speed and memory haven't been measured.
+**Status: the app plays whole games on the Mac and in the iPhone simulator, and meets the measured limits on both devices.** The work was started on 26 December 2026, while a long iCloud measurement of milestone 2 was running. It's on the branch `milestone-3`, which holds everything from milestone 2 (finished on 27 December, D-058). Nothing was tried by hand on the iPhone yet.
 
 ## Built
 
@@ -108,10 +108,26 @@ Other sessions build parts of later milestones on their own branches, cut from t
 - **The tenths cost about twice as much at first,** because every new digit made the whole strip measure itself again. The clock now keeps its room, and only the digits change ten times a second.
 - **The longest pause while a piece slid** was 83 milliseconds in one run and 47 in the other. The limit for not responding is 100.
 
+## Measured on the iPhone
+
+On your iPhone 16 with iOS 27.4, connected by cable, on 27 December 2026.
+
+| What | Result | Limit |
+|---|---|---|
+| Start until the first screen | 0.09 to 0.15 s, six starts | 0.6 s |
+| First screen | 54 to 76 MB | 150 MB |
+| Playing with Maia-3 | 119 MB | 200 MB |
+| Pieces sliding | 0.7 ms late per second, 18% of one core | 10 ms, 25% |
+| A piece being dragged | None late, 10% | 10 ms, 25% |
+| A button shows its reaction | 37 ms | 100 ms |
+| Board open, nothing happening | 0.1% | 1% |
+
+Sliding misses its target of 15%, but stays within the limit.
+
 ## Not done yet
 
-- **Everything on a real iPhone:** Maia-3's speed, memory and answers there, haptics, the screen staying on, and a phone call during a game
-- **Measurements on the iPhone,** and on both devices how fast the game is saved when you leave and ready when you come back
+- **To try by hand on the iPhone:** haptics, the screen staying on, and a phone call during a game
+- **Not measured on the iPhone:** the running clock, battery and heat, and on both devices how fast the game is saved when you leave and ready when you come back
 - **The messages for a full device and a damaged file** were tested without their screens.
 - **The rest of your check:** a game on the iPhone with the phone locked in the middle and a call, and on each device a game left, continued and finished
 
