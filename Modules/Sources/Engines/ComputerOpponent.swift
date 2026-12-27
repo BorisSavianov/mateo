@@ -73,15 +73,37 @@ extension ComputerOpponent {
     private static let labels = [(600, 600), (800, 750), (1000, 925), (1200, 1150), (1400, 1250), (1600, 1400), (1800, 1550),
                                  (2000, 1750), (2200, 2050)]
 
-    /// The ratings you can choose from.
+    /// The ratings you can choose from while no shift is known.
     public static let strengths = stride(from: 600, through: 2050, by: 50)
 
-    /// The setting for a chosen rating, read from the table between its points in a straight line.
-    public static func setting(forLabel label: Int, style: Style = .natural) -> Int {
-        let label = label - style.bonus
-        guard let upper = labels.firstIndex(where: { $0.1 >= label }) else { return labels.last!.0 }
-        guard upper > 0 else { return labels[0].0 }
-        let (low, high) = (labels[upper - 1], labels[upper])
-        return Int((Double(low.0) + Double((label - low.1) * (high.0 - low.0)) / Double(high.1 - low.1)).rounded())
+    /// The ratings you can choose from: every round one that an opponent plays at once all labels move by `shift`
+    /// (A-017).
+    public static func strengths(shift: Double) -> [Int] {
+        let lowest = (Double(labels.first!.1) + shift) / 50, highest = (Double(labels.last!.1) + shift) / 50
+        return (Int(lowest.rounded(.up))...Int(highest.rounded(.down))).map { $0 * 50 }
+    }
+
+    /// The rating a setting and style stand for before any shift, not rounded. A counted game is one attempt
+    /// against it.
+    public static func baseLabel(ofSetting setting: Int, style: Style = .natural) -> Double {
+        read(Double(setting), from: labels.map { (Double($0.0), Double($0.1)) }) + Double(style.bonus)
+    }
+
+    /// The rating to show for a setting and style.
+    public static func label(ofSetting setting: Int, style: Style = .natural, shift: Double = 0) -> Int {
+        Int(((baseLabel(ofSetting: setting, style: style) + shift) / 50).rounded()) * 50
+    }
+
+    /// The setting for a chosen rating.
+    public static func setting(forLabel label: Int, style: Style = .natural, shift: Double = 0) -> Int {
+        Int(read(Double(label - style.bonus) - shift, from: labels.map { (Double($0.1), Double($0.0)) }).rounded())
+    }
+
+    /// Reads a table between its points in a straight line. Past its ends, the last point counts.
+    private static func read(_ value: Double, from table: [(Double, Double)]) -> Double {
+        guard let upper = table.firstIndex(where: { $0.0 >= value }) else { return table.last!.1 }
+        guard upper > 0 else { return table[0].1 }
+        let (low, high) = (table[upper - 1], table[upper])
+        return low.1 + (value - low.0) * (high.1 - low.1) / (high.0 - low.0)
     }
 }

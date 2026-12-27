@@ -332,6 +332,7 @@ public final class GameDatabase: Sendable {
             // A record that can't be read is left alone.
             if let record = try? GameRecord(body) { try list(record, db) }
         }
+        try rebuildDays(db)
         try setLocal("derived", .int(derived), db)
     }
 
