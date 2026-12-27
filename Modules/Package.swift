@@ -43,6 +43,8 @@ let package = Package(
         .executableTarget(name: "SaveUntilKilled", dependencies: ["Storage"], path: "Tests/SaveUntilKilled"),
         .testTarget(name: "ReviewTests", dependencies: ["Review"]),
         .testTarget(name: "TrainingTests", dependencies: ["Training"]),
+        // The figures of the Progress screen from raw records, through the three modules that the app joins.
+        .testTarget(name: "ProgressTests", dependencies: ["Storage", "Training", "Engines"], resources: [.copy("Fixtures")]),
         .testTarget(name: "ArchitectureTests"),
     ],
     cxxLanguageStandard: .cxx17
