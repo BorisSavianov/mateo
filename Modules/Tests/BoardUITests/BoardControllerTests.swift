@@ -35,6 +35,22 @@ import Testing
         #expect(board.hint == nil)
     }
 
+    @Test func notesGoWithTheNextPosition() throws {
+        let board = try Self.controller()
+        let notes = BoardController.Notes(arrows: [Move(uci: "e7e5")!], numbers: [Self.s("e5"): 1])
+        board.notes = notes
+        Self.tap(board, "d2")
+        #expect(board.notes == notes)
+        Self.tap(board, "d4")
+        #expect(board.notes == nil)
+        board.notes = notes
+        board.follow(Game())
+        #expect(board.notes == nil)
+        board.notes = notes
+        board.restart()
+        #expect(board.notes == nil)
+    }
+
     @Test func anAnnouncementIsMadeAgainEvenWithTheSameWords() throws {
         let board = try Self.controller()
         board.announce("Try the knight on g1")

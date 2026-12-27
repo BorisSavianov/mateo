@@ -43,6 +43,8 @@ targetTemplates:
       - package: Modules
         product: Storage
       - package: Modules
+        product: Review
+      - package: Modules
         product: Training
     info:
       path: App/Info.plist

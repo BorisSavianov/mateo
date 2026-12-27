@@ -88,11 +88,13 @@ public struct BoardView: View {
             MarksLayer(geometry: geometry, palette: palette, lastMove: controller.lastMove, selected: controller.selected,
                        targets: targets, hover: controller.drag?.over, checked: controller.checkedKing, cursor: controller.cursor, hint: controller.hint,
                        differentiate: differentiate)
+            ForEach(controller.notes?.arrows ?? [], id: \.self) { NoteArrow(move: $0, geometry: geometry, palette: palette) }
             if style == .plain { CoordinatesLayer(geometry: geometry, palette: palette, marks: tints) }
             PiecesLayer(geometry: geometry, pieces: controller.pieces, selected: controller.selected,
                         dragged: controller.drag?.from, beatenKing: controller.beatenKing, movedTo: controller.lastMove?.to,
                         slide: controller.slideDuration, outlined: palette.highContrast)
                 .accessibilityHidden(true) // the squares of the layer above speak for the pieces
+            if let numbers = controller.notes?.numbers { NumbersLayer(numbers: numbers, geometry: geometry) }
             if let hint = controller.hint, let to = hint.to { HintArrow(from: hint.from, to: to, geometry: geometry, palette: palette) }
             if use != .picture { AccessibilityLayer(controller: controller, geometry: geometry) }
         }

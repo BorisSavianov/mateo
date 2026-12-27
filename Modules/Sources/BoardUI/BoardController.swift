@@ -28,6 +28,18 @@ public final class BoardController {
         }
     }
 
+    /// What a review points out: moves as arrows, and the squares its sentences talk about.
+    public struct Notes: Equatable, Sendable {
+        public var arrows: [Move]
+        /// The number each square carries, the same as beside its sentence.
+        public var numbers: [Square: Int]
+
+        public init(arrows: [Move] = [], numbers: [Square: Int] = [:]) {
+            self.arrows = arrows
+            self.numbers = numbers
+        }
+    }
+
     /// The piece to move, and where to once you ask again.
     public struct Hint: Equatable, Sendable {
         public let from: Square
@@ -82,6 +94,8 @@ public final class BoardController {
     public var movers: Set<Side> = [.white, .black]
     /// Shown until the position changes.
     public var hint: Hint?
+    /// Shown until the position changes.
+    public var notes: Notes?
     /// Told about every move made on this board, once it's shown.
     @ObservationIgnored public var onPlay: ((Move) -> Void)?
 
@@ -222,6 +236,7 @@ public final class BoardController {
         lastMove = nil
         cursor = nil
         hint = nil
+        notes = nil
         feedback = nil
         announcement = nil
     }
@@ -240,6 +255,7 @@ public final class BoardController {
         cancelTouch()
         promotion = nil
         hint = nil
+        notes = nil
         deselect()
         if other.start == game.start, other.moves.count == game.moves.count + 1, other.moves.starts(with: game.moves) {
             show(other.moves.last!, in: other, dragged: false)
@@ -306,6 +322,7 @@ public final class BoardController {
         let captures = before.capturedSquare(by: move) != nil
         game = after
         hint = nil
+        notes = nil
         // A dragged piece is already there and only has to land.
         let distance = hypot(Double(move.to.file - move.from.file), Double(move.to.rank - move.from.rank))
         slideDuration = dragged ? 0.1 : 0.2 + 0.15 * min(max(distance - 1, 0) / 6, 1)

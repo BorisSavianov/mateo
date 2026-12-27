@@ -52,6 +52,7 @@ struct AccessibilityLayer: View {
         if controller.lastMove?.from == square || controller.lastMove?.to == square {
             words.append(String(localized: "last move", bundle: #bundle))
         }
+        if let number = controller.notes?.numbers[square] { words.append(String(localized: "number \(number)", bundle: #bundle)) }
         return words.joined(separator: ", ")
     }
 }
