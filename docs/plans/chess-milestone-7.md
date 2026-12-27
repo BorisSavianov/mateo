@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-7-reviews-what-they-say), [data reference](chess-data-reference.md), [design](chess-design.md), [performance](chess-performance.md). Built by Claude, without helpers.
 
-**State:** built and tested on the Mac and in the iOS simulator. Not tried on the iPhone, and no way into the screen exists yet in the app itself.
+**State:** incomplete. The modules are tested on the Mac and the app in the iOS simulator. Three screen tests still fail Apple's accessibility check, nothing is measured, and nothing was tried on the iPhone.
 
 ## What was built
 
@@ -39,14 +39,30 @@ For whoever adds the ways in (the Games list and the end of a game):
 
 ## Tests
 
-To be filled in.
+- Module tests on the Mac: all pass except speed limits. Three failed while the Mac was heavily loaded. On a quiet Mac two of them passed, and `takesWellUnderATenthOfASecond` (milestone 8's reasons) still took 0.61 s under `taskpolicy -b`.
+- App tests in the simulator: 70 pass. `ReviewEngineTests` is skipped unless asked for.
+- Screen tests in the simulator: the largest text size and stopping and continuing pass. The full walk, dark and the iPhone on its side fail Apple's accessibility check.
+- The real app builds for the simulator.
+
+## Apple's accessibility check
+
+| Complaint | Cause | What fixed it |
+|-----------|-------|---------------|
+| Text size partly unsupported | The graph's words had a size limit | No limit. At very large sizes they sit above and below the graph |
+| Clipped button after Stop | Buttons stood outside the scrolling area | At very large sizes they are inside it |
+| Hit area too small | Each pin was an element of its own | Pins are decoration; the words or the button name the kind |
+| Contrast of a disabled button | "Previous moment" at the first moment | Only what can be done is offered |
+| Contrast of the score on the graph | `.position` gave it the whole graph as its frame | An alignment guide |
+
+**Still open:** "potentially inaccessible text" and "contrast failed", with no element named, on the summary and the key moments. A clipped text complaint of the same kind came before them. Taking the graph's words out does not clear them. An untested guess: the marks drawn on the pins, which the check may read as text.
 
 ## Measurements
 
-To be filled in.
+None. The test for 40 games twice, random stops, time and memory is written (`ReviewEngineTests`, run by hand) and has never run. So is the frame measurement (`-measure-review`).
 
 ## Not done
 
+- The Mac app was never built or run: the 40 games, time, memory and smoothness on the Mac are open.
 - Nothing was run on the iPhone: speed, memory, heat, battery, the saving mode on a hot device and the 40 games there.
 - The ways into the screen belong to another part of the app.
 - Six searches instead of four were not compared.
