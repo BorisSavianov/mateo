@@ -37,9 +37,19 @@ Each style played the natural opponent at the same strength.
 
 A release build, 20 tries of each on five positions. `EngineMeasureTests` repeats it.
 
-FIGURES
+| What | 95 of 100 within | Limit |
+|---|---|---|
+| Human-like reply | 5 ms | 100 ms |
+| Tricky style | 92 ms | 200 ms |
+| Answer to a draw offer | 111 ms, once 163 | 400 ms |
+| Hint | 218 ms | 800 ms |
+| Three best lines on the analysis board | 0.75 s | 2 s |
+| Stockfish as an opponent | 2.2 s | 5 s |
+| Memory with Maia-3 only | 161 MB | 200 MB |
+| Memory with both engines | 391 MB, and 430 after the tricky style | 450 MB |
+| Memory two seconds after the engines are given back | 231 MB | 250 MB |
 
-**Two faults turned up and are corrected.** Stockfish set up all four of its searches at once, so playing took 527 MB with both engines. Each search is now set up when it's first needed, and a game uses only one. A review still uses four. The tricky style takes about twice as long as with four.
+**One fault turned up and is corrected.** Stockfish set up all four of its searches at once, so playing took 527 MB with both engines. Each search is now set up when it's first needed, and a game uses only one. A review still uses four. The tricky style takes about twice as long as with four.
 
 ## Choices made while building
 

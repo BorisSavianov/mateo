@@ -99,7 +99,7 @@ Other sessions build parts of later milestones on their own branches, cut from t
 
 **Your check so far:** the version of 27 December 2026 is installed on your Mac. The computer's natural pace feels right to you there, so it stays as it is.
 
-**Found by the PGN work, for later:** the game session can't restore some imported games, such as one played past a third repetition. And `Position(fen:)` accepts move counters so large that they later crash, so pasting a position needs a limit first.
+**Found by the PGN work:** the game session can't restore some imported games, such as one played past a third repetition. It doesn't have to: imported games open for looking, for a review or on the analysis board. `Position(fen:)` now refuses move counters above 100,000, which used to crash later.
 
 ## From milestone 2
 

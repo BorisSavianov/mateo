@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-7-reviews-what-happened), [data reference](chess-data-reference.md), [design](chess-design.md), [performance](chess-performance.md). Built by Claude, without helpers.
 
-**State:** incomplete. It's built, joined to the rest of the app and tested in the simulator. The test with 40 games hasn't run, nothing is measured, and nothing was tried on the iPhone.
+**State:** incomplete. It's built, joined to the rest of the app and tested in the simulator. The Mac's figures are measured. Smoothness during a review isn't, and nothing was tried on the iPhone.
 
 ## What was built
 
@@ -56,13 +56,26 @@ It opens from the end of a game and from a saved game (`AppModel.openReview`).
 
 **Cleared later:** the last complaints, without an element named, came from the table of counts, the score on the graph and the dark pills behind the scores. Each row of the table is now read as one, the score is an element of its own, and the pills are pale.
 
-## Measurements
+## Measured on the Mac
 
-None. The test for 40 games twice, random stops, time and memory is written (`ReviewEngineTests`, run by hand) and has never run. So is the frame measurement (`-measure-review`).
+A release build and the first ten of the 120 real games, of 40 to 106 half-moves. `ReviewEngineTests` repeats it.
+
+| What | Middle | Slowest | Limit |
+|---|---|---|---|
+| First point on the graph | 0.44 s | **1.64 s** | 1 s |
+| Graph and first labels | 3.9 s | 6.5 s | 10 s |
+| Everything | 9.3 s | 15.6 s | 20 s |
+| Opening a finished review again | 0.02 s | 0.03 s | none set |
+| Longest time the app didn't respond | 7 ms | 53 ms | 100 ms |
+
+- **The first point missed its limit twice in 17 reviews** (1.5 and 1.6 seconds), each time right after other programs had been busy. Five repeats on a quiet Mac all took 0.47. Loading Stockfish takes 0.15 seconds of that. The cause isn't proven.
+- **Memory:** 566 MB at most, against a limit of 700. Ten reviews in a row left 6 MB more, against 20.
+- **Stopped at random points 23 times in three games,** the reviews ended with the same figures as without a stop. Stopping took less than 5 milliseconds.
+FORTY
 
 ## Not done
 
-- The 40 games, time, memory and smoothness on the Mac are open.
+- Smoothness during a review on the Mac (`-measure-review`) is open, and so is the cause of the two slow first points.
 - Nothing was run on the iPhone: speed, memory, heat, battery, the saving mode on a hot device and the 40 games there.
 - Six searches instead of four were not compared.
 - VoiceOver was not tried by hand. Apple's automatic check and the audio graph's description are in place.

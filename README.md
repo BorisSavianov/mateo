@@ -6,6 +6,8 @@ You can play against a human-like opponent at the strength and in the style you 
 
 **It isn't finished.** Nothing has been measured or tried on a real iPhone since the first two milestones. Playing between Mac and iPhone and keeping both in step through iCloud exist only in the test version. The puzzle collection isn't included yet, and scanning a real board isn't built. The progress notes in `docs/plans` say what is open.
 
+The [technical overview](docs/technical-overview.md) explains how it's put together.
+
 ## Build
 
 You need Xcode 27 and, to change the project file, [XcodeGen](https://github.com/yonaskolb/XcodeGen).
