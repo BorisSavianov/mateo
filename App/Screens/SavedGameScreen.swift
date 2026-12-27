@@ -27,6 +27,9 @@ struct SavedGameScreen: View {
             content
         }
         .foregroundStyle(Theme.text(scheme))
+        #if os(iOS)
+        .modifier(ReviewCover(app: app, overSavedGame: true))
+        #endif
         .focusable()
         .focusEffectDisabled()
         .focused($focused)
@@ -51,7 +54,7 @@ struct SavedGameScreen: View {
 
     private var menu: some View {
         MoreMenu {
-            Button("Review", systemImage: "text.magnifyingglass") { app.openReview(of: model.id) }.disabled(model.count == 0)
+            Button("Review", systemImage: "text.magnifyingglass") { app.openReview(of: model.id, overSavedGame: true) }.disabled(model.count == 0)
             Button("Turn board", systemImage: "arrow.up.arrow.down") { model.board.turn() }
             Button("Copy position (FEN)", systemImage: "doc.on.doc") { Pasteboard.copy(model.position.fen) }
             Button("Analyze from here", systemImage: "square.grid.3x3") {
@@ -102,7 +105,7 @@ struct SavedGameScreen: View {
     }
 
     private var reviewButton: some View {
-        Button("Review") { app.openReview(of: model.id) }
+        Button("Review") { app.openReview(of: model.id, overSavedGame: true) }
             .buttonStyle(MainButton())
             .disabled(model.count == 0)
             .accessibilityIdentifier("review")
@@ -122,11 +125,63 @@ struct SavedGameScreen: View {
 
     #if os(macOS)
     private static let style = BoardView.Style.framed
+    /// What its review found, once there is a finished one.
+    @State private var review: ReviewModel?
 
     private var content: some View {
         VStack(spacing: 8) {
             aboutText
+            if let review { reviewed(review) } else { steps }
+        }
+        .task(id: app.reviewsClosed) { review = await finishedReview() }
+    }
+
+    /// The review as it's stored. Nothing is worked out here.
+    private func finishedReview() async -> ReviewModel? {
+        guard let record = try? await app.database?.game(model.line.id), record.reviewToGoOnWith != nil else { return nil }
+        let review = app.review(of: record)
+        await review.pause(.you)
+        await review.load()
+        return review.state == .finished ? review : nil
+    }
+
+    private func reviewed(_ review: ReviewModel) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
             GeometryReader { proxy in
+                let board = PinnedBoard(controller: model.board, pin: review.pin(at: model.ply), framed: true)
+                if proxy.size.width > 660 {
+                    HStack(alignment: .top, spacing: 28) {
+                        board.frame(maxWidth: 420)
+                        ScrollView { ReviewCounts(model: review) }.scrollBounceBehavior(.basedOnSize).frame(width: 330)
+                    }
+                } else {
+                    // In a narrow window they stand one above the other, and what doesn't fit scrolls.
+                    ScrollView {
+                        VStack(spacing: 16) {
+                            board.frame(width: min(proxy.size.width, 200), height: min(proxy.size.width, 200))
+                            ReviewCounts(model: review)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                }
+            }
+            AdvantageGraph(chances: review.chances, count: review.moveCount + 1, marks: review.moments, place: model.ply,
+                           tag: review.score(at: model.ply), height: 110) { model.look(at: $0) }
+            HStack(spacing: 12) {
+                if !review.moments.isEmpty {
+                    Button("Key moments") { app.openReview(of: model.id, at: .moments) }.buttonStyle(MainButton())
+                }
+                Button("Move by move") { app.openReview(of: model.id, at: .moves) }.buttonStyle(QuietButton())
+            }
+            .frame(maxWidth: 420)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private var steps: some View {
+        GeometryReader { proxy in
+            Group {
                 if proxy.size.width > 620 {
                     HStack(spacing: 20) {
                         board.layoutPriority(1)

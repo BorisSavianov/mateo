@@ -3,15 +3,16 @@ import ChessCore
 import Review
 import SwiftUI
 
-/// The board of a review, with the pin of the move that led to the position on the square it reached.
-struct ReviewBoard: View {
+/// A board with the pin of the move that led to the position, on the square it reached.
+struct PinnedBoard: View {
     let controller: BoardController
     let pin: (square: Square, label: MoveLabel)?
     var framed = false
+    var use = BoardView.Use.withoutKeys
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        BoardView(controller: controller, style: framed ? .framed : .plain, use: .withoutKeys)
+        BoardView(controller: controller, style: framed ? .framed : .plain, use: use)
             .overlay {
                 GeometryReader { proxy in
                     if let pin {

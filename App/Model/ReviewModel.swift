@@ -3,6 +3,7 @@ import Foundation
 import Observation
 import Review
 import Storage
+import Training
 
 /// One game's review while its screen is open: it runs it, saves it as it goes, and says how far it has come.
 @MainActor
@@ -24,7 +25,11 @@ final class ReviewModel {
         case hot
     }
 
-    private(set) var state = State.loading
+    private(set) var state = State.loading {
+        didSet { if (state == .running) != (oldValue == .running) { onRunning?(state == .running) } }
+    }
+    /// Told when the work begins and when it stops or ends.
+    @ObservationIgnored var onRunning: ((Bool) -> Void)?
     private(set) var record: GameRecord
     private(set) var line: ReviewedLine
     private(set) var figures = ReviewFigures()
@@ -44,7 +49,7 @@ final class ReviewModel {
     @ObservationIgnored private let database: GameDatabase?
     @ObservationIgnored private let names: OpeningNames?
     @ObservationIgnored private let tools: @Sendable () async throws -> ReviewTools
-    @ObservationIgnored private var level = [Level.unknown, Level.unknown]
+    @ObservationIgnored private(set) var level = [Level.unknown, Level.unknown]
     @ObservationIgnored private var run: Task<Void, Never>?
     @ObservationIgnored private var saving: Task<Void, Never>?
     @ObservationIgnored private var saved: ContinuousClock.Instant?
@@ -76,6 +81,7 @@ final class ReviewModel {
         guard state == .loading else { return }
         let stored = try? await database?.game(record.id)
         let entered = try? await database?.chessComRating()
+        let estimate = (try? await database?.strengthRows()).flatMap { $0 }.flatMap { StrengthEstimate($0).rating }
         let listed = try? await database?.libraryGame(record.id)
         // A screen that has gone cuts the reading short. The next one reads again.
         guard !Task.isCancelled else { return }
@@ -94,7 +100,7 @@ final class ReviewModel {
             level = kept.level
             figures = ReviewFigures(kept, of: line)
         } else {
-            level = ReviewLevels.levels(of: record, entered: entered.flatMap { $0 })
+            level = ReviewLevels.levels(of: record, yours: entered.flatMap { $0 } ?? estimate)
         }
         derive()
         if figures.isComplete(moves: moveCount) {

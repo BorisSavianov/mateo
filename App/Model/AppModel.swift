@@ -230,7 +230,7 @@ final class AppModel {
         guard database != nil, place != .newGame else { return }
         Task {
             await close()
-            if let rows = try? await database?.progressRows() { strength = ProgressFigures(rows, patterns: [:]).strength }
+            if let rows = try? await database?.strengthRows() { strength = StrengthEstimate(rows) }
             choice.strength = choice.strength.among(NewGameChoice.Strength.all(shift: strength?.shift ?? 0))
             place = .newGame
             // So that the first reply isn't late.
@@ -339,7 +339,7 @@ final class AppModel {
                 await self?.refresh()
             }
         }
-        link.onHold = { [weak self] in self?.sync?.hold($0) }
+        link.onHold = { [weak self] in self?.sync?.hold($0, for: .link) }
         link.clock.onLastSeconds = { [weak self, weak link] side in if side == link?.session.human { self?.hear([.tick]) } }
         self.link = link
         if isVisible { link.appeared() }
@@ -503,19 +503,34 @@ final class AppModel {
     /// Goes up when a review is closed, so that the lists are read again.
     private(set) var reviewsClosed = 0
 
-    func openReview(of id: String) {
+    /// Where the review on the screen begins, or nil for its summary.
+    private(set) var reviewStart: ReviewScreen.Tab?
+
+    /// On the iPhone a saved game covers the app, and its review has to cover that, or closing it closes both.
+    private(set) var reviewIsOverSavedGame = false
+
+    func openReview(of id: String, at start: ReviewScreen.Tab? = nil, overSavedGame: Bool = false) {
         Task {
             await finishKeeping()
             await game?.session.finishSaving()
             guard openReview == nil, let record = try? await database?.game(id) else { return }
-            openReview = review(of: record)
+            let review = review(of: record)
+            // It saves as it goes, and iCloud gets it once it ends or stops.
+            review.onRunning = { [weak self] in self?.sync?.hold($0 ? id : nil, for: .review) }
+            reviewStart = start
+            reviewIsOverSavedGame = overSavedGame
+            openReview = review
         }
     }
 
     func closeReview() {
         openReview = nil
         reviewsClosed += 1
-        Task { await restUnlessPlaying() }
+        Task {
+            await restUnlessPlaying()
+            // Moments you missed have become puzzles.
+            await puzzles?.refresh()
+        }
     }
 
     func restUnlessPlaying() async {

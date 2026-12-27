@@ -2,6 +2,7 @@ import ChessCore
 import Foundation
 import Review
 import Storage
+import Training
 import Testing
 @testable import MateoTest
 
@@ -57,10 +58,33 @@ private struct NoEngine: Error {}
     @Test func yourLevelIsTheOneShownForTheComputerUntilYouGiveARating() async throws {
         let (_, database) = try await app()
         let white = try await game(in: database)
-        #expect(ReviewLevels.levels(of: white, entered: nil) == [1230, 1067])
-        #expect(ReviewLevels.levels(of: white, entered: 1500) == [1620, 1067])
+        #expect(ReviewLevels.levels(of: white, yours: nil) == [1230, 1067])
+        #expect(ReviewLevels.levels(of: white, yours: 1500) == [1620, 1067])
         let black = try await game(in: database, human: .black)
-        #expect(ReviewLevels.levels(of: black, entered: nil) == [1067, 1230])
+        #expect(ReviewLevels.levels(of: black, yours: nil) == [1067, 1230])
+    }
+
+    @Test func fromTenGamesOnYourLevelIsTheAppsOwnEstimate() async throws {
+        let (app, database) = try await app()
+        for index in 0..<10 { _ = try await game(in: database, human: index % 2 == 0 ? .white : .black) }
+        let estimate = try #require(StrengthEstimate(try await database.strengthRows()).rating)
+        let record = try await game(in: database), review = model(record, app)
+        await review.load()
+        try await until("the review ends") { review.state == .finished }
+        await review.finishSaving()
+        let now = try #require(StrengthEstimate(try await database.strengthRows()).rating)
+        #expect(estimate > 0 && review.level[0] == ReviewLevels.levels(of: record, yours: now)[0])
+        #expect(review.level[0] != 1230)
+    }
+
+    @Test func itSaysWhenItRunsAndWhenItStops() async throws {
+        let (app, database) = try await app()
+        let review = model(try await game(in: database), app)
+        var told: [Bool] = []
+        review.onRunning = { told.append($0) }
+        await review.load()
+        try await until("the review ends") { review.state == .finished }
+        #expect(told == [true, false])
     }
 
     @Test func aReviewRunsToItsEndAndIsKeptInTheGame() async throws {
@@ -82,7 +106,7 @@ private struct NoEngine: Error {}
 
         let figures = ListFigures(stored, names: app.names)
         #expect(figures.graph?.count == 8 && figures.graph?.last == 100)
-        #expect(figures.opening?.isEmpty == false)
+        #expect(figures.opening == "C23 Bishop's Opening")
         #expect(figures.accuracyWhite == nil) // ten moves a side are needed
     }
 

@@ -76,6 +76,7 @@ struct ReviewScreen: View {
                 board.face(model.you ?? .white)
                 place = model.state == .finished ? 0 : model.done
                 show()
+                if let start = app.reviewStart, model.state == .finished { open(start, at: start == .moments ? model.moments.first?.place : 1) }
                 for await _ in NotificationCenter.default.notifications(named: ProcessInfo.thermalStateDidChangeNotification) {
                     await model.temperature(ProcessInfo.processInfo.thermalState)
                 }
@@ -264,7 +265,7 @@ struct ReviewScreen: View {
             VStack(spacing: 16) {
                 header
                 HStack(alignment: .top, spacing: 32) {
-                    ReviewBoard(controller: board, pin: pin, framed: true).layoutPriority(1)
+                    PinnedBoard(controller: board, pin: pin, framed: true).layoutPriority(1)
                     column.frame(minWidth: 360, maxWidth: 460)
                 }
             }
@@ -279,7 +280,7 @@ struct ReviewScreen: View {
             #else
             if proxy.size.width > proxy.size.height {
                 HStack(spacing: 16) {
-                    ReviewBoard(controller: board, pin: pin)
+                    PinnedBoard(controller: board, pin: pin)
                     VStack(spacing: 8) {
                         header
                         column
@@ -291,7 +292,7 @@ struct ReviewScreen: View {
                 VStack(spacing: 8) {
                     header.padding(.horizontal, 12)
                     if showsProgress || tab != .summary {
-                        ReviewBoard(controller: board, pin: pin).layoutPriority(1)
+                        PinnedBoard(controller: board, pin: pin).layoutPriority(1)
                     }
                     column.padding(.horizontal, 16)
                 }

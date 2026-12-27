@@ -20,6 +20,14 @@ public enum SyncUpdate: Sendable, Equatable {
     case changes([CloudChange])
 }
 
+/// Why a game isn't sent at every change.
+public enum HoldReason: Sendable {
+    /// The devices play it over their own connection (section 11, rule 18).
+    case link
+    /// Its review is running, and saves as it goes (section 9).
+    case review
+}
+
 /// Keeps the database and iCloud in step (data reference, sections 7 and 9). Nothing it does can remove a
 /// record from the device or from iCloud.
 public actor Syncer: CloudEngineDelegate {
@@ -38,8 +46,8 @@ public actor Syncer: CloudEngineDelegate {
     private var waiting: [String: Date] = [:]
     /// Records that failed for no reason anybody can name, until the next time we ask.
     private var failed: Set<String> = []
-    /// The game being played with the other device, which has its own way there (section 11, rule 18).
-    private var held: String?
+    /// Records that change every few seconds just now.
+    private var held: [HoldReason: String] = [:]
     private var edits: [String: Int] = [:]
     private var full = false
     private var limit = (records: 200, bytes: 1_500_000)
@@ -112,7 +120,7 @@ public actor Syncer: CloudEngineDelegate {
     public func pass(all: Bool = false) async {
         guard let engine, !full, let unsent = try? await database.unsentNames() else { return }
         var names: [String] = [], still: [String: Date] = [:]
-        for entry in unsent where !failed.contains(entry.name) && entry.name != held {
+        for entry in unsent where !failed.contains(entry.name) && !held.values.contains(entry.name) {
             if entry.waits {
                 let since = waiting[entry.name] ?? now()
                 still[entry.name] = since
@@ -124,11 +132,11 @@ public actor Syncer: CloudEngineDelegate {
         if !names.isEmpty { await engine.add(names) }
     }
 
-    /// Keeps this game back while the devices play it over their own connection. nil lets it go.
-    public func hold(_ game: String?) async {
+    /// Keeps this game back for that reason. nil lets it go.
+    public func hold(_ game: String?, for reason: HoldReason) async {
         let name = game.map { "game-" + $0 }
-        guard name != held else { return }
-        held = name
+        guard name != held[reason] else { return }
+        held[reason] = name
         if name == nil { await pass() }
     }
 

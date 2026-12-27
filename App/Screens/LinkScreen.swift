@@ -244,7 +244,7 @@ private struct LinkTable: View {
                 }
             } else {
                 layout {
-                    Button("Offer a draw") { link.session.offerDraw() }
+                    Button("Offer draw") { link.session.offerDraw() }
                         .disabled(!link.session.isLive || link.session.drawPending || link.moves.isEmpty)
                         .accessibilityIdentifier("offer-draw")
                     Button("Resign") { link.asksToResign = true }.disabled(!link.canResign).accessibilityIdentifier("resign")

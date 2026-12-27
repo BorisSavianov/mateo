@@ -1,5 +1,6 @@
 import BoardUI
 import ChessCore
+import Review
 import SwiftUI
 
 /// Puzzles one after the other: the board, how the session is going, and what to do next.
@@ -52,10 +53,12 @@ struct PuzzleScreen: View {
     }
 
     private var board: some View {
+        // The tick of a best move, once you've found the last one.
+        let pin = session.stage == .solved ? puzzles.board.lastMove.map { (square: $0.to, label: MoveLabel.best) } : nil
         #if os(macOS)
-        BoardView(controller: puzzles.board, style: .framed)
+        return PinnedBoard(controller: puzzles.board, pin: pin, framed: true, use: .full)
         #else
-        BoardView(controller: puzzles.board)
+        return PinnedBoard(controller: puzzles.board, pin: pin, use: .full)
         #endif
     }
 

@@ -213,7 +213,9 @@ struct GamesScreen: View {
                 }
             }
             .padding(.bottom, 16)
+            .padding(.horizontal, 8)
         }
+        .padding(.horizontal, -8) // the chosen line stands out to both sides
         #if os(iOS)
         .scrollDismissesKeyboard(.interactively)
         #endif
@@ -261,6 +263,14 @@ struct GamesScreen: View {
         while !model.loaded { try? await Task.sleep(for: .milliseconds(50)) }
         switch place {
         case "game": if let first = model.days.first?.games.first { open(first) }
+        case "reviewed":
+            guard let first = model.days.first?.games.first, let record = try? await app.database?.game(first.id) else { return }
+            let review = app.review(of: record)
+            await review.load()
+            while review.state == .running { try? await Task.sleep(for: .milliseconds(100)) }
+            await review.finishSaving()
+            open(first)
+            changes += 1
         case "deleted": shown = .deleted
         case "import": if let database = app.database { transfer.importText(TestHooks.samplePGN, into: database, names: app.names) }
         default: break

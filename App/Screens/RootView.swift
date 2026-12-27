@@ -23,9 +23,7 @@ struct RootView: View {
             .onChange(of: app.sync?.arrivals) { old, _ in if old != nil { Task { await app.arrived() } } }
             .task { await app.open() }
             #if os(iOS)
-            .fullScreenCover(isPresented: Binding { app.openReview != nil } set: { if !$0 { app.closeReview() } }) {
-                if let review = app.openReview { ReviewScreen(app: app, model: review) { app.closeReview() } }
-            }
+            .modifier(ReviewCover(app: app, overSavedGame: false))
             #endif
     }
 
@@ -148,6 +146,21 @@ struct RootView: View {
     }
     #endif
 }
+
+#if os(iOS)
+/// The review over everything else.
+struct ReviewCover: ViewModifier {
+    let app: AppModel
+    let overSavedGame: Bool
+
+    func body(content: Content) -> some View {
+        content.fullScreenCover(isPresented: Binding { app.openReview != nil && app.reviewIsOverSavedGame == overSavedGame }
+                                set: { if !$0 { app.closeReview() } }) {
+            if let review = app.openReview { ReviewScreen(app: app, model: review) { app.closeReview() } }
+        }
+    }
+}
+#endif
 
 #if os(macOS)
 import AppKit

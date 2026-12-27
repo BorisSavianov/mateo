@@ -170,7 +170,7 @@ final class GamesTests: XCTestCase {
         let reviewed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == 'Reviewed'"), object: line("Won in 4 moves"))
         XCTAssertEqual(XCTWaiter.wait(for: [reviewed], timeout: 10), .completed, "the list has its graph")
         keepPicture("games-reviewed")
-        try app.audit()
+        try app.audit(inAList: true)
     }
 
     func testTheEngineOnTheAnalysisBoard() throws {

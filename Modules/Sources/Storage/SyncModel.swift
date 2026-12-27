@@ -31,6 +31,7 @@ public final class SyncModel {
     private let otherDevice: String
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
     @ObservationIgnored private var listening = false
+    @ObservationIgnored private var holding: Task<Void, Never>?
 
     /// `otherDevice` is "Mac" or "iPhone": the one this isn't.
     public init(syncer: Syncer, database: GameDatabase, otherDevice: String) {
@@ -41,8 +42,13 @@ public final class SyncModel {
 
     // MARK: The app
 
-    /// Keeps the game being played with the other device back until the connection or the game ends.
-    public func hold(_ game: String?) { Task { [syncer] in await syncer.hold(game) } }
+    /// Keeps a game back that changes every few seconds. nil lets it go.
+    public func hold(_ game: String?, for reason: HoldReason) {
+        holding = Task { [syncer, previous = holding] in
+            await previous?.value
+            await syncer.hold(game, for: reason)
+        }
+    }
 
     /// The app was opened or came back.
     public func opened() async {
@@ -70,6 +76,7 @@ public final class SyncModel {
 
     /// You left the iPhone app. Returns once what could be sent has been.
     public func left() async {
+        await holding?.value
         for task in tasks { task.cancel() }
         tasks = []
         #if canImport(UIKit)

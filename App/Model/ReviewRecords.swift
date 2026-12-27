@@ -100,8 +100,9 @@ extension GameRecord {
 
 /// The ratings a review gives Maia-3 (data reference, section 3).
 enum ReviewLevels {
-    /// White's and Black's. `entered` is the Chess.com rapid rating you gave in Settings.
-    static func levels(of record: GameRecord, entered: Int?) -> [Int] {
+    /// White's and Black's. `yours` is the Chess.com rapid rating you gave in Settings, or else
+    /// the app's own estimate from your counted games, on the same scale.
+    static func levels(of record: GameRecord, yours: Int?) -> [Int] {
         var tags: [String: String] = [:]
         for tag in record.json["pgn"]?["tags"]?.array ?? [] {
             if let pair = tag.array, pair.count == 2, let key = pair[0].string, let value = pair[1].string { tags[key] = value }
@@ -120,7 +121,7 @@ enum ReviewLevels {
         // The rating shown for the computer is on Chess.com's rapid scale.
         func shown(_ side: Side) -> Int? { player(side)?["label"]?.int.map { Level.chessCom($0, blitz: false) } }
         return [Side.white, .black].map { side in
-            own(side) ?? entered.map { Level.chessCom($0, blitz: false) } ?? fromFile(side.opposite) ?? shown(side.opposite)
+            own(side) ?? yours.map { Level.chessCom($0, blitz: false) } ?? fromFile(side.opposite) ?? shown(side.opposite)
                 ?? Level.unknown
         }
     }
@@ -140,7 +141,8 @@ extension ListFigures {
         }
         let chances = figures.chances(in: line.positions)
         if !chances.isEmpty { graph = Data(chances.map { UInt8($0.rounded()) }) }
-        opening = names.flatMap { try? $0.name(of: line.game(through: line.moves.count))?.name }
+        // As the lists have it: the code, then the name.
+        opening = names.flatMap { try? $0.name(of: line.game(through: line.moves.count)) }.map { "\($0.code) \($0.name)" }
     }
 }
 
