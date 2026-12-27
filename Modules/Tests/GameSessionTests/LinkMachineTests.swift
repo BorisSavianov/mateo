@@ -283,6 +283,60 @@ import Testing
 }
 
 @Suite struct LinkRecoveryTests {
+    /// The iPhone's move is confirmed while its resignation, made after it, is still on the way.
+    @Test func aConfirmedMoveLeavesTheResignationAfterItUnconfirmed() {
+        var pair = LinkPair.playing()
+        pair.play("e2e4")
+        pair.act(.iphone, .move(Move(uci: "e7e5")!), deliver: false)
+        pair.deliver(to: .mac)
+        pair.act(.mac, .move(Move(uci: "g1f3")!), deliver: false)
+        pair.act(.iphone, .resign, deliver: false)
+        pair.deliver()
+        #expect(pair.closed[.iphone] == [] && pair.agrees)
+        #expect(pair.mac.current?.logText == "e2e4 e7e5 g1f3 1-0:resignation")
+    }
+    /// The resignation crossed the Mac's move and was lost on the way, so only the second sending can save it.
+    @Test func aResignationLostAfterCrossingIsStillKept() {
+        var pair = LinkPair.playing(mac: .white)
+        pair.play("e2e4")
+        pair.act(.mac, .offerDraw)
+        pair.play("e7e5")
+        pair.act(.mac, .move(Move(uci: "g1f3")!), deliver: false)
+        pair.act(.iphone, .resign, deliver: false)
+        pair.wire.removeAll { $0.to == .mac } // the resignation
+        pair.deliver(to: .iphone)
+        #expect(pair.saved[.iphone]!.values.compactMap(LinkGame.init(record:)).first?.logText == "e2e4 e7e5 g1f3 1-0:resignation")
+        pair.disconnect()
+        pair.connect()
+        #expect(pair.agrees && pair.mac.current?.logText == "e2e4 e7e5 g1f3 1-0:resignation")
+    }
+
+    @Test func aVoidedMoveOfAGameThatEndsWithoutOneIsNotKept() {
+        var pair = LinkPair.playing(mac: .black)
+        pair.act(.iphone, .move(Move(uci: "b1a3")!), deliver: false)
+        pair.act(.mac, .resign, deliver: false)
+        pair.deliver()
+        #expect(pair.saved[.iphone]!.isEmpty && pair.saved[.mac]!.isEmpty)
+        #expect(pair.phone.current?.game.moves.isEmpty == true && pair.agrees)
+    }
+
+    /// The Mac lost a move to a power cut, and the iPhone's latest game is by then another one.
+    @Test func anOlderGameTheMacForgotAMoveOfIsRepairedWhenItOpens() {
+        var pair = LinkPair.playing()
+        pair.play("e2e4")
+        let before = (games: pair.saved[.mac]!, memory: pair.memory[.mac]!)
+        pair.play("e7e5")
+        let id = pair.mac.current!.id
+        pair.act(.mac, .finishLater)
+        pair.act(.mac, .invite(side: .white, control: nil, start: nil))
+        pair.act(.iphone, .accept)
+        pair.disconnect()
+        pair.mac = LinkMachine(role: .mac, device: "macdevic", memory: before.memory,
+                               games: before.games.values.compactMap(LinkGame.init(record:)), seed: 5, begun: { "" })
+        pair.connect()
+        #expect(pair.mac.isLive && pair.phone.isLive && pair.agrees)
+        #expect(pair.mac.current?.id == id && pair.mac.current?.logText == "e2e4 e7e5")
+    }
     @Test func aLostConnectionStopsTheClockAndTheGameReopens() {
         var pair = LinkPair.playing()
         pair.play("e2e4")
@@ -357,6 +411,16 @@ import Testing
         pair.act(who, .finishLater)
         pair.connect()
         #expect(!pair.mac.isLive && !pair.phone.isLive && pair.mac.memory.open == nil && pair.phone.memory.open == nil)
+    }
+
+    /// The first move was on its way as the other device finished later and threw the empty game away.
+    @Test(arguments: [LinkRole.mac, .iphone]) func aFirstMoveCrossingFinishLaterIsKept(mover: LinkRole) {
+        var pair = LinkPair.playing(mac: mover == .mac ? .white : .black)
+        pair.act(mover.other, .finishLater, deliver: false)
+        pair.act(mover, .move(Move(uci: "a2a4")!), deliver: false)
+        pair.deliver()
+        #expect(pair.saved[.mac]!.count == 1 && pair.saved[.iphone]!.count == 1)
+        #expect(pair.agrees && pair.mac.current?.logText == "a2a4" && !pair.mac.isLive && !pair.phone.isLive)
     }
 
     @Test func aGameWithoutAMoveIsThrownAway() {

@@ -31,6 +31,7 @@ struct LinkPair {
                 sent.append((role, message))
                 wire.append((role.other, self[role.other].connection, message.encoded()!))
             case .save(let game): saved[role]![game.id] = game.record
+            case .discard(let id): saved[role]![id] = nil
             case .remember(let new): memory[role] = new
             case .close(let why): closed[role]!.append(why)
             }

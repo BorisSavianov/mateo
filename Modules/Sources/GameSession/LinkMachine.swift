@@ -43,6 +43,8 @@ public enum LinkAction: Sendable, Equatable {
 /// What has to happen, in this order: an event is saved before it's sent.
 public enum LinkEffect: Sendable, Equatable {
     case save(LinkGame)
+    /// The game has no move after all, so it isn't kept.
+    case discard(id: String)
     case remember(LinkMemory)
     case send(LinkMessage)
     /// The connection counts as lost.
@@ -75,6 +77,8 @@ public struct LinkMachine: Sendable {
     private var greeted = Duration.zero
     private var nextPing = Duration.zero
     private var mismatches = 0
+    /// The iPhone has sent `mine` a second time on this connection.
+    private var offeredBack = false
     public private(set) var incoming: LinkInvitation?
     public private(set) var outgoing: LinkInvitation?
     private var myOffer: Int?
@@ -84,10 +88,10 @@ public struct LinkMachine: Sendable {
     /// Whose app is too old to play with the other.
     public private(set) var updateNeeded: LinkRole?
 
-    /// Where the iPhone's events begin that the Mac hasn't confirmed, and its player's clock before them.
-    private var unconfirmed: (index: Int, clock: Int)?
+    /// The iPhone's events the Mac hasn't confirmed: each one's place, and its player's clock before it.
+    private var unconfirmed: [(index: Int, clock: Int)] = []
     /// Since when the clock of this device's player runs, and since when the other one is shown running.
-    private var runningSince: Duration?
+    private(set) var runningSince: Duration?
     private var theirsSince: Duration?
 
     public init(role: LinkRole, device: String, memory: LinkMemory = LinkMemory(), games: [LinkGame] = [],
@@ -172,12 +176,13 @@ public struct LinkMachine: Sendable {
         agreed = false
         isReady = false
         mismatches = 0
+        offeredBack = false
         incoming = nil
         outgoing = nil
         myOffer = nil
         theirOffer = nil
         awaitingDraw = false
-        unconfirmed = nil
+        unconfirmed = []
         return effects
     }
 
@@ -217,7 +222,9 @@ public struct LinkMachine: Sendable {
         guard agreed else { return effects }
         switch message {
         case .mine(let record):
-            if role == .mac, !isReady { compare(record.flatMap { LinkGame(record: $0) }, at: time, &effects) }
+            guard role == .mac else { break }
+            let theirs = record.flatMap { LinkGame(record: $0) }
+            if !isReady || theirs.map(isBehind) == true { compare(theirs, at: time, &effects) }
         case .game(let record, let open, let inv):
             guard role == .iphone else { break }
             let game = record.flatMap { LinkGame(record: $0) }
@@ -289,8 +296,16 @@ public struct LinkMachine: Sendable {
 
     // MARK: After every new connection
 
+    /// Whether that version of a game has everything this one has, and more.
+    private func isBehind(_ other: LinkGame) -> Bool {
+        guard let mine = games[other.id] else { return false }
+        return other.log.count > mine.log.count && other.log.starts(with: mine.log)
+    }
+
     /// The Mac compares the two logs, saves the result and answers with the game.
     private mutating func compare(_ theirs: LinkGame?, at time: Duration, _ effects: inout [LinkEffect]) {
+        stopClock(at: time, charging: false)
+        theirsSince = nil
         if let theirs { settle(theirs, &effects) }
         isReady = true
         if let game = open {
@@ -341,10 +356,18 @@ public struct LinkMachine: Sendable {
     /// The iPhone shows exactly what the Mac says.
     private mutating func adopt(_ theirs: LinkGame?, open isOpen: Bool, invitation: Int?, at time: Duration,
                                 _ effects: inout [LinkEffect]) {
+        // The Mac can lose moves to a power cut, also in a game that isn't this device's latest. It gets them back.
+        if !isReady, !offeredBack, let theirs, let mine = games[theirs.id],
+           mine.log.count > theirs.log.count, mine.log.starts(with: theirs.log) {
+            offeredBack = true
+            greeted = time
+            effects.append(.send(.mine(game: mine.record)))
+            return
+        }
         let wasReady = isReady
         isReady = true
         awaitingDraw = false
-        unconfirmed = nil
+        unconfirmed = []
         let previous = memory
         if let theirs {
             let mine = games[theirs.id]
@@ -359,12 +382,13 @@ public struct LinkMachine: Sendable {
             }
             games[game.id] = game
             if game != mine { save(game.id, &effects) }
+            if mine?.hasMoves == true, !game.hasMoves { effects.append(.discard(id: game.id)) }
             memory.latest = game.id
             if isOpen, !game.isOver {
                 if let invitation, memory.withdrawn.contains(invitation) || memory.left.contains(invitation) {
                     memory.open = nil
                     effects.append(.send(.leave(id: game.id)))
-                    discardIfEmpty(game.id)
+                    forget(game.id)
                 } else {
                     if memory.open != game.id {
                         incoming = nil
@@ -377,12 +401,12 @@ public struct LinkMachine: Sendable {
                 }
             } else {
                 memory.open = nil
-                if game.isOver { clearOffers() } else { discardIfEmpty(game.id) }
+                if game.isOver { clearOffers() } else { forget(game.id) }
             }
         } else if let id = memory.open {
             stopClock(at: time)
             memory.open = nil
-            discardIfEmpty(id)
+            forget(id)
         }
         if memory != previous { effects.append(.remember(memory)) }
         startClock(at: time)
@@ -407,6 +431,7 @@ public struct LinkMachine: Sendable {
         games[id] = game
         myOffer = nil
         save(id, &effects)
+        if index == 0 { recall(id, &effects) }
         effects.append(.send(.played(id: id, n: index, event: text, left: left)))
         if game.isOver { close(id, &effects) }
         theirsSince = nil
@@ -417,20 +442,21 @@ public struct LinkMachine: Sendable {
     private mutating func played(_ id: String, _ n: Int, _ text: String, _ left: Int?, at time: Duration,
                                  _ effects: inout [LinkEffect]) {
         guard var game = games[id], let event = GameEvent(text) else { return }
+        let hadMoves = game.hasMoves
         awaitingDraw = false
         var resign: Side?
         if n < game.log.count {
             if game.log[n] == event {
-                if let unconfirmed, n >= unconfirmed.index { self.unconfirmed = nil }
+                unconfirmed.removeAll { $0.index <= n }
                 return
             }
             // The Mac's event came first: the iPhone's own is dropped.
-            guard let unconfirmed, n >= unconfirmed.index else { return effects += lose("another event", at: time) }
+            guard let first = unconfirmed.first(where: { $0.index >= n }) else { return effects += lose("another event", at: time) }
             let dropped = game.log[n...]
             let resigned = dropped.contains { if case .end(let outcome) = $0 { outcome.reason == .resignation } else { false } }
             game.truncate(to: n)
-            if resigned { resign = side(in: game) } else { game.clocks[side(in: game)] = unconfirmed.clock }
-            self.unconfirmed = nil
+            if resigned { resign = side(in: game) } else { game.clocks[side(in: game)] = first.clock }
+            unconfirmed = []
         } else if n > game.log.count {
             return effects += lose("gap", at: time)
         }
@@ -441,10 +467,14 @@ public struct LinkMachine: Sendable {
         // Their move answers our offer.
         myOffer = nil
         save(id, &effects)
+        if hadMoves, !game.hasMoves { effects.append(.discard(id: id)) }
+        if !hadMoves, game.hasMoves { recall(id, &effects) }
         if game.isOver { close(id, &effects) }
         startClock(at: time)
         // A resignation still holds after the Mac's move.
-        if let resign, !game.isOver { make(.end(Outcome(resign == .white ? .black : .white, .resignation)), at: time, &effects) }
+        if let resign, !game.isOver {
+            make(.end(Outcome(resign == .white ? .black : .white, .resignation)), in: id, at: time, &effects)
+        }
     }
 
     /// The whole official game, for an iPhone that has something else.
@@ -454,8 +484,8 @@ public struct LinkMachine: Sendable {
     }
 
     /// An event of this device's player: saved, then sent.
-    private mutating func make(_ event: GameEvent, at time: Duration, _ effects: inout [LinkEffect]) {
-        guard var game = open, !game.isOver else { return }
+    private mutating func make(_ event: GameEvent, in id: String? = nil, at time: Duration, _ effects: inout [LinkEffect]) {
+        guard var game = (id ?? memory.open).flatMap({ games[$0] }), !game.isOver else { return }
         let own = side(in: game), index = game.log.count
         let before = game.clocks[own]
         stopClock(at: time)
@@ -475,7 +505,7 @@ public struct LinkMachine: Sendable {
         if role == .mac {
             effects.append(.send(.played(id: game.id, n: index, event: text, left: left)))
         } else {
-            unconfirmed = unconfirmed ?? (index, before)
+            unconfirmed.append((index, before))
             effects.append(.send(.made(id: game.id, n: index, event: text, left: left)))
         }
         if game.isOver { close(game.id, &effects) }
@@ -595,7 +625,7 @@ public struct LinkMachine: Sendable {
         clearOffers()
         memory.open = nil
         if let invitation = memory.invitation { memory.left.insert(invitation) }
-        if game.hasMoves { save(game.id, &effects) } else { discardIfEmpty(game.id) }
+        if game.hasMoves { save(game.id, &effects) } else { forget(game.id) }
         effects.append(.remember(memory))
         if isLinked { effects.append(.send(.leave(id: game.id))) }
     }
@@ -607,7 +637,7 @@ public struct LinkMachine: Sendable {
         theirsSince = nil
         clearOffers()
         memory.open = nil
-        if games[id]?.hasMoves == true { save(id, &effects) } else { discardIfEmpty(id) }
+        if games[id]?.hasMoves == true { save(id, &effects) } else { forget(id) }
         effects.append(.remember(memory))
     }
 
@@ -628,10 +658,18 @@ public struct LinkMachine: Sendable {
         awaitingDraw = false
     }
 
-    private mutating func discardIfEmpty(_ id: String) {
+    /// A game without a move is thrown away: it's never stored, and it's no longer the latest. It's remembered
+    /// until the app closes, because a first move may still be on its way.
+    private mutating func forget(_ id: String) {
         guard games[id]?.hasMoves == false else { return }
-        games[id] = nil
         if memory.latest == id { memory.latest = nil }
+    }
+
+    /// The first move of a game that was thrown away arrived after all, so it's the latest game again.
+    private mutating func recall(_ id: String, _ effects: inout [LinkEffect]) {
+        guard memory.open == nil, memory.latest != id else { return }
+        memory.latest = id
+        effects.append(.remember(memory))
     }
 
     private func save(_ id: String, _ effects: inout [LinkEffect]) {
