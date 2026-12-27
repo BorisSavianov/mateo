@@ -83,7 +83,7 @@ struct NewGameScreen: View {
     }
 
     private var strength: some View {
-        let strengths = NewGameChoice.Strength.all, place = strengths.firstIndex(of: app.choice.strength) ?? 0
+        let strengths = NewGameChoice.Strength.all(shift: app.strength?.shift ?? 0), place = strengths.firstIndex(of: app.choice.strength) ?? 0
         let isStockfish = app.choice.strength == .stockfish
         return VStack(spacing: 6) {
             Text(verbatim: GameWording.name(app.choice.strength))
@@ -103,6 +103,18 @@ struct NewGameScreen: View {
                     app.choice.strength = strengths[min(max(place + (direction == .increment ? 1 : -1), 0), strengths.count - 1)]
                 }
                 .accessibilityIdentifier("strength")
+            if let fair = app.fairOpponent {
+                let chosen = app.choice.strength == .about(fair)
+                Button { app.choice.strength = .about(fair) } label: {
+                    Text("A fair opponent for you: about \(String(fair))").multilineTextAlignment(.center)
+                }
+                .buttonStyle(QuietButton())
+                // It keeps its place, so that nothing moves while you slide along the ruler.
+                .opacity(chosen ? 0 : 1)
+                .disabled(chosen)
+                .accessibilityHidden(chosen)
+                .accessibilityIdentifier("fair-opponent")
+            }
         }
     }
 }

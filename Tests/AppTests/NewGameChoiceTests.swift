@@ -1,4 +1,5 @@
 import ChessCore
+import Engines
 import Foundation
 import GameSession
 import Storage
@@ -49,7 +50,7 @@ import Testing
         #expect(tricky == ComputerPlayer(setting: 1022, label: 1000, style: "tricky", opening: ["e2e4", "c7c5"], pace: "instant"))
         choice.strength = .stockfish
         #expect(choice.computer(pace: .natural).isStockfish)
-        #expect(NewGameChoice.Strength.all.count == 31 && NewGameChoice.Strength.all.last == .stockfish)
+        #expect(NewGameChoice.Strength.all().count == 31 && NewGameChoice.Strength.all().last == .stockfish)
     }
 }
 
@@ -75,5 +76,17 @@ import Testing
 
     @Test func movesReadLikeABook() {
         #expect(OpeningList.text(["e2e4", "e7e5", "g1f3"].map { Move(uci: $0)! }) == "1 e4 e5 2 Nf3")
+    }
+
+    /// Your results and your Chess.com rating move all labels (A-017). The opponent behind a label moves with them.
+    @Test func labelsMoveTogether() {
+        let moved = NewGameChoice.Strength.all(shift: 120)
+        #expect(moved.first == .about(750) && moved.last == .stockfish)
+        #expect(NewGameChoice.Strength.about(600).among(moved) == .about(750))
+        #expect(NewGameChoice.Strength.about(1000).among(moved) == .about(1000) && NewGameChoice.Strength.stockfish.among(moved) == .stockfish)
+        var choice = NewGameChoice()
+        choice.strength = .about(1120 / 50 * 50)
+        #expect(choice.computer(pace: .natural, shift: 100).setting == ComputerOpponent.setting(forLabel: 1000))
+        #expect(choice.computer(pace: .natural, shift: 100).label == 1100)
     }
 }

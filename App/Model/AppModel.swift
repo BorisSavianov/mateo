@@ -5,6 +5,7 @@ import Foundation
 import GameSession
 import Observation
 import Storage
+import Training
 
 /// A game without a result, as Play lists it.
 struct UnfinishedGame: Identifiable {
@@ -222,17 +223,25 @@ final class AppModel {
         guard database != nil, place != .newGame else { return }
         Task {
             await close()
+            if let rows = try? await database?.progressRows() { strength = ProgressFigures(rows, patterns: [:]).strength }
+            choice.strength = choice.strength.among(NewGameChoice.Strength.all(shift: strength?.shift ?? 0))
             place = .newGame
             // So that the first reply isn't late.
             _ = try? await engines.maia.maia()
         }
     }
 
+    /// What your counted games say, read whenever New game opens.
+    private(set) var strength: StrengthEstimate?
+
+    /// The opponent against whom you'd score about half, once ten games count (D-009).
+    var fairOpponent: Int? { strength?.suggestedOpponent(among: ComputerOpponent.strengths(shift: strength?.shift ?? 0)) }
+
     func cancelNewGame() { if place == .newGame { place = .play } }
 
     func startGame() {
         let side = choice.side ?? (Bool.random() ? .white : .black)
-        start(.againstComputer(begun: .now, clock: choice.clock?.notation, human: side, computer: choice.computer(pace: pace)))
+        start(.againstComputer(begun: .now, clock: choice.clock?.notation, human: side, computer: choice.computer(pace: pace, shift: strength?.shift ?? 0)))
     }
 
     func resume(_ saved: UnfinishedGame) {

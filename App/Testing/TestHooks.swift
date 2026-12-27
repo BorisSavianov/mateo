@@ -104,6 +104,12 @@ enum TestHooks {
             let now = control.map { [$0.base * 1000 - 4_400 * (parts.count / 2), $0.base * 1000 - 3_900 * (parts.count / 2)] }
             try? await database.savePlay(of: record, log: parts.dropFirst(2).joined(separator: " "), left: left, now: now)
         }
+        // -counted 12 puts in that many finished games against the computer, half of them won.
+        let counted = UserDefaults.standard.integer(forKey: "counted")
+        for index in 0..<(isFresh ? counted : 0) {
+            let record = GameRecord.againstComputer(begun: .now, clock: nil, human: .white, computer: ComputerPlayer(setting: 1400, label: 1250, pace: "natural"))
+            try? await database.savePlay(of: record, log: "e2e4 e7e5 \(index % 2 == 0 ? "1-0" : "0-1"):resignation", left: [nil, nil], now: nil)
+        }
         // -practice sample puts in twelve weeks of puzzles from the test collection.
         if isFresh, UserDefaults.standard.string(forKey: "practice") == "sample", let puzzles {
             var store = DatabasePractice(database: database), left = (try? puzzles.puzzles(rated: 600...1900)) ?? [], seed = 7

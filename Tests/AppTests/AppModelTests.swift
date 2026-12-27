@@ -67,6 +67,23 @@ import Testing
         try await until("the reply") { again.game.moves.count == 4 }
     }
 
+    /// Ten games count before the app suggests anybody (D-009).
+    @Test func aFairOpponentAfterTenGames() async throws {
+        let app = await app(), database = try #require(app.database)
+        for index in 0..<10 {
+            app.chooseNewGame()
+            try await until("New game opens") { app.place == .newGame }
+            #expect(app.fairOpponent == nil)
+            app.cancelNewGame()
+            let record = GameRecord.againstComputer(begun: .now, clock: nil, human: .white, computer: ComputerPlayer(setting: 1400, label: 1250, pace: "natural"))
+            try await database.savePlay(of: record, log: "e2e4 e7e5 \(index % 2 == 0 ? "1-0" : "0-1"):resignation", left: [nil, nil], now: nil)
+        }
+        app.chooseNewGame()
+        try await until("New game opens") { app.place == .newGame }
+        let fair = try #require(app.fairOpponent)
+        #expect((1150...1300).contains(fair))
+    }
+
     @Test func aGameWithoutAMoveIsNotKept() async throws {
         let app = await app()
         _ = try await start(app)

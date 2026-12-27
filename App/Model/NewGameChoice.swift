@@ -8,8 +8,18 @@ struct NewGameChoice: Equatable {
     enum Strength: Hashable {
         case about(Int), stockfish
 
-        /// The stops on the ruler: the last one is Stockfish at full strength (A-038).
-        static let all = ComputerOpponent.strengths.map(Strength.about) + [.stockfish]
+        /// The stops on the ruler: the last one is Stockfish at full strength (A-038). `shift` moves all labels (A-017).
+        static func all(shift: Double = 0) -> [Strength] {
+            (shift == 0 ? Array(ComputerOpponent.strengths) : ComputerOpponent.strengths(shift: shift)).map(Strength.about) + [.stockfish]
+        }
+
+        /// The nearest strength there is, once the labels have moved.
+        func among(_ offered: [Strength]) -> Strength {
+            guard case .about(let label) = self, !offered.contains(self) else { return self }
+            return offered.min { $0.distance(to: label) < $1.distance(to: label) } ?? self
+        }
+
+        private func distance(to label: Int) -> Int { if case .about(let own) = self { abs(own - label) } else { .max } }
     }
 
     var strength = Strength.about(1000)
@@ -27,7 +37,7 @@ struct NewGameChoice: Equatable {
     init(_ json: JSON?) {
         switch json?["strength"] {
         case .string("stockfish")?: strength = .stockfish
-        case let value?: if let label = value.int, Strength.all.contains(.about(label)) { strength = .about(label) }
+        case let value?: if let label = value.int, (300...3000).contains(label), label % 50 == 0 { strength = .about(label) }
         case nil: break
         }
         style = json?["style"]?.string.flatMap(Style.init) ?? .natural
@@ -67,9 +77,9 @@ struct NewGameChoice: Equatable {
     }
 
     /// The computer as the game's record names it. Stockfish has neither a style nor an opening.
-    func computer(pace: Pace) -> ComputerPlayer {
+    func computer(pace: Pace, shift: Double = 0) -> ComputerPlayer {
         guard case .about(let label) = strength else { return .stockfish }
-        return ComputerPlayer(setting: ComputerOpponent.setting(forLabel: label, style: style), label: label, style: style.rawValue,
+        return ComputerPlayer(setting: ComputerOpponent.setting(forLabel: label, style: style, shift: shift), label: label, style: style.rawValue,
                               opening: opening?.map(\.uci), pace: pace.rawValue)
     }
 }
