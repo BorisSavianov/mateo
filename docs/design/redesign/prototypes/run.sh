@@ -58,5 +58,5 @@ PLIST
     xcrun simctl install "$sim" "$app"
     xcrun simctl terminate "$sim" app.mateo.prototype 2>/dev/null || true
     xcrun simctl launch "$sim" app.mateo.prototype -dir "$dir" -screen "$screen" -look "$look" >/dev/null
-    if [ -n "$shot" ]; then sleep 2; xcrun simctl io "$sim" screenshot "$shot" >/dev/null 2>&1; else open -a Simulator; fi
+    if [ -n "$shot" ]; then sleep 2; xcrun simctl io "$sim" screenshot "$shot" >/dev/null 2>&1; else open "$(xcode-select -p)/../Applications/DeviceHub.app" 2>/dev/null || open -a Simulator; fi
 fi
