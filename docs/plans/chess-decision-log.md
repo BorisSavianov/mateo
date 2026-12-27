@@ -499,7 +499,15 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Decision:** Claude's choice, open to objection. The real app has everything for both. `MATEO_DEVICES = YES` in `Config/Local.xcconfig` adds them, and without it the app never offers them and lacks the permissions for them. It stays off until both have worked between your devices in the test version.
 - **Alternatives considered:** switching them on now, or adding the parts to the real app only later.
 - **Rationale:** your real games shouldn't be the first to meet the real iCloud. And what is only added at the end is tested least.
-- **What it changes:** after your trial it takes one line and a new installation. iCloud is off in the app's Settings until you switch it on, and it uses iCloud's permanent area (D-054). The layout has to be deployed there first, in Apple's console.
+- **What it changes:** after your trial it takes one line and a new installation. iCloud is off in the app's Settings until you switch it on, and it uses iCloud's permanent area (D-054). The layout is already permanent there.
+
+### D-064: You test in Mateo itself
+
+- **Date:** 2026-12-27
+- **Decision:** "I will test on the official mateo app. Remove all other apps." So Mateo on your devices is built with `MATEO_DEVICES = YES`, and Mateo Test and the leftover builds are gone.
+- **Alternatives considered:** trying iCloud and the game between your devices in the test version first, as D-063 planned.
+- **Rationale:** your words. iCloud stays off until you switch it on in Settings.
+- **What it changes:** the setting stays `NO` in the committed files, so others build without both until they choose otherwise. Before milestone 6 counts as finished, your games are at stake in the trial, so export them first.
 
 ## Facts
 

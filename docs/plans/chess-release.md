@@ -26,6 +26,6 @@ The fresh copy used the large files already on this Mac. The script compared the
 - **The text of the AGPL in About.** gnu.org hasn't answered on any try on 27 December. Until then About links to it.
 - **All limits once more on both devices,** with battery and heat, and a night in the background
 - **A game, a review and a puzzle session with VoiceOver, and on the Mac with the keyboard alone**
-- **iCloud and the game between your devices in the real app.** One setting adds them (D-063), after both have worked in the test version.
+- **iCloud and the game between your devices, tried by you.** Your copy of Mateo has both (D-064).
 - **Your week of ordinary use** (A-035)
 - **Your yes to publishing.** Once the code is public, it can't be taken back.

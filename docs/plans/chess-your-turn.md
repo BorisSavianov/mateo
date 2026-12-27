@@ -28,10 +28,10 @@ The text of the AGPL licence is still missing, because gnu.org didn't answer all
 
 ## Try on both together
 
-1. **iCloud:** switch it on in the test version's Settings on both. Then 100 changes, and some made in flight mode. It uses your real iCloud account, so it wasn't touched.
-2. **A game between Mac and iPhone,** with Mateo Test open on both, because only the test version has it, with a lock, a call and a walk to another room
+1. **iCloud:** switch it on in Settings on both. Then 100 changes, and some made in flight mode. It uses your real iCloud account, so it wasn't touched.
+2. **A game between Mac and iPhone,** with Mateo open on both, with a lock, a call and a walk to another room
 
-Once both work, one setting puts them into the app itself (D-063). iCloud also needs one press of "Deploy" in Apple's console, which Claude leaves to you.
+Both are in Mateo itself now (D-064). Before you switch iCloud on, export all games on each device: Games, the plus, "Export all games".
 
 ## Before the release
 
@@ -44,11 +44,11 @@ Once both work, one setting puts them into the app itself (D-063). iCloud also n
   - The Mac has the sidebar as drawn, not Apple's own.
   - A missed chance shows only the summary until you've found the move or asked for it.
   - After a finished game Review stands first, but nothing opens by itself.
-  - Games between your devices allow no takebacks and no hints. They're only in the test version until you've played one.
+  - Games between your devices allow no takebacks and no hints.
 - **Merging.** Everything is on the branch `milestone-3`, on this Mac and in your private GitHub repository. It isn't in `main` yet.
 
 ## Tidy up, if you like
 
 - **A macOS question may still be open** on the screen. One of the test runs caused it.
-- **Disk space:** about 9 GB is free on the Mac.
-- `~/Library/Containers/app.mateo.chess.sandboxcheck` is left from a trial and can go.
+- **Disk space:** about 11 GB is free on the Mac.
+- `~/Library/Containers/app.mateo.chess.sandboxcheck` and `~/Library/Containers/app.mateo.chess.test` are left from the test versions and can go.

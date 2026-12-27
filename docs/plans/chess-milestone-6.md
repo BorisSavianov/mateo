@@ -86,7 +86,7 @@ The documents leave these open. They stand unless you object.
 ## Not done yet
 
 - **Nothing on real devices:** `AppleCloud` compiles and its error mapping is tested, but CKSyncEngine has never run it.
-- **The real app has no iCloud yet.** It's prepared behind one setting (D-063). The test version has it, off until you switch it on.
+- **It hasn't run with your real games.** Your copy of Mateo has iCloud (D-064), off until you switch it on.
 - **The 100 changes, the flight-mode check and the time iCloud takes** need both devices.
 - **Unknown until tried:**
   - what a device is told if the data was deleted and already uploaded again before it noticed. If it isn't told, it keeps everything but doesn't upload what only it has.

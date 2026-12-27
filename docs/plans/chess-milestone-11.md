@@ -35,7 +35,7 @@ The app makes one `LinkedSession` and one `LinkCarrier` for it (`App/Model/LinkP
 - **Going on:** nothing to do: the carrier keeps calling and the two compare the game when they meet. `finishLater()` closes the game until one of you calls `resume`.
 - **Leaving:** `stop()` when the app leaves the front or the iPhone locks.
 
-The app does the rest: the clocks, no "Resign" before the first move, a screen that stays on, going on only by invitation, and words for a refused local network. The real app is prepared too, behind one setting that stays off until a game has been played between your devices (D-063).
+The app does the rest: the clocks, no "Resign" before the first move, a screen that stays on, going on only by invitation, and words for a refused local network. The real app has it behind one setting (D-063), which is on in your copy (D-064).
 
 ## Screens
 
