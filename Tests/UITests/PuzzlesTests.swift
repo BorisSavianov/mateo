@@ -125,4 +125,14 @@ final class PuzzlesTests: XCTestCase {
         XCTAssertTrue(element("puzzle-rating").waitForExistence(timeout: 10))
         XCTAssertLessThan(element("puzzle-rating").frame.height, 220, "the rating stands on one line: \(element("puzzle-rating").label)")
     }
+
+    /// The words beside the rating go under it when they're large, and the graph stays in reach.
+    func testTheRatingsNameIsNotSqueezedByTheLargestText() {
+        app.launchArguments += ["-practice", "sample", "-counted", "12",
+                                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        app.buttons["section-progress"].tap()
+        XCTAssertTrue(element("puzzle-rating").waitForExistence(timeout: 10))
+        XCTAssertLessThan(element("puzzle-rating").frame.height, 450, "the name wraps letter by letter")
+    }
 }

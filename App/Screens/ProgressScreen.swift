@@ -50,10 +50,13 @@ struct ProgressScreen: View {
     @ViewBuilder private func rating(_ figures: ProgressFigures) -> some View {
         if let rating = figures.puzzleRating {
             VStack(alignment: .leading, spacing: Space.s) {
-                HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                // The number never wraps. Large words go under it.
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Space.s))
+                layout {
                     Text(verbatim: "\(rating)").voice(.shout)
                         .lineLimit(1).minimumScaleFactor(0.5)
-                        .layoutPriority(1) // the words beside it wrap, the number never
+                        .layoutPriority(1)
                     Text("Puzzle rating").voice(.action)
                 }
                 .accessibilityElement(children: .combine)
