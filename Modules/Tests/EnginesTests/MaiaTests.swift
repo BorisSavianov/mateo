@@ -12,6 +12,8 @@ enum TestModel {
     static let isThere = FileManager.default.fileExists(atPath: package.path)
     static let maia = Task {
         let compiled = try await MLModel.compileModel(at: package)
+        // Core ML leaves the compiled copy, about 44 MB, in the temporary folder. Once loaded it isn't needed.
+        defer { try? FileManager.default.removeItem(at: compiled) }
         return try await Maia(contentsOf: compiled)
     }
 
