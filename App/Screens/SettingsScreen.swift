@@ -6,6 +6,7 @@ import SwiftUI
 /// How the computer behaves, what you hear and feel, and the contrast.
 struct SettingsForm: View {
     @Bindable var app: AppModel
+    @State private var showsAbout = false
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -36,11 +37,25 @@ struct SettingsForm: View {
             }
             .listRowBackground(Theme.pill(scheme))
             if let sync = app.sync { SyncSection(sync: sync) }
+            Section {
+                Button { showsAbout = true } label: {
+                    HStack {
+                        Text("About Mateo")
+                        Spacer()
+                        Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(Theme.secondary(scheme)).accessibilityHidden(true)
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("about")
+            }
+            .listRowBackground(Theme.pill(scheme))
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
         .foregroundStyle(Theme.text(scheme))
         .tint(Theme.main(scheme))
+        .sheet(isPresented: $showsAbout) { AboutScreen() }
     }
 
     private func note(_ words: LocalizedStringKey) -> some View {

@@ -306,6 +306,21 @@ final class PlayTests: XCTestCase {
         try app.audit()
     }
 
+    func testAboutNamesEveryPart() throws {
+        launch()
+        press("settings")
+        let about = app.buttons["about"].firstMatch
+        for _ in 0..<6 where !(about.exists && about.isHittable) { app.swipeUp(velocity: .slow) }
+        about.tap()
+        XCTAssertTrue(app.staticTexts["version"].waitForExistence(timeout: 5))
+        for part in ["Stockfish 19", "Maia-3", "GRDB 7", "Lichess", "tiramisu"] {
+            XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch.exists, part)
+        }
+        try app.audit(inASheet: true)
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'GRDB 7'")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Permission is hereby granted'")).firstMatch.waitForExistence(timeout: 5))
+    }
+
     func testSettingsSayWhyNothingSyncs() throws {
         app.launchArguments += ["-cloud", "signedOut"]
         launch()

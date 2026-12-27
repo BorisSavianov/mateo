@@ -35,6 +35,11 @@ struct MateoApp: App {
         Settings {
             SettingsForm(app: model).frame(width: 440).fixedSize(horizontal: false, vertical: true)
         }
+        Window("About Mateo", id: "about") { AboutScreen() }
+            .windowStyle(.hiddenTitleBar)
+            .windowResizability(.contentSize)
+            .restorationBehavior(.disabled)
+            .defaultLaunchBehavior(.suppressed)
         #if MATEO_TEST
         Window(Text(verbatim: "Devices"), id: "devices") {
             DeviceTrialScreen()
@@ -76,6 +81,7 @@ private struct GameCommands: Commands {
     let app: AppModel
 
     var body: some Commands {
+        CommandGroup(replacing: .appInfo) { AboutEntry() }
         CommandGroup(replacing: .newItem) {
             Entry(app: app, kind: .newGame).keyboardShortcut("n")
             Button("Import a PGN File…") { app.importGames() }.keyboardShortcut("o")
@@ -111,6 +117,11 @@ private struct GameCommands: Commands {
             Entry(app: app, kind: .resign)
         }
     }
+}
+
+private struct AboutEntry: View {
+    @Environment(\.openWindow) private var openWindow
+    var body: some View { Button("About Mateo") { openWindow(id: "about") } }
 }
 
 /// Words being typed, which come before the board.
