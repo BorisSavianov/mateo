@@ -19,6 +19,8 @@ public final class LinkHost: @unchecked Sendable {
     private let serviceName: String?
     private let timing: LinkTiming
     private var listener: NWListener?
+    /// Told when you haven't allowed this app to use the local network.
+    public var whenRefused: (@Sendable () -> Void)?
 
     public init(identity: LinkIdentity, trusted: @escaping @Sendable () -> Set<Data>,
                 pairing: @escaping @Sendable () -> Bool = { false }, serviceName: String?, timing: LinkTiming = LinkTiming()) {
@@ -47,7 +49,8 @@ public final class LinkHost: @unchecked Sendable {
         self.listener = listener
         return try await withCheckedThrowingContinuation { done in
             nonisolated(unsafe) var answered = false // only touched on `queue`
-            listener.stateUpdateHandler = { state in
+            listener.stateUpdateHandler = { [whenRefused] state in
+                if state.isRefusal { whenRefused?() }
                 switch state {
                 case .ready where !answered:
                     answered = true
@@ -82,6 +85,8 @@ public final class LinkBrowser: @unchecked Sendable {
     private let feed: AsyncStream<[Found]>.Continuation
     private let queue = DispatchQueue(label: "link-browser", qos: .userInitiated)
     private let browser: NWBrowser
+    /// Told when you haven't allowed this app to use the local network.
+    public var whenRefused: (@Sendable () -> Void)?
 
     public init() {
         let parameters = NWParameters.tcp
@@ -97,6 +102,12 @@ public final class LinkBrowser: @unchecked Sendable {
                 return Found(name: name, endpoint: result.endpoint, interfaces: result.interfaces.map(\.name))
             })
         }
+        browser.stateUpdateHandler = { [whenRefused] state in
+            switch state {
+            case .waiting(let error), .failed(let error): if error.isRefusal { whenRefused?() }
+            default: break
+            }
+        }
         browser.start(queue: queue)
     }
 
@@ -104,4 +115,18 @@ public final class LinkBrowser: @unchecked Sendable {
         browser.cancel()
         feed.finish()
     }
+}
+
+private extension NWListener.State {
+    var isRefusal: Bool {
+        switch self {
+        case .waiting(let error), .failed(let error): error.isRefusal
+        default: false
+        }
+    }
+}
+
+extension NWError {
+    /// The answer of the local network service when Settings says no (kDNSServiceErr_PolicyDenied).
+    var isRefusal: Bool { if case .dns(-65570) = self { true } else { false } }
 }

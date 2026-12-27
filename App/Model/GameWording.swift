@@ -10,6 +10,7 @@ enum GameWording {
     static func strength(_ label: Int) -> String { String(localized: "About \(String(label))") }
 
     static func opponent(_ record: GameRecord) -> String {
+        if record.kind == .devices { return LinkWording.otherTitle }
         guard let computer = record.computer else { return String(localized: "Computer") }
         return computer.isStockfish ? "Stockfish" : strength(computer.label)
     }
@@ -85,14 +86,14 @@ enum GameWording {
     /// The title over an unfinished game, and the line under it.
     static func title(_ saved: UnfinishedGame) -> String {
         guard let state = saved.state else { return String(localized: "This game can't be read") }
-        return state.game.position.sideToMove == (saved.record.you ?? .white) ? String(localized: "Your move") : String(localized: "Their move")
+        return state.game.position.sideToMove == (saved.record.played ?? .white) ? String(localized: "Your move") : String(localized: "Their move")
     }
 
     static func detail(_ saved: UnfinishedGame) -> String {
         let name = opponent(saved.record)
         guard let state = saved.state else { return name }
         guard let left = state.clocks(at: .zero) else { return String(localized: "\(name), move \(state.game.position.fullmoveNumber)") }
-        return String(localized: "\(name), \(GameClock.Reading.text(left[saved.record.you ?? .white])) on your clock")
+        return String(localized: "\(name), \(GameClock.Reading.text(left[saved.record.played ?? .white])) on your clock")
     }
 
     /// `10 min`, `15+10`, or `45 s`.

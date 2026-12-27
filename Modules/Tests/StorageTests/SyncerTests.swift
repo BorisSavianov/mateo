@@ -154,6 +154,20 @@ struct Device {
         }
     }
 
+    @Test func theGameOnTheLinkWaitsUntilItsLetGo() async throws {
+        let (a, _) = try await two()
+        await a.syncer.hold("x")
+        try await a.play("x", "e2e4 1-0:resignation")
+        try await a.play("y", "e2e4 1-0:resignation")
+        await a.syncer.pass()
+        try await a.service.engine?.send()
+        #expect(cloud.records["game-x"] == nil && cloud.records["game-y"] != nil)
+        #expect(try await a.unsent == ["game-x"])
+        await a.syncer.hold(nil)
+        try await a.service.engine?.send()
+        #expect(cloud.records["game-x"] != nil)
+    }
+
     @Test func aLostAnswerDoesNoHarm() async throws {
         let (a, b) = try await two()
         try await a.play("x", "e2e4 1-0:resignation")

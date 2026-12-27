@@ -29,6 +29,8 @@ public final class LinkedSession {
     public private(set) var gameID: String?
     /// The side of this device's player.
     public private(set) var human: Side?
+    /// A game is open between the two, also while the other device is out of reach.
+    public private(set) var isOpen = false
     /// Both have the same game, or the Mac's version of it: the board may open.
     public private(set) var isConnected = false
     /// The board is open and the game goes on.
@@ -202,6 +204,7 @@ public final class LinkedSession {
         }
         set(\.gameID, game?.id)
         set(\.human, game.map { machine.side(in: $0) })
+        set(\.isOpen, machine.memory.open != nil)
         set(\.isConnected, machine.isReady)
         set(\.isLive, machine.isLive)
         set(\.isYourTurn, machine.isMyTurn)

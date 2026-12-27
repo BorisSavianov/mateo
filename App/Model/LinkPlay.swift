@@ -1,6 +1,5 @@
 // The game between your devices (`GameSession`) joined to the connection (`DeviceLink`) and to the database
-// (`Storage`). No module may use two of these, so it's done here. In the test version only, until screens use it.
-#if MATEO_TEST
+// (`Storage`). No module may use two of these, so it's done here.
 import DeviceLink
 import Foundation
 import GameSession
@@ -61,16 +60,32 @@ private final class PairingWindow: Sendable {
     func close() { until.withLock { $0 = nil } }
 }
 
+/// Finds the other device, as the screens see it. The test version has a pretend one too.
+@MainActor
+protocol LinkCarrying: AnyObject {
+    /// The six digits to compare, while pairing.
+    var code: String? { get }
+    var pairingFailed: Bool { get }
+    /// This build or device has no Keychain to keep a key in.
+    var hasNoKeys: Bool { get }
+    /// You haven't allowed this app to use the local network.
+    var isRefused: Bool { get }
+    func start()
+    func stop()
+    func pair()
+    func confirmCode()
+    func denyCode()
+}
+
 /// Keeps a connection to the other device while the app is in front (D-055): the iPhone announces itself and the
 /// Mac calls. Also the key's second upload (D-057) and pairing with a code.
 @MainActor
 @Observable
-final class LinkCarrier {
-    /// The six digits to compare, while pairing.
+final class LinkCarrier: LinkCarrying {
     private(set) var code: String?
     private(set) var pairingFailed = false
-    /// This build or device has no Keychain to keep a key in.
     private(set) var hasNoKeys = false
+    private(set) var isRefused = false
 
     private let session: LinkedSession
     private let keys = LinkKeychain()
@@ -87,6 +102,7 @@ final class LinkCarrier {
     /// The app is in front.
     func start() {
         guard running == nil else { return }
+        isRefused = false
         running = Task { await run() }
     }
 
@@ -160,6 +176,7 @@ final class LinkCarrier {
 
     private func find(besides own: String) async -> LinkBrowser.Found? {
         let browser = LinkBrowser()
+        browser.whenRefused = { [weak self] in Task { @MainActor in self?.isRefused = true } }
         browser.start()
         let limit = Task {
             try? await Task.sleep(for: .seconds(15))
@@ -182,6 +199,7 @@ final class LinkCarrier {
         while !Task.isCancelled {
             let host = LinkHost(identity: device.identity, trusted: { [keys] in keys.trusted() },
                                 pairing: { [window] in window.isOpen }, serviceName: "chess-\(device.id)")
+            host.whenRefused = { [weak self] in Task { @MainActor in self?.isRefused = true } }
             guard (try? await host.start()) != nil else {
                 try? await Task.sleep(for: .seconds(5))
                 continue
@@ -209,6 +227,7 @@ final class LinkCarrier {
         for await event in followed.events {
             switch event {
             case .connected:
+                isRefused = false
                 if followed.isTrusted {
                     upload.appeared()
                     session.opened(wire)
@@ -267,4 +286,3 @@ final class LinkCarrier {
         code = nil
     }
 }
-#endif

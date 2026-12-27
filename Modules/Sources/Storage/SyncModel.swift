@@ -41,6 +41,9 @@ public final class SyncModel {
 
     // MARK: The app
 
+    /// Keeps the game being played with the other device back until the connection or the game ends.
+    public func hold(_ game: String?) { Task { [syncer] in await syncer.hold(game) } }
+
     /// The app was opened or came back.
     public func opened() async {
         if !listening {

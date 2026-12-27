@@ -54,6 +54,23 @@ enum TestHooks {
         #endif
     }
 
+    /// In the test version only, until a game has been played between your two devices.
+    static var offersLink: Bool {
+        #if MATEO_TEST
+        true
+        #else
+        false
+        #endif
+    }
+
+    @MainActor static func carrier(for session: LinkedSession) -> any LinkCarrying {
+        #if MATEO_TEST
+        // -table "accept e7e5" is a pretend other device: see PretendCarrier.
+        if let script = UserDefaults.standard.string(forKey: "table") { return PretendCarrier(session: session, script: script) }
+        #endif
+        return LinkCarrier(session: session)
+    }
+
     /// nil is the app's own.
     static var hint: GameModel.HintSource? {
         #if MATEO_TEST

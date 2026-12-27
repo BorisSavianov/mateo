@@ -83,7 +83,16 @@ struct PlayScreen: View {
             case .opening: ProgressView().frame(maxWidth: .infinity, minHeight: 54)
             case .failed(let problem): ProblemNote(app: app, problem: problem)
             case .ready:
+                if let link = app.link, let invitation = link.session.invitation {
+                    InvitationCard(link: link, invitation: invitation)
+                }
                 games
+                if let link = app.link {
+                    Divider()
+                    PlaceRow(title: LinkWording.play, symbol: "macbook.and.iphone",
+                             detail: link.session.isConnected ? String(localized: "Nearby") : nil) { app.openLink() }
+                        .accessibilityIdentifier("play-someone")
+                }
                 #if os(iOS)
                 Divider()
                 PlaceRow(title: "Chess clock", symbol: "timer") { app.openClock() }.accessibilityIdentifier("chess-clock")

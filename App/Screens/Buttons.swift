@@ -12,6 +12,7 @@ struct MainButton: ButtonStyle {
         configuration.label
             .font(.custom(Lettering.face(weight), size: 19, relativeTo: .title3))
             .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
             // A word is never broken. Beside other things the button keeps its width, and they give way.
             .fixedSize(horizontal: !wide, vertical: false)
             .padding(.horizontal, 24)
@@ -81,7 +82,7 @@ struct Choice<Value: Hashable>: View {
 
 /// A line in a list on Play, with a symbol before it and an arrow after it.
 struct PlaceRow: View {
-    let title: LocalizedStringKey
+    let title: LocalizedStringResource
     let symbol: String
     var detail: String?
     let open: () -> Void

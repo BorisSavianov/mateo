@@ -3,6 +3,26 @@ import GameSession
 import Observation
 import SwiftUI
 
+/// A game whose clocks can be shown: against the computer, or against your other device.
+@MainActor
+protocol ClockSource: AnyObject {
+    var clocks: Clocks? { get }
+    /// Seconds at the start, or nil without a clock.
+    var clockBase: Int? { get }
+    /// Whose clock runs just now.
+    var runningSide: Side? { get }
+}
+
+extension GameSession: ClockSource {
+    var clockBase: Int? { state.control?.base }
+    var runningSide: Side? { state.deadline == nil ? nil : state.game.position.sideToMove }
+}
+
+extension LinkedSession: ClockSource {
+    var clockBase: Int? { state?.control?.base }
+    var runningSide: Side? { isClockRunning ? state?.game.position.sideToMove : nil }
+}
+
 /// What both clocks show. Each side's reading changes only when its words do, so a running clock
 /// redraws a few digits once a second and nothing else.
 @MainActor
@@ -52,15 +72,15 @@ final class GameClock {
         return min((left + 999) / 1000, 11)
     }
 
-    func follow(_ session: GameSession) {
+    func follow(_ session: any ClockSource) {
         ticking?.cancel()
         lastSecond = nil // a second is only over while the clock runs
         read(session)
-        guard session.state.deadline != nil else { return }
+        guard session.runningSide != nil else { return }
         ticking = Task { [weak self, weak session] in
             while !Task.isCancelled {
-                guard let session, let clocks = session.clocks else { return }
-                try? await Task.sleep(for: .milliseconds(Self.untilNext(clocks[session.state.game.position.sideToMove])), tolerance: .milliseconds(5))
+                guard let session, let clocks = session.clocks, let side = session.runningSide else { return }
+                try? await Task.sleep(for: .milliseconds(Self.untilNext(clocks[side])), tolerance: .milliseconds(5))
                 guard !Task.isCancelled else { return }
                 self?.read(session)
             }
@@ -69,14 +89,18 @@ final class GameClock {
 
     func stop() { ticking?.cancel() }
 
-    private func read(_ session: GameSession) {
-        guard let clocks = session.clocks, let base = session.state.control?.base else { return }
+    private func read(_ session: any ClockSource) {
+        guard let clocks = session.clocks, let base = session.clockBase else {
+            if white != nil { white = nil }
+            if black != nil { black = nil }
+            return
+        }
         let next = (Reading(left: clocks.white, of: base), Reading(left: clocks.black, of: base))
         if white != next.0 { white = next.0 }
         if black != next.1 { black = next.1 }
-        let side = session.state.game.position.sideToMove
-        let second = Self.lastSecond(session.state.deadline == nil ? nil : clocks[side])
-        if let second, let before = lastSecond, second < before { onLastSeconds?(side) }
+        let side = session.runningSide
+        let second = Self.lastSecond(side.map { clocks[$0] })
+        if let side, let second, let before = lastSecond, second < before { onLastSeconds?(side) }
         lastSecond = second
     }
 }

@@ -46,6 +46,8 @@ targetTemplates:
         product: Review
       - package: Modules
         product: Training
+      - package: Modules
+        product: DeviceLink
     info:
       path: App/Info.plist
       properties:
@@ -87,7 +89,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.mateo.chess
         DISPLAY_NAME: Mateo
   # The second copy, for tests and measurements: its own identifier, so its own data.
-  # The link and iCloud are in the test version only, until the app uses them.
+  # The link and iCloud are offered in the test version only, until they have run on your devices.
   # The sounds are too, until they've been heard and approved (roadmap, milestone 4).
   MateoTest:
     templates: [App]
@@ -96,9 +98,6 @@ targets:
         buildPhase: resources
       - path: Tests/Fixtures/TestCollection.sqlite # 120 puzzles, made by Scripts/make-test-puzzles.py
         buildPhase: resources
-    dependencies:
-      - package: Modules
-        product: DeviceLink
     info:
       path: App/Info-Test.plist
       properties:

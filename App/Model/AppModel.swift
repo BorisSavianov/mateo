@@ -29,7 +29,7 @@ struct UnfinishedGame: Identifiable {
 @MainActor
 @Observable
 final class AppModel {
-    enum Place { case play, newGame, game, clock }
+    enum Place { case play, newGame, game, clock, link }
     enum Library {
         case opening, ready(GameDatabase), failed(DatabaseProblem)
     }
@@ -41,6 +41,8 @@ final class AppModel {
     private(set) var progress: ProgressModel?
     /// nil in a build without iCloud.
     private(set) var sync: SyncModel?
+    /// Playing someone on your other device. nil where it isn't offered.
+    private(set) var link: LinkModel?
     /// Set by the Mac's menu and sidebar until Games has done it.
     var wantsImport = false
     var wantsSearch = false
@@ -119,6 +121,7 @@ final class AppModel {
                 library = .ready(database)
                 openPuzzles(database)
                 await refresh()
+                await prepareLink(database)
                 await openSync(database)
                 return
             } catch DatabaseProblem.unavailable {
@@ -163,7 +166,7 @@ final class AppModel {
         board.movers = []
         board.onPlay = nil
         let latest = unfinished.first { $0.state != nil }
-        board.face(latest?.record.you ?? .white)
+        board.face(latest?.record.played ?? .white)
         board.follow(latest?.state?.game ?? Game())
     }
 
@@ -215,6 +218,7 @@ final class AppModel {
     private func reach(_ section: AppSection) async {
         if place != .play {
             await close()
+            leaveLink()
             chessClock = nil
             place = .play
         }
@@ -249,6 +253,12 @@ final class AppModel {
 
     func resume(_ saved: UnfinishedGame) {
         guard let state = saved.state else { return }
+        // A game between your devices goes on only between them.
+        if saved.record.kind == .devices {
+            openLink()
+            link?.resume(saved.id)
+            return
+        }
         open(saved.record, state)
     }
 
@@ -275,6 +285,10 @@ final class AppModel {
     func delete(_ saved: UnfinishedGame) {
         guard let database else { return }
         Task {
+            if let link, link.session.isOpen, link.session.gameID == saved.id {
+                link.finishLater()
+                await link.session.finishWork()
+            }
             try? await database.setDeleted(saved.id, true)
             await refresh()
         }
@@ -309,6 +323,66 @@ final class AppModel {
         sync?.follow(nil)
         await engines.stockfish.release()
         await refresh()
+    }
+
+    // MARK: Your other device
+
+    private func prepareLink(_ database: GameDatabase) async {
+        guard TestHooks.offersLink, let session = try? await LinkedSession.open(database) else { return }
+        let isOn = (try? await database.local("link"))?.bool ?? false
+        let link = LinkModel(session: session, carrier: TestHooks.carrier(for: session), isOn: isOn)
+        link.onTurnedOn = { [weak self] in self?.keep { try await $0.setLocal("link", .bool(true)) } }
+        link.onLive = { [weak self] in Task { await self?.showLink() } }
+        link.onSaved = { [weak self, weak link] in
+            Task {
+                await link?.session.finishWork()
+                await self?.refresh()
+            }
+        }
+        link.onHold = { [weak self] in self?.sync?.hold($0) }
+        link.clock.onLastSeconds = { [weak self, weak link] side in if side == link?.session.human { self?.hear([.tick]) } }
+        self.link = link
+        if isVisible { link.appeared() }
+        #if MATEO_TEST
+        // -on link goes there, for pictures, and -on table starts a game as White too.
+        if ["link", "table"].contains(TestHooks.gamesPlace) {
+            openLink()
+            link.turnOn()
+            guard TestHooks.gamesPlace == "table" else { return }
+            Task {
+                while !session.isConnected { try? await Task.sleep(for: .milliseconds(50)) }
+                link.side = .white
+                link.invite()
+            }
+        }
+        #endif
+    }
+
+    func openLink() {
+        guard link != nil else { return }
+        if sounds { Task { [player] in await player.prepare() } }
+        place = .link
+    }
+
+    /// A clock may be running there, so it comes before anything else. That is kept for later.
+    private func showLink() async {
+        guard place != .link else { return }
+        await close()
+        chessClock = nil
+        if puzzles?.session != nil { await puzzles?.leave() }
+        openLink()
+    }
+
+    func closeLink() {
+        leaveLink()
+        place = .play
+    }
+
+    /// Nothing goes on there unseen: an invitation is taken back, and a game waits.
+    private func leaveLink() {
+        guard place == .link, let link else { return }
+        if link.isWaiting { link.withdraw() }
+        if link.session.isOpen { link.finishLater() } else { link.done() }
     }
 
     // MARK: Puzzles
@@ -384,6 +458,7 @@ final class AppModel {
         await readSettings(database)
         await puzzles?.refresh()
         await progress?.refresh()
+        if let link { for record in (try? await database.linkedGames()) ?? [] { link.session.know(record.json.data) } }
         if let game { await followArrival(in: game, database) }
         await refresh()
     }
@@ -455,12 +530,14 @@ final class AppModel {
     func appeared() {
         isVisible = true
         game?.enter()
+        link?.appeared()
         Task { [sync] in await sync?.opened() }
     }
 
     func disappeared() async {
         isVisible = false
         await game?.leave()
+        await link?.left()
     }
 
     /// The iPhone app is no longer in front: what waits goes to iCloud in the time that's left.

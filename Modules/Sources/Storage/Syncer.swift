@@ -38,6 +38,8 @@ public actor Syncer: CloudEngineDelegate {
     private var waiting: [String: Date] = [:]
     /// Records that failed for no reason anybody can name, until the next time we ask.
     private var failed: Set<String> = []
+    /// The game being played with the other device, which has its own way there (section 11, rule 18).
+    private var held: String?
     private var edits: [String: Int] = [:]
     private var full = false
     private var limit = (records: 200, bytes: 1_500_000)
@@ -110,7 +112,7 @@ public actor Syncer: CloudEngineDelegate {
     public func pass(all: Bool = false) async {
         guard let engine, !full, let unsent = try? await database.unsentNames() else { return }
         var names: [String] = [], still: [String: Date] = [:]
-        for entry in unsent where !failed.contains(entry.name) {
+        for entry in unsent where !failed.contains(entry.name) && entry.name != held {
             if entry.waits {
                 let since = waiting[entry.name] ?? now()
                 still[entry.name] = since
@@ -120,6 +122,14 @@ public actor Syncer: CloudEngineDelegate {
         }
         waiting = still
         if !names.isEmpty { await engine.add(names) }
+    }
+
+    /// Keeps this game back while the devices play it over their own connection. nil lets it go.
+    public func hold(_ game: String?) async {
+        let name = game.map { "game-" + $0 }
+        guard name != held else { return }
+        held = name
+        if name == nil { await pass() }
     }
 
     /// When you leave the iPhone app: everything goes now.

@@ -19,6 +19,7 @@ struct RootView: View {
             .environment(\.boardHaptics, app.haptics)
             .onChange(of: app.puzzles?.board.feedback) { _, new in if app.puzzles?.session != nil, let new { app.hear(BoardSound.heard(for: new.kind)) } }
             .onChange(of: app.board.feedback) { _, new in if app.place == .game, let new { app.hear(BoardSound.heard(for: new.kind)) } }
+            .onChange(of: app.link?.board.feedback) { _, new in if app.place == .link, let new { app.hear(BoardSound.heard(for: new.kind)) } }
             .onChange(of: app.sync?.arrivals) { old, _ in if old != nil { Task { await app.arrived() } } }
             .task { await app.open() }
             #if os(iOS)
@@ -49,7 +50,11 @@ struct RootView: View {
         } else {
             HStack(spacing: 0) {
                 if app.place == .play { Sidebar(app: app) }
-                if app.place != .play || app.section == .play {
+                if app.place == .link, let link = app.link {
+                    LinkScreen(app: app, link: link)
+                        .padding(EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 36))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if app.place != .play || app.section == .play {
                     playing
                 } else {
                     SectionScreen(app: app, section: app.section)
@@ -69,7 +74,7 @@ struct RootView: View {
                 switch app.place {
                 case .play: PlayScreen(app: app, board: board)
                 case .newGame: NewGameScreen(app: app)
-                case .clock: EmptyView() // the iPhone's
+                case .clock, .link: EmptyView() // the iPhone's, and a screen of its own
                 case .game: if let game = app.game { GameScreen(app: app, game: game, board: board).id(ObjectIdentifier(game)) }
                 }
             }
@@ -98,6 +103,8 @@ struct RootView: View {
                 if let game = app.game { GameScreen(app: app, game: game, board: board).id(ObjectIdentifier(game)).transition(.opacity) }
             case .clock:
                 if let clock = app.chessClock { ClockScreen(app: app, model: clock).transition(.opacity) }
+            case .link:
+                if let link = app.link { LinkScreen(app: app, link: link).transition(.opacity) }
             }
         }
         .animation(.easeInOut(duration: 0.2), value: app.puzzles?.session.map(ObjectIdentifier.init))
