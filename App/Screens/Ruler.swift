@@ -62,29 +62,37 @@ struct Ruler: View {
 
 /// The ruler for looking back over a game, with an arrow at each end.
 struct GameRuler: View {
-    let game: GameModel
+    let count: Int
+    let place: Int
+    /// The move that led to the position shown, in words.
+    let lastMove: String?
+    /// Faint marks after the last one, for what is still to come.
+    var ahead = 0
+    let look: (Int) -> Void
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         HStack(spacing: 4) {
-            arrow("chevron.left", "Previous move", id: "previous-move", -1).disabled(game.place == 0)
-            Ruler(count: game.game.moves.count, place: game.place, tallEvery: 2, ahead: 6) { game.look(at: $0) }
+            arrow("chevron.left", "Previous move", id: "previous-move", -1).disabled(place == 0)
+            Ruler(count: count, place: place, tallEvery: 2, ahead: ahead, move: look)
                 .accessibilityElement()
                 .accessibilityLabel(Text("Moves"))
                 .accessibilityValue(Text(verbatim: value))
-                .accessibilityAdjustableAction { direction in game.step(direction == .increment ? 1 : -1) }
+                .accessibilityAdjustableAction { direction in step(direction == .increment ? 1 : -1) }
                 .accessibilityIdentifier("ruler")
-            arrow("chevron.right", "Next move", id: "next-move", 1).disabled(!game.lookingBack)
+            arrow("chevron.right", "Next move", id: "next-move", 1).disabled(place >= count)
         }
     }
 
     private var value: String {
-        guard let last = game.lastMove else { return String(localized: "Start of the game") }
-        return String(localized: "Move \((game.place + 1) / 2), \(last)")
+        guard let lastMove else { return String(localized: "Start of the game") }
+        return String(localized: "Move \((place + 1) / 2), \(lastMove)")
     }
 
-    private func arrow(_ symbol: String, _ name: LocalizedStringKey, id: String, _ step: Int) -> some View {
-        Button { game.step(step) } label: {
+    private func step(_ moves: Int) { look(min(max(place + moves, 0), count)) }
+
+    private func arrow(_ symbol: String, _ name: LocalizedStringKey, id: String, _ moves: Int) -> some View {
+        Button { step(moves) } label: {
             Image(systemName: symbol).frame(width: 44, height: 44).contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -92,5 +100,11 @@ struct GameRuler: View {
         .foregroundStyle(Theme.text(scheme))
         .accessibilityLabel(Text(name))
         .accessibilityIdentifier(id)
+    }
+}
+
+extension GameRuler {
+    init(game: GameModel) {
+        self.init(count: game.game.moves.count, place: game.place, lastMove: game.lastMove, ahead: 6) { game.look(at: $0) }
     }
 }

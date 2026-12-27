@@ -87,7 +87,7 @@ extension GameDatabase {
                 if case .skipped(let problem) = entry { summary.problems.append(problem) }
                 continue
             }
-            var record = GameRecord(imported: game, stamp: stamp)
+            let record = GameRecord(imported: game, stamp: stamp)
             let row = try Row.fetchOne(db, sql: "select body, held from record where name = ?", arguments: ["game-" + record.id])
             var old: GameRecord?
             if let row {

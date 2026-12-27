@@ -89,6 +89,13 @@ import Testing
         #expect(try await database.months() == ["2026-11", "2025-01"])
     }
 
+    @Test func oneLineCanBeAskedFor() async throws {
+        let database = try await open()
+        try await database.savePlay(of: newGame("a"), log: "e2e4 0-1:resignation", left: [1, nil], now: [1, 1])
+        #expect(try await database.libraryGame("a")?.label == 1000)
+        #expect(try await database.libraryGame("b") == nil)
+    }
+
     @Test func unfinishedGamesAreNotListed() async throws {
         let database = try await open()
         try await database.savePlay(of: newGame("a"), log: "e2e4", left: [1], now: [1, 1])

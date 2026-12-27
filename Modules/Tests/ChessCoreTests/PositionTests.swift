@@ -45,6 +45,14 @@ import Testing
         #expect(throws: error) { try Position(fen: fen) }
     }
 
+    @Test func aPastedPositionMayLackItsCountersButMustBePossible() {
+        #expect(Position(pasted: " 4k3/8/8/8/8/8/8/4K3 w - -\n")?.fen == "4k3/8/8/8/8/8/8/4K3 w - - 0 1")
+        #expect(Position(pasted: "4k3/8/8/8/8/8/8/4K3 w - - 0 100001") == nil)
+        #expect(Position(pasted: "4k3/qqqqqqqq/8/8/8/8/8/4K3 w - - 0 1") != nil)
+        #expect(Position(pasted: "qqqqkqqq/qqqqqqqq/8/8/8/8/8/4K3 w - - 0 1") == nil)
+        #expect(Position(pasted: "a position") == nil)
+    }
+
     @Test func castlingRightsWithoutTheirPiecesAreDropped() throws {
         #expect(try Position(fen: "4k3/8/8/8/8/8/8/4K3 w KQkq - 0 1").fen == "4k3/8/8/8/8/8/8/4K3 w - - 0 1")
     }

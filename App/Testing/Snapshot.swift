@@ -19,6 +19,8 @@ enum Snapshot {
             try? await Task.sleep(for: .seconds(1))
         }
         if let app { await go(app) }
+        // Games reads its list and works out names after it appears.
+        if TestHooks.screen != nil { try? await Task.sleep(for: .seconds(2)) }
         print("W|\(Int(view.bounds.width))x\(Int(view.bounds.height))")
         for item in NSApp.mainMenu?.items ?? [] {
             item.submenu?.update()

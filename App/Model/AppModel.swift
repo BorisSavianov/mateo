@@ -54,7 +54,7 @@ final class AppModel {
 
     @ObservationIgnored let folder: URL
     @ObservationIgnored let maia = MaiaLoader()
-    @ObservationIgnored private let names = Bundle.main.url(forResource: "Collection", withExtension: "sqlite").flatMap { try? OpeningNames(contentsOf: $0) }
+    @ObservationIgnored let names = Bundle.main.url(forResource: "Collection", withExtension: "sqlite").flatMap { try? OpeningNames(contentsOf: $0) }
     @ObservationIgnored private let opponent: (GameRecord, MaiaLoader) -> any Opponent
     @ObservationIgnored private let keeper: DeviceIDKeeper
     @ObservationIgnored private var keptChoice: JSON?
@@ -83,6 +83,8 @@ final class AppModel {
                 let database = try await GameDatabase.open(in: folder, keptDeviceID: id, hasKeychain: kept != .noKeychain)
                 keeper.keep(database.deviceID)
                 await TestHooks.fill(database)
+                // Deleted games are gone after thirty days. There is no syncing to wait for yet.
+                _ = try? await database.emptyExpired(syncing: false)
                 await readSettings(database)
                 library = .ready(database)
                 await refresh()

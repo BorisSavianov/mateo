@@ -50,6 +50,11 @@ struct MateoApp: App {
         #if MATEO_TEST
         if TestHooks.startsOnBoard {
             BoardScreen(model: checks)
+        } else if let screen = TestHooks.screen {
+            TestScreen(app: model, name: screen)
+                #if os(macOS)
+                .task { if Snapshot.wanted { await Snapshot.take(model) } }
+                #endif
         } else {
             RootView(app: model)
                 #if os(macOS)

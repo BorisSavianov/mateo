@@ -28,6 +28,8 @@ public struct LibraryGame: Sendable, Equatable, Identifiable {
     public let halfMoves: Int
     public let openingCode: String?
     public let opening: String?
+    /// The computer's rating, in a game against it.
+    public let label: Int?
     /// How many days are left before it's gone, in Recently Deleted.
     public let daysLeft: Int?
 
@@ -42,6 +44,7 @@ public struct LibraryGame: Sendable, Equatable, Identifiable {
         result = (row["result"] as Int?).flatMap { GameRecord.endResults.indices.contains($0) ? GameRecord.endResults[$0] : nil }
         reason = (row["how"] as Int?).flatMap { GameRecord.endReasons.indices.contains($0) ? GameRecord.endReasons[$0] : nil }
         halfMoves = row["moves"]
+        label = row["label"]
         // Kept as the code, a space and the name, or empty if the moves have no name.
         let named = (row["opening"] as String?).flatMap { $0.isEmpty ? nil : $0 }
         openingCode = named.map { String($0.prefix(3)) }
@@ -77,7 +80,7 @@ extension GameDatabase {
     /// How long a deleted game can be brought back (D-033).
     static let keptDays = 30
 
-    private static let columns = ["id", "of", "kind", "begun", "white", "black", "you", "result", "how", "moves", "opening", "deleted"]
+    private static let columns = ["id", "of", "kind", "begun", "white", "black", "you", "result", "how", "moves", "opening", "deleted", "label"]
         .map { "library." + $0 }.joined(separator: ", ")
 
     // MARK: Lists
@@ -89,6 +92,11 @@ extension GameDatabase {
             return try Row.fetchAll(db, sql: "select \(Self.columns) from library where \(terms) order by begun desc, library.rowid limit ? offset ?",
                                     arguments: arguments + [limit, offset]).map { LibraryGame($0) }
         }
+    }
+
+    /// The line of one game, or nil.
+    public func libraryGame(_ id: String) async throws -> LibraryGame? {
+        try await read { try Row.fetchOne($0, sql: "select \(Self.columns) from library where id = ?", arguments: [id]).map { LibraryGame($0) } }
     }
 
     public func libraryCount(_ filter: LibraryFilter = .init()) async throws -> Int {
