@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-6-icloud), [data reference](chess-data-reference.md) sections 2 to 10 and 18, [data design](chess-data-design.md), [milestone 2's iCloud results](chess-milestone-2.md#results).
 
-**Status: the merging rules and the sync are built and tested against a pretend iCloud. Nothing has run against the real iCloud, and the app doesn't use any of it yet.** The milestone isn't finished.
+**Status: the merging rules and the sync are built and tested against a pretend iCloud. The app uses them, and the test version has a switch for them, off at first. Nothing has run against the real iCloud.** The milestone isn't finished.
 
 ## Built
 
@@ -35,7 +35,9 @@ With a pretend iCloud that refuses a save made from an old version, as Apple's d
 
 The histories differ from the throwaway ones of Phase 5 in three ways. A key added by a later version is only checked to survive, not merged entry by entry. "Upload again" is chosen on a device as soon as the pretend iCloud has been emptied, whether or not the app had noticed. And the numbers come from another generator, so no seed means the same history.
 
-## For whoever connects it to the app
+## How it's connected to the app
+
+Points 1 to 8 are done, except that the released version still has no iCloud. Point 9 waits for milestone 11, and point 10 for the review screens.
 
 1. Make a `SyncModel` only in a build with iCloud, from the Info keys `MateoAccount` and `MateoICloudContainer`:
    `SyncModel(syncer: Syncer(database: database, service: AppleCloud(container: name)), database: database, otherDevice: "iPhone")`
@@ -67,10 +69,16 @@ The documents leave these open. They stand unless you object.
 - **Practice days are merged and synced,** but the `entry` table and `own` puzzles are left for milestones 7 and 9.
 - **The wording for the states the documents don't name** is in `SyncModel`: for example "Not syncing. You're signed out of iCloud."
 
+**Chosen when it was connected to the app:**
+
+- **The line about sync stands at the bottom of the Mac's sidebar** and opens Settings.
+- **"Continued on your iPhone" or "on your Mac"** stands in your tray until your next move.
+- **If both devices played on,** the board stays with your own moves, as a second version of the game.
+
 ## Not done yet
 
 - **Nothing on real devices:** `AppleCloud` compiles and its error mapping is tested, but CKSyncEngine has never run it.
-- **The app isn't connected** (the list above), so no screen shows any of this.
+- **The released version has no iCloud yet.** Only the test version does, and there it's off until you switch it on.
 - **The 100 changes, the flight-mode check and the time iCloud takes** need both devices.
 - **Unknown until tried:**
   - what a device is told if the data was deleted and already uploaded again before it noticed. If it isn't told, it keeps everything but doesn't upload what only it has.

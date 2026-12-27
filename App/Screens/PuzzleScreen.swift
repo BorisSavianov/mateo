@@ -77,7 +77,7 @@ struct PuzzleScreen: View {
             Progressed(results: session.results, index: session.index).frame(maxWidth: .infinity)
             Menu {
                 Button("Turn board") { puzzles.board.turn() }
-                Button("Copy position") { Clipboard.copy(puzzles.board.game.position.fen) }
+                Button("Copy position") { Pasteboard.copy(puzzles.board.game.position.fen) }
             } label: {
                 Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44).contentShape(.rect)
             }
@@ -219,16 +219,5 @@ private struct RatingLine: View {
         .accessibilityLabel(Text(verbatim: PuzzleWording.change(change)))
         .accessibilityValue(Text(verbatim: "\(change.after)"))
         .accessibilityIdentifier("puzzle-rating")
-    }
-}
-
-enum Clipboard {
-    static func copy(_ text: String) {
-        #if os(macOS)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
-        #else
-        UIPasteboard.general.string = text
-        #endif
     }
 }

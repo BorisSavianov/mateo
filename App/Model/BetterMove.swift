@@ -29,7 +29,7 @@ final class BetterMove {
         case failed
     }
 
-    /// A try may lose this much of the winning chance and still count (data reference, section 13).
+    /// A try may lose this much of the winning chance and still count (data reference, section 14).
     static let allowance = 5.0
 
     typealias Check = @Sendable (Position) async throws -> Score
