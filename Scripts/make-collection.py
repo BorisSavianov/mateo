@@ -9,7 +9,9 @@ only where a pawn can take.
 
 The puzzles (data reference, section 16): well liked, often played and with a settled rating, spread evenly over
 the ratings as far as there are enough. Each solution is played through. The daily ones are rated 1000 to 1500,
-in a fixed order where no two neighbours share a pattern. A later version of the file may only add puzzles, so
+in a fixed order where no two neighbours share a pattern. The app's puzzles were made on 27 December 2026 from
+https://database.lichess.org/lichess_db_puzzle.csv.zst with the SHA-256
+5ca83388981ff2f480ebc2e18f532bef820ec89312ec0583cd5c19a9d52ef12a. A later version of the file may only add puzzles, so
 the choice depends on nothing but the puzzle file and the seed. Reading a .zst file needs the program zstd.
 """
 import argparse, csv, hashlib, io, json, os, random, sqlite3, subprocess, sys
@@ -85,14 +87,23 @@ def is_sound(fen, moves):
 
 def choose(puzzles, count):
     """As many from each band of 50 points as there are, but no more than an even share."""
-    bands = {}
+    # A fixed, scattered order, which a longer puzzle file changes as little as possible. Only the first of each band
+    # are kept in memory. That's far more than any band can need.
+    order, keep = lambda p: hashlib.sha1(p[0].encode()).digest(), 20_000
+    bands, sizes = {}, {}
     for puzzle in puzzles:
-        bands.setdefault(puzzle[3] // 50, []).append(puzzle)
+        number = puzzle[3] // 50
+        band = bands.setdefault(number, [])
+        sizes[number] = sizes.get(number, 0) + 1
+        band.append(puzzle)
+        if len(band) >= 2 * keep:
+            band[:] = sorted(band, key=order)[:keep]
     chosen, left = [], count
-    for place, band in enumerate(sorted(bands.values(), key=len)):  # small ones first: what they lack goes to the others
+    for place, number in enumerate(sorted(bands, key=lambda n: (sizes[n], n))):  # small ones first: what they lack goes to the others
         share = left // (len(bands) - place)
-        # A fixed, scattered order, which a longer puzzle file changes as little as possible.
-        band.sort(key=lambda p: hashlib.sha1(p[0].encode()).digest())
+        band = sorted(bands[number], key=order)[:keep]
+        if share > keep // 2:
+            sys.exit("too few puzzles are kept for each band")
         good = []
         for puzzle in band:
             if len(good) == share:
