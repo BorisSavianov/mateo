@@ -48,24 +48,7 @@ final class ReviewScreenTests: XCTestCase {
         add(attachment)
     }
 
-    /// Every complaint at once, so that one run shows them all.
-    private func audit(dark: Bool = false, line: UInt = #line) throws {
-        sleep(1) // nothing is still coming in or going out
-        var found: [String] = []
-        let lists = app.scrollViews.allElementsBoundByIndex.map(\.frame)
-        try app.performAccessibilityAudit { issue in
-            // On the dark page's soft light the check also reports words that a picture shows at more than 8 to 1.
-            // ContrastTests measures every colour there instead. See BoardScreenTests too.
-            // A row cut by the edge of its list is measured against what covers it, so it's passed over too.
-            let frame = issue.element?.frame ?? .zero
-            let isCut = issue.auditType == .contrast && lists.contains { $0.minX <= frame.midX && frame.midX <= $0.maxX && !$0.contains(frame) }
-            if !isCut, !(dark && issue.auditType == .contrast) {
-                found.append("\(issue.compactDescription) \(issue.element?.label ?? "") \(issue.element.map { "\($0.frame)" } ?? "")")
-            }
-            return true
-        }
-        XCTAssertEqual(found, [], line: line)
-    }
+    private func audit(dark: Bool = false, line: UInt = #line) throws { try app.audit(dark: dark, line: line) }
 
     private func walk(dark: Bool = false, name: String) throws {
         finished()
@@ -80,7 +63,7 @@ final class ReviewScreenTests: XCTestCase {
         press("All moves")
         XCTAssertTrue(element("move-title").waitForExistence(timeout: 5))
         keep("\(name)-moves")
-        try audit(dark: dark)
+        try app.audit(dark: dark, overCutRows: true)
     }
 
     func testTheReviewOfAGame() throws {
@@ -174,7 +157,7 @@ final class ReviewScreenTests: XCTestCase {
         XCTAssertTrue(app.buttons["2.d4"].waitForExistence(timeout: 5))
         XCTAssertTrue(element("best-lines").waitForExistence(timeout: 30))
         keep("your-line")
-        try audit()
+        try app.audit(overCutRows: true)
         press("previous-move")
         reads("move-title", "1…e5")
         app.buttons["2.d4"].firstMatch.tap()

@@ -202,6 +202,7 @@
 		D0BF3A860ECF7B124701382B /* Maia3.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 6B38F14EE3FAD5DE390F8A7E /* Maia3.mlpackage */; };
 		D0D93CEEE0274F2071EF46D4 /* ActionLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2FEE5618F139C97663E432D /* ActionLabel.swift */; };
 		D28C8EC0DEC1EB957F61B69E /* EngineLines.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ED9AAB48C8B4D8D2B3D2680 /* EngineLines.swift */; };
+		D358CA2D0D5C5C8FF1E888E6 /* EngineMeasureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C67528F0E47189B53D08FF0 /* EngineMeasureTests.swift */; };
 		D4274F614C0C458FC0A5EE1F /* set-down-6.wav in Resources */ = {isa = PBXBuildFile; fileRef = 00D2E8F4A06D47F28448F28F /* set-down-6.wav */; };
 		D49ADF614948ABAB79B6C95A /* DeviceLink in Frameworks */ = {isa = PBXBuildFile; productRef = 106E4A7E96CE8E4D0598FFD7 /* DeviceLink */; };
 		D57A29E9C10060AF45DB0191 /* ClockModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB28B51139BE7E9F43ABB659 /* ClockModelTests.swift */; };
@@ -306,6 +307,7 @@
 		25C178DFA0D3F839A8410E10 /* PieceCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PieceCheck.swift; sourceTree = "<group>"; };
 		2691ABDAEBEF12F13A020EF7 /* capture-2.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "capture-2.wav"; sourceTree = "<group>"; };
 		2B36FE550998F04009D1CD39 /* ReviewScreenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewScreenTests.swift; sourceTree = "<group>"; };
+		2C67528F0E47189B53D08FF0 /* EngineMeasureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineMeasureTests.swift; sourceTree = "<group>"; };
 		2F75992D8BA3F6EA43531D7C /* NewGameScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewGameScreen.swift; sourceTree = "<group>"; };
 		2FF6118396273D3ADDC26DBB /* Measurement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Measurement.swift; sourceTree = "<group>"; };
 		30A3F9965FB93F0D3BA1E81E /* MateoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MateoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -687,6 +689,7 @@
 				AA504367CCB242D25B0FEB5D /* BoldTextTests.swift */,
 				AB28B51139BE7E9F43ABB659 /* ClockModelTests.swift */,
 				59D0C5FE15136057A0F762A3 /* ContrastTests.swift */,
+				2C67528F0E47189B53D08FF0 /* EngineMeasureTests.swift */,
 				65B5E9F44220C95B21CD5B00 /* GameClockTests.swift */,
 				4D40A911D8A8DE23DA12E752 /* KeyMomentTests.swift */,
 				632BF609E9DB8E41110A6AD9 /* LibraryTests.swift */,
@@ -1098,6 +1101,7 @@
 				1279A0E9379F41533AEDB108 /* BoldTextTests.swift in Sources */,
 				D57A29E9C10060AF45DB0191 /* ClockModelTests.swift in Sources */,
 				E17E69EC36B4B0C98EDCCF74 /* ContrastTests.swift in Sources */,
+				D358CA2D0D5C5C8FF1E888E6 /* EngineMeasureTests.swift in Sources */,
 				2ECC36A6268CD2216D2A8B68 /* GameClockTests.swift in Sources */,
 				C89DFF1CCD551902C253A7BB /* KeyMomentTests.swift in Sources */,
 				483DB208D1D093B64BBF15FC /* LibraryTests.swift in Sources */,

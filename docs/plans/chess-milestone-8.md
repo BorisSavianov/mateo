@@ -33,6 +33,7 @@ Moments you missed in your own games become puzzles when the review is closed.
 - contrast on the dark page, which `ContrastTests` measures instead
 - rows cut by the edge of a scrolling list, and words under the tab bar's glass
 - a button that can't be pressed just now
+- complaints without a name on the short list of moves, which come from rows cut in half
 - the piece on a style's square, which the check takes for words
 
 ## Choices made while building

@@ -37,7 +37,7 @@ private let isWanted = ProcessInfo.processInfo.environment["MATEO_MEASURE_ENGINE
     }
 
     private func ask(_ style: String, _ loaders: EngineLoaders, _ position: Position, stockfish: Bool = false) async throws {
-        let computer = stockfish ? ComputerPlayer.stockfish : ComputerPlayer(setting: 1230, label: 1150, pace: "instant", style: style)
+        let computer = stockfish ? ComputerPlayer.stockfish : ComputerPlayer(setting: 1230, label: 1150, style: style, pace: "instant")
         let record = GameRecord.againstComputer(begun: .now, clock: nil, human: position.sideToMove.opposite, computer: computer)
         _ = try await loaders.opponent(for: record).reply(to: ReplyRequest(id: record.id, log: "", game: Game(start: position), remaining: nil))
     }
