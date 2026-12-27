@@ -239,12 +239,12 @@ public final class GameDatabase: Sendable {
         return record
     }
 
-    private static func game(_ id: String, _ db: Database) throws -> GameRecord? {
+    static func game(_ id: String, _ db: Database) throws -> GameRecord? {
         try Data.fetchOne(db, sql: "select body from record where name = ?", arguments: ["game-" + id]).map { try GameRecord($0) }
     }
 
     /// Writes the record and everything worked out from it. `gone` changes only with a deletion.
-    private static func save(_ record: GameRecord, _ db: Database, gone: Date?? = .none) throws {
+    static func save(_ record: GameRecord, _ db: Database, gone: Date?? = .none) throws {
         try put("game-" + record.id, kind: 1, record.json, db)
         if case .some(let date) = gone {
             try db.execute(sql: "update record set gone = ? where name = ?", arguments: [date?.timeIntervalSince1970, "game-" + record.id])
@@ -252,7 +252,7 @@ public final class GameDatabase: Sendable {
         try list(record, db)
     }
 
-    private static func put(_ name: String, kind: Int, _ json: JSON, _ db: Database) throws {
+    static func put(_ name: String, kind: Int, _ json: JSON, _ db: Database) throws {
         try db.execute(sql: """
             insert into record (name, kind, body, unsent, edit) values (?, ?, ?, 1, 1)
             on conflict (name) do update set body = excluded.body, unsent = 1, edit = edit + 1
@@ -300,12 +300,12 @@ public final class GameDatabase: Sendable {
 
     // MARK: Transactions
 
-    private func read<T: Sendable>(_ body: @escaping @Sendable (Database) throws -> T) async throws -> T {
+    func read<T: Sendable>(_ body: @escaping @Sendable (Database) throws -> T) async throws -> T {
         do { return try await pool.read(body) } catch { throw DatabaseProblem(error) }
     }
 
     /// One transaction with a stamp of its own, later than every one before, whatever the device's clock says.
-    private func write<T: Sendable>(_ body: @escaping @Sendable (Database, Stamp) throws -> T) async throws -> T {
+    func write<T: Sendable>(_ body: @escaping @Sendable (Database, Stamp) throws -> T) async throws -> T {
         do {
             return try await pool.write { [clock, deviceID] db in
                 let last = try Self.local("stamp", db)?.int ?? 0
@@ -321,7 +321,7 @@ public final class GameDatabase: Sendable {
     // MARK: Lists
 
     static func rebuildLists(_ db: Database) throws {
-        try db.execute(sql: "delete from library; delete from search")
+        try db.execute(sql: "delete from library; delete from search; delete from own")
         let bodies = try Data.fetchCursor(db, sql: "select body from record where kind = 1 and body is not null")
         while let body = try bodies.next() {
             // A record that can't be read is left alone.
@@ -337,6 +337,7 @@ public final class GameDatabase: Sendable {
     private static func list(_ game: GameRecord, _ db: Database) throws {
         try db.execute(sql: "delete from search where id = ?", arguments: [game.id])
         try db.execute(sql: "delete from library where id = ?", arguments: [game.id])
+        try db.execute(sql: "delete from own where game = ?", arguments: [game.id])
         guard !game.isEmptied else { return }
         let end = game.end, played = Double(game.played.milliseconds) / 1000, white = name(game, "white"), black = name(game, "black")
         let result = end.flatMap { results.firstIndex(of: $0.result) }
@@ -352,6 +353,7 @@ public final class GameDatabase: Sendable {
                 result, end.flatMap { reasons.firstIndex(of: $0.reason) }, white, black, game.you.map { $0 == .white ? 0 : 1 },
                 game.computer?.setting, game.computer?.style, game.computer?.label, counted, game.halfMoves,
             ])
+        try Self.list(reviewOf: game, db)
         var words = [white, black]
         if let result {
             words.append(["White won", "Black won", "draw"][result])

@@ -29,6 +29,8 @@ targetTemplates:
         excludes: [Info.plist, Info-Test.plist, Entitlements]
       - path: Vendor/maia/Maia3.mlpackage # made by Scripts, see docs/plans/chess-milestone-3.md
         buildPhase: sources
+      - path: Vendor/downloads/nn-1a298aa575a0.nnue # fetched by Scripts/fetch-dependencies.sh
+        buildPhase: resources
     dependencies:
       - package: Modules
         product: ChessCore
@@ -40,6 +42,8 @@ targetTemplates:
         product: Engines
       - package: Modules
         product: Storage
+      - package: Modules
+        product: Review
     info:
       path: App/Info.plist
       properties:
@@ -71,12 +75,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.mateo.chess
         DISPLAY_NAME: Mateo
   # The second copy, for tests and measurements: its own identifier, so its own data.
-  # Stockfish's network, the link and iCloud are in the test version only, until the app uses them.
+  # The link and iCloud are in the test version only, until the app uses them.
   MateoTest:
     templates: [App]
-    sources:
-      - path: Vendor/downloads/nn-1a298aa575a0.nnue # fetched by Scripts/fetch-dependencies.sh
-        buildPhase: resources
     dependencies:
       - package: Modules
         product: DeviceLink
@@ -101,7 +102,9 @@ targets:
   MateoTests:
     type: bundle.unit-test
     supportedDestinations: [iOS, macOS]
-    sources: [Tests/AppTests]
+    sources:
+      - Tests/AppTests
+      - Modules/Tests/ReviewTests/RealGames.swift # 120 real games, for the reviews that are run by hand
     dependencies:
       - target: MateoTest
     settings:
