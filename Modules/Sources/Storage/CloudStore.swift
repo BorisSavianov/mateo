@@ -58,33 +58,25 @@ private let thirtyDays: TimeInterval = 30 * 86400
 
 /// The database's side of sync (data reference, sections 6 and 9). Every change is one transaction.
 extension GameDatabase {
-    static func inMemory(deviceID: String, clock: @escaping @Sendable () -> Date) throws -> GameDatabase {
-        let queue = try DatabaseQueue()
-        var migrator = DatabaseMigrator()
-        for step in steps { migrator.registerMigration(step.name) { try step.run($0) } }
-        try migrator.migrate(queue)
-        try queue.write { try setLocal("device", .string(deviceID), $0) }
-        return GameDatabase(pool: queue, deviceID: deviceID, clock: clock)
-    }
-
     // MARK: Changes of your own
 
     /// Saves what was played even if the game has moved on meanwhile, and says where it is now. If the other
     /// device's moves arrived while ours were on the board, ours become the second version.
     public func keepPlaying(_ game: GameRecord, log: String, left: [Int?], now: [Int]?) async throws -> String {
         try await write { db, stamp in
-            guard let stored = try Self.game(game.id, db), !stored.isEmptied else {
-                throw DatabaseProblem.outdated
-            }
+            guard let stored = try Self.game(game.id, db) else { throw DatabaseProblem.outdated }
             let events = log.split(separator: " ")
             if stored.events.starts(with: events), stored.events.count > events.count { return game.id }
-            var mine = stored
+            // Emptied while it was still on the board: what the board holds brings it back.
+            var mine = stored.isEmptied ? game : stored
+            // Deleted on the other device while it was open here: what you play isn't put away with it.
+            if stored.isDeleted { mine = Self.marked(mine, false, stamp) }
             mine.set("log", .string(log))
             mine.set("left", .array(left.map { $0.map(JSON.int) ?? .null }))
             mine.set("now", now.map { .array($0.map(JSON.int)) } ?? .null)
             mine.set("played", stamp.json)
             if events.starts(with: stored.events) {
-                try Self.save(mine, db)
+                try Self.save(mine, db, gone: stored.isDeleted ? .some(nil) : .none)
                 return game.id
             }
             guard let second = Merge.game(mine.json, stored.json).second, let id = second["id"]?.string else { return game.id }

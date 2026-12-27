@@ -32,7 +32,8 @@ public actor Syncer: CloudEngineDelegate {
 
     public private(set) var status = SyncStatus.off
     private var engine: (any CloudEngine)?
-    private var connecting = false
+    /// The last change of the connection that was asked for. They happen one after the other.
+    private var connection: Task<Void, Never>?
     /// When each game still going on was first found unsent.
     private var waiting: [String: Date] = [:]
     /// Records that failed for no reason anybody can name, until the next time we ask.
@@ -178,9 +179,16 @@ public actor Syncer: CloudEngineDelegate {
     // MARK: The account
 
     private func connect() async {
-        guard !connecting else { return }
-        connecting = true
-        defer { connecting = false }
+        // One at a time, and never skipped: what was asked for last has to be seen.
+        let next = Task { [previous = connection] in
+            await previous?.value
+            await self.connectNow()
+        }
+        connection = next
+        await next.value
+    }
+
+    private func connectNow() async {
         do {
             if try await database.cloud(.off) != nil {
                 await disconnect(forget: false)
@@ -197,6 +205,9 @@ public actor Syncer: CloudEngineDelegate {
             case .unavailable:
                 await disconnect(forget: false)
                 set(.unavailable)
+            case .unreachable:
+                // No network isn't worth a line. But the switch is on, also before the account is known.
+                if status == .off { set(.on) }
             case .signedIn(let id):
                 // The app syncs only with the account it has synced with before.
                 if let kept = try await database.cloud(.account), kept != Data(id.utf8) {
@@ -208,6 +219,9 @@ public actor Syncer: CloudEngineDelegate {
                     let made = await service.engine(state: try await database.cloud(.sync), delegate: self)
                     engine = made
                     if try await database.cloud(.zone) == nil { await made.addZone() }
+                    // Switched off, or found to be emptied, while the engine was being made.
+                    let off = try await database.cloud(.off), emptied = try await database.cloud(.emptied)
+                    if off != nil || emptied != nil { return await disconnect(forget: false) }
                     // Apple's own list may have missed the last changes.
                     await pass(all: true)
                 }
@@ -267,6 +281,8 @@ public actor Syncer: CloudEngineDelegate {
         var more = true
         while more {
             let changes = try await service.changes(since: try await database.cloud(.bookmark))
+            // It could be read, so this device has seen the zone.
+            try await database.setCloud(.zone, Data([1]))
             try await take(changes.records, deleted: changes.deleted)
             try await database.setCloud(.bookmark, changes.bookmark)
             more = changes.more
@@ -306,13 +322,18 @@ public actor Syncer: CloudEngineDelegate {
             try? await database.setCloud(.sync, data)
         case .zoneSaved:
             try? await database.setCloud(.zone, Data([1]))
+            // What waited for the zone goes now.
+            failed = []
+            await pass(all: true)
         case .zoneGone:
             await halt()
         case .sent(let saved, let failures):
             await sent(saved, failures)
         case .accountChanged:
             let kept = (try? await database.cloud(.account)).flatMap { $0 }
-            if case .signedIn(let id) = await service.account(), kept == Data(id.utf8) { return }
+            let account = await service.account()
+            if case .unreachable = account { return }
+            if case .signedIn(let id) = account, kept == Data(id.utf8) { return }
             await disconnect(forget: true)
             await connect()
         }
@@ -338,21 +359,23 @@ public actor Syncer: CloudEngineDelegate {
                 again.append(name)
             case .missingZone:
                 if (try? await database.cloud(.zone)) != nil { return await halt() }
+                // Sent again once the zone is made, or at the next question.
                 zone = true
-                again.append(name)
+                failed.insert(name)
             case .unknownRecord:
                 try? await database.forgetApplesPart(of: [name])
                 again.append(name)
             case .zoneGone: return await halt()
             case .full: full = true
-            case .tooLarge:
+            case .tooLarge where lastBatch.records > 1:
                 if !halved { halve() }
                 halved = true
                 again.append(name)
-            case .retries: break
-            case .other:
+            case .tooLarge, .other:
+                // A record that's too large by itself would be refused forever.
                 failed.insert(name)
                 await noteFailure()
+            case .retries: break
             }
         }
         if zone { await engine?.addZone() }

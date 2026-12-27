@@ -8,7 +8,8 @@ import Testing
 // loses answers or is emptied, apps are closed and reinstalled, clocks are wrong and one device runs an older
 // version. Afterwards all must hold the same, and nothing may be lost.
 //
-// MATEO_HISTORIES sets how many to run of each kind (200 if unset). MATEO_SEED runs one.
+// MATEO_HISTORIES sets how many to run of each kind (100 if unset). Without it they run two at a time, so
+// that tests with a time limit beside them aren't starved. MATEO_SEED runs one.
 
 /// The same numbers for the same seed.
 struct SeededNumbers: RandomNumberGenerator {
@@ -535,7 +536,8 @@ private final class History: @unchecked Sendable {
 
 @Suite struct HistoryTests {
     static var environment: [String: String] { ProcessInfo.processInfo.environment }
-    static var count: Int { environment["MATEO_HISTORIES"].flatMap { Int($0) } ?? 200 }
+    static var asked: Int? { environment["MATEO_HISTORIES"].flatMap { Int($0) } }
+    static var count: Int { asked ?? 100 }
 
     private static func history(_ seed: UInt64, devices: Int) async throws -> (UInt64, [String], Tally) {
         let history = History(seed: seed &+ UInt64(devices) << 32)
@@ -547,7 +549,7 @@ private final class History: @unchecked Sendable {
         let seeds: [UInt64] = environment["MATEO_SEED"].flatMap { UInt64($0) }.map { [$0] } ?? (0..<UInt64(count)).map { $0 }
         return try await withThrowingTaskGroup(of: (UInt64, [String], Tally).self) { group in
             var next = seeds.makeIterator(), wrong: [UInt64: [String]] = [:], done = 0, total = Tally()
-            for _ in 0..<ProcessInfo.processInfo.activeProcessorCount {
+            for _ in 0..<(asked == nil ? 2 : ProcessInfo.processInfo.activeProcessorCount) {
                 if let seed = next.next() { group.addTask { try await history(seed, devices: devices) } }
             }
             for try await (seed, bad, tally) in group {

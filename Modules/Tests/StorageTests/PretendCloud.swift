@@ -72,6 +72,10 @@ struct Faults: Sendable {
     /// Refuse batches larger than this.
     var largestBatch: Int?
     var offline = false
+    /// The zone can't be made.
+    var refuseZone = false
+    /// How long iCloud takes to say who is signed in.
+    var slowAccount: Duration?
 }
 
 /// One device's view of the pretend iCloud.
@@ -99,7 +103,10 @@ final class PretendService: CloudService {
 
     func sign(_ account: CloudAccount) { state.withLock { $0.account = account } }
 
-    func account() async -> CloudAccount { state.withLock(\.account) }
+    func account() async -> CloudAccount {
+        if let wait = faults.slowAccount { try? await Task.sleep(for: wait) }
+        return state.withLock(\.account)
+    }
 
     func engine(state saved: Data?, delegate: any CloudEngineDelegate) async -> any CloudEngine {
         let engine = PretendEngine(self, saved: saved, delegate: delegate)
@@ -150,6 +157,7 @@ final class PretendEngine: CloudEngine {
 
     private var delegate: (any CloudEngineDelegate)? { state.withLock { $0.stopped ? nil : $0.delegate } }
     var pending: [String] { state.withLock(\.pending) }
+    var isStopped: Bool { state.withLock(\.stopped) }
 
     func add(_ names: [String]) async {
         state.withLock { state in
@@ -185,7 +193,7 @@ final class PretendEngine: CloudEngine {
     func run(only chosen: [String]? = nil) async -> Bool {
         let cloud = service.cloud
         guard let delegate, !service.faults.offline else { return false }
-        if state.withLock({ let wanted = $0.wantsZone; $0.wantsZone = false; return wanted }) {
+        if state.withLock({ let wanted = $0.wantsZone; $0.wantsZone = false; return wanted }), !service.faults.refuseZone {
             cloud.makeZone()
             await delegate.handle(.zoneSaved)
         }

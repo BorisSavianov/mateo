@@ -6,8 +6,10 @@ public enum CloudAccount: Sendable, Equatable {
     /// The user ID that iCloud gives this app.
     case signedIn(String)
     case signedOut
-    /// Restricted, or not known right now.
+    /// Restricted, or iCloud can't say.
     case unavailable
+    /// No network, so it can't be told now.
+    case unreachable
 }
 
 /// Why one record wasn't saved.

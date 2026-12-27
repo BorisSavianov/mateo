@@ -21,6 +21,8 @@ public final class AppleCloud: CloudService {
             case .noAccount: return .signedOut
             default: return .unavailable
             }
+        } catch let error as CKError where Self.problem(error) == .retries {
+            return .unreachable
         } catch {
             return .unavailable
         }
@@ -110,6 +112,8 @@ private actor AppleEngine: CloudEngine, CKSyncEngineDelegate {
 
     private func id(_ name: String) -> CKRecord.ID { CKRecord.ID(recordName: name, zoneID: zone) }
 
+    private static func isFull(_ error: CKError) -> Bool { AppleCloud.failure(error) == .full }
+
     func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async {
         guard syncEngine === engine, let delegate else { return }
         switch event {
@@ -125,6 +129,9 @@ private actor AppleEngine: CloudEngine, CKSyncEngineDelegate {
             if changes.deletions.contains(where: { $0.zoneID == zone }) { await delegate.handle(.zoneGone) }
         case .sentDatabaseChanges(let sent):
             if sent.savedZones.contains(where: { $0.zoneID == zone }) { await delegate.handle(.zoneSaved) }
+            // A full iCloud can already stop the zone. The other reasons come back with the records.
+            let full = sent.failedZoneSaves.contains { Self.isFull($0.error) }
+            if full { await delegate.handle(.sent(saved: [], failed: [CloudSendFailure(name: "", why: .full)])) }
         case .sentRecordZoneChanges(let sent):
             await delegate.handle(.sent(
                 saved: sent.savedRecords.compactMap(AppleCloud.data),

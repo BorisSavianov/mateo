@@ -3,6 +3,18 @@ import GRDB
 @testable import Storage
 import Testing
 
+extension GameDatabase {
+    /// The real layout in memory, which makes thousands of histories quick.
+    static func inMemory(deviceID: String, clock: @escaping @Sendable () -> Date) throws -> GameDatabase {
+        let queue = try DatabaseQueue()
+        var migrator = DatabaseMigrator()
+        for step in steps { migrator.registerMigration(step.name) { try step.run($0) } }
+        try migrator.migrate(queue)
+        try queue.write { try setLocal("device", .string(deviceID), $0) }
+        return GameDatabase(pool: queue, deviceID: deviceID, clock: clock)
+    }
+}
+
 /// A device's database in memory, with a clock of its own.
 func memory(_ device: String, _ clock: FakeClock) throws -> GameDatabase {
     try GameDatabase.inMemory(deviceID: device, clock: clock.now)
@@ -110,6 +122,21 @@ private func column(_ database: GameDatabase, _ column: String, _ name: String) 
         try await play(b, "x", "e2e4 e7e5")
         #expect(try await b.unfinished().map(\.id) == ["x"])
         #expect(try await column(b, "gone", "game-x") == nil)
+    }
+
+    /// The other device played differently or further and then deleted it. What is played here is kept in sight.
+    @Test(arguments: ["e2e4 c7c5", "e2e4 e7e5 g1f3"]) func aMoveOnAGameDeletedElsewhereIsNotHidden(_ log: String) async throws {
+        let (a, b) = try pair()
+        try await play(a, "x", "e2e4")
+        try await carry("game-x", from: a, to: b)
+        try await play(a, "x", "e2e4 e7e5")
+        clock.set(1_800_000_010)
+        try await a.setDeleted("x", true)
+        try await carry("game-x", from: a, to: b)
+        let count = log.split(separator: " ").count
+        let id = try await b.keepPlaying(newGame("x"), log: log, left: Array(repeating: 1, count: count), now: [1, 1])
+        #expect(try await b.game(id)?.log == log)
+        #expect(try await b.unfinished().map(\.id) == [id])
     }
 
     @Test func theLaterSettingCountsAndBothAreSent() async throws {
@@ -269,6 +296,16 @@ private func column(_ database: GameDatabase, _ column: String, _ name: String) 
         try await b.receive([CloudRecordData(item: emptied, system: system)]) // arrives late
         #expect(try await b.game("x")?.log == "e2e4")
         #expect(try await b.unsentNames().map(\.name) == ["game-x"])
+    }
+
+    /// The game was emptied while it was still on the board.
+    @Test func aMoveOnAnEmptiedGameBringsItBack() async throws {
+        let database = try await deletedGame()
+        clock.set(1_800_000_000 + month + 1)
+        try await database.empty(cloudOff: true)
+        #expect(try await database.keepPlaying(newGame("x"), log: "e2e4 e7e5", left: [1, 1], now: [1, 1]) == "x")
+        #expect(try await database.game("x")?.log == "e2e4 e7e5")
+        #expect(try await database.unfinished().map(\.id) == ["x"])
     }
 
     @Test func uploadingAgainSendsEverythingAfresh() async throws {

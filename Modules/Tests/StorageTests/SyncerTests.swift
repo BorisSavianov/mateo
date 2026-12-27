@@ -287,7 +287,75 @@ struct Device {
         #expect(try await a.unsent.isEmpty)
     }
 
+    @Test func aRecordThatIsTooLargeByItselfIsNotTriedOverAndOver() async throws {
+        let (a, _) = try await two()
+        try await a.database.set("pace", .string("instant"))
+        a.service.faults.largestBatch = 0
+        await a.syncer.pass()
+        try await a.service.engine?.send()
+        #expect(a.service.batches.count == 1)
+        #expect(try await a.unsent == ["settings"])
+        a.later(86_400)
+        await a.syncer.tick()
+        try await a.service.engine?.send()
+        #expect(await a.status == .failing)
+    }
+
+    @Test func aZoneThatCannotBeMadeIsNotTriedOverAndOver() async throws {
+        let (a, _) = try await two()
+        a.service.faults.refuseZone = true
+        try await a.database.set("pace", .string("instant"))
+        await a.syncer.pass()
+        try await a.service.engine?.send()
+        #expect(a.service.batches.count == 1)
+        a.service.faults.refuseZone = false
+        a.later(31)
+        await a.syncer.tick()
+        try await a.service.engine?.send()
+        #expect(try await a.unsent.isEmpty)
+    }
+
+    @Test func noNetworkForTheAccountIsNotWorthALine() async throws {
+        let (a, _) = try await two()
+        let engine = a.service.engine
+        a.service.sign(.unreachable)
+        a.later(31)
+        await a.syncer.tick()
+        #expect(await a.status == .on)
+        #expect(engine?.isStopped == false)
+        // An account change that can't be looked into yet doesn't throw anything away.
+        try await a.database.setCloud(.bookmark, Data([1]))
+        await a.syncer.handle(.accountChanged)
+        #expect(try await a.database.cloud(.bookmark) == Data([1]))
+        #expect(engine?.isStopped == false)
+        // The same when the app starts without a network.
+        let again = Syncer(database: a.database, service: a.service, now: a.clock.now)
+        await again.start()
+        #expect(await again.status == .on)
+    }
+
+    @Test func switchingOffWhileItConnectsStaysOff() async throws {
+        let a = try Device("aaaaaaaa", cloud)
+        a.service.faults.slowAccount = .milliseconds(100)
+        let asking = Task { await a.syncer.ask() }
+        try await Task.sleep(for: .milliseconds(20))
+        await a.syncer.setOn(false)
+        await asking.value
+        #expect(await a.status == .off)
+        #expect(a.service.engine?.isStopped != false)
+    }
+
     // MARK: The zone
+
+    @Test func aZoneThatWasReadOnceIsNotMadeAgain() async throws {
+        let a = try Device("aaaaaaaa", cloud)
+        await a.syncer.start()
+        cloud.makeZone() // by the other device, still empty
+        await a.syncer.ask()
+        cloud.deleteZone()
+        await a.syncer.ask()
+        #expect(await a.status == .emptied)
+    }
 
     @Test func deletedDataStopsSyncingAndKeepsEverything() async throws {
         let (a, b) = try await two()
