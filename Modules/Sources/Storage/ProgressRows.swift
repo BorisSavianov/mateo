@@ -55,14 +55,11 @@ extension GameDatabase {
     // MARK: Reading
 
     public func progressRows() async throws -> ProgressRows {
-        do {
-            return try await pool.read { db in
-                ProgressRows(attempts: try Self.attempts(db), starts: try Self.ratings(.start, db),
-                             games: try Self.countedGames(db), entered: try Self.ratings(.rating, db))
-            }
-        } catch {
-            throw DatabaseProblem(error)
-        }
+        do { return try await pool.read { try Self.progressRows($0) } } catch { throw DatabaseProblem(error) }
+    }
+
+    static func progressRows(_ db: Database) throws -> ProgressRows {
+        ProgressRows(attempts: try attempts(db), starts: try ratings(.start, db), games: try countedGames(db), entered: try ratings(.rating, db))
     }
 
     /// Only what the New game screen needs.

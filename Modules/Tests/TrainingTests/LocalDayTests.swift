@@ -12,7 +12,7 @@ import Testing
         #expect(LocalDay("2028-02-29") != nil)
     }
 
-    @Test(arguments: ["2027-02-29", "2027-13-01", "2027-00-10", "2027-1-05", "27-01-05", "2027/01/05", "2027-01-05x", "+027-01-05", ""])
+    @Test(arguments: ["2027-02-29", "2027-13-01", "2027-00-10", "2027-1-05", "27-01-05", "2027/01/05", "2027-01-05x", "+027-01-05", "", "0000-01-01", "2100-02-29", "2027-01-00", "٢٠٢٧-01-05", "2027-01-0é"])
     func refusesWhatIsNoDate(text: String) {
         #expect(LocalDay(text) == nil)
     }
@@ -46,5 +46,20 @@ import Testing
         #expect(LocalDay("2028-03-01")!.adding(-1).description == "2028-02-29")
         #expect(LocalDay("2027-09-30")! < LocalDay("2027-10-01")!)
         #expect(LocalDay("2028-01-01")!.days(since: LocalDay("2027-01-01")!) == 365)
+    }
+
+    /// The app counts days itself, because `Calendar` takes 20 microseconds for each date.
+    @Test func agreesWithCalendarOnEveryDayOfTwoCenturies() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        for number in stride(from: -36_600, through: 47_500, by: 1) {
+            let date = Date(timeIntervalSince1970: Double(number) * 86_400 + 43_200)
+            let parts = calendar.dateComponents([.year, .month, .day, .weekday], from: date), day = LocalDay("1970-01-01")!.adding(number)
+            guard day.year == parts.year, day.month == parts.month, day.dayOfMonth == parts.day, day.weekday == parts.weekday,
+                  LocalDay(day.description) == day, LocalDay(date, in: .gmt) == day else {
+                Issue.record("\(day) isn't \(date)")
+                return
+            }
+        }
     }
 }
