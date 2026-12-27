@@ -28,8 +28,8 @@ final class PuzzlesTests: XCTestCase {
 
     private func open() {
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["Puzzles"].waitForExistence(timeout: 10))
-        app.tabBars.buttons["Puzzles"].tap()
+        XCTAssertTrue(app.buttons["section-puzzles"].waitForExistence(timeout: 10))
+        app.buttons["section-puzzles"].tap()
     }
 
     func testTheFirstPuzzle() throws {
@@ -39,7 +39,7 @@ final class PuzzlesTests: XCTestCase {
         try app.audit(inASheet: true)
         press("choose-start")
         expect(element("puzzle-title"), "to move")
-        XCTAssertTrue(app.tabBars.firstMatch.waitForNonExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["section-puzzles"].waitForNonExistence(timeout: 3))
         try app.audit()
         press("show-solution")
         expect(element("puzzle-title"), "The solution")
@@ -98,7 +98,7 @@ final class PuzzlesTests: XCTestCase {
     /// What the puzzles leave on Progress, and what it says before there's anything.
     func testProgress() throws {
         app.launch()
-        app.tabBars.buttons["Progress"].tap()
+        app.buttons["section-progress"].tap()
         XCTAssertTrue(app.buttons["go-to-puzzles"].waitForExistence(timeout: 10))
         try app.audit()
         press("go-to-puzzles")
@@ -107,7 +107,7 @@ final class PuzzlesTests: XCTestCase {
         press("show-solution")
         press("next-puzzle")
         press("done")
-        app.tabBars.buttons["Progress"].tap()
+        app.buttons["section-progress"].tap()
         XCTAssertTrue(element("puzzle-rating").waitForExistence(timeout: 5))
         expect(element("practice-days"), "1 day, of practice in ")
         expect(element("strength"), "after 10 more finished games")

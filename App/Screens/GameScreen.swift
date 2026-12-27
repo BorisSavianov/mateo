@@ -51,7 +51,7 @@ struct GameScreen: View {
         VStack(spacing: 14) {
             tray(bottom.opposite, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
             MoveList(game: game).frame(maxHeight: .infinity)
-            TypedMove(game: game)
+            TypedMove(typed: game.typed, asks: game.isYourTurn && !game.lookingBack)
             tray(bottom, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
             GameActions(app: app, game: game)
         }
@@ -266,22 +266,24 @@ struct GameActions: View {
 #if os(macOS)
 /// Shows the move you are typing. The keys arrive wherever you are on the screen.
 struct TypedMove: View {
-    let game: GameModel
+    let typed: String
+    /// Whether a move is wanted now.
+    let asks: Bool
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Group {
-            if game.typed.isEmpty {
-                Text(game.isYourTurn && !game.lookingBack ? "Type a move, such as Nf3, and press Return" : " ")
+            if typed.isEmpty {
+                Text(asks ? "Type a move, such as Nf3, and press Return" : " ")
             } else {
-                Text(verbatim: game.typed).font(.title3.monospaced()).foregroundStyle(Theme.text(scheme))
+                Text(verbatim: typed).font(.title3.monospaced()).foregroundStyle(Theme.text(scheme))
             }
         }
         .font(.subheadline)
         .foregroundStyle(Theme.secondary(scheme))
         .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
         .accessibilityLabel(Text("Typed move"))
-        .accessibilityValue(Text(verbatim: game.typed))
+        .accessibilityValue(Text(verbatim: typed))
     }
 }
 
@@ -289,22 +291,28 @@ extension View {
     /// The arrows look back and forward. Letters and figures become a move, Return plays it, and Delete and
     /// Escape correct it.
     func typesMoves(_ game: GameModel?) -> some View {
+        typesMoves(game?.typing, takes: game?.isOver == false, step: { game?.step($0) }, escape: { game?.board.escape() }, play: { game?.playTyped() })
+    }
+
+    /// `takes` says whether a move can be typed now. The arrows work without it.
+    func typesMoves(_ typed: TypedText?, takes: Bool, step: @escaping (Int) -> Void,
+                    escape: @escaping () -> Void = {}, play: @escaping () -> Void) -> some View {
         onKeyPress(phases: [.down, .repeat]) { press in
-            guard let game else { return .ignored }
+            guard let typed else { return .ignored }
             switch press.key {
-            case .leftArrow: game.step(-1); return .handled
-            case .rightArrow: game.step(1); return .handled
+            case .leftArrow: step(-1); return .handled
+            case .rightArrow: step(1); return .handled
             default: break
             }
-            guard !game.isOver, press.modifiers.isSubset(of: [.shift, .capsLock]) else { return .ignored }
+            guard takes, press.modifiers.isSubset(of: [.shift, .capsLock]) else { return .ignored }
             switch press.key {
-            case .return: game.playTyped()
-            case .escape: game.typed = ""; game.board.escape()
-            case .delete: game.typed = String(game.typed.dropLast())
+            case .return: play()
+            case .escape: typed.text = ""; escape()
+            case .delete: typed.text = String(typed.text.dropLast())
             default:
                 guard let character = press.characters.first, character.isASCII, character.isLetter || character.isNumber || "=-+#".contains(character)
                 else { return .ignored }
-                if game.typed.count < 8 { game.typed.append(character) }
+                if typed.text.count < 8 { typed.text.append(character) }
             }
             return .handled
         }

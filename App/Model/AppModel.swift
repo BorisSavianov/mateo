@@ -340,7 +340,7 @@ final class AppModel {
     // MARK: Your other device
 
     private func prepareLink(_ database: GameDatabase) async {
-        guard TestHooks.offersLink, let session = try? await LinkedSession.open(database) else { return }
+        guard DeviceFeatures.areOffered, let session = try? await LinkedSession.open(database) else { return }
         let isOn = (try? await database.local("link"))?.bool ?? false
         let link = LinkModel(session: session, carrier: TestHooks.carrier(for: session), isOn: isOn)
         link.onTurnedOn = { [weak self] in self?.keep { try await $0.setLocal("link", .bool(true)) } }
@@ -448,16 +448,14 @@ final class AppModel {
             return
         }
         let syncer = Syncer(database: database, service: service)
-        #if MATEO_TEST
-        // The test version leaves the real iCloud alone until you switch it on.
+        // The real iCloud is left alone until you switch it on.
         if service is AppleCloud {
             if (try? await database.local("cloudAsked")) == nil {
                 await syncer.setOn(false)
                 try? await database.setLocal("cloudAsked", .bool(true))
             }
-            TestHooks.registerForPushes()
+            DeviceFeatures.registerForPushes()
         }
-        #endif
         let sync = SyncModel(syncer: syncer, database: database, otherDevice: Self.otherDevice)
         self.sync = sync
         if isVisible { await sync.opened() }
@@ -522,7 +520,7 @@ final class AppModel {
     private(set) var reviewIsOverSavedGame = false
 
     func openReview(of id: String, at start: ReviewScreen.Tab? = nil, overSavedGame: Bool = false) {
-        Task {
+        Task { [self] in
             await finishKeeping()
             await game?.session.finishSaving()
             guard openReview == nil, let record = try? await database?.game(id) else { return }

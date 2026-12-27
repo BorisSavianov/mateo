@@ -338,13 +338,6 @@ final class DeviceTrial {
 
     // MARK: iCloud
 
-    /// The container this build may use. Naming one without the permission would close the app.
-    static var container: String? {
-        let info = Bundle.main.infoDictionary
-        guard info?["MateoAccount"] as? String == "icloud", let name = info?["MateoICloudContainer"] as? String, !name.isEmpty else { return nil }
-        return name
-    }
-
     private static var environment: String {
         Bundle.main.object(forInfoDictionaryKey: "MateoICloudEnvironment") as? String ?? "Development"
     }
@@ -357,7 +350,7 @@ final class DeviceTrial {
 
     func startCloud() {
         guard sync == nil else { return }
-        guard let container = Self.container else {
+        guard let container = DeviceFeatures.container else {
             cloudStatus = "This build has no iCloud"
             log.write("no iCloud in this build")
             return
@@ -474,7 +467,7 @@ final class DeviceTrial {
     }
 
     private func clean() async {
-        guard let container = Self.container else { return log.write("no iCloud in this build") }
+        guard let container = DeviceFeatures.container else { return log.write("no iCloud in this build") }
         do {
             try await makeSync(container).deleteZone()
             log.write("trial records deleted", ["environment": Self.environment])

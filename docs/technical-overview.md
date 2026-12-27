@@ -44,7 +44,7 @@ Each module may use only `ChessCore`, and a test enforces that.
 - **Only two devices are aimed at:** an iPhone 16 and a MacBook Air (M4). It may be slower elsewhere.
 - **A review works one position at a time.** It doesn't see plans, and a quiet mistake often gets a label without a reason.
 - **The rating estimates are estimates.** They come from Maia-3's figures and are converted to Chess.com's scale with public comparisons.
-- **Board scanning hasn't been tried on photos of a real board,** and the exchange between devices exists only in the test version. The progress notes `docs/plans/chess-milestone-*.md` say what is open.
+- **Board scanning hasn't been tried on photos of a real board,** and the exchange between devices is switched off in the app until it has been tried in the test version (`MATEO_DEVICES`). The progress notes `docs/plans/chess-milestone-*.md` say what is open.
 
 ## Licences
 

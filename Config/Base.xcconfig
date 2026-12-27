@@ -11,4 +11,12 @@ MATEO_ACCOUNT = none
 ICLOUD_CONTAINER =
 ICLOUD_ENVIRONMENT = Development
 
+// YES adds iCloud and the game between your devices to the real app, as far as MATEO_ACCOUNT allows.
+// The test version always has them.
+MATEO_DEVICES = NO
+DEVICES_CONDITION_YES = MATEO_DEVICES
+DEVICES_CONDITION_NO =
+DEVICES_ACCOUNT_YES = $(MATEO_ACCOUNT)
+DEVICES_ACCOUNT_NO = none
+
 #include? "Local.xcconfig"

@@ -493,6 +493,14 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Rationale:** You asked Claude to go on with everything, and with the app the photos are easy to take. Until they're counted, nobody knows how well the model reads your board.
 - **What it changes:** nothing about the target. In 16 of 20 photos at most three squares may need correcting. Otherwise you decide whether scanning stays in 1.0 (D-018).
 
+### D-063: iCloud and the game between your devices wait behind one setting
+
+- **Date:** 2026-12-27
+- **Decision:** Claude's choice, open to objection. The real app has everything for both. `MATEO_DEVICES = YES` in `Config/Local.xcconfig` adds them, and without it the app never offers them and lacks the permissions for them. It stays off until both have worked between your devices in the test version.
+- **Alternatives considered:** switching them on now, or adding the parts to the real app only later.
+- **Rationale:** your real games shouldn't be the first to meet the real iCloud. And what is only added at the end is tested least.
+- **What it changes:** after your trial it takes one line and a new installation. iCloud is off in the app's Settings until you switch it on, and it uses iCloud's permanent area (D-054). The layout has to be deployed there first, in Apple's console.
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.

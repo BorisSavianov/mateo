@@ -17,6 +17,10 @@ struct ReviewScreen: View {
     @State private var tab = Tab.summary
     /// The position shown, in the game or in a line of your own.
     @State private var walk: LineWalk
+    /// What has been typed of a move (Mac).
+    @State private var typed = TypedText()
+    /// How tall the words over the list of moves are (iPhone).
+    @State private var placeHeight: CGFloat = 172
     /// Looking for a better move at a key moment, or watching a line.
     @State private var better: BetterMove
     @State private var engine: EngineLines
@@ -252,6 +256,9 @@ struct ReviewScreen: View {
         }
     }
 
+    /// Whether moves can be made here: beside the game, or looking for a better one.
+    private var takesMoves: Bool { !showsProgress && (tab == .moves || better.isOn) }
+
     private func moment(_ direction: Int) {
         let all = model.moments.map(\.place)
         if let next = direction > 0 ? all.first(where: { $0 > place }) : all.last(where: { $0 < place }) { place = next }
@@ -266,14 +273,19 @@ struct ReviewScreen: View {
                 header
                 HStack(alignment: .top, spacing: 32) {
                     PinnedBoard(controller: board, pin: pin, framed: true).layoutPriority(1)
-                    column.frame(minWidth: 360, maxWidth: 460)
+                    VStack(spacing: 8) {
+                        column
+                        if takesMoves { TypedMove(typed: typed.text, asks: true) }
+                    }
+                    .frame(minWidth: 360, maxWidth: 460)
                 }
             }
             .padding(EdgeInsets(top: 16, leading: 36, bottom: 24, trailing: 36))
             .focusable()
             .focusEffectDisabled()
-            .onKeyPress(keys: [.leftArrow], phases: [.down, .repeat]) { _ in step(-1); return .handled }
-            .onKeyPress(keys: [.rightArrow], phases: [.down, .repeat]) { _ in step(1); return .handled }
+            .typesMoves(typed, takes: takesMoves, step: step, escape: { board.escape() }) {
+                if GameModel.play(typed: typed.text, on: board) { typed.text = "" }
+            }
             .onKeyPress(.space) { playBest(); return .handled }
             .onKeyPress(.upArrow) { moment(-1); return .handled }
             .onKeyPress(.downArrow) { moment(1); return .handled }
@@ -379,8 +391,10 @@ struct ReviewScreen: View {
                     Button { chosen.wrappedValue = option.value } label: {
                         Text(verbatim: option.name)
                             .font(.custom(Lettering.face(weight), size: 16, relativeTo: .body))
-                            .multilineTextAlignment(.center)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                             .foregroundStyle(isChosen ? Theme.chosenText(scheme) : Theme.text(scheme))
+                            .padding(.horizontal, 5)
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .background(isChosen ? Theme.chosen(scheme) : .clear, in: .capsule.inset(by: 3))
                             .contentShape(.rect)
@@ -595,7 +609,7 @@ struct ReviewScreen: View {
                 }
             } else {
                 graph(words: false, height: 56)
-                // As tall as its words, and scrolling where larger ones leave no room for them.
+                // As tall as its words. Where there's no room for two rows of moves, the third line scrolls out.
                 ScrollView {
                     VStack(spacing: 8) {
                         HStack(spacing: 8) {
@@ -604,10 +618,12 @@ struct ReviewScreen: View {
                         }
                         lines
                     }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { placeHeight = $0 }
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .fixedSize(horizontal: false, vertical: true)
-                moveList(scrolls: true)
+                .frame(minHeight: max(placeHeight - 34, 0), maxHeight: placeHeight)
+                .layoutPriority(1)
+                moveList(scrolls: true).frame(minHeight: 76)
             }
             #endif
         }

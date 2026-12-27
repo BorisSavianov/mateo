@@ -44,7 +44,7 @@ The photo stays in the iPhone's memory and is gone when you close the screen.
 
 The real model read a picture of Mateo's own board, not a photo. On its flat drawing one to three squares were wrong, mostly bishops taken for pawns. All other pieces were right, also with the picture turned, darkened or tilted. A picture without a board gave no pieces. That says little about a wooden board in your light.
 
-The app's own download was tried in the simulator with the real file: 1.3 s to fetch and prepare it, 0.6 s for the first photo and 0.1 s for the next ones. `ScanMeasureTests` repeats this on an iPhone.
+The app's own download was tried in the simulator with the real file: 1.3 s to fetch and prepare it, 0.6 s for the first photo and 0.1 s for the next ones. On your iPhone 16, `ScanMeasureTests` took 1.7 s to fetch and prepare it, 2.6 s for a first photo taken before the model was ready, and 0.04 s for the next ones. The limit is 5 s and the target 2. The same three squares were wrong as in the simulator.
 
 ### Choices made while building
 
@@ -58,6 +58,6 @@ The app's own download was tried in the simulator with the real file: 1.3 s to f
 ## Not done yet
 
 - **About 20 photos of your board,** compared with the true positions. The target is at most three wrong squares in 16 of them.
-- **The camera on a real iPhone,** and the time to read a photo there. The target is 2 s and the limit 5 s.
+- **The camera on a real iPhone**
 - **The chess clock for an hour** with 200 presses on a real iPhone, with its sounds
 - **Your check:** ten moves at a real board with the clock, and three positions scanned

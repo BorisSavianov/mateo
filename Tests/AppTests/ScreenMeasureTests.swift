@@ -31,20 +31,24 @@ private let isWanted = ProcessInfo.processInfo.environment["MATEO_MEASURE_SCREEN
         return (app, folder)
     }
 
-    /// 1,000 different games: the 120 real ones again and again, on other days.
+    /// So many different games: the 120 real ones again and again, on other days.
     private static func file(_ count: Int) throws -> Data {
         let games = try ReviewEngineTests.games(120)
-        var text = ""
-        for index in 0..<count {
-            let day = Date(timeIntervalSince1970: 1_500_000_000 + Double(index) * 86_400).formatted(.iso8601.year().month().day().dateSeparator(.omitted))
-            text += "[Event \"Game \(index)\"]\n[Date \"\(day.prefix(4)).\(day.dropFirst(4).prefix(2)).\(day.dropFirst(6))\"]\n[White \"Anna\"]\n[Black \"Ben\"]\n[Result \"1-0\"]\n\n"
-            var position = Position.start
-            for move in games[index % games.count] {
+        // Each game's moves are worked out once.
+        let moves = games.map { game in
+            var text = "", position = Position.start
+            for move in game {
                 if position.sideToMove == .white { text += "\(position.fullmoveNumber). " }
                 text += position.san(for: move) + " "
                 position = position.applying(move)
             }
-            text += "1-0\n\n"
+            return text
+        }
+        var text = ""
+        for index in 0..<count {
+            let day = Date(timeIntervalSince1970: 1_500_000_000 + Double(index) * 86_400).formatted(.iso8601.year().month().day().dateSeparator(.omitted))
+            text += "[Event \"Game \(index)\"]\n[Date \"\(day.prefix(4)).\(day.dropFirst(4).prefix(2)).\(day.dropFirst(6))\"]\n[White \"Anna\"]\n[Black \"Ben\"]\n[Result \"1-0\"]\n\n"
+            text += moves[index % moves.count] + "1-0\n\n"
         }
         return Data(text.utf8)
     }
@@ -64,6 +68,39 @@ private let isWanted = ProcessInfo.processInfo.environment["MATEO_MEASURE_SCREEN
         let show = Shown(SavedGameScreen(app: app, model: model, close: {}, analyse: { _, _ in }, changed: {}))
         try await Task.sleep(for: .seconds(2))
         try await measure("stepping to the next move, with its drawing", times: 30, target: 50, limit: 100) { model.step(1); await show.draw() }
+        show.close()
+    }
+
+    /// The list with as many games as one file may hold.
+    @Test func twentyThousandGames() async throws {
+        let (app, folder) = try await open(), database = try #require(app.database), file = try Self.file(20_000)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try await measure("import 20,000 games", times: 1, target: 40_000, limit: 100_000) {
+            let added = try await database.importGames(file).added
+            #expect(added == 20_000)
+        }
+        // The first time the openings are named beside the list.
+        let first = Shown(GamesScreen(app: app))
+        try await Task.sleep(for: .seconds(20))
+        first.close()
+
+        try await measure("Games opens with 20,000 games, with its drawing", times: 10, target: 50, limit: 100) {
+            let model = GamesModel(), show = Shown(GamesScreen(app: app, model: model))
+            while !model.loaded { try await Task.sleep(for: .milliseconds(1)) }
+            await show.draw()
+            #expect(model.all == 20_000 && model.found == 20_000)
+            show.close()
+        }
+        let model = GamesModel(), show = Shown(GamesScreen(app: app, model: model))
+        while !model.loaded { try await Task.sleep(for: .milliseconds(1)) }
+        let words = ["Anna", "Ben 2030", "Game", "Sicilian", "Ann Be"]
+        var turn = 0
+        try await measure("search in 20,000 games, with its drawing", times: 10, target: 50, limit: 100) {
+            model.filter = LibraryFilter(words: words[turn % words.count])
+            turn += 1
+            await model.reload(database)
+            await show.draw()
+        }
         show.close()
     }
 

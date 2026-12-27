@@ -200,6 +200,11 @@ final class GamesTests: XCTestCase {
         square("c5").tap()
         reads(square("c5"), "c5, black pawn")
         let own = app.buttons["1…c5"].firstMatch
+        if !own.waitForExistence(timeout: 2) {
+            // On a short screen the list is further down. A swipe on the board would pick up a piece.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.95))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.3)))
+        }
         XCTAssertTrue(own.waitForExistence(timeout: 5), "the second line stands in the list")
         XCTAssertTrue(app.buttons["Nf3"].firstMatch.exists, "and the first one is still there")
         keepPicture("analysis-second-line")
@@ -274,7 +279,7 @@ final class GamesTests: XCTestCase {
         XCUIDevice.shared.appearance = .dark
         launch()
         counts(3)
-        try app.audit(dark: true)
+        try app.audit(dark: true, inAList: true)
         line("Won in 4 moves").tap()
         appears(square("f7"))
         try app.audit(dark: true)

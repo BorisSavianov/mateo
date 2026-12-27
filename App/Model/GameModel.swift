@@ -37,7 +37,11 @@ final class GameModel {
     /// The moves in the usual notation, for the list on the Mac.
     private(set) var moves: [String] = []
     /// What has been typed of a move (Mac).
-    var typed = ""
+    let typing = TypedText()
+    var typed: String {
+        get { typing.text }
+        set { typing.text = newValue }
+    }
     var question: Question?
     private(set) var lastTouch = ContinuousClock.now
 
@@ -214,6 +218,14 @@ final class GameModel {
         board.play(move)
     }
 
+    /// Plays what was typed on a board where the side to move may move, and says whether it could.
+    static func play(typed: String, on board: BoardController) -> Bool {
+        let position = board.game.position
+        guard board.movers.contains(position.sideToMove), let move = move(typed, in: position) else { return false }
+        board.play(move)
+        return true
+    }
+
     /// Reads `Nf3`, `nf3`, `exd5`, `e8=Q`, `0-0` or `g1f3`. Capitals only matter where two moves would be alike.
     static func move(_ text: String, in position: Position) -> Move? {
         func plain(_ text: String) -> String { text.filter { !"+#=x-!? ".contains($0) }.replacing("0", with: "O") }
@@ -223,6 +235,14 @@ final class GameModel {
         let alike = moves.filter { plain(position.san(for: $0)).lowercased() == text.lowercased() || $0.uci == text.lowercased() }
         return alike.count == 1 ? alike[0] : nil
     }
+}
+
+/// What has been typed of a move (Mac). It's an object, because a binding still gives the old text when two keys
+/// come at once, and then a letter is lost.
+@MainActor
+@Observable
+final class TypedText {
+    var text = ""
 }
 
 /// Hands the game's states to the database, and tells the screen when one couldn't be saved.

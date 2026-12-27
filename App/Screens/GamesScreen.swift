@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 /// stands beside the game you chose from it.
 struct GamesScreen: View {
     let app: AppModel
-    @State private var model = GamesModel()
+    @State private var model: GamesModel
     @State private var transfer = TransferModel()
     @State private var shown: Shown?
     /// Goes up when this screen has changed the games.
@@ -31,6 +31,11 @@ struct GamesScreen: View {
             case .scan: "scan"
             }
         }
+    }
+
+    init(app: AppModel, model: GamesModel = GamesModel()) {
+        self.app = app
+        _model = State(initialValue: model)
     }
 
     private struct Reading: Equatable {

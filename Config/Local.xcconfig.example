@@ -4,5 +4,7 @@ CODE_SIGN_IDENTITY = Apple Development
 // Left out, the app builds without iCloud and without the link between your devices.
 MATEO_ACCOUNT = icloud
 ICLOUD_CONTAINER = iCloud.your.own.name
-// Development, or Production once the layout has been deployed there.
+// iCloud and the game between your devices, in the app itself and not only in the test version.
+// MATEO_DEVICES = YES
+// For the test version: Development, or Production once the layout has been deployed there.
 ICLOUD_ENVIRONMENT = Development

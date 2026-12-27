@@ -54,8 +54,14 @@ The documents leave these open. They stand unless you object.
 - **From ten counted games on, a review takes your level from the app's own estimate,** unless you've entered a Chess.com rating.
 - **A solved puzzle gets the tick of a best move** on the square of the last move.
 
+## Added on 27 December
+
+- **On the Mac you can type moves** in a review and in a game between your devices, as in every other game.
+- **On a short screen** the list of moves always shows two rows, and the three tabs stay on one line. The closed iPhone Duo showed both faults.
+
 ## Not done yet
 
 - **Your check:** the key moments of one of your Chess.com games. Is every reason true, and does it help?
 - **Lines changed on both devices while offline,** with the real iCloud
-- **Limits on both devices:** "Find a better move", the best lines, and stepping
+
+**Measured on both devices:** a hint, which searches as "Find a better move" does, takes 0.22 s on the iPhone and 0.20 s on the Mac. The three best lines take 0.82 and 0.69 s, and a step 17 and 8 ms. All are within their limits.

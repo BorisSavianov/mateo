@@ -44,7 +44,7 @@ The measured starts and reviews are single results or ranges from a few runs. Al
 | Opponent ready after the first screen | 0.5 s | 1 s | 0.03 to 0.04 s | 0.02 to 0.03 s |
 | The same, first time after installing | 3 s | 5 s | 2.0 s | 1.7 s |
 | Back in the app, the board reacts | 0.2 s | 0.5 s | Not measured | Not measured |
-| Back in the app, both engines ready again | 0.5 s | 1 s | Not measured | Not measured |
+| Back in the app, both engines ready again | 0.5 s | 1 s | 0.16 s, at worst 0.28 | 0.14 s, at worst 0.15 |
 
 - Apple advised 0.4 seconds in 2019 and has published no newer figure that Claude found.
 - The time runs from the moment the system starts the app. The system's own animation comes on top.
@@ -75,7 +75,7 @@ The measured starts and reviews are single results or ranges from a few runs. Al
 | Tricky style | 100 ms | 200 ms | 57 ms | 42 ms |
 | Answer to a draw offer | 0.2 s | 0.4 s | 0.12 s | 0.12 s |
 | Hint, or Find a better move | 0.4 s | 0.8 s | 0.26 s | 0.24 s |
-| Three best lines on the analysis board (A-036) | 1 s | 2 s | Not measured | 0.7 s |
+| Three best lines on the analysis board (A-036) | 1 s | 2 s | 0.82 s | 0.69 s |
 | Stockfish as an opponent | 3 s | 5 s | 2.7 s | 2.4 s |
 | Stopping any search | 10 ms | 50 ms | 0.03 ms | 0.03 ms |
 
@@ -156,13 +156,13 @@ Clocks show whole seconds, and tenths only in the last 20 seconds.
 
 | What | Target | Limit | Measured |
 |---|---|---|---|
-| Opening a saved game with its review | 0.1 s | 0.2 s | Only reading it: under 2 ms |
-| Stepping to the next move | 50 ms | 100 ms | No real screens yet |
-| Next puzzle | 0.1 s | 0.2 s | Only finding the next ten in the whole collection, on the Mac: at most 48 ms |
-| Statistics and rating history | 0.1 s | 0.3 s | Only working them out: 7 ms, the first time 98 |
-| Importing 1,000 games | 2 s | 5 s | Not measured |
-| Exporting 1,000 games | 2 s | 5 s | Not measured |
-| Reading a board from a photo | 2 s | 5 s | In the simulator 0.6 s for the first, then 0.1 s. Not measured on the iPhone. |
+| Opening a saved game with its review | 0.1 s | 0.2 s | Reading it and working out its labels, on the Mac: 0.02 s, at worst 0.03 |
+| Stepping to the next move | 50 ms | 100 ms | iPhone 17 ms, at worst 35. Mac 8 ms, at worst 30. With the drawing. |
+| Next puzzle | 0.1 s | 0.2 s | After 3,000 puzzles: iPhone 0.08 s, at worst 0.09. Mac 0.08 s. |
+| Statistics and rating history | 0.1 s | 0.3 s | After 3,000 puzzles: 7 ms on the iPhone, 5 on the Mac. After 60,000, on the Mac: 100 at most. |
+| Importing 1,000 games | 2 s | 5 s | iPhone 0.4 s, Mac 0.3 s |
+| Exporting 1,000 games | 2 s | 5 s | iPhone 2.9 s, Mac 2.4 s: over the target, within the limit |
+| Reading a board from a photo | 2 s | 5 s | iPhone 2.6 s for the first, if you press before the model is ready. Then 0.04 s. |
 
 Imports and exports show their progress and can be stopped. The files with 20,000 games that the app accepts take correspondingly longer.
 

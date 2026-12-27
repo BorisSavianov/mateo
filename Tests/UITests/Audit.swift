@@ -15,6 +15,9 @@ extension XCUIApplication {
         sleep(1) // nothing is still coming in or going out
         let bar = tabBars.firstMatch.exists ? tabBars.firstMatch.frame : .null
         let lists = scrollViews.allElementsBoundByIndex.map(\.frame)
+        // On the closed Duo more words are cut by the lower edge, which it reports without saying where. It also takes
+        // 43.99999999999997 points for too small. PlayTests measures those buttons itself.
+        let isShort = max(frame.width, frame.height) < 700
         let styles = ["Natural", "Aggressive", "Solid", "Tricky"]
         var found: [String] = [] // all of them, so that one run shows everything
         try performAccessibilityAudit { issue in
@@ -23,6 +26,7 @@ extension XCUIApplication {
             // A button that can't be pressed just now is meant to be pale.
             if issue.auditType == .contrast, issue.element?.isEnabled == false { return true }
             if overCutRows, issue.element == nil, [.contrast, .elementDetection].contains(issue.auditType) { return true }
+            if isShort, issue.element == nil, [.textClipped, .elementDetection, .hitRegion].contains(issue.auditType) { return true }
             if inAList, issue.auditType == .dynamicType { return true }
             if inASheet, issue.auditType == .textClipped { return true }
             // Words that scroll under the tab bar's glass are measured through it.

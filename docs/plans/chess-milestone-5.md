@@ -25,13 +25,12 @@
 | A saved game | The board with both sides, the ruler, and on a wide Mac window the move list. Turn board, copy the position, analyse from here, export, delete. |
 | Import and export | A file from the system's file window, progress with Stop, what happened, and "Which player are you?" |
 | Recently Deleted | Days left for each game, and Restore |
-| Analysis board | Set up a position, play both sides, step back and forward, copy and load a FEN, add to Games. It's there again when you come back. |
+| Analysis board | Set up a position, play both sides, step back and forward, copy and load a FEN, add to Games. Another move from an earlier place starts a line of its own, and the first one stays. It's all there again when you come back. |
 
 ## Not built, or not finished
 
-- **One line only** on the analysis board: playing from an earlier move replaces what followed.
 - **No real file from Chess.com or Lichess has been read.** The tests use files written the way those sites write them. Your own file, compared with another program's reading, is still to do.
-- **Nothing has run on a real iPhone,** and nothing was measured there.
+- **Files, search and deleting haven't been tried on a real iPhone.** Import, export and stepping were measured there and meet their limits, see the [performance strategy](chess-performance.md#other-everyday-steps).
 
 ## Measured on the Mac
 
@@ -72,6 +71,9 @@ Not tried: the smallest iPhone, a closed iPhone Duo, landscape, and VoiceOver by
 ## Choices made while building
 
 The documents leave these open. They stand unless you object.
+
+- **The first line you play on the analysis board becomes the game** when you add it to Games. The others stand beside it, as your own lines in a review do.
+- **"Remove what follows"** in the board's menu takes away the moves after the position shown.
 
 - **"Won" in search means a game you won.** "White won" and "black won" ask for that result. So a search for "won" doesn't find a game you lost because the words say "Black won".
 - **The opening filter goes by family,** the part of the name before the colon.

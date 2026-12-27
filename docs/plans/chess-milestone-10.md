@@ -129,5 +129,5 @@ The documents leave these open. They stand unless you object.
 
 ## Not done
 
-- **The speed on an iPhone.** Nothing ran on one at all.
+- **The screen on a real iPhone.** Only its figures were worked out there: 7 ms after 3,000 puzzles.
 - **Your check:** do the figures match what you remember, and is the suggested opponent fair?

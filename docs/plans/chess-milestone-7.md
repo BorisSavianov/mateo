@@ -85,11 +85,15 @@ On your iPhone 16, on 27 December 2026. Each review ran on its own screen.
 | 55 half-moves | 15 s | None | 561 MB | 43 MB |
 | **Limit** | 35 s | 10 ms per second | 700 MB | none set |
 
+**Six searches instead of four** gave the same scores and labels in six games on the Mac, and took no less time: 17 seconds in the middle against 13 and 15. The six ran after the four, on a warm Mac. So it stays at four. In that run, a game of 53 moves took 20.3 seconds with four. The limit of 20 is for a game of 40.
+
+On the iPhone a game of 53 moves took 42 seconds, and two shorter ones 24 each. The limit of 35 is for a game of 40 moves.
+
 ## Not done
 
 - The cause of the two slow first points is open.
-- Not run on the iPhone: the first point and the first labels, heat, battery, the saving mode on a hot device and the 40 games there.
-- Six searches instead of four were not compared.
+- Not run on the iPhone: the first point and the first labels, heat, battery, and the saving mode on a hot device.
+- **The 40 games on the iPhone.** The run was cut off after three, because the test app was ended from outside. Why isn't known. It needs the iPhone to itself for about 25 minutes. The test prints a fingerprint of all labels and scores, to compare with the Mac.
 - VoiceOver was not tried by hand. Apple's automatic check and the audio graph's description are in place.
 
 ## Wishes for the documents

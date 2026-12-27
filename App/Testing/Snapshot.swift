@@ -22,6 +22,11 @@ enum Snapshot {
         // Games reads its list and works out names after it appears.
         if TestHooks.screen != nil { try? await Task.sleep(for: .seconds(2)) }
         try? await Task.sleep(for: .seconds(UserDefaults.standard.integer(forKey: "wait")))
+        // -type "d4." presses these keys on the finished screen, with a dot for Return.
+        if let keys = UserDefaults.standard.string(forKey: "type") {
+            for key in keys { press(key == "." ? "\r" : String(key)) }
+            try? await Task.sleep(for: .seconds(1))
+        }
         print("W|\(Int(view.bounds.width))x\(Int(view.bounds.height))")
         for item in NSApp.mainMenu?.items ?? [] {
             item.submenu?.update()

@@ -4,7 +4,15 @@ A chess app for Mac and iPhone. It is being built in milestones; see the [roadma
 
 You can play against a human-like opponent at the strength and in the style you choose, have a finished game reviewed with a reason for each mistake, practise with 150,000 puzzles from Lichess and those from your own games, read a position from a photo of a real board with the iPhone, import and export games, and follow your progress. Everything runs on your device.
 
-**It isn't finished.** Games and reviews have been tried on a real Mac and iPhone. Playing between Mac and iPhone and keeping both in step through iCloud exist only in the test version. Scanning hasn't been tried on photos of a real board. The progress notes in `docs/plans` say what is open.
+**It isn't finished.** Games and reviews have been tried on a real Mac and iPhone. Playing between Mac and iPhone and keeping both in step through iCloud are switched off in the app until they've been tried in the test version. The progress notes in `docs/plans` say what is open.
+
+## Known limits
+
+- It's made for one Mac (M4) and one iPhone (iPhone 16), on macOS 27 and iOS 27. The iPhone's screens are also tested in the simulator on an iPhone 18 Pro, an iPhone 17e and a closed iPhone Duo. Other devices may be slower than the [performance targets](docs/plans/chess-performance.md).
+- Apple silicon only, and no iPad.
+- Reading a position from a photo hasn't been tried on a real board. It needs a download of 23 MB, which the app asks for first. The Mac doesn't offer it.
+- The computer's strength is an estimate on Chess.com's scale, and so is your accuracy.
+- Exporting 1,000 games takes two to three seconds.
 
 The [technical overview](docs/technical-overview.md) explains how it's put together.
 
@@ -36,7 +44,7 @@ Open `Mateo.xcodeproj` and run the `Mateo` scheme. It builds for the Mac and the
 
 After adding or removing a file, run `xcodegen generate`.
 
-`Config/Local.xcconfig` also says what your developer account allows (`MATEO_ACCOUNT`): `none` builds without one, `team` lets the two devices pass each other their keys through iCloud Keychain, and `icloud` adds iCloud in your own container. Only the test version uses it so far.
+`Config/Local.xcconfig` also says what your developer account allows (`MATEO_ACCOUNT`): `none` builds without one, `team` lets the two devices pass each other their keys through iCloud Keychain, and `icloud` adds iCloud in your own container. The test version uses it as it is. For the app itself, also set `MATEO_DEVICES = YES`, and deploy the container's layout to production first, in Apple's CloudKit console.
 
 ## Test
 

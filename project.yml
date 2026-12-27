@@ -60,6 +60,11 @@ targetTemplates:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.board-games
         ITSAppUsesNonExemptEncryption: false
+        NSLocalNetworkUsageDescription: Mateo connects to your other device to play on both.
+        NSBonjourServices: [_mateolink._tcp]
+        UIBackgroundModes: [remote-notification]
+        MateoAccount: $(MATEO_ACCOUNT)
+        MateoICloudContainer: $(ICLOUD_CONTAINER)
         NSCameraUsageDescription: Mateo reads the position from a photo of your board. The photo stays on this iPhone.
         UILaunchScreen:
           UIColorName: Page
@@ -93,8 +98,13 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.mateo.chess
         DISPLAY_NAME: Mateo
+        # iCloud and the game between your devices stay out until MATEO_DEVICES is YES (Config/Base.xcconfig).
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) $(DEVICES_CONDITION_$(MATEO_DEVICES))
+        CODE_SIGN_ENTITLEMENTS: App/Entitlements/$(DEVICES_ACCOUNT_$(MATEO_DEVICES)).entitlements
+        ICLOUD_ENVIRONMENT: Production # your real games
+        ENABLE_OUTGOING_NETWORK_CONNECTIONS: $(MATEO_DEVICES)
+        ENABLE_INCOMING_NETWORK_CONNECTIONS: $(MATEO_DEVICES)
   # The second copy, for tests and measurements: its own identifier, so its own data.
-  # The link and iCloud are offered in the test version only, until they have run on your devices.
   MateoTest:
     templates: [App]
     sources:
@@ -103,11 +113,6 @@ targets:
     info:
       path: App/Info-Test.plist
       properties:
-        NSLocalNetworkUsageDescription: Mateo connects to your other device to play on both.
-        NSBonjourServices: [_mateolink._tcp]
-        UIBackgroundModes: [remote-notification]
-        MateoAccount: $(MATEO_ACCOUNT)
-        MateoICloudContainer: $(ICLOUD_CONTAINER)
         MateoICloudEnvironment: $(ICLOUD_ENVIRONMENT)
     settings:
       base:

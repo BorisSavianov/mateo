@@ -1,3 +1,4 @@
+import BoardUI
 import ChessCore
 import Foundation
 import GameSession
@@ -287,6 +288,19 @@ import Testing
         #expect(try Self.typed("nf3") == "g1f3")
         #expect(try Self.typed("g1f3") == "g1f3")
         #expect(try Self.typed("Nf6") == nil && Self.typed("") == nil && Self.typed("x") == nil)
+    }
+
+    @Test func onlyWhoeverMayMoveCanType() throws {
+        let board = BoardController()
+        var played: [String] = []
+        board.onPlay = { played.append($0.uci) }
+        board.movers = []
+        #expect(!GameModel.play(typed: "e4", on: board))
+        board.movers = [.black]
+        #expect(!GameModel.play(typed: "e4", on: board))
+        board.movers = [.white]
+        #expect(!GameModel.play(typed: "e5", on: board) && played.isEmpty)
+        #expect(GameModel.play(typed: "e4", on: board) && played == ["e2e4"])
     }
 
     @Test func castlingPromotionAndCaptures() throws {

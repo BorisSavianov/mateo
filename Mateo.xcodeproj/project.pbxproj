@@ -24,6 +24,7 @@
 		150C36E8F33702A34FC1D369 /* RecentlyDeletedScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9787807407E5F54017CC539 /* RecentlyDeletedScreen.swift */; };
 		1521B6053F34B85A05AA5A20 /* Engines in Frameworks */ = {isa = PBXBuildFile; productRef = 7568112ADF3719973EAD1DE0 /* Engines */; };
 		1759CF3DE968AA9C1A5073F4 /* Ruler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C4D98250A22A62AFB0CF972 /* Ruler.swift */; };
+		1964DB3974C337897A62B10A /* DeviceFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6F54E225859D0D7D1180D8D /* DeviceFeatures.swift */; };
 		19DAFE24A7C61A86D863FCCE /* PuzzlesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05F50FF5EB07349EC6AB094 /* PuzzlesTests.swift */; };
 		1A854682C82B573ED42557D3 /* capture-4.wav in Resources */ = {isa = PBXBuildFile; fileRef = 58A9310DF15EA9C7E1459A12 /* capture-4.wav */; };
 		1BFAFF70E979A46EAEC75DF3 /* ReviewScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4594357EE3FA3772EC41BB4 /* ReviewScreen.swift */; };
@@ -40,6 +41,7 @@
 		25AE41952D31FCF1545EC119 /* Scanning in Frameworks */ = {isa = PBXBuildFile; productRef = 01E82BEA7F5FD1DBC49BBEAE /* Scanning */; };
 		25D3B9CEA120B577515BBDF2 /* ChecksScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61322F379861D8C9C5B74BB /* ChecksScreen.swift */; };
 		2DC21B63004A48B49645C9D6 /* game-over-1.wav in Resources */ = {isa = PBXBuildFile; fileRef = C02E9BA4FA8499F24E93A2EF /* game-over-1.wav */; };
+		2E5DF3A0E39512BEFE4D59D5 /* DeviceFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6F54E225859D0D7D1180D8D /* DeviceFeatures.swift */; };
 		2E64236AE9EB5DCE2A3D66E9 /* ProgressScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1520594987AAB7E3272C0767 /* ProgressScreen.swift */; };
 		2EA2C5823FAD13BAE3687F6C /* set-down-1.wav in Resources */ = {isa = PBXBuildFile; fileRef = A6324A865D1B3946702D37EE /* set-down-1.wav */; };
 		2ECC36A6268CD2216D2A8B68 /* GameClockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65B5E9F44220C95B21CD5B00 /* GameClockTests.swift */; };
@@ -428,6 +430,7 @@
 		B0AED1C568C3D6A7BD75EBA9 /* NewGameChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewGameChoice.swift; sourceTree = "<group>"; };
 		B1F9DAF38D8352B9FD158AC7 /* DatabasePractice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabasePractice.swift; sourceTree = "<group>"; };
 		B69C3D9A9035E39EFA9030A9 /* BoardScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardScreen.swift; sourceTree = "<group>"; };
+		B6F54E225859D0D7D1180D8D /* DeviceFeatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceFeatures.swift; sourceTree = "<group>"; };
 		B7EE6D6CC56E44267C4E77B6 /* PieceCheckTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PieceCheckTests.swift; sourceTree = "<group>"; };
 		B812B85867371DC7D3082382 /* OpeningScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpeningScreen.swift; sourceTree = "<group>"; };
 		B85DF15755A0B4D6E45CF3E9 /* AnalysisScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisScreen.swift; sourceTree = "<group>"; };
@@ -535,6 +538,7 @@
 				03B18099D82C8CC4520726C7 /* BetterMove.swift */,
 				D01185B01909FF37790469D3 /* ClockModel.swift */,
 				B1F9DAF38D8352B9FD158AC7 /* DatabasePractice.swift */,
+				B6F54E225859D0D7D1180D8D /* DeviceFeatures.swift */,
 				DB76725469A09FFF0118C104 /* DeviceIDKeeper.swift */,
 				7ED9AAB48C8B4D8D2B3D2680 /* EngineLines.swift */,
 				100A20758C9092158DF17AB3 /* Explanation.swift */,
@@ -1125,6 +1129,7 @@
 				FC5C52770AB706080B2BA378 /* ClockModel.swift in Sources */,
 				36F88F1A45EFC46D99A0FE45 /* ClockScreen.swift in Sources */,
 				B7E0102936AC5CFC854A9973 /* DatabasePractice.swift in Sources */,
+				2E5DF3A0E39512BEFE4D59D5 /* DeviceFeatures.swift in Sources */,
 				E1D39221BA9AAEDE708A805C /* DeviceIDKeeper.swift in Sources */,
 				10453ED3C1581B280C84EEA0 /* DeviceTrial.swift in Sources */,
 				3D2028C53F819C05806DCE72 /* DeviceTrialScreen.swift in Sources */,
@@ -1257,6 +1262,7 @@
 				0C2567A6F58898F944B823E0 /* ClockModel.swift in Sources */,
 				CAC83B05081B27134B87A4B7 /* ClockScreen.swift in Sources */,
 				CDDEEF468A25A249CD5CA609 /* DatabasePractice.swift in Sources */,
+				1964DB3974C337897A62B10A /* DeviceFeatures.swift in Sources */,
 				980B362BDC0E9D23AB51DB35 /* DeviceIDKeeper.swift in Sources */,
 				9D7BE79E2F128E7F1C7B36E9 /* DeviceTrial.swift in Sources */,
 				8217ED6EB5C3D779C85E63D2 /* DeviceTrialScreen.swift in Sources */,
@@ -1608,10 +1614,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "App/Entitlements/$(DEVICES_ACCOUNT_$(MATEO_DEVICES)).entitlements";
 				DISPLAY_NAME = Mateo;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = "$(MATEO_DEVICES)";
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = "$(MATEO_DEVICES)";
 				ENABLE_USER_SELECTED_FILES = readwrite;
+				ICLOUD_ENVIRONMENT = Production;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1623,6 +1633,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) $(DEVICES_CONDITION_$(MATEO_DEVICES))";
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
@@ -1632,10 +1643,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "App/Entitlements/$(DEVICES_ACCOUNT_$(MATEO_DEVICES)).entitlements";
 				DISPLAY_NAME = Mateo;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = "$(MATEO_DEVICES)";
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = "$(MATEO_DEVICES)";
 				ENABLE_USER_SELECTED_FILES = readwrite;
+				ICLOUD_ENVIRONMENT = Production;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1647,6 +1662,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) $(DEVICES_CONDITION_$(MATEO_DEVICES))";
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;

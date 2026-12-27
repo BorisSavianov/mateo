@@ -4,6 +4,9 @@ import Foundation
 import Review
 import Storage
 import Testing
+#if os(iOS)
+import UIKit
+#endif
 @testable import MateoTest
 
 /// How many of the 120 real games to review. Outside the suite, whose attribute can't name its own members.
@@ -11,6 +14,9 @@ private let reviewGames = Int(ProcessInfo.processInfo.environment["MATEO_REVIEW_
 
 /// Searches side by side, to compare with the app's own four.
 private let width = Int(ProcessInfo.processInfo.environment["MATEO_REVIEW_WIDTH"] ?? "")
+
+/// How often each game is reviewed. Once is enough to compare two devices.
+private let passes = Int(ProcessInfo.processInfo.environment["MATEO_REVIEW_PASSES"] ?? "") ?? 2
 
 /// Reviews with the app's own engines. They take minutes, so they run only when asked for, on a release build:
 ///
@@ -49,15 +55,24 @@ struct ReviewEngineTests {
 
     @Test func theSameGamesGiveTheSameLabelsBothTimes() async throws {
         let games = try Self.games(reviewGames), tools = try await tools()
+        #if os(iOS)
+        // Left alone, the iPhone would lock itself, and iOS would end the test.
+        UIApplication.shared.isIdleTimerDisabled = true
+        defer { UIApplication.shared.isIdleTimerDisabled = false }
+        #endif
+        // Two devices that print the same line gave every move the same label, and every position the same score.
+        func fingerprint(_ words: [String]) -> String { SHA256.hash(data: Data(words.joined(separator: " ").utf8)).prefix(6).map { String(format: "%02x", $0) }.joined() }
+        func names(_ labels: some Sequence<MoveLabel?>) -> [String] { labels.map { $0.map { "\($0)" } ?? "-" } }
         var first: [ReviewFigures] = []
-        var times: [[Duration]] = [[], []]
-        for pass in 0..<2 {
+        var times = Array(repeating: [Duration](), count: passes)
+        for pass in 0..<passes {
             for (index, moves) in games.enumerated() {
                 let start = ContinuousClock.now
                 let figures = try await run(moves, tools).finish()
                 times[pass].append(ContinuousClock.now - start)
                 if pass == 0 {
                     first.append(figures)
+                    print("M|game \(index), labels and scores|\(fingerprint(names(try labels(figures, moves)))) \(fingerprint(["\(figures.scores)"]))")
                 } else {
                     #expect(try labels(figures, moves) == labels(first[index], moves), "game \(index)")
                     #expect(figures == first[index], "game \(index)")
@@ -72,10 +87,7 @@ struct ReviewEngineTests {
             print("M|pass \(pass + 1), longest s|\(Self.seconds(sorted.last ?? .zero))")
         }
         let each = try zip(first, games).map { try labels($0, $1) }, labelled = each.joined()
-        // Two devices that print the same line gave every move the same label, and every position the same score.
-        func fingerprint(_ words: [String]) -> String { SHA256.hash(data: Data(words.joined(separator: " ").utf8)).prefix(6).map { String(format: "%02x", $0) }.joined() }
-        for (index, own) in each.enumerated() { print("M|game \(index), labels|\(fingerprint(own.map { "\($0.map { "\($0)" } ?? "-")" }))") }
-        print("M|every label|\(fingerprint(labelled.map { "\($0.map { "\($0)" } ?? "-")" }))")
+        print("M|every label|\(fingerprint(names(labelled)))")
         print("M|every score|\(fingerprint(first.map { "\($0.scores)" }))")
         print("M|heat|\(ProcessInfo.processInfo.thermalState.rawValue)")
         for label in MoveLabel.allCases { print("M|\(label)|\(labelled.count { $0 == label })") }

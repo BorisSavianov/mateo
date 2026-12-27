@@ -126,8 +126,11 @@ Sliding misses its target of 15%, but stays within the limit.
 
 ## Not done yet
 
-- **Not measured on the iPhone:** the running clock, battery and heat, and on both devices how fast the game is saved when you leave and ready when you come back
-- **The messages for a full device and a damaged file** were tested without their screens.
+- **Not measured on the iPhone:** the running clock, battery and heat
+
+**Done since:** the messages for a full device, a damaged file, a full device at the start and a newer version have screen tests. Coming back to the app, both engines are ready in 0.16 s on the iPhone and 0.14 s on the Mac.
+
+**Found by those tests:** if a backup brought back only the main file of the database, the app waited forever at the start. Now it opens it.
 
 **Your check passed on 27 December 2026:** a game works on the Mac and on the iPhone, with leaving, continuing, a call and a locked phone. The computer's natural pace feels right to you, so it stays as it is. You didn't mention haptics or the screen staying on.
 

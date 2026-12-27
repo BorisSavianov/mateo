@@ -138,6 +138,8 @@ private struct LinkTable: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var boardHeight: CGFloat?
+    /// What has been typed of a move (Mac).
+    @State private var typed = TypedText()
 
     private var bottom: Side { link.board.flipped ? .black : .white }
     private var waits: Bool { !link.session.isLive && !link.isOver }
@@ -171,6 +173,7 @@ private struct LinkTable: View {
             VStack(spacing: 14) {
                 tray(bottom.opposite).clipShape(.rect(cornerRadius: 14))
                 MoveList(moves: link.moves, place: link.place) { link.look(at: $0) }.frame(maxHeight: .infinity)
+                TypedMove(typed: typed.text, asks: !link.board.movers.isEmpty)
                 tray(bottom).clipShape(.rect(cornerRadius: 14))
                 actions
             }
@@ -179,7 +182,9 @@ private struct LinkTable: View {
         }
         .focusable()
         .focusEffectDisabled()
-        .onKeyPress(keys: [.leftArrow, .rightArrow], phases: [.down, .repeat]) { link.step($0.key == .leftArrow ? -1 : 1); return .handled }
+        .typesMoves(typed, takes: !link.isOver, step: link.step, escape: { link.board.escape() }) {
+            if GameModel.play(typed: typed.text, on: link.board) { typed.text = "" }
+        }
     }
     #else
     private static let style = BoardView.Style.plain, use = BoardView.Use.full
