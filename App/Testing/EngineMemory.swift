@@ -31,7 +31,7 @@ enum EngineMemory {
                 await withTaskGroup { group in
                     for index in 0..<max(searches, positions.count) {
                         let position = positions[index % positions.count]
-                        group.addTask { _ = try? await engine.search(position, nodes: 500_000) }
+                        group.addTask { _ = try? await engine.search(position, nodes: 500_000, priority: .background) }
                     }
                 }
                 let open = Measurement.memory

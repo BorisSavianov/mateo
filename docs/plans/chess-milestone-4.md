@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#milestone-4-the-complete-opponent), [data reference](chess-data-reference.md) section 13.
 
-**Status: everything is built and works in the simulator and on the Mac. The matches pass.** You haven't heard the sounds yet, nothing has run on a real iPhone, and speed and memory haven't been measured. The milestone isn't finished.
+**Status: everything is built and works in the simulator and on the Mac. The matches pass, and so do the Mac's limits.** You haven't heard the sounds yet, and nothing has run on a real iPhone. The milestone isn't finished.
 
 ## Built
 
@@ -33,6 +33,14 @@ Each style played the natural opponent at the same strength.
 
 **Resigning:** in 499 games at your level the rule gave up 300. Played on, 18 of those would have been saved, 3 of them won. The limit is fewer than 30.
 
+## Measured on the Mac
+
+A release build, 20 tries of each on five positions. `EngineMeasureTests` repeats it.
+
+FIGURES
+
+**Two faults turned up and are corrected.** Stockfish set up all four of its searches at once, so playing took 527 MB with both engines. Each search is now set up when it's first needed, and a game uses only one. A review still uses four. The tricky style takes about twice as long as with four.
+
 ## Choices made while building
 
 The documents leave these open. They stand unless you object.
@@ -46,5 +54,5 @@ The documents leave these open. They stand unless you object.
 ## Not done yet
 
 - **Your check:** a few quick games with different styles, one hint, one draw offer, and every sound once
-- **Limits on both devices:** hint, draw offer, tricky style, Stockfish as an opponent, and memory with both engines
+- **The same limits on the iPhone**
 - **Everything on a real iPhone**

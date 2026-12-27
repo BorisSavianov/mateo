@@ -159,6 +159,21 @@ private let networkFile = URL(filePath: #filePath)
     }
 
     /// A review is stopped by cancelling it, which must not disturb anyone else's search.
+    /// Each search keeps about 60 MB, so there are only as many as were needed at once, and just one in a game.
+    @Test func setsUpAnotherSearchOnlyWhenOneIsNeeded() async throws {
+        let engine = try await Stockfish(network: Self.network, searches: 3)
+        for _ in 0..<3 { _ = try await engine.search(.start, nodes: 5_000) }
+        #expect(await engine.searchesSetUp == 1)
+        for (priority, most) in [(SearchPriority.game, 1), (.background, 3)] {
+            try await withThrowingTaskGroup(of: Void.self) { group in
+                for _ in 0..<8 { group.addTask { _ = try await engine.search(.start, nodes: 100_000, priority: priority) } }
+                try await group.waitForAll()
+            }
+            #expect(await engine.searchesSetUp == most)
+        }
+        await engine.close()
+    }
+
     @Test func cancellingATaskEndsItsSearch() async throws {
         let engine = try await Stockfish(network: Self.network, searches: 2)
         let other = Task { try await engine.search(.start, nodes: 300_000) }
@@ -190,7 +205,7 @@ private let networkFile = URL(filePath: #filePath)
         let before = footprint()
         let engine = try await Stockfish(network: Self.network, searches: 4)
         await withThrowingTaskGroup { group in
-            for _ in 0..<4 { group.addTask { try await engine.search(.start, nodes: 200_000) } }
+            for _ in 0..<4 { group.addTask { try await engine.search(.start, nodes: 200_000, priority: .background) } }
         }
         let open = footprint()
         await engine.close()

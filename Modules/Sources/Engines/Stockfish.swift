@@ -60,6 +60,10 @@ public actor Stockfish {
     }
 
     private var network: UnsafeMutableRawPointer?
+    /// How many searches may run side by side. Each is set up when it's first needed and then kept.
+    private let most: Int
+    /// A game sets up just one, which keeps playing within its limit for memory. A review may use all.
+    private static let mostInAGame = 1
     private var idle: [Searcher] = []
     private var busy: [ObjectIdentifier: Searcher] = [:]
     private var queue = SearchQueue<CheckedContinuation<Searcher, any Error>>()
@@ -73,7 +77,8 @@ public actor Stockfish {
             throw EngineError.networkAltered
         }
         self.network = network
-        idle = (0..<max(1, searches)).map { _ in Searcher(network: network) }
+        most = max(1, searches)
+        idle = [Searcher(network: network)]
     }
 
     /// Searches so many positions, or as many as fit into `limit`. `lines` is how many of the best moves to report,
@@ -152,13 +157,19 @@ public actor Stockfish {
         network = nil
     }
 
+    var searchesSetUp: Int { idle.count + busy.count }
+
     private func free(priority: SearchPriority) async throws -> Searcher {
-        if closed { throw EngineError.closed }
-        if let searcher = idle.popLast() {
+        guard !closed, let network else { throw EngineError.closed }
+        if let searcher = idle.popLast() ?? another(for: priority, network) {
             busy[ObjectIdentifier(searcher)] = searcher
             return searcher
         }
         return try await withCheckedThrowingContinuation { queue.add($0, priority: priority) }
+    }
+
+    private func another(for priority: SearchPriority, _ network: UnsafeMutableRawPointer) -> Searcher? {
+        busy.count < (priority == .game ? min(most, Self.mostInAGame) : most) ? Searcher(network: network) : nil
     }
 
     private func release(_ searcher: Searcher) {

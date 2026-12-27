@@ -26,7 +26,7 @@ actor MaiaLoader {
 
 /// Keeps Stockfish from its first use until you leave the game or the app.
 actor StockfishLoader {
-    /// Four searches side by side, for the tricky style. The others use one.
+    /// Side by side, for a review. A game uses one.
     private static let searches = 4
     private var loading: Task<Stockfish, any Error>?
 

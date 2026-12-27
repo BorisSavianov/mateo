@@ -59,13 +59,19 @@ private let isWanted = ProcessInfo.processInfo.environment["MATEO_MEASURE_ENGINE
         let started = ContinuousClock.now
         let stockfish = try await loaders.stockfish.stockfish()
         print("M|Stockfish ready, ms|\(Int((ContinuousClock.now - started) / .milliseconds(1)))")
-        try await measure("tricky reply", target: 100, limit: 200) { try await ask("tricky", loaders, $0) }
         try await measure("hint", target: 400, limit: 800) { _ = try await stockfish.hint(in: $0) }
-        try await measure("draw offer", target: 200, limit: 400) { _ = try await stockfish.acceptsDraw(in: Game(start: $0), for: .black) }
+        // Ten moves in, before which the computer says no without a search.
+        var game = Game(start: .start)
+        for word in ("e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 d7d6 e1g1 e8g8 f1e1 a7a6 a2a4 c5a7 h2h3 h7h6 b1d2 f8e8")
+            .split(separator: " ") { try game.play(Move(uci: String(word))!) }
+        try await measure("draw offer", target: 200, limit: 400) { _ in _ = try await stockfish.acceptsDraw(in: game, for: .black) }
         try await measure("three best lines", target: 1_000, limit: 2_000) {
             _ = try await app.judge($0, nodes: EngineLines.nodes, count: EngineLines.count)
         }
-        print("M|memory, both engines MB|\(Int(Measurement.memory))|400 450")
+        print("M|memory, both engines, one search MB|\(Int(Measurement.memory))|400 450")
+        #expect(Measurement.memory <= 450)
+        try await measure("tricky reply", target: 100, limit: 200) { try await ask("tricky", loaders, $0) }
+        print("M|memory, both engines after the tricky style MB|\(Int(Measurement.memory))|400 450")
         #expect(Measurement.memory <= 450)
         try await measure("Stockfish as an opponent", target: 3_000, limit: 5_000) { try await ask("", loaders, $0, stockfish: true) }
         await loaders.release()
