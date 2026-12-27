@@ -118,16 +118,16 @@ struct InvitationCard: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: LinkWording.invitation(invitation)).foregroundStyle(Theme.text(scheme))
+        VStack(alignment: .leading, spacing: Space.m) {
+            Text(verbatim: LinkWording.invitation(invitation)).voice(.action).foregroundStyle(.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("invitation")
             Button("Accept") { link.session.accept() }.buttonStyle(MainButton()).accessibilityIdentifier("accept")
             Button("Not now") { link.session.decline() }.buttonStyle(QuietButton()).accessibilityIdentifier("decline")
         }
-        .padding(16)
-        .background(Theme.pill(scheme).opacity(0.5), in: .rect(cornerRadius: 16))
-        .padding(.vertical, 8)
+        .padding(Space.l)
+        .overlay { Rectangle().strokeBorder(.hot, lineWidth: Stroke.block) }
+        .padding(.vertical, Space.s)
     }
 }
 

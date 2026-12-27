@@ -8,16 +8,14 @@ import SwiftUI
 struct NewGameScreen: View {
     @Bindable var app: AppModel
     @State private var choosesOpening = false
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
+            HStack(spacing: Space.s) {
                 Button { app.cancelNewGame() } label: {
-                    Image(systemName: "xmark").font(.title3).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+                    Image(systemName: "xmark").font(.title3.weight(.heavy)).frame(minWidth: Target.least, minHeight: Target.least).contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .keyboardShortcut(.cancelAction)
@@ -25,10 +23,11 @@ struct NewGameScreen: View {
                 Text("New game").voice(.name)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
-                Color.clear.frame(width: 44, height: 1) // so that the title is in the middle
             }
+            .padding(.bottom, Space.xs)
+            .overlay(alignment: .bottom) { Rule(thickness: Stroke.block) }
             ScrollViewReader { page in
                 ScrollView {
                     choices { withAnimation(reduceMotion ? nil : .smooth) { page.scrollTo("time", anchor: .center) } }
@@ -39,9 +38,9 @@ struct NewGameScreen: View {
                 .buttonStyle(MainButton())
                 .keyboardShortcut(.defaultAction)
                 .accessibilityIdentifier("start-game")
-                .padding(.vertical, 12)
+                .padding(.vertical, Space.m)
         }
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .sheet(isPresented: $choosesOpening) {
             if let openings = app.openings { OpeningScreen(list: openings, opening: $app.choice.opening) }
         }
@@ -56,7 +55,7 @@ struct NewGameScreen: View {
     }
 
     private func choices(showTime: @escaping () -> Void) -> some View {
-        VStack(spacing: 28) {
+        VStack(spacing: Space.xl) {
             if let start = app.newGameStart {
                 Text(start.sideToMove == .white ? "From your position, with White to move" : "From your position, with Black to move")
                     .multilineTextAlignment(.center)
@@ -78,14 +77,16 @@ struct NewGameScreen: View {
         return Button { choosesOpening = true } label: {
             HStack(spacing: 12) {
                 layout {
-                    Text("Opening").fixedSize()
+                    Text("Opening").voice(.action).fixedSize()
                     if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                    Text(verbatim: name).foregroundStyle(Theme.secondary(scheme)).multilineTextAlignment(.trailing).lineLimit(2)
+                    Text(verbatim: name).foregroundStyle(.soft).multilineTextAlignment(.trailing).lineLimit(2)
                 }
                 if typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(Theme.secondary(scheme)).accessibilityHidden(true)
+                Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(.ink).accessibilityHidden(true)
             }
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: Target.bar)
+            .overlay(alignment: .top) { Rule() }
+            .overlay(alignment: .bottom) { Rule() }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -99,13 +100,14 @@ struct NewGameScreen: View {
         let isStockfish = app.choice.strength == .stockfish
         return VStack(spacing: 6) {
             Text(verbatim: GameWording.name(app.choice.strength))
-                .voice(.clock)
+                .voice(.headline)
+                .foregroundStyle(.hot)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
                 .accessibilityHidden(true)
             Text(isStockfish ? "Full strength, far beyond any person" : "An estimate on Chess.com's rapid scale")
                 .font(.subheadline)
-                .foregroundStyle(Theme.secondary(scheme))
+                .foregroundStyle(.soft)
                 .multilineTextAlignment(.center)
             Ruler(count: strengths.count - 1, place: place, tallEvery: 2) { app.choice.strength = strengths[$0] }
                 .accessibilityElement()
@@ -140,7 +142,6 @@ struct TimeChoice: View {
     /// Other stays open once it was pressed, also while one of the usual times is chosen.
     @State private var showsOther = false
     @State private var custom = false
-    @Environment(\.colorScheme) private var scheme
 
     private enum Segment: Hashable { case main(TimeControl), other }
 
@@ -185,9 +186,11 @@ struct TimeChoice: View {
     private func chip(_ name: String, chosen: Bool, choose: @escaping () -> Void) -> some View {
         Button(action: choose) {
             Text(verbatim: name)
-                .foregroundStyle(chosen ? Theme.chosenText(scheme) : Theme.text(scheme))
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(chosen ? Theme.chosen(scheme) : Theme.pill(scheme), in: .rect(cornerRadius: 12))
+                .voice(.action)
+                .foregroundStyle(chosen ? .paper : .ink)
+                .frame(maxWidth: .infinity, minHeight: Target.least)
+                .background(chosen ? Tone.ink : .paper)
+                .overlay { Rectangle().strokeBorder(.ink, lineWidth: Stroke.hair) }
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

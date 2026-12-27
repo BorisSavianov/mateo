@@ -6,8 +6,6 @@ import SwiftUI
 struct PlayScreen: View {
     let app: AppModel
     let board: Namespace.ID
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsSettings = false
     @State private var showsChecks = false
@@ -15,7 +13,7 @@ struct PlayScreen: View {
 
     var body: some View {
         content
-            .foregroundStyle(Theme.text(scheme))
+            .foregroundStyle(.ink)
             .confirmationDialog(Text("Delete this game?"), isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } },
                                 titleVisibility: .visible, presenting: deleting) { game in
                 Button("Delete", role: .destructive) { app.delete(game) }.accessibilityIdentifier("confirm-delete")
@@ -33,9 +31,10 @@ struct PlayScreen: View {
 
     #if os(macOS)
     private var content: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 0) {
             title
-            ScrollView { list }.scrollBounceBehavior(.basedOnSize)
+            Rule(thickness: Stroke.block)
+            ScrollView { VStack(alignment: .leading, spacing: 0) { standing; list } }.scrollBounceBehavior(.basedOnSize)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
@@ -43,15 +42,20 @@ struct PlayScreen: View {
     private var content: some View {
         GeometryReader { proxy in
             if proxy.size.width > proxy.size.height {
-                HStack(spacing: 20) {
-                    picture.padding(.vertical, 8)
-                    ScrollView { VStack(alignment: .leading, spacing: 12) { title; list } }.scrollBounceBehavior(.basedOnSize)
+                HStack(spacing: Space.l) {
+                    picture.padding(.vertical, Space.s)
+                    ScrollView { VStack(alignment: .leading, spacing: 0) { title; standing; list } }.scrollBounceBehavior(.basedOnSize)
                 }
-                .padding(.trailing, 16)
+                .padding(.trailing, Space.margin)
             } else {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) { title; picture; list }
-                        .padding(.horizontal, 16)
+                    VStack(alignment: .leading, spacing: 0) {
+                        title.padding(.horizontal, Space.margin)
+                        standing.padding(.horizontal, Space.margin)
+                        // Small enough that the button and the other ways to play fit under it.
+                        picture.frame(maxWidth: .infinity).frame(maxHeight: min(proxy.size.width, proxy.size.height * 0.46))
+                        list.padding(.horizontal, Space.margin)
+                    }
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
@@ -71,19 +75,27 @@ struct PlayScreen: View {
             Spacer()
             #if os(iOS)
             Button { showsSettings = true } label: {
-                Image(systemName: "gearshape").font(.title3).frame(width: 44, height: 44).contentShape(.rect)
+                Image(systemName: "gearshape.fill").font(.title3).frame(width: Target.least, height: Target.least).contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .foregroundStyle(.ink)
             .accessibilityLabel(Text("Settings"))
             .accessibilityIdentifier("settings")
             #endif
         }
     }
 
+    /// Whose move it is in your latest game, said large above its board.
+    @ViewBuilder private var standing: some View {
+        if case .ready = app.library, let latest = app.unfinished.first {
+            LatestGame(saved: latest) { deleting = latest }
+        }
+    }
+
     @ViewBuilder private var list: some View {
         VStack(alignment: .leading, spacing: 0) {
             switch app.library {
-            case .opening: ProgressView().frame(maxWidth: .infinity, minHeight: 54)
+            case .opening: ProgressView().frame(maxWidth: .infinity, minHeight: Target.bar)
             case .failed(let problem): ProblemNote(app: app, problem: problem)
             case .ready:
                 if let link = app.link, let invitation = link.session.invitation {
@@ -91,18 +103,16 @@ struct PlayScreen: View {
                 }
                 games
                 if let link = app.link {
-                    Divider()
                     PlaceRow(title: LinkWording.play,
                              detail: link.session.isConnected ? String(localized: "Nearby") : nil) { app.openLink() }
                         .accessibilityIdentifier("play-someone")
                 }
                 #if os(iOS)
-                Divider()
                 PlaceRow(title: "Chess clock") { app.openClock() }.accessibilityIdentifier("chess-clock")
                 #endif
+                others
             }
             #if MATEO_TEST && os(iOS)
-            Divider()
             PlaceRow(title: "Board and checks") { showsChecks = true }.accessibilityIdentifier("board-and-checks")
             #endif
         }
@@ -110,32 +120,39 @@ struct PlayScreen: View {
 
     @ViewBuilder private var games: some View {
         if let latest = app.unfinished.first {
-            LatestGame(app: app, saved: latest) { deleting = latest }
+            Button("Continue") { app.resume(latest) }
+                .buttonStyle(MainButton())
+                .disabled(latest.state == nil)
+                .accessibilityIdentifier("continue")
+                .padding(.vertical, Space.m)
             PlaceRow(title: "New game") { app.chooseNewGame() }.accessibilityIdentifier("new-game")
         } else {
             Button("New game") { app.chooseNewGame() }
                 .buttonStyle(MainButton())
                 .accessibilityIdentifier("new-game")
-                .padding(.vertical, 12)
+                .padding(.vertical, Space.m)
         }
+    }
+
+    @ViewBuilder private var others: some View {
         if app.unfinished.count > 1 {
-            Text("Other unfinished games").font(.subheadline).foregroundStyle(Theme.secondary(scheme)).padding(.top, 18).padding(.bottom, 4)
+            Text("Other unfinished games").font(.subheadline).foregroundStyle(.soft).padding(.top, Space.l).padding(.bottom, Space.xs)
                 .accessibilityAddTraits(.isHeader)
             ForEach(app.unfinished.dropFirst()) { saved in
-                HStack(spacing: 4) {
+                HStack(spacing: Space.xs) {
                     Button { app.resume(saved) } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: GameWording.title(saved))
-                            Text(verbatim: GameWording.detail(saved)).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(verbatim: GameWording.title(saved)).voice(.action)
+                            Text(verbatim: GameWording.detail(saved)).font(.subheadline).foregroundStyle(.soft)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+                        .frame(maxWidth: .infinity, minHeight: Target.bar, alignment: .leading)
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
                     .disabled(saved.state == nil)
                     DeleteButton { deleting = saved }
                 }
-                Divider()
+                .overlay(alignment: .bottom) { Rule() }
             }
         }
     }
@@ -143,42 +160,40 @@ struct PlayScreen: View {
 
 private struct DeleteButton: View {
     let ask: () -> Void
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Button(action: ask) {
-            Image(systemName: "trash").frame(width: 44, height: 44).contentShape(.rect)
+            Image(systemName: "trash").frame(width: Target.least, height: Target.least).contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Theme.secondary(scheme))
+        .foregroundStyle(.soft)
         .accessibilityLabel(Text("Delete"))
     }
 }
 
+/// "Your move." over the board of your latest game, and who it is against.
 private struct LatestGame: View {
-    let app: AppModel
     let saved: UnfinishedGame
     let delete: () -> Void
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-        layout {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: GameWording.title(saved)).voice(.name)
-                Text(verbatim: GameWording.detail(saved)).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
+        let title = GameWording.title(saved)
+        let yours = saved.state.map { $0.game.position.sideToMove == (saved.record.played ?? .white) } ?? false
+        HStack(alignment: .bottom, spacing: Space.s) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: Tray.sentence(title))
+                    .voice(.headline)
+                    .foregroundStyle(yours ? .hot : .ink)
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(2)
+                    .accessibilityLabel(Text(verbatim: title))
+                Text(verbatim: GameWording.detail(saved)).font(.subheadline).foregroundStyle(.soft)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             DeleteButton(ask: delete)
-            Button("Continue") { app.resume(saved) }
-                .buttonStyle(MainButton(wide: false))
-                .disabled(saved.state == nil)
-                .accessibilityIdentifier("continue")
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, Space.s)
     }
 }
 
@@ -186,14 +201,13 @@ private struct LatestGame: View {
 struct ProblemNote: View {
     let app: AppModel
     let problem: DatabaseProblem
-    @Environment(\.legibilityWeight) private var weight
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let words = GameWording.library(problem)
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.m) {
+            Stamp(mark: "?!", voice: .headline)
             Text(verbatim: words.title).voice(.name).accessibilityAddTraits(.isHeader)
-            Text(verbatim: words.text).foregroundStyle(Theme.secondary(scheme))
+            Text(verbatim: words.text).foregroundStyle(.soft)
             if problem == .damaged {
                 if let date = app.copyDate {
                     Button("Use the copy from \(date.formatted(date: .abbreviated, time: .omitted))") { Task { await app.replaceDamaged(withCopy: true) } }
@@ -205,6 +219,6 @@ struct ProblemNote: View {
                 Button("Try again") { Task { await app.open() } }.buttonStyle(QuietButton())
             }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, Space.s)
     }
 }

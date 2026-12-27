@@ -13,26 +13,28 @@ struct ScreenHeader<Trailing: View>: View {
     @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.s) {
             if let close {
-                Button(action: close) { Image(systemName: Self.back).font(.title3).frame(minWidth: 44, minHeight: 44).contentShape(.rect) }
+                Button(action: close) { Image(systemName: Self.back).font(.title3.weight(.heavy)).frame(minWidth: Target.least, minHeight: Target.least).contentShape(.rect) }
                     .buttonStyle(.plain)
                     .keyboardShortcut(.cancelAction)
                     .accessibilityLabel(Text(Self.backName))
                     .accessibilityIdentifier("close")
-            } else {
-                Color.clear.frame(width: 44, height: 44) // keeps the title in the middle
             }
             Text(verbatim: title)
                 .voice(.name)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("screen-title")
             // Without its own size an empty trailing space would take half the screen's height.
             trailing.frame(minWidth: 44, minHeight: 44).fixedSize()
         }
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
+        .padding(.bottom, Space.xs)
+        .overlay(alignment: .bottom) { Rule(thickness: Stroke.block) }
     }
 
     #if os(macOS)
@@ -59,12 +61,12 @@ struct MoreMenu<Content: View>: View {
 
     var body: some View {
         Menu { content } label: {
-            Image(systemName: symbol).font(.title3).frame(width: 44, height: 44).contentShape(.rect)
+            Image(systemName: symbol).font(.title3.weight(.heavy)).frame(width: Target.least, height: Target.least).contentShape(.rect)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .accessibilityLabel(Text(name))
         .accessibilityIdentifier("more")
     }

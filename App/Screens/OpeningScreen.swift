@@ -11,7 +11,6 @@ struct OpeningScreen: View {
     @State private var family: OpeningList.Family?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
         VStack(spacing: 0) {
@@ -37,21 +36,21 @@ struct OpeningScreen: View {
             .padding(.horizontal, 24)
             .padding(.top, 12)
             if family == nil {
-                TextField(text: $search, prompt: Text("Search").foregroundStyle(Theme.secondary(scheme))) { Text("Search by name or code") }
+                TextField(text: $search, prompt: Text("Search").foregroundStyle(.soft)) { Text("Search by name or code") }
                     .textFieldStyle(.plain)
                     .autocorrectionDisabled()
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 44)
-                    .background(Theme.pill(scheme), in: .capsule)
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, Space.m)
+                    .frame(minHeight: Target.least)
+                    .overlay { Rectangle().strokeBorder(.ink, lineWidth: Stroke.block) }
+                    .padding(.horizontal, Space.xl)
+                    .padding(.vertical, Space.s)
                     .accessibilityIdentifier("opening-search")
             }
-            List { rows.listRowBackground(Color.clear).listRowSeparatorTint(Theme.pill(scheme)) }
+            List { rows.listRowBackground(Color.clear).listRowSeparatorTint(Tone.ink.color(scheme)) }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
         }
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .background(PageBackground())
         #if os(macOS)
         .frame(width: 460, height: 560)
@@ -70,7 +69,7 @@ struct OpeningScreen: View {
         if let family {
             ForEach(family.lines) { line($0) }
         } else if !search.isEmpty {
-            if found.isEmpty { Text("No opening has that name or code.").foregroundStyle(Theme.secondary(scheme)) }
+            if found.isEmpty { Text("No opening has that name or code.").foregroundStyle(.soft) }
             ForEach(found.prefix(200)) { line($0) }
         } else {
             row(String(localized: "Their choice"), detail: String(localized: "The computer plays what a person would"), chosen: opening == nil) { choose(nil) }
@@ -81,7 +80,7 @@ struct OpeningScreen: View {
     }
 
     private func title(_ words: LocalizedStringKey) -> some View {
-        Text(words).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
+        Text(words).font(.subheadline).foregroundStyle(.soft)
     }
 
     @ViewBuilder private func entry(_ family: OpeningList.Family) -> some View {
@@ -90,8 +89,8 @@ struct OpeningScreen: View {
                 HStack {
                     Text(verbatim: family.name)
                     Spacer(minLength: 8)
-                    Text(verbatim: "\(family.lines.count)").font(.subheadline).foregroundStyle(Theme.secondary(scheme)).monospacedDigit()
-                    Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(Theme.secondary(scheme)).accessibilityHidden(true)
+                    Text(verbatim: "\(family.lines.count)").font(.subheadline).foregroundStyle(.soft).monospacedDigit()
+                    Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(.soft).accessibilityHidden(true)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(.rect)
@@ -110,10 +109,10 @@ struct OpeningScreen: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: name)
-                    Text(verbatim: detail).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
+                    Text(verbatim: detail).font(.subheadline).foregroundStyle(.soft)
                 }
                 Spacer(minLength: 8)
-                if chosen { Image(systemName: "checkmark").foregroundStyle(Theme.accent(scheme)).accessibilityHidden(true) }
+                if chosen { Image(systemName: "checkmark").foregroundStyle(.hot).accessibilityHidden(true) }
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(.rect)

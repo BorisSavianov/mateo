@@ -1,3 +1,4 @@
+import BoardUI
 import SwiftUI
 
 /// The app's sections: four tabs on the iPhone. The Mac has them in the sidebar, with the analysis board below.
@@ -48,12 +49,11 @@ struct SectionScreen: View {
 #if os(macOS)
 struct Sidebar: View {
     let app: AppModel
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(AppSection.main) { line($0) }
-            Spacer().frame(height: 20)
+            Spacer().frame(height: Space.xl)
             line(.analysis)
             Button { app.importGames() } label: { row("Import a PGN file", symbol: "square.and.arrow.down", chosen: false) }
                 .buttonStyle(.plain)
@@ -62,15 +62,16 @@ struct Sidebar: View {
             if let line = app.sync?.line {
                 SettingsLink { Text(verbatim: line).font(.caption).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true) }
                     .buttonStyle(.plain)
-                    .foregroundStyle(Theme.secondary(scheme))
-                    .padding(.horizontal, 10)
+                    .foregroundStyle(.soft)
+                    .padding(.horizontal, Space.m)
                     .accessibilityIdentifier("sync-line")
             }
         }
-        .foregroundStyle(Theme.text(scheme))
-        .padding(EdgeInsets(top: 52, leading: 10, bottom: 16, trailing: 10))
-        .frame(width: 176)
-        .background(Theme.pill(scheme).opacity(0.45))
+        .foregroundStyle(.ink)
+        .padding(EdgeInsets(top: 52, leading: 0, bottom: Space.l, trailing: 0))
+        .frame(width: 184)
+        .background(.paper)
+        .overlay(alignment: .trailing) { Rule(thickness: Stroke.block, upright: true) }
         .ignoresSafeArea()
     }
 
@@ -83,13 +84,14 @@ struct Sidebar: View {
     }
 
     private func row(_ name: LocalizedStringResource, symbol: String, chosen: Bool) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(Theme.accent(scheme)).frame(width: 22).accessibilityHidden(true)
-            Text(name).fontWeight(chosen ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.85)
+        HStack(spacing: Space.m) {
+            Image(systemName: symbol).frame(width: 22).accessibilityHidden(true)
+            Text(name).voice(.action).lineLimit(1).minimumScaleFactor(0.85)
         }
-        .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
-        .padding(.horizontal, 10)
-        .background(chosen ? Theme.pill(scheme) : .clear, in: .rect(cornerRadius: 9))
+        .foregroundStyle(chosen ? .paper : .ink)
+        .frame(maxWidth: .infinity, minHeight: Target.least, alignment: .leading)
+        .padding(.horizontal, Space.l)
+        .background(chosen ? Tone.ink : .paper)
         .contentShape(.rect)
     }
 }
