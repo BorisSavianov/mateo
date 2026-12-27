@@ -6,6 +6,8 @@ Written on 27 December 2026. Everything else is built or waits for something on 
 
 On 27 December you played games on both devices, with leaving, continuing, a call and a locked phone, went through reviews and approved the sounds and the three downloads (D-061).
 
+The text of the AGPL licence is still missing, because gnu.org didn't answer all day. Until it does, About links to it.
+
 ## Try on the iPhone
 
 1. **Scan your board:** Games, the plus, "Scan a board". The first time it asks before it downloads 23 MB. Count the wrong squares in about 20 photos in different light. In 16 of them there should be at most three.
@@ -38,5 +40,5 @@ On 27 December you played games on both devices, with leaving, continuing, a cal
 ## Tidy up, if you like
 
 - **A macOS question may still be open** on the screen. One of the test runs caused it.
-- **Disk space:** only about 4 GB is free on the Mac, and it shrank by itself during the morning. The tests need some of it.
+- **Disk space:** only about 1.5 GB is free on the Mac. The tests need some of it.
 - `~/Library/Containers/app.mateo.chess.sandboxcheck` is left from a trial and can go.
