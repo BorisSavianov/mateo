@@ -7,16 +7,14 @@ import SwiftUI
 struct PuzzleScreen: View {
     let puzzles: PuzzlesModel
     let session: PuzzleSession
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         GeometryReader { proxy in
             if proxy.size.width > proxy.size.height {
-                HStack(spacing: 24) {
+                HStack(spacing: Space.xl) {
                     board
-                    VStack(spacing: 12) {
+                    VStack(spacing: Space.m) {
                         header
                         if typeSize.isAccessibilitySize { ScrollView { words } } else { ViewThatFits(in: .vertical) { words; ScrollView { words } } }
                         Spacer(minLength: 0)
@@ -24,28 +22,28 @@ struct PuzzleScreen: View {
                     }
                     .frame(minWidth: 240, maxWidth: 420)
                 }
-                .padding(.vertical, 8)
-                .padding(.trailing, 16)
+                .padding(.vertical, Space.s)
+                .padding(.trailing, Space.margin)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 VStack(spacing: 0) {
-                    header.padding(.horizontal, 12)
+                    header.padding(.horizontal, Space.m)
                     ScrollView {
-                        VStack(spacing: 16) {
+                        VStack(spacing: Space.l) {
                             board
-                            words.padding(.horizontal, 16)
+                            words.padding(.horizontal, Space.margin)
                         }
                         // On a wide screen the board leaves room for the words.
                         .frame(maxWidth: max(proxy.size.height * 0.62, 320))
                         .frame(maxWidth: .infinity)
                     }
                     .scrollBounceBehavior(.basedOnSize)
-                    buttons.padding(.horizontal, 16).padding(.top, 8)
+                    buttons.padding(.horizontal, Space.margin).padding(.top, Space.s)
                 }
-                .padding(.bottom, 8)
+                .padding(.bottom, Space.s)
             }
         }
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .onChange(of: session.stage) { _, stage in
             // What the words below the board say, for those who don't see them change.
             if stage != .waiting { AccessibilityNotification.Announcement(String(localized: title)).post() }
@@ -65,12 +63,12 @@ struct PuzzleScreen: View {
     // MARK: The top
 
     private var header: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.s) {
             Button { Task { await puzzles.leave() } } label: {
                 #if os(macOS)
-                HStack(spacing: 4) { Image(systemName: "chevron.left"); Text("Puzzles") }.frame(minHeight: 44).contentShape(.rect)
+                HStack(spacing: Space.xs) { Image(systemName: "chevron.left"); Text("Puzzles") }.voice(.action).frame(minHeight: Target.least).contentShape(.rect)
                 #else
-                Image(systemName: "xmark").font(.title3).frame(width: 44, height: 44).contentShape(.rect)
+                Image(systemName: "xmark").font(.title3.weight(.heavy)).frame(width: Target.least, height: Target.least).contentShape(.rect)
                 #endif
             }
             .buttonStyle(.plain)
@@ -82,7 +80,7 @@ struct PuzzleScreen: View {
                 Button("Turn board") { puzzles.board.turn() }
                 Button("Copy position") { Pasteboard.copy(puzzles.board.game.position.fen) }
             } label: {
-                Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44).contentShape(.rect)
+                Image(systemName: "ellipsis").font(.title3.weight(.heavy)).frame(width: Target.least, height: Target.least).contentShape(.rect)
             }
             .menuStyle(.button)
             .buttonStyle(.plain)
@@ -104,29 +102,42 @@ struct PuzzleScreen: View {
         }
     }
 
+    /// The chess mark for how this puzzle went.
+    private var mark: String? {
+        switch session.stage {
+        case .wrong: "?"
+        case .solved: "!"
+        case .waiting, .yourMove, .shown, .finished: nil
+        }
+    }
+
     private var words: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title).voice(.title).accessibilityAddTraits(.isHeader).accessibilityIdentifier("puzzle-title")
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                if let mark { Stamp(mark: mark, voice: .headline).id("\(session.index) \(mark)") }
+                Text(title).voice(.headline).minimumScaleFactor(0.5).foregroundStyle(session.stage == .yourMove ? .hot : .ink)
+                    .accessibilityAddTraits(.isHeader).accessibilityIdentifier("puzzle-title")
+            }
             switch session.stage {
-            case .waiting, .yourMove: Text("Find the best move.").foregroundStyle(Theme.secondary(scheme))
-            case .wrong: Text("Try again, or look at the solution.").foregroundStyle(Theme.secondary(scheme))
+            case .waiting, .yourMove: Text("Find the best move.").foregroundStyle(.soft)
+            case .wrong: Text("Try again, or look at the solution.").foregroundStyle(.soft)
             case .solved, .shown:
-                if let patterns = PatternNames.list(session.card?.patterns ?? []) { Text(verbatim: patterns) }
-                Text(verbatim: session.solution.joined(separator: " ")).foregroundStyle(Theme.secondary(scheme)).accessibilityIdentifier("solution")
+                if let patterns = PatternNames.list(session.card?.patterns ?? []) { Text(verbatim: patterns).voice(.name) }
+                Text(verbatim: session.solution.joined(separator: " ")).foregroundStyle(.soft).accessibilityIdentifier("solution")
                 if let change = session.change { RatingLine(change: change) }
-                if session.card?.kind == .own { Text("Puzzles from your own games don't change your rating.").font(.subheadline).foregroundStyle(Theme.secondary(scheme)) }
-                if session.card?.kind == .again { Text("Puzzles you missed before don't change your rating.").font(.subheadline).foregroundStyle(Theme.secondary(scheme)) }
+                if session.card?.kind == .own { Text("Puzzles from your own games don't change your rating.").font(.subheadline).foregroundStyle(.soft) }
+                if session.card?.kind == .again { Text("Puzzles you missed before don't change your rating.").font(.subheadline).foregroundStyle(.soft) }
             case .finished:
                 if let whole = session.whole { RatingLine(change: whole) }
-                if session.solvedCount < session.cards.count { Text("Those you missed come back in three days.").foregroundStyle(Theme.secondary(scheme)) }
+                if session.solvedCount < session.cards.count { Text("Those you missed come back in three days.").foregroundStyle(.soft) }
             }
-            if puzzles.failed { Text("This couldn't be saved.").foregroundStyle(Theme.accent(scheme)) }
+            if puzzles.failed { Text("This couldn't be saved.").foregroundStyle(.hot) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private var buttons: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.m))
         layout {
             switch session.stage {
             case .waiting, .yourMove, .wrong:
@@ -145,27 +156,26 @@ struct PuzzleScreen: View {
     }
 }
 
-/// A diamond for each puzzle: green for a solved one, an outline for a missed one, small for those to come.
+/// A square for each puzzle, as in the margin of a score sheet: filled for a solved one, crossed for a
+/// missed one, small for those to come, and the bar under the one you are on.
 private struct Progressed: View {
     let results: [Bool?]
     let index: Int
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Space.xs) {
             ForEach(results.indices, id: \.self) { place in
-                let result = results[place]
                 ZStack {
-                    switch result {
-                    case true?: Diamond().fill(Theme.solved(scheme))
-                    case false?: Diamond().stroke(Theme.mark(scheme, strong: true), lineWidth: 2).padding(1)
-                    case nil: Diamond().fill(Theme.mark(scheme, strong: false).opacity(0.7)).padding(5)
+                    switch results[place] {
+                    case true?: Rectangle().fill(.ink)
+                    case false?: Cross().stroke(.ink, lineWidth: Stroke.block)
+                    case nil: Rectangle().fill(.ink).padding(Space.xs + Stroke.hair)
                     }
                 }
-                .frame(maxWidth: 18)
-                .frame(height: 18)
-                .padding(.bottom, 8)
-                .overlay(alignment: .bottom) { if place == index { Capsule().fill(Theme.brassLine(scheme)).frame(height: 3) } }
+                .aspectRatio(1, contentMode: .fit)
+                .frame(maxWidth: 16, maxHeight: 16)
+                .padding(.bottom, Space.s)
+                .overlay(alignment: .bottom) { if place == index { Rectangle().fill(.hot).frame(height: Stroke.block) } }
             }
         }
         .accessibilityElement()
@@ -174,12 +184,13 @@ private struct Progressed: View {
     }
 }
 
-private struct Diamond: Shape {
+private struct Cross: Shape {
     func path(in rect: CGRect) -> Path {
-        let half = min(rect.width, rect.height) / 2, x = rect.midX, y = rect.midY
-        return Path { path in
-            path.addLines([CGPoint(x: x, y: y - half), CGPoint(x: x + half, y: y), CGPoint(x: x, y: y + half), CGPoint(x: x - half, y: y)])
-            path.closeSubpath()
+        Path { path in
+            path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.move(to: CGPoint(x: rect.maxX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
         }
     }
 }
@@ -188,35 +199,31 @@ private struct Diamond: Shape {
 private struct RatingLine: View {
     let change: RatingChange
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 Text(verbatim: "\(change.after)").voice(.name)
-                Text(verbatim: PuzzleWording.change(change)).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
+                Text(verbatim: PuzzleWording.change(change)).font(.subheadline).foregroundStyle(.soft)
             }
             Canvas { context, size in
                 // Ten points to a mark, and the middle halfway between before and after.
-                let spacing: CGFloat = 9, middle = Double(change.before + change.after) / 2, height = size.height / 2 + 4
-                func x(_ rating: Double) -> CGFloat { size.width / 2 + CGFloat((rating - middle) / 10) * spacing }
-                let reach = Int(size.width / 2 / spacing) + 1, first = Int(middle / 10) - reach
+                let step: CGFloat = 9, middle = Double(change.before + change.after) / 2, height = size.height / 2
+                func x(_ rating: Double) -> CGFloat { size.width / 2 + CGFloat((rating - middle) / 10) * step }
+                let reach = Int(size.width / 2 / step) + 1, first = Int(middle / 10) - reach
+                let ink = GraphicsContext.Shading.color(Tone.ink.color(scheme, contrast))
                 for mark in first...first + 2 * reach {
-                    let tall = mark.isMultiple(of: 5), length: CGFloat = tall ? 22 : 13
-                    context.fill(Path(roundedRect: CGRect(x: x(Double(mark * 10)) - 1, y: height - length / 2, width: 2, height: length), cornerRadius: 1),
-                                 with: .color(Theme.mark(scheme, strong: tall)))
+                    let length: CGFloat = mark.isMultiple(of: 5) ? 22 : 12
+                    context.fill(Path(CGRect(x: x(Double(mark * 10)) - 1, y: height - length / 2, width: 2, height: length)), with: ink)
                 }
                 // A great change, as in the first puzzles, runs to the edge.
-                func place(_ rating: Int) -> CGFloat { min(max(x(Double(rating)), 6), size.width - 6) }
-                let from = place(change.before), to = place(change.after), brass = GraphicsContext.Shading.color(Theme.brassLine(scheme))
-                context.fill(Path(CGRect(x: min(from, to), y: height - 2, width: abs(to - from), height: 4)), with: brass)
-                context.fill(Path(roundedRect: CGRect(x: from - 1, y: height - 14, width: 2, height: 28), cornerRadius: 1), with: brass)
-                context.fill(Path(roundedRect: CGRect(x: to - 1.5, y: height - 17, width: 3, height: 34), cornerRadius: 1.5), with: brass)
-                context.fill(Path { path in
-                    path.addLines([CGPoint(x: to, y: height - 24), CGPoint(x: to + 5, y: height - 19), CGPoint(x: to, y: height - 14), CGPoint(x: to - 5, y: height - 19)])
-                }, with: brass)
+                func place(_ rating: Int) -> CGFloat { min(max(x(Double(rating)), 4), size.width - 4) }
+                let from = place(change.before), to = place(change.after), hot = GraphicsContext.Shading.color(Tone.hot.color(scheme, contrast))
+                context.fill(Path(CGRect(x: min(from, to), y: height + 14, width: abs(to - from), height: Stroke.block * 2)), with: hot)
+                context.fill(Path(CGRect(x: to - 3, y: height - 20, width: 6, height: 40)), with: hot)
             }
-            .frame(height: 52)
+            .frame(height: 44)
         }
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: PuzzleWording.change(change)))

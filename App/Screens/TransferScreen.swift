@@ -7,11 +7,10 @@ struct TransferScreen: View {
     let app: AppModel
     let transfer: TransferModel
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: Space.l) {
                 switch transfer.step {
                 case .idle: EmptyView()
                 case .importing(let done): progress(String(localized: "Importing games"), done)
@@ -22,11 +21,11 @@ struct TransferScreen: View {
                     Button("Done") { transfer.close() }.buttonStyle(MainButton())
                 }
             }
-            .padding(24)
+            .padding(Space.xl)
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .background(PageBackground())
         .interactiveDismissDisabled()
         .presentationDetents([.large]) // with the list showing above, the audit reads it as unlabelled text
@@ -45,19 +44,19 @@ struct TransferScreen: View {
 
     @ViewBuilder private func progress(_ text: String, _ done: Double) -> some View {
         title(text)
-        ProgressView(value: done).tint(Theme.accent(scheme)).accessibilityLabel(Text(verbatim: text))
+        ProgressView(value: done).tint(Tone.hot.color(scheme)).accessibilityLabel(Text(verbatim: text))
         Button("Stop") { transfer.stop() }.buttonStyle(QuietButton())
     }
 
     @ViewBuilder private func imported(_ summary: ImportSummary) -> some View {
         title(LibraryWording.added(summary))
         ForEach(LibraryWording.notes(summary), id: \.self) { note in
-            Text(verbatim: note).font(.subheadline).foregroundStyle(Theme.secondary(scheme)).multilineTextAlignment(.center)
+            Text(verbatim: note).font(.subheadline).foregroundStyle(.soft).multilineTextAlignment(.center)
         }
         if summary.players.isEmpty {
             Button("Done") { transfer.close() }.buttonStyle(MainButton()).accessibilityIdentifier("import-done")
         } else {
-            Text("Which player are you?").voice(.name).padding(.top, 8)
+            Text("Which player are you?").voice(.name).padding(.top, Space.s)
                 .accessibilityAddTraits(.isHeader)
             ForEach(summary.players) { player in
                 Button { choose(player) } label: {

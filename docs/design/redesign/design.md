@@ -52,7 +52,7 @@ The system's own face, so nothing is bundled and Bold Text and Dynamic Type work
 | `action` | 22 | 20 | Buttons |
 | `body`, `note`, `small` | system | system | Everything you read |
 
-Every role grows with Dynamic Type. The largest ones grow less, and shrink rather than break a word. Sentence case throughout.
+Every role grows with Dynamic Type, without a ceiling: the largest follow the large title style, which grows least, and shrink rather than break a word. Sentence case throughout.
 
 ## Space, rules and shape
 

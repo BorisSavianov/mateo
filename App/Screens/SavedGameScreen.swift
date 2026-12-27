@@ -16,17 +16,16 @@ struct SavedGameScreen: View {
     @State private var export = TransferModel()
     @State private var deleting = false
     @FocusState private var focused: Bool
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var bottom: Side { model.board.flipped ? .black : .white }
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Space.s) {
             ScreenHeader(title: LibraryWording.headline(model.line), close: close) { menu }
             content
         }
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         #if os(iOS)
         .modifier(ReviewCover(app: app, overSavedGame: true))
         #endif
@@ -118,7 +117,7 @@ struct SavedGameScreen: View {
     private var aboutText: some View {
         Text(verbatim: about)
             .font(.subheadline)
-            .foregroundStyle(Theme.secondary(scheme))
+            .foregroundStyle(.soft)
             .multilineTextAlignment(.center)
             .accessibilityIdentifier("about")
     }
@@ -129,7 +128,7 @@ struct SavedGameScreen: View {
     @State private var review: ReviewModel?
 
     private var content: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Space.s) {
             aboutText
             if let review { reviewed(review) } else { steps }
         }
@@ -146,18 +145,18 @@ struct SavedGameScreen: View {
     }
 
     private func reviewed(_ review: ReviewModel) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Space.l) {
             GeometryReader { proxy in
                 let board = PinnedBoard(controller: model.board, pin: review.pin(at: model.ply), framed: true)
                 if proxy.size.width > 660 {
-                    HStack(alignment: .top, spacing: 28) {
+                    HStack(alignment: .top, spacing: Space.xl) {
                         board.frame(maxWidth: 420)
                         ScrollView { ReviewCounts(model: review) }.scrollBounceBehavior(.basedOnSize).frame(width: 330)
                     }
                 } else {
                     // In a narrow window they stand one above the other, and what doesn't fit scrolls.
                     ScrollView {
-                        VStack(spacing: 16) {
+                        VStack(spacing: Space.l) {
                             board.frame(width: min(proxy.size.width, 200), height: min(proxy.size.width, 200))
                             ReviewCounts(model: review)
                         }
@@ -168,7 +167,7 @@ struct SavedGameScreen: View {
             }
             AdvantageGraph(chances: review.chances, count: review.moveCount + 1, marks: review.moments, place: model.ply,
                            tag: review.score(at: model.ply), height: 110) { model.look(at: $0) }
-            HStack(spacing: 12) {
+            HStack(spacing: Space.m) {
                 if !review.moments.isEmpty {
                     Button("Key moments") { app.openReview(of: model.id, at: .moments) }.buttonStyle(MainButton())
                 }
@@ -183,9 +182,9 @@ struct SavedGameScreen: View {
         GeometryReader { proxy in
             Group {
                 if proxy.size.width > 620 {
-                    HStack(spacing: 20) {
+                    HStack(spacing: Space.l) {
                         board.layoutPriority(1)
-                        VStack(spacing: 10) {
+                        VStack(spacing: Space.s) {
                             card(bottom.opposite)
                             MoveList(moves: model.replay.notation, place: model.ply, first: model.replay.start.sideToMove,
                                      number: model.replay.start.fullmoveNumber) { model.look(at: $0) }
@@ -198,7 +197,7 @@ struct SavedGameScreen: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    VStack(spacing: 10) {
+                    VStack(spacing: Space.s) {
                         card(bottom.opposite)
                         board.layoutPriority(1)
                         card(bottom)
@@ -212,7 +211,7 @@ struct SavedGameScreen: View {
     }
 
     private func card(_ side: Side) -> some View {
-        tray(side, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
+        tray(side, boardEdge: nil)
     }
     #else
     private static let style = BoardView.Style.plain
@@ -220,31 +219,31 @@ struct SavedGameScreen: View {
     private var content: some View {
         GeometryReader { proxy in
             if proxy.size.width > proxy.size.height {
-                HStack(spacing: 16) {
+                HStack(spacing: Space.l) {
                     board.layoutPriority(1)
                     ScrollView {
-                        VStack(spacing: 8) {
+                        VStack(spacing: Space.s) {
                             aboutText
-                            tray(bottom.opposite, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
+                            tray(bottom.opposite, boardEdge: nil)
                             ruler
-                            tray(bottom, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
+                            tray(bottom, boardEdge: nil)
                             reviewButton
                         }
                     }
                     .scrollBounceBehavior(.basedOnSize)
                     .frame(minWidth: 210)
                 }
-                .padding(.bottom, 8)
+                .padding(.bottom, Space.s)
             } else {
                 // With larger words the screen scrolls, so that the board keeps its size.
                 ScrollView {
                     VStack(spacing: 0) {
-                        aboutText.padding(.bottom, 10)
+                        aboutText.padding(.bottom, Space.s)
                         tray(bottom.opposite, boardEdge: .bottom)
                         board
                         tray(bottom, boardEdge: .top)
-                        ruler.padding(.top, 10)
-                        reviewButton.padding(.top, 10)
+                        ruler.padding(.top, Space.s)
+                        reviewButton.padding(.top, Space.s)
                     }
                     .frame(minHeight: proxy.size.height, alignment: .top)
                 }

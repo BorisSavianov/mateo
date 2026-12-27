@@ -5,7 +5,6 @@ import SwiftUI
 /// The next puzzle on the board, one press from starting, then today's, your own and the missed ones.
 struct PuzzlesScreen: View {
     let app: AppModel
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Group {
@@ -13,48 +12,51 @@ struct PuzzlesScreen: View {
                 PuzzlesHome(puzzles: puzzles)
             } else if case .failed(let problem) = app.library {
                 ScrollView { VStack(alignment: .leading) { SectionTitle("Puzzles"); ProblemNote(app: app, problem: problem) } }
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, Space.margin)
             } else {
                 ProgressView()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
     }
 }
 
 /// The large title of a section.
 struct SectionTitle: View {
     let name: LocalizedStringKey
-    @Environment(\.legibilityWeight) private var weight
 
     init(_ name: LocalizedStringKey) { self.name = name }
 
     var body: some View {
         Text(name).voice(.title).accessibilityAddTraits(.isHeader)
-            .frame(minHeight: 44)
+            .frame(minHeight: Target.least)
     }
 }
 
 private struct PuzzlesHome: View {
     @Bindable var puzzles: PuzzlesModel
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         GeometryReader { proxy in
             if proxy.size.width > proxy.size.height {
-                HStack(spacing: 32) {
+                HStack(spacing: Space.xxl) {
                     if showsBoard { picture }
-                    ScrollView { VStack(alignment: .leading, spacing: 12) { SectionTitle("Puzzles"); list } }.scrollBounceBehavior(.basedOnSize)
+                    ScrollView { VStack(alignment: .leading, spacing: 0) { SectionTitle("Puzzles"); standing; list } }.scrollBounceBehavior(.basedOnSize)
                         .frame(minWidth: 280, maxWidth: 420)
                 }
-                .padding(.trailing, 16)
+                .padding(.trailing, Space.margin)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: showsBoard ? .center : .leading)
             } else {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) { SectionTitle("Puzzles"); if showsBoard { picture }; list }.padding(.horizontal, 16)
+                    VStack(alignment: .leading, spacing: 0) {
+                        SectionTitle("Puzzles").padding(.horizontal, Space.margin)
+                        standing.padding(.horizontal, Space.margin)
+                        // Small enough that the button and the other puzzles fit under it.
+                        if showsBoard { picture.frame(maxWidth: .infinity).frame(maxHeight: min(proxy.size.width, proxy.size.height * 0.46)) }
+                        list.padding(.horizontal, Space.margin)
+                    }
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
@@ -69,52 +71,52 @@ private struct PuzzlesHome: View {
         BoardView(controller: puzzles.board, style: .framed, use: .picture).accessibilityHidden(true)
     }
 
+    /// Whose move it is in the next puzzle, said large above its board.
+    @ViewBuilder private var standing: some View {
+        if let overview = puzzles.overview, !overview.next.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                if let side = puzzles.shown {
+                    Text(PuzzleWording.toMove(side)).voice(.headline).lineLimit(typeSize.isAccessibilitySize ? 3 : 1).minimumScaleFactor(0.5)
+                }
+                Text(overview.needsStart ? "Ten puzzles" : "Ten puzzles, about \(PuzzleWording.level(of: overview.next))").font(.subheadline).foregroundStyle(.soft)
+            }
+            .padding(.vertical, Space.s)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
     @ViewBuilder private var list: some View {
         if let overview = puzzles.overview {
             VStack(alignment: .leading, spacing: 0) {
-                if !overview.next.isEmpty { next(overview) }
+                if !overview.next.isEmpty {
+                    Button("Start") { puzzles.start(.ten) }.buttonStyle(MainButton()).accessibilityIdentifier("start-puzzles")
+                        .padding(.vertical, Space.m)
+                }
                 if overview.daily != nil {
                     PlaceRow(title: "Today’s puzzle", detail: overview.dailySolved.map { $0 ? String(localized: "solved") : String(localized: "missed") }) { puzzles.start(.daily) }
                         .disabled(overview.dailySolved != nil)
                         .accessibilityIdentifier("daily")
-                    Divider()
                 }
                 PlaceRow(title: "From your games", detail: overview.own.isEmpty ? nil : String(localized: "\(overview.own.count) waiting")) { puzzles.start(.own) }
                     .disabled(overview.own.isEmpty)
                     .accessibilityIdentifier("own")
                 if overview.own.isEmpty {
-                    Text("Nothing waiting. Wins you miss will show up here after a review.").font(.subheadline).foregroundStyle(Theme.secondary(scheme))
-                        .padding(.leading, 44).padding(.bottom, 12)
+                    Text("Nothing waiting. Wins you miss will show up here after a review.").font(.subheadline).foregroundStyle(.soft)
+                        .padding(.vertical, Space.s)
                 }
-                Divider()
                 PlaceRow(title: "Missed before", detail: overview.missed.isEmpty ? String(localized: "none due") : String(localized: "\(overview.missed.count) to retry")) { puzzles.start(.missed) }
                     .disabled(overview.missed.isEmpty)
                     .accessibilityIdentifier("missed")
             }
         } else if puzzles.failed {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Space.m) {
+                Stamp(mark: "?!", voice: .headline)
                 Text("Your puzzles couldn't be read.")
                 Button("Try again") { Task { await puzzles.refresh() } }.buttonStyle(QuietButton())
             }
         } else {
-            ProgressView().frame(maxWidth: .infinity, minHeight: 54)
+            ProgressView().frame(maxWidth: .infinity, minHeight: Target.bar)
         }
-    }
-
-    private func next(_ overview: PuzzlesModel.Overview) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-        return layout {
-            VStack(alignment: .leading, spacing: 2) {
-                if let side = puzzles.shown {
-                    Text(PuzzleWording.toMove(side)).voice(.name)
-                }
-                Text(overview.needsStart ? "Ten puzzles" : "Ten puzzles, about \(PuzzleWording.level(of: overview.next))").font(.subheadline).foregroundStyle(Theme.secondary(scheme))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            Button("Start") { puzzles.start(.ten) }.buttonStyle(MainButton(wide: false)).accessibilityIdentifier("start-puzzles")
-        }
-        .padding(.vertical, 8)
     }
 }
 
@@ -138,8 +140,6 @@ enum PuzzleWording {
 private struct StartRating: View {
     let puzzles: PuzzlesModel
     @State private var place = 12 // 1000
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
     @Environment(\.dismiss) private var dismiss
 
     private static let lowest = 400, step = 50, count = 32
@@ -148,7 +148,7 @@ private struct StartRating: View {
     var body: some View {
         ScrollView { content }
             .scrollBounceBehavior(.basedOnSize)
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .background(PageBackground())
         #if os(iOS)
         .presentationDetents([.fraction(0.68), .large])
@@ -158,10 +158,10 @@ private struct StartRating: View {
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Space.l) {
             Text("Where should your puzzles start?").voice(.name).accessibilityAddTraits(.isHeader)
-            Text("Your chess rating is a good guess. After a few puzzles the level adapts to you.").foregroundStyle(Theme.secondary(scheme))
-            Text(verbatim: "\(rating)").voice(.clock).frame(maxWidth: .infinity).accessibilityHidden(true)
+            Text("Your chess rating is a good guess. After a few puzzles the level adapts to you.").foregroundStyle(.soft)
+            Text(verbatim: "\(rating)").voice(.headline).foregroundStyle(.hot).frame(maxWidth: .infinity).accessibilityHidden(true)
             Ruler(count: Self.count, place: place, tallEvery: 4) { place = $0 }
                 .accessibilityElement()
                 .accessibilityLabel(Text("Starting rating"))
@@ -171,6 +171,6 @@ private struct StartRating: View {
             Button("Start with \(String(rating))") { Task { await puzzles.chooseStart(rating) } }.buttonStyle(MainButton()).accessibilityIdentifier("choose-start")
             Button("Not now") { dismiss() }.buttonStyle(QuietButton())
         }
-        .padding(24)
+        .padding(Space.xl)
     }
 }

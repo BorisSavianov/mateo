@@ -21,6 +21,7 @@ struct AdvantageGraph: View {
     var select: ((Int) -> Void)?
 
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.legibilityWeight) private var weight
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -29,7 +30,7 @@ struct AdvantageGraph: View {
     @ViewBuilder var body: some View {
         // Very large words don't fit on the curve, so they go above and below it.
         let outside = typeSize.isAccessibilitySize
-        VStack(spacing: 4) {
+        VStack(spacing: Space.xs) {
             if words, outside { Text("White ahead").frame(maxWidth: .infinity, alignment: .leading) }
             GeometryReader { proxy in
                 let width = proxy.size.width, height = proxy.size.height
@@ -38,22 +39,21 @@ struct AdvantageGraph: View {
                 }
                 ZStack(alignment: .topLeading) {
                     curve(point, height: height)
-                    Rectangle().fill(Theme.secondary(scheme).opacity(0.35)).frame(height: 1).offset(y: height / 2)
+                    Rule().offset(y: height / 2)
                     if words, !outside {
-                        Text("White ahead").padding(.leading, 8).padding(.top, 2)
-                        Text("Black ahead").padding(.leading, 8).frame(maxHeight: .infinity, alignment: .bottomLeading).padding(.bottom, 2)
+                        Text("White ahead").padding(.leading, Space.s).padding(.top, Space.xs)
+                        Text("Black ahead").padding(.leading, Space.s).frame(maxHeight: .infinity, alignment: .bottomLeading).padding(.bottom, Space.xs)
                     }
                     if let place, chances.indices.contains(place) {
-                        Rectangle().fill(Theme.main(scheme)).frame(width: 2).offset(x: point(place).x - 1)
+                        Rectangle().fill(.hot).frame(width: Stroke.block).offset(x: point(place).x - Stroke.block / 2)
                     }
-                    ForEach(marks, id: \.place) { mark in
-                        if chances.indices.contains(mark.place) {
-                            Pin(label: mark.label, size: mark.place == place ? 34 : 24).position(point(mark.place))
-                        }
+                    let shown = marks.filter { chances.indices.contains($0.place) }
+                    ForEach(Array(zip(shown, Self.places(shown.map { point($0.place) }, size: 24, height: height))), id: \.0.place) { mark, at in
+                        Pin(label: mark.label, size: mark.place == place ? 34 : 24).position(at)
                     }
                     if chances.count < count, let end = chances.indices.last {
-                        Circle().fill(Theme.brassLine(scheme)).stroke(Theme.main(scheme), lineWidth: 2)
-                            .frame(width: 12, height: 12).position(point(end))
+                        Rectangle().fill(.hot)
+                            .frame(width: 10, height: 10).position(point(end))
                     }
                 }
                 .contentShape(.rect)
@@ -67,7 +67,7 @@ struct AdvantageGraph: View {
             if words, outside { Text("Black ahead").frame(maxWidth: .infinity, alignment: .leading) }
         }
         .font(.footnote)
-        .foregroundStyle(Theme.secondary(scheme))
+        .foregroundStyle(.soft)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Advantage graph"))
         .accessibilityValue(Text(verbatim: summary))
@@ -90,6 +90,18 @@ struct AdvantageGraph: View {
         if outside, place != nil, let tag { flag(tag).frame(maxWidth: .infinity, alignment: .leading) }
     }
 
+    /// Where the marks stand: on the curve, or moved up or down where one would bury the mark before it.
+    static func places(_ points: [CGPoint], size: CGFloat, height: CGFloat) -> [CGPoint] {
+        points.reduce(into: []) { placed, point in
+            let moved = [0, 1, -1, 2, -2, 3, -3].lazy.map { CGPoint(x: point.x, y: point.y + CGFloat($0) * size) }
+                .first { candidate in
+                    (candidate.y == point.y || (0...height).contains(candidate.y))
+                        && placed.allSatisfy { hypot($0.x - candidate.x, $0.y - candidate.y) >= size * 0.85 }
+                }
+            placed.append(moved ?? point)
+        }
+    }
+
     private func curve(_ point: @escaping (Int) -> CGPoint, height: CGFloat) -> some View {
         let line = Path { path in
             guard !chances.isEmpty else { return }
@@ -102,18 +114,17 @@ struct AdvantageGraph: View {
             area.closeSubpath()
         }
         return ZStack {
-            area.fill(LinearGradient(colors: [Theme.main(scheme).opacity(0.35), Theme.main(scheme).opacity(0.12)],
-                                     startPoint: .top, endPoint: .bottom))
-            line.stroke(Theme.mark(scheme, strong: true), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+            area.fill(.ink.opacity(0.14))
+            line.stroke(.ink, style: StrokeStyle(lineWidth: Stroke.block, lineJoin: .miter))
         }
     }
 
     private func flag(_ text: String) -> some View {
         Text(verbatim: text)
             .voice(.action)
-            .foregroundStyle(scheme == .dark ? Color.black : .white)
-            .padding(.horizontal, 8).padding(.vertical, 3)
-            .background(Theme.text(scheme), in: .rect(cornerRadius: 6))
+            .foregroundStyle(.paper)
+            .padding(.horizontal, Space.s)
+            .background(.ink, ignoresSafeAreaEdges: [])
             .accessibilityLabel(Text("Score \(text)"))
             .accessibilityIdentifier("score")
     }
@@ -125,7 +136,7 @@ struct AdvantageGraph: View {
                 let x = (size.width - 2) * CGFloat(index) / CGFloat(last), full = index.isMultiple(of: 2)
                 let tall: CGFloat = full ? size.height : size.height * 0.55
                 context.fill(Path(CGRect(x: x, y: (size.height - tall) / 2, width: 2, height: tall)),
-                             with: .color(Theme.mark(scheme, strong: full).opacity(index < chances.count ? 0.75 : 0.3)))
+                             with: .color((full ? Tone.ink : .soft).color(scheme, contrast).opacity(index < chances.count ? 1 : 0.35)))
             }
         }
         .frame(height: 12)
@@ -156,12 +167,16 @@ struct AdvantageGraph: View {
 /// The small graph beside a game in the Games list, from the bytes the lists keep.
 struct SmallGraph: View {
     let graph: Data
+    /// On the chosen line, which is solid ink.
+    var chosen = false
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         Canvas { context, size in
             let values = Array(graph), last = CGFloat(max(values.count - 1, 1))
             guard !values.isEmpty else { return }
+            let ink = (chosen ? Tone.paper : .ink).color(scheme, contrast)
             let points = values.enumerated().map {
                 CGPoint(x: size.width * CGFloat($0.offset) / last, y: 1 + (size.height - 2) * (1 - CGFloat($0.element) / 100))
             }
@@ -170,10 +185,10 @@ struct SmallGraph: View {
             var area = line
             area.addLine(to: CGPoint(x: points[points.count - 1].x, y: size.height))
             area.addLine(to: CGPoint(x: 0, y: size.height))
-            context.fill(area, with: .color(Theme.main(scheme).opacity(0.25)))
+            context.fill(area, with: .color(ink.opacity(0.18)))
             context.stroke(Path { $0.move(to: CGPoint(x: 0, y: size.height / 2)); $0.addLine(to: CGPoint(x: size.width, y: size.height / 2)) },
-                           with: .color(Theme.secondary(scheme).opacity(0.3)), lineWidth: 0.5)
-            context.stroke(line, with: .color(Theme.mark(scheme, strong: true)), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+                           with: .color(ink.opacity(0.5)), lineWidth: 1)
+            context.stroke(line, with: .color(ink), lineWidth: 2)
         }
         .frame(width: 64, height: 28)
         .accessibilityHidden(true)

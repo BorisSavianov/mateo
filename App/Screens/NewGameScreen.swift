@@ -189,7 +189,7 @@ struct TimeChoice: View {
                 .voice(.action)
                 .foregroundStyle(chosen ? .paper : .ink)
                 .frame(maxWidth: .infinity, minHeight: Target.least)
-                .background(chosen ? Tone.ink : .paper)
+                .background(chosen ? Tone.ink : .paper, ignoresSafeAreaEdges: [])
                 .overlay { Rectangle().strokeBorder(.ink, lineWidth: Stroke.hair) }
                 .contentShape(.rect)
         }

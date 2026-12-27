@@ -1,3 +1,4 @@
+import BoardUI
 import Review
 import SwiftUI
 
@@ -70,32 +71,31 @@ struct ReviewProgress: View {
     let open: (Int) -> Void
     /// Looks at everything that's there.
     let browse: () -> Void
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Space.s) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Space.m) {
                     AdvantageGraph(chances: model.chances, count: model.moveCount + 1, marks: model.moments, words: false)
                     Group {
                         Text(verbatim: model.progress).accessibilityIdentifier("review-progress")
                         if let note = model.slowNote { Text(verbatim: note) }
                     }
-                    .foregroundStyle(Theme.text(scheme))
+                    .foregroundStyle(.ink)
                     // Very large words leave no room for buttons that stand still.
                     if typeSize.isAccessibilitySize { buttons }
                 }
-                .padding(.vertical, 8)
+                .padding(.vertical, Space.s)
             }
             .scrollBounceBehavior(.basedOnSize)
             if !typeSize.isAccessibilitySize { buttons }
         }
-        .padding(.bottom, 4)
+        .padding(.bottom, Space.xs)
     }
 
     private var buttons: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Space.s) {
             if let latest = model.moments.last {
                 Button("Open \(model.shortTitle(at: latest.place))") { open(latest.place) }
                     .buttonStyle(MainButton())
@@ -114,21 +114,20 @@ struct ReviewProgress: View {
 /// The same, in one line under a screen you opened before the review was finished.
 struct ReviewStatus: View {
     let model: ReviewModel
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.m))
         layout {
             Text(verbatim: model.slowNote ?? model.progress)
                 .font(.footnote)
-                .foregroundStyle(Theme.secondary(scheme))
+                .foregroundStyle(.soft)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("review-progress")
             StopOrContinue(model: model).fixedSize()
         }
-        .padding(.bottom, 4)
+        .padding(.bottom, Space.xs)
     }
 }
 

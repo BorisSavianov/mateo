@@ -46,17 +46,6 @@ public enum Voice: CaseIterable, Sendable {
         }
     }
 
-    /// How far it grows with Dynamic Type: what is already large grows less.
-    var growth: CGFloat {
-        switch self {
-        case .shout, .bigClock: 1.15
-        case .headline: 1.3
-        case .title, .clock: 1.45
-        case .name: 1.7
-        case .action: 2.2
-        }
-    }
-
     /// The same face at a size of your own, for drawings that don't follow Dynamic Type.
     public static func font(size: CGFloat, weight: Font.Weight = .black) -> Font {
         .system(size: size, weight: weight).width(.compressed)
@@ -74,7 +63,8 @@ private struct VoiceModifier: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.font(Voice.font(size: min(scaled, voice.size * voice.growth), weight: voice.weight(bold: legibility == .bold)).monospacedDigit())
+        // No ceiling: Apple's audit reports a type that stops growing as only partly following the text size.
+        content.font(Voice.font(size: scaled, weight: voice.weight(bold: legibility == .bold)).monospacedDigit())
     }
 }
 

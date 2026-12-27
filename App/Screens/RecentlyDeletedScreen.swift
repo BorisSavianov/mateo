@@ -9,27 +9,25 @@ struct RecentlyDeletedScreen: View {
     /// Told after a game came back.
     let changed: () -> Void
     @State private var games: [LibraryGame]?
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Space.s) {
             ScreenHeader(title: String(localized: "Recently Deleted"), close: close)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     Text("Deleted games are kept for 30 days.")
-                        .font(.subheadline).foregroundStyle(Theme.secondary(scheme)).padding(.vertical, 8)
+                        .font(.subheadline).foregroundStyle(.soft).padding(.vertical, Space.s)
                     if let games, games.isEmpty {
-                        Text("Nothing deleted").frame(maxWidth: .infinity).padding(.top, 32)
+                        Text("Nothing deleted").frame(maxWidth: .infinity).padding(.top, Space.xxl)
                     }
                     ForEach(games ?? []) { game in
-                        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+                        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.s))
                         layout {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: 0) {
                                 Text(verbatim: LibraryWording.headline(game)).voice(.action)
-                                Text(verbatim: LibraryWording.detail(game)).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
-                                Text(verbatim: LibraryWording.daysLeft(game.daysLeft ?? 0)).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
+                                Text(verbatim: LibraryWording.detail(game)).font(.subheadline).foregroundStyle(.soft)
+                                Text(verbatim: LibraryWording.daysLeft(game.daysLeft ?? 0)).font(.subheadline).foregroundStyle(.soft)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityElement(children: .combine)
@@ -37,13 +35,13 @@ struct RecentlyDeletedScreen: View {
                                 .buttonStyle(MainButton(wide: false))
                                 .accessibilityIdentifier("restore")
                         }
-                        .padding(.vertical, 8)
-                        Divider()
+                        .padding(.vertical, Space.s)
+                        Rule()
                     }
                 }
             }
         }
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .task { await read() }
     }
 

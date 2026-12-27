@@ -30,7 +30,6 @@ struct ReviewScreen: View {
     @State private var browsing = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
 
@@ -274,11 +273,11 @@ struct ReviewScreen: View {
     private var content: some View {
         GeometryReader { proxy in
             #if os(macOS)
-            VStack(spacing: 16) {
+            VStack(spacing: Space.l) {
                 header
-                HStack(alignment: .top, spacing: 32) {
+                HStack(alignment: .top, spacing: Space.xxl) {
                     PinnedBoard(controller: board, pin: pin, framed: true).layoutPriority(1)
-                    VStack(spacing: 8) {
+                    VStack(spacing: Space.s) {
                         column
                         if takesMoves { TypedMove(typed: typed.text, asks: true) }
                     }
@@ -296,22 +295,22 @@ struct ReviewScreen: View {
             .onKeyPress(.downArrow) { moment(1); return .handled }
             #else
             if proxy.size.width > proxy.size.height {
-                HStack(spacing: 16) {
+                HStack(spacing: Space.l) {
                     PinnedBoard(controller: board, pin: pin)
-                    VStack(spacing: 8) {
+                    VStack(spacing: Space.s) {
                         header
                         column
                     }
                 }
-                .padding(.trailing, 8)
-                .padding(.vertical, 8)
+                .padding(.trailing, Space.s)
+                .padding(.vertical, Space.s)
             } else {
-                VStack(spacing: 8) {
-                    header.padding(.horizontal, 12)
+                VStack(spacing: Space.s) {
+                    header.padding(.horizontal, Space.m)
                     if showsProgress || tab != .summary {
                         PinnedBoard(controller: board, pin: pin).layoutPriority(1)
                     }
-                    column.padding(.horizontal, 16)
+                    column.padding(.horizontal, Space.l)
                 }
             }
             #endif
@@ -321,7 +320,7 @@ struct ReviewScreen: View {
     // MARK: The header
 
     private var header: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Space.m) {
             closeButton
             if showsProgress {
                 title(model.you == nil ? String(localized: "Reviewing the game") : String(localized: "Reviewing your game"))
@@ -343,7 +342,7 @@ struct ReviewScreen: View {
     private func title(_ words: String) -> some View {
         Text(verbatim: words)
             .voice(.action)
-            .foregroundStyle(Theme.text(scheme))
+            .foregroundStyle(.ink)
             .lineLimit(2)
             .minimumScaleFactor(0.7)
             .multilineTextAlignment(.center)
@@ -353,13 +352,13 @@ struct ReviewScreen: View {
     private var closeButton: some View {
         Button { if let close { close() } else { dismiss() } } label: {
             #if os(macOS)
-            Label("Back", systemImage: "chevron.left").frame(minHeight: 28).contentShape(.rect)
+            Label("Back", systemImage: "chevron.left").voice(.action).frame(minHeight: 28).contentShape(.rect)
             #else
-            Image(systemName: "xmark").font(.title3).frame(width: 44, height: 44).contentShape(.rect)
+            Image(systemName: "xmark").font(.title3.weight(.heavy)).frame(width: Target.least, height: Target.least).contentShape(.rect)
             #endif
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .accessibilityLabel(Text("Close"))
         .accessibilityIdentifier("close-review")
         .keyboardShortcut(.cancelAction)
@@ -370,7 +369,7 @@ struct ReviewScreen: View {
             Image(systemName: "arrow.up.arrow.down").frame(width: 28, height: 28).contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .accessibilityLabel(Text("Turn board"))
     }
 
@@ -386,8 +385,8 @@ struct ReviewScreen: View {
                 ForEach(tabNames, id: \.value) { Text(verbatim: $0.name).tag($0.value) }
             }
             .pickerStyle(.menu)
-            .tint(Theme.text(scheme))
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .tint(Tone.ink.color(scheme))
+            .frame(maxWidth: .infinity, minHeight: Target.least)
             .accessibilityIdentifier("review-tabs")
         } else {
             HStack(spacing: 0) {
@@ -398,17 +397,17 @@ struct ReviewScreen: View {
                             .voice(.action)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
-                            .foregroundStyle(isChosen ? Theme.chosenText(scheme) : Theme.text(scheme))
-                            .padding(.horizontal, 5)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(isChosen ? Theme.chosen(scheme) : .clear, in: .capsule.inset(by: 3))
+                            .foregroundStyle(isChosen ? .paper : .ink)
+                            .padding(.horizontal, Space.xs)
+                            .frame(maxWidth: .infinity, minHeight: Target.least)
+                            .background(isChosen ? Tone.ink : .paper, ignoresSafeAreaEdges: [])
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(isChosen ? .isSelected : [])
                 }
             }
-            .background(Theme.pill(scheme), in: .capsule)
+            .overlay { Rectangle().strokeBorder(.ink, lineWidth: Stroke.block) }
         }
     }
 
@@ -418,7 +417,7 @@ struct ReviewScreen: View {
         if showsProgress {
             ReviewProgress(model: model) { open(.moments, at: $0) } browse: { open(.summary) }
         } else {
-            VStack(spacing: 8) {
+            VStack(spacing: Space.s) {
                 switch tab {
                 case .summary: summary
                 case .moments: momentsTab
@@ -436,26 +435,27 @@ struct ReviewScreen: View {
     }
 
     private var summary: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Space.s) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Space.l) {
+                    VStack(alignment: .leading, spacing: Space.xs) {
                         #if !os(macOS)
                         Text(verbatim: ReviewWording.headline(model.record, you: model.you, halfMoves: model.moveCount))
-                            .voice(.title)
+                            .voice(.headline)
+                            .minimumScaleFactor(0.5)
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityIdentifier("headline")
                         #endif
                         let subtitle = ReviewWording.subtitle(model.record, opening: model.opening)
-                        if !subtitle.isEmpty { Text(verbatim: subtitle).foregroundStyle(Theme.secondary(scheme)) }
+                        if !subtitle.isEmpty { Text(verbatim: subtitle).foregroundStyle(.soft) }
                     }
-                    .foregroundStyle(Theme.text(scheme))
+                    .foregroundStyle(.ink)
                     graph(words: true, height: 190)
                     ReviewCounts(model: model)
                     if typeSize.isAccessibilitySize { summaryButtons }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 8)
+                .padding(.vertical, Space.s)
             }
             .scrollBounceBehavior(.basedOnSize)
             if !typeSize.isAccessibilitySize { summaryButtons }
@@ -463,7 +463,7 @@ struct ReviewScreen: View {
     }
 
     private var summaryButtons: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.m))
         return layout {
             if !model.moments.isEmpty {
                 Button("Key moments") { open(.moments, at: model.moments.first?.place) }
@@ -474,7 +474,7 @@ struct ReviewScreen: View {
                 .buttonStyle(QuietButton())
                 .accessibilityIdentifier("open-moves")
         }
-        .padding(.bottom, 4)
+        .padding(.bottom, Space.xs)
     }
 
     #if os(macOS)
@@ -484,19 +484,19 @@ struct ReviewScreen: View {
     #endif
 
     private var momentsTab: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Space.s) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Space.m) {
                     graph(words: false, height: momentGraph)
                     if model.moments.isEmpty {
-                        Text("No move in this game stands out.").foregroundStyle(Theme.secondary(scheme))
+                        Text("No move in this game stands out.").foregroundStyle(.soft)
                     } else {
                         momentTitle
                         why
                     }
                     if typeSize.isAccessibilitySize { momentButtons }
                 }
-                .padding(.vertical, 8)
+                .padding(.vertical, Space.s)
             }
             .scrollBounceBehavior(.basedOnSize)
             if !typeSize.isAccessibilitySize { momentButtons }
@@ -505,12 +505,12 @@ struct ReviewScreen: View {
 
     /// The move, with a way back to the moment before it.
     private var momentTitle: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: Space.s) {
             MoveTitle(model: model, place: place)
             if model.moments.contains(where: { $0.place < place }) {
-                Button { moment(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44).contentShape(.rect) }
+                Button { moment(-1) } label: { Image(systemName: "chevron.left").frame(width: Target.least, height: Target.least).contentShape(.rect) }
                     .buttonStyle(.plain)
-                    .foregroundStyle(Theme.text(scheme))
+                    .foregroundStyle(.ink)
                     .accessibilityLabel(Text("Previous moment"))
                     .accessibilityIdentifier("previous-moment")
             }
@@ -521,12 +521,12 @@ struct ReviewScreen: View {
     @ViewBuilder private var why: some View {
         let isAnswered = answered.contains(place) || !model.isSlip(place)
         if let words = better.words {
-            Text(verbatim: words).foregroundStyle(Theme.text(scheme)).accessibilityIdentifier("try-state")
+            Text(verbatim: words).foregroundStyle(.ink).accessibilityIdentifier("try-state")
         }
         if let told = model.explanation(at: place) { ExplanationText(explanation: told, answered: isAnswered) }
         if isAnswered {
             if let often = model.howOften(at: place) {
-                Text(verbatim: often).font(.subheadline).foregroundStyle(Theme.text(scheme)).accessibilityIdentifier("how-often")
+                Text(verbatim: often).font(.subheadline).foregroundStyle(.ink).accessibilityIdentifier("how-often")
             }
             keyLines
         }
@@ -547,7 +547,7 @@ struct ReviewScreen: View {
     }
 
     private var momentButtons: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.m))
         // The main button is the next thing to do: find the move, and once that's done go on.
         let isDone = answered.contains(place) || model.moments.isEmpty
         return layout {
@@ -566,14 +566,14 @@ struct ReviewScreen: View {
             } else {
                 Button { if let moment = model.moment(at: place) { better.begin(moment) } } label: {
                     // On the narrowest iPhone the words give way a little rather than break.
-                    Text("Find a better move").lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.7).padding(.horizontal, -12)
+                    Text("Find a better move").lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.7).padding(.horizontal, -Space.m)
                 }
                     .buttonStyle(MainButton())
                     .accessibilityIdentifier("find-better")
             }
             if isDone { onward.buttonStyle(MainButton()) } else { onward.buttonStyle(QuietButton()) }
         }
-        .padding(.bottom, 4)
+        .padding(.bottom, Space.xs)
     }
 
     /// After the last moment comes the summary again.
@@ -595,7 +595,7 @@ struct ReviewScreen: View {
     }
 
     private var movesTab: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Space.s) {
             #if os(macOS)
             placeTitle
             lines
@@ -604,7 +604,7 @@ struct ReviewScreen: View {
             #else
             if typeSize.isAccessibilitySize {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: Space.m) {
                         placeTitle
                         steps
                         lines
@@ -616,8 +616,8 @@ struct ReviewScreen: View {
                 graph(words: false, height: 56)
                 // As tall as its words. Where there's no room for two rows of moves, the third line scrolls out.
                 ScrollView {
-                    VStack(spacing: 8) {
-                        HStack(spacing: 8) {
+                    VStack(spacing: Space.s) {
+                        HStack(spacing: Space.s) {
                             placeTitle
                             steps.frame(width: 112)
                         }
@@ -637,16 +637,16 @@ struct ReviewScreen: View {
     /// The game's move, or that this is a line of your own.
     @ViewBuilder private var placeTitle: some View {
         if walk.isInBranch {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s) {
                 Text("Your line")
                     .voice(.name)
-                    .foregroundStyle(Theme.text(scheme))
+                    .foregroundStyle(.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("move-title")
-                Button { walk.remove(walk.path) } label: { Image(systemName: "trash").frame(width: 44, height: 44).contentShape(.rect) }
+                Button { walk.remove(walk.path) } label: { Image(systemName: "trash").frame(width: Target.least, height: Target.least).contentShape(.rect) }
                     .buttonStyle(.plain)
-                    .foregroundStyle(Theme.text(scheme))
+                    .foregroundStyle(.ink)
                     .accessibilityLabel(Text("Remove this move"))
                     .accessibilityIdentifier("remove-line")
             }
@@ -664,7 +664,7 @@ struct ReviewScreen: View {
     }
 
     private var steps: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.s) {
             Button { step(-1) } label: { Label("Previous move", systemImage: "chevron.left").labelStyle(.iconOnly) }
                 .disabled(!walk.canStepBack)
                 .accessibilityIdentifier("previous-move")

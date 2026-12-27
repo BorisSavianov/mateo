@@ -15,7 +15,6 @@ struct GamesScreen: View {
     @State private var changes = 0
     @State private var picking = false
     @State private var deleting: LibraryGame?
-    @Environment(\.colorScheme) private var scheme
 
     enum Shown: Identifiable {
         case game(SavedGameModel)
@@ -46,7 +45,7 @@ struct GamesScreen: View {
 
     var body: some View {
         layout
-            .foregroundStyle(Theme.text(scheme))
+            .foregroundStyle(.ink)
             .task(id: Reading(filter: model.filter, changes: changes + transfer.changes + app.reviewsClosed + (app.sync?.arrivals ?? 0), ready: app.database != nil)) {
                 if let database = app.database { await model.reload(database) }
             }
@@ -80,28 +79,29 @@ struct GamesScreen: View {
 
     #if os(macOS)
     private var layout: some View {
-        HStack(alignment: .top, spacing: 24) {
+        HStack(alignment: .top, spacing: Space.xl) {
             list.frame(width: 300)
+            Rule(upright: true)
             Group {
                 if let shown {
                     screen(shown).id(shown.id)
                 } else {
                     Text(model.all == 0 ? "" : "Choose a game to step through it")
-                        .foregroundStyle(Theme.secondary(scheme))
+                        .foregroundStyle(.soft)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(EdgeInsets(top: 24, leading: 24, bottom: 24, trailing: 24))
+        .padding(Space.xl)
     }
     #else
     private var layout: some View {
         list
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Space.margin)
             .fullScreenCover(item: $shown) { shown in
                 screen(shown)
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, Space.m)
                     .background(PageBackground())
                     .environment(\.boardHighContrast, app.highContrast)
                     .environment(\.boardHaptics, app.haptics)
@@ -138,8 +138,9 @@ struct GamesScreen: View {
     // MARK: The list
 
     private var list: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
             header
+            Rule(thickness: Stroke.block)
             switch app.library {
             case .opening: ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             case .failed(let problem):
@@ -185,7 +186,7 @@ struct GamesScreen: View {
     }
 
     private var searching: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
             SearchField(app: app, words: $model.filter.words)
             Filters(filter: $model.filter, months: model.months, openings: model.openings)
         }
@@ -196,25 +197,28 @@ struct GamesScreen: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 // On the iPhone they scroll with the list, so that large words and a turned phone leave it room.
                 #if os(iOS)
-                searching.padding(.bottom, 4)
+                searching.padding(.vertical, Space.xs)
                 #endif
                 if model.needNewerApp > 0 {
                     Text(model.needNewerApp == 1 ? String(localized: "1 game needs the newer version of this app.")
                          : String(localized: "\(model.needNewerApp) games need the newer version of this app."))
-                        .font(.subheadline).foregroundStyle(Theme.secondary(scheme)).padding(.vertical, 8)
+                        .font(.subheadline).foregroundStyle(.soft).padding(.vertical, Space.s)
                 }
                 if model.days.isEmpty {
-                    VStack(spacing: 12) {
+                    VStack(spacing: Space.m) {
+                        Stamp(mark: "?", voice: .headline)
                         Text("No game matches")
                         Button("Show all games") { model.filter = LibraryFilter() }.buttonStyle(QuietButton())
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 32)
+                    .padding(.top, Space.xxl)
                 }
                 ForEach(model.days) { day in
                     Text(verbatim: day.title)
-                        .font(.subheadline).foregroundStyle(Theme.secondary(scheme))
-                        .padding(.top, 12).padding(.bottom, 2)
+                        .voice(.action)
+                        .padding(.top, Space.l).padding(.bottom, Space.xs)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .overlay(alignment: .bottom) { Rule(thickness: Stroke.block) }
                         .accessibilityAddTraits(.isHeader)
                     ForEach(day.games) { game in
                         GameLine(game: game, chosen: shown?.id == game.id, open: { open(game) }) {
@@ -224,14 +228,12 @@ struct GamesScreen: View {
                     }
                 }
                 if model.deleted > 0 {
-                    Divider().padding(.top, 12)
                     PlaceRow(title: "Recently Deleted") { shown = .deleted }.accessibilityIdentifier("recently-deleted")
+                        .padding(.top, Space.m)
                 }
             }
-            .padding(.bottom, 16)
-            .padding(.horizontal, 8)
+            .padding(.bottom, Space.l)
         }
-        .padding(.horizontal, -8) // the chosen line stands out to both sides
         #if os(iOS)
         .scrollDismissesKeyboard(.interactively)
         #endif
@@ -301,7 +303,6 @@ struct GamesScreen: View {
 /// The name of one of the app's places, at its top.
 struct PlaceTitle: View {
     let title: LocalizedStringKey
-    @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
         Text(title).voice(.title).accessibilityAddTraits(.isHeader)
@@ -312,15 +313,14 @@ private struct SearchField: View {
     let app: AppModel
     @Binding var words: String
     @FocusState private var focused: Bool
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass").foregroundStyle(Theme.secondary(scheme)).accessibilityHidden(true)
+        HStack(spacing: Space.s) {
+            Image(systemName: "magnifyingglass").font(.body.weight(.bold)).accessibilityHidden(true)
             // A field keeps to one line, so the long prompt would shrink or be cut with large words.
             TextField(text: $words, prompt: Text(typeSize.isAccessibilitySize ? "Search" : "Player, opening or result")
-                .foregroundStyle(Theme.secondary(scheme))) { Text("Search") }
+                .foregroundStyle(.soft)) { Text("Search") }
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -335,15 +335,14 @@ private struct SearchField: View {
                     focused = true
                 }
             if !words.isEmpty {
-                Button { words = "" } label: { Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44).contentShape(.rect) }
+                Button { words = "" } label: { Image(systemName: "xmark").font(.body.weight(.bold)).frame(width: Target.least, height: Target.least).contentShape(.rect) }
                     .buttonStyle(.plain)
-                    .foregroundStyle(Theme.secondary(scheme))
                     .accessibilityLabel(Text("Clear search"))
             }
         }
-        .padding(.horizontal, 14)
-        .frame(minHeight: 44)
-        .background(Theme.pill(scheme), in: .rect(cornerRadius: 22))
+        .padding(.horizontal, Space.m)
+        .frame(minHeight: Target.least)
+        .overlay { Rectangle().strokeBorder(.ink, lineWidth: Stroke.block) }
     }
 }
 
@@ -354,7 +353,7 @@ private struct Filters: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.s))
         layout {
             Chip(name: filter.result.map(resultName) ?? String(localized: "Result"), chosen: filter.result != nil) {
                 Picker("Result", selection: $filter.result) {
@@ -404,20 +403,20 @@ private struct Chip<Content: View>: View {
     let name: String
     let chosen: Bool
     @ViewBuilder var content: Content
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Menu { content } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: Space.xs) {
                 Text(verbatim: name).lineLimit(1)
                 Image(systemName: "chevron.down").imageScale(.small).accessibilityHidden(true)
             }
-            .font(.subheadline)
-            .foregroundStyle(chosen ? Theme.chosenText(scheme) : Theme.text(scheme))
-            .padding(.horizontal, 12)
-            .frame(minHeight: 44)
-            .background(chosen ? Theme.chosen(scheme) : Theme.pill(scheme), in: .capsule)
-            .contentShape(.capsule)
+            .voice(.action)
+            .foregroundStyle(chosen ? .paper : .ink)
+            .padding(.horizontal, Space.m)
+            .frame(minHeight: Target.least)
+            .background(chosen ? Tone.ink : .paper, ignoresSafeAreaEdges: [])
+            .overlay { Rectangle().strokeBorder(.ink, lineWidth: Stroke.hair) }
+            .contentShape(.rect)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
@@ -430,27 +429,26 @@ private struct GameLine<Actions: View>: View {
     let chosen: Bool
     let open: () -> Void
     @ViewBuilder var actions: Actions
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
         Button(action: open) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: Space.m) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: LibraryWording.headline(game)).voice(.action)
-                    Text(verbatim: LibraryWording.detail(game)).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
+                    Text(verbatim: LibraryWording.detail(game)).font(.subheadline).foregroundStyle(chosen ? .paper : .soft)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if let graph = game.graph { SmallGraph(graph: graph) }
+                if let graph = game.graph { SmallGraph(graph: graph, chosen: chosen) }
             }
-            .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
-            .padding(.vertical, 4)
-            .padding(.horizontal, 8)
-            .background(chosen ? Theme.pill(scheme) : .clear, in: .rect(cornerRadius: 12))
+            .foregroundStyle(chosen ? .paper : .ink)
+            .frame(maxWidth: .infinity, minHeight: Target.bar, alignment: .leading)
+            .padding(.vertical, Space.xs)
+            .padding(.horizontal, chosen ? Space.s : 0)
+            .background(chosen ? Tone.ink : .paper, ignoresSafeAreaEdges: [])
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, -8)
+        .overlay(alignment: .bottom) { Rule() }
         .contextMenu { actions }
         .accessibilityValue(game.graph == nil ? Text(verbatim: "") : Text("Reviewed"))
         .accessibilityAddTraits(chosen ? .isSelected : [])
@@ -464,25 +462,19 @@ private struct NoGames: View {
     let hasDeleted: Bool
     let importFile: () -> Void
     let showDeleted: () -> Void
-    @State private var picture = BoardController()
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
-        VStack(spacing: 14) {
-            BoardView(controller: picture, style: .framed, use: .picture)
-                .frame(maxWidth: 220)
-                .accessibilityHidden(true)
-                .padding(.top, 16)
+        VStack(alignment: .leading, spacing: Space.m) {
+            // A score sheet with nothing on it yet.
+            Text(verbatim: "1.").voice(.shout).accessibilityHidden(true)
             Text("No games yet").voice(.name).accessibilityAddTraits(.isHeader)
-            Text("Games you finish are kept here.")
-                .foregroundStyle(Theme.secondary(scheme))
-                .multilineTextAlignment(.center)
+            Text("Games you finish are kept here.").foregroundStyle(.soft)
             Button("Play a game") { app.chooseNewGame() }.buttonStyle(MainButton())
             Button("Import a PGN file", action: importFile).buttonStyle(QuietButton()).accessibilityIdentifier("import")
             if hasDeleted { PlaceRow(title: "Recently Deleted", open: showDeleted).accessibilityIdentifier("recently-deleted") }
         }
-        .frame(maxWidth: 360)
+        .frame(maxWidth: 360, alignment: .leading)
         .frame(maxWidth: .infinity)
+        .padding(.top, Space.l)
     }
 }

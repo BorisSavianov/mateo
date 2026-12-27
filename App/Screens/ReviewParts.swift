@@ -16,18 +16,19 @@ struct PinnedBoard: View {
             .overlay {
                 GeometryReader { proxy in
                     if let pin {
-                        let outer = min(proxy.size.width, proxy.size.height), border = framed ? (outer * 0.045).rounded() : 0
+                        let outer = min(proxy.size.width, proxy.size.height), border = framed ? Stroke.block : 0
                         let geometry = BoardGeometry(side: outer - 2 * border, flipped: controller.flipped)
                         let square = geometry.frame(of: pin.square), size = geometry.squareSize * 0.48
                         // On the corner of the square, but never over the edge of the board.
                         let x = min(square.maxX - size * 0.2, geometry.side - size / 2), y = max(square.minY + size * 0.2, size / 2)
                         Pin(label: pin.label, size: size)
                             .position(x: (proxy.size.width - outer) / 2 + border + x, y: (proxy.size.height - outer) / 2 + border + y)
-                            .transition(reduceMotion ? .opacity : .offset(y: -10).combined(with: .opacity))
+                            // Stamped: it starts large and lands at its size.
+                            .transition(reduceMotion ? .opacity : .scale(scale: 1.6).combined(with: .opacity))
                             .id("\(pin.square.name) \(pin.label)")
                     }
                 }
-                .animation(.easeOut(duration: 0.25), value: pin?.square)
+                .animation(.easeIn(duration: Motion.stamp), value: pin?.square)
                 .allowsHitTesting(false)
             }
     }
@@ -73,17 +74,15 @@ extension ReviewModel {
 struct MoveTitle: View {
     let model: ReviewModel
     let place: Int
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.m) {
             if let pin = model.pin(at: place) {
-                Pin(label: pin.label, size: 30).alignmentGuide(.firstTextBaseline) { $0.height * 0.75 }
+                Pin(label: pin.label, size: 40).alignmentGuide(.firstTextBaseline) { $0.height * 0.75 }
             }
             Text(verbatim: model.title(at: place))
                 .voice(.name)
-                .foregroundStyle(Theme.text(scheme))
+                .foregroundStyle(.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("move-title")
@@ -95,8 +94,6 @@ struct MoveTitle: View {
 struct ReviewCounts: View {
     let model: ReviewModel
     @ScaledMetric(relativeTo: .subheadline) private var column = 84
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// You first, if one of them is you.
@@ -124,13 +121,13 @@ struct ReviewCounts: View {
 
     var body: some View {
         if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Space.l) {
                 ForEach(sides, id: \.self) { side in
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Space.s) {
                         Text(verbatim: ReviewWording.player(side, model.record, you: model.you)).font(.headline).accessibilityAddTraits(.isHeader)
                         Text("Accuracy \(accuracy(side))")
                         ForEach(labels, id: \.self) { label in
-                            HStack(spacing: 8) {
+                            HStack(spacing: Space.s) {
                                 Pin(label: label, size: 28)
                                 Text(verbatim: "\(ReviewWording.name(label)) \(count(label, side))")
                             }
@@ -139,20 +136,20 @@ struct ReviewCounts: View {
                     }
                 }
             }
-            .foregroundStyle(Theme.text(scheme))
+            .foregroundStyle(.ink)
         } else {
             // Each row is read as one: the kind of move, then you, then the other player.
-            VStack(spacing: 10) {
-                HStack(alignment: .bottom, spacing: 16) {
+            VStack(spacing: Space.s) {
+                HStack(alignment: .bottom, spacing: Space.l) {
                     Spacer(minLength: 0)
                     ForEach(sides, id: \.self) { side in
                         Text(verbatim: ReviewWording.player(side, model.record, you: model.you)).font(.subheadline)
-                            .foregroundStyle(Theme.secondary(scheme)).multilineTextAlignment(.trailing)
+                            .foregroundStyle(.soft).multilineTextAlignment(.trailing)
                             .frame(width: column, alignment: .trailing)
                     }
                 }
                 .accessibilityElement(children: .combine)
-                HStack(spacing: 16) {
+                HStack(spacing: Space.l) {
                     Text("Accuracy").frame(maxWidth: .infinity, alignment: .leading)
                     ForEach(sides, id: \.self) { side in
                         Text(verbatim: accuracy(side))
@@ -164,17 +161,17 @@ struct ReviewCounts: View {
                 .accessibilityLabel(Text("Accuracy, \(row(accuracy))"))
                 .accessibilityIdentifier("accuracy")
                 ForEach(labels, id: \.self) { label in
-                    Divider()
-                    HStack(spacing: 16) {
-                        HStack(spacing: 10) {
+                    Rule()
+                    HStack(spacing: Space.l) {
+                        HStack(spacing: Space.s) {
                             Pin(label: label, size: 24)
                             Text(verbatim: ReviewWording.name(label))
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         ForEach(sides, id: \.self) { side in
                             Text(verbatim: "\(count(label, side))")
-                                .font(.title3.monospacedDigit())
-                                .foregroundStyle(count(label, side) == 0 ? Theme.secondary(scheme) : Theme.text(scheme))
+                                .voice(.action)
+                                .foregroundStyle(count(label, side) == 0 ? .soft : .ink)
                                 .frame(width: column, alignment: .trailing)
                         }
                     }
@@ -182,7 +179,7 @@ struct ReviewCounts: View {
                     .accessibilityLabel(Text("\(ReviewWording.name(label)), \(row { "\(count(label, $0))" })"))
                 }
             }
-            .foregroundStyle(Theme.text(scheme))
+            .foregroundStyle(.ink)
         }
     }
 }

@@ -5,12 +5,12 @@ import Testing
 @Suite struct LookTests {
     /// Screens not yet redesigned. A name leaves this list when its screen does.
     static let stillOld: Set<String> = [
-        "AboutScreen.swift", "ActionLabel.swift", "AdvantageGraph.swift", "AnalysisScreen.swift",
-        "ClockScreen.swift", "GamesScreen.swift", "LinkScreen.swift", "MomentParts.swift",
-        "Pin.swift", "ProgressScreen.swift", "PuzzleScreen.swift", "PuzzlesScreen.swift",
-        "RatingSetting.swift", "RecentlyDeletedScreen.swift", "ReviewParts.swift", "ReviewProgress.swift",
-        "ReviewScreen.swift", "RootView.swift", "SavedGameScreen.swift", "ScanScreen.swift",
-        "SettingsScreen.swift", "TransferScreen.swift",
+        "AboutScreen.swift", "ActionLabel.swift", "AnalysisScreen.swift",
+        "ClockScreen.swift", "LinkScreen.swift",
+        "ProgressScreen.swift",
+        "RatingSetting.swift",
+        "RootView.swift", "ScanScreen.swift",
+        "SettingsScreen.swift",
     ]
 
     static let app = URL(filePath: #filePath)
@@ -26,6 +26,8 @@ import Testing
         // Under a hundred seconds is something seen; longer is behaviour, such as keeping the screen awake.
         ("a timing", #"duration:\s*\.?[0-9]|\.seconds\(([0-9]{1,2}|[0-9]*\.[0-9]+)\)|\.milliseconds\("#),
         ("an old name", #"\bTheme\."#),
+        // A fill behind a small thing runs on into the status bar unless it's told not to.
+        ("a fill that bleeds", #"\.background\((?![^\n]*ignoresSafeAreaEdges)[^\n]*(Tone\.|\.ink(?![A-Za-z])|\.paper(?![A-Za-z])|\.hot(?![A-Za-z])|\.wash(?![A-Za-z]))"#),
     ]
 
     @Test func screensUseTheDesignSystem() throws {
@@ -46,8 +48,15 @@ import Testing
 
     static func faults(in text: String) throws -> [String] {
         let patterns = try banned.map { ($0.what, try Regex($0.pattern)) }
-        return text.split(separator: "\n", omittingEmptySubsequences: false).enumerated().flatMap { index, line in
-            patterns.compactMap { what, pattern in line.contains(pattern) ? "line \(index + 1) has \(what)" : nil }
+        // Test hooks are not screens, and never ship: what stands under `#if MATEO_TEST` is passed over.
+        var inHooks: [Bool] = []
+        return text.split(separator: "\n", omittingEmptySubsequences: false).enumerated().flatMap { index, line -> [String] in
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("#if") { inHooks.append(trimmed.hasPrefix("#if MATEO_TEST")) }
+            if trimmed.hasPrefix("#else"), !inHooks.isEmpty { inHooks[inHooks.count - 1] = false }
+            if trimmed.hasPrefix("#endif") { _ = inHooks.popLast() }
+            guard !inHooks.contains(true) else { return [] }
+            return patterns.compactMap { what, pattern in line.contains(pattern) ? "line \(index + 1) has \(what)" : nil }
         }
     }
 }

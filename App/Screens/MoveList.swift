@@ -105,7 +105,7 @@ struct MoveList: View {
             .padding(.vertical, Space.xs)
             // In a review a row is tall enough to press.
             .frame(minHeight: pins.isEmpty ? nil : 36)
-            .background(shown ? Tone.ink : .paper)
+            .background(shown ? Tone.ink : .paper, ignoresSafeAreaEdges: [])
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
         }

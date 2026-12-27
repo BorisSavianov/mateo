@@ -70,7 +70,7 @@ struct Sidebar: View {
         .foregroundStyle(.ink)
         .padding(EdgeInsets(top: 52, leading: 0, bottom: Space.l, trailing: 0))
         .frame(width: 184)
-        .background(.paper)
+        .background(.paper, ignoresSafeAreaEdges: [])
         .overlay(alignment: .trailing) { Rule(thickness: Stroke.block, upright: true) }
         .ignoresSafeArea()
     }
@@ -91,7 +91,7 @@ struct Sidebar: View {
         .foregroundStyle(chosen ? .paper : .ink)
         .frame(maxWidth: .infinity, minHeight: Target.least, alignment: .leading)
         .padding(.horizontal, Space.l)
-        .background(chosen ? Tone.ink : .paper)
+        .background(chosen ? Tone.ink : .paper, ignoresSafeAreaEdges: [])
         .contentShape(.rect)
     }
 }

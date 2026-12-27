@@ -1,186 +1,95 @@
+import BoardUI
 import Review
 import SwiftUI
 
-/// The pin that names a kind of move (D-021), as drawn in docs/design/pins: a brass rim round a coloured face,
-/// with a shape of its own for each kind, so that colour is never the only sign.
+/// The stamp that names a kind of move (D-021): the chess mark on a square, a diamond or a circle, so that
+/// shape, sign and colour all differ.
 struct Pin: View {
     let label: MoveLabel
     var size: CGFloat = 24
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.boardHighContrast) private var highContrast
+
+    struct Look {
+        enum Shape { case square, diamond, circle }
+        enum Sign: Hashable { case mark(String), tick, book, missed }
+
+        let shape: Shape
+        let sign: Sign
+        /// The stamp's face, what is written on it, and the frame round it.
+        let face: Tone, ink: Tone, frame: Tone
+
+        init(_ label: MoveLabel) {
+            (shape, sign, face, ink, frame) = switch label {
+            case .brilliant: (.square, .mark("!!"), .hot, .onHot, .hot)
+            case .strong: (.square, .mark("!"), .ink, .paper, .ink)
+            case .best: (.square, .tick, .paper, .ink, .ink)
+            case .opening: (.square, .book, .paper, .ink, .ink)
+            case .inaccuracy: (.diamond, .mark("?!"), .paper, .ink, .ink)
+            case .mistake: (.diamond, .mark("?"), .ink, .paper, .ink)
+            case .blunder: (.diamond, .mark("??"), .hot, .onHot, .hot)
+            case .missedWin: (.circle, .missed, .paper, .ink, .hot)
+            }
+        }
+    }
 
     var body: some View {
+        let look = Look(label), contrast = highContrast ? .increased : contrast
         Canvas { context, canvas in
-            // The drawings are 44 across, with the middle at the centre.
+            // Drawn 44 across, with the middle at the centre.
             context.translateBy(x: canvas.width / 2, y: canvas.height / 2)
             context.scaleBy(x: canvas.width / 44, y: canvas.height / 44)
-            draw(in: &context)
+            let outline = Self.outline(look.shape)
+            // A rim of paper parts the stamp from the piece or the line under it.
+            context.stroke(outline, with: .color(Tone.paper.color(scheme, contrast)), lineWidth: 5)
+            context.fill(outline, with: .color(look.face.color(scheme, contrast)))
+            context.stroke(outline, with: .color(look.frame.color(scheme, contrast)), lineWidth: 3)
+            draw(look, ink: look.ink.color(scheme, contrast), in: context)
         }
         .frame(width: size, height: size)
         // The words beside a pin, or the button it sits in, name the kind.
         .accessibilityHidden(true)
     }
 
-    private enum Shape { case round, star, diamond, octagon }
-
-    private var shape: Shape {
-        switch label {
-        case .brilliant: .star
-        case .inaccuracy, .mistake: .diamond
-        case .blunder: .octagon
-        case .strong, .best, .opening, .missedWin: .round
-        }
-    }
-
-    private var face: (Color, Color) {
-        func pair(_ top: Int, _ bottom: Int) -> (Color, Color) { (Color(rgb: top), Color(rgb: bottom)) }
-        return switch label {
-        case .brilliant, .strong: pair(0x0E6E7A, 0x0A505A)
-        case .best: pair(0x4F7F46, 0x3A6034)
-        case .opening: pair(0xF1E6D2, 0xD9C8AB)
-        case .inaccuracy: pair(0xE6B63E, 0xC8931F)
-        case .mistake: pair(0xCC5A22, 0xA64316)
-        case .blunder: pair(0xB0202F, 0x861522)
-        case .missedWin: pair(0x5E3243, 0x432230)
-        }
-    }
-
-    /// Dark on the light faces, so that the mark reads.
-    private var ink: Color { label == .opening || label == .inaccuracy ? Color(rgb: 0x3A1A28) : Color(rgb: 0xFBF3E4) }
-
-    private func draw(in context: inout GraphicsContext) {
-        let rim = outline(inner: false), middle = outline(inner: true)
-        var shadow = context
-        shadow.translateBy(x: 2.2, y: 3.4)
-        shadow.opacity = 0.28
-        fill(rim, with: .color(Color(rgb: 0x14060D)), in: shadow)
-        fill(rim, with: .linearGradient(Gradient(stops: [.init(color: Color(rgb: 0xFBE3A6), location: 0),
-                                                         .init(color: Color(rgb: 0xD39A3C), location: 0.45),
-                                                         .init(color: Color(rgb: 0x8A561A), location: 1)]),
-                                        startPoint: CGPoint(x: -17, y: -17), endPoint: CGPoint(x: 17, y: 17)), in: context)
-        fill(middle, with: .linearGradient(Gradient(colors: [face.0, face.1]),
-                                           startPoint: CGPoint(x: -14, y: -14), endPoint: CGPoint(x: 5, y: 14)), in: context)
-        mark(in: context)
-    }
-
-    /// The shape, and how far its rounded corners stand out beyond its points.
-    private func outline(inner: Bool) -> (path: Path, corner: CGFloat) {
-        let scale: CGFloat = inner ? 0.825 : 1
-        func polygon(_ points: [(CGFloat, CGFloat)]) -> Path {
+    private static func outline(_ shape: Look.Shape) -> Path {
+        switch shape {
+        case .square: Path(CGRect(x: -17, y: -17, width: 34, height: 34))
+        case .circle: Path(ellipseIn: CGRect(x: -18, y: -18, width: 36, height: 36))
+        case .diamond:
             Path { path in
-                path.addLines(points.map { CGPoint(x: $0.0 * scale, y: $0.1 * scale) })
+                path.addLines([CGPoint(x: 0, y: -20.5), CGPoint(x: 20.5, y: 0), CGPoint(x: 0, y: 20.5), CGPoint(x: -20.5, y: 0)])
                 path.closeSubpath()
             }
         }
-        switch shape {
-        case .round:
-            let radius: CGFloat = inner ? 13.2 : 16
-            return (Path(ellipseIn: CGRect(x: -radius, y: -radius, width: 2 * radius, height: 2 * radius)), 0)
-        case .star:
-            // Twenty-four points, alternately out and in.
-            let points = (0..<24).map { index -> (CGFloat, CGFloat) in
-                let angle = CGFloat(index) * .pi / 12 - .pi / 2, radius: CGFloat = index.isMultiple(of: 2) ? 17.6 : 14.87
-                return (cos(angle) * radius, sin(angle) * radius)
-            }
-            return (polygon(points), 1.6 * scale)
-        case .diamond:
-            return (polygon([(0, -18.08), (18.08, 0), (0, 18.08), (-18.08, 0)]), 5.76 * scale)
-        case .octagon:
-            return (polygon([(15.67, 6.49), (6.49, 15.67), (-6.49, 15.67), (-15.67, 6.49),
-                             (-15.67, -6.49), (-6.49, -15.67), (6.49, -15.67), (15.67, -6.49)]), 2.56 * scale)
-        }
     }
 
-    private func fill(_ outline: (path: Path, corner: CGFloat), with shading: GraphicsContext.Shading, in context: GraphicsContext) {
-        context.fill(outline.path, with: shading)
-        if outline.corner > 0 { context.stroke(outline.path, with: shading, style: StrokeStyle(lineWidth: outline.corner, lineJoin: .round)) }
-    }
-
-    private func mark(in context: GraphicsContext) {
-        var context = context
-        let scale: CGFloat = switch shape {
-        case .diamond: label == .mistake ? 0.9 : 0.8
-        case .octagon: 0.8
-        default: 0.98
+    private func draw(_ look: Look, ink: Color, in context: GraphicsContext) {
+        func line(_ points: [CGPoint], _ width: CGFloat) {
+            var path = Path()
+            path.addLines(points)
+            context.stroke(path, with: .color(ink), lineWidth: width)
         }
-        context.scaleBy(x: scale, y: scale)
-        func line(_ drawing: String, _ width: CGFloat) {
-            context.stroke(Self.path(drawing), with: .color(ink), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
-        }
-        func dot(_ x: CGFloat, _ y: CGFloat) {
-            context.fill(Path(ellipseIn: CGRect(x: x - 2.1, y: y - 2.1, width: 4.2, height: 4.2)), with: .color(ink))
-        }
-        switch label {
-        case .brilliant:
-            line("M-3.4 -7.4V1.6M3.4 -7.4V1.6", 3.7)
-            dot(-3.4, 6.6)
-            dot(3.4, 6.6)
-        case .strong:
-            line("M0 -7.4V1.6", 3.7)
-            dot(0, 6.6)
-        case .best:
-            line("M-6.4 .4L-1.9 4.9L6.6 -4.8", 3.6)
-        case .opening:
-            line("M0 -4.6C-2.4 -6.4 -5.6 -6.6 -8 -5.8V5C-5.6 4.2 -2.4 4.4 0 6.2C2.4 4.4 5.6 4.2 8 5V-5.8C5.6 -6.6 2.4 -6.4 0 -4.6ZM0 -4.6V6.2", 1.9)
-        case .inaccuracy:
-            line("M-7.6 -4.1C-7.6 -9 -.2 -9 -.2 -4.2C-.2 -.9 -4 -1 -4 2", 3.3)
-            line("M5.6 -7.4V1.6", 3.7)
-            dot(-4, 6.8)
-            dot(5.6, 6.6)
-        case .mistake:
-            line("M-3.6 -4.1C-3.6 -9 3.8 -9 3.8 -4.2C3.8 -.9 0 -1 0 2", 3.3)
-            dot(0, 6.8)
-        case .blunder:
-            line("M-9.5 -4.1C-9.5 -9 -2.1 -9 -2.1 -4.2C-2.1 -.9 -5.9 -1 -5.9 2", 3.3)
-            line("M2.3 -4.1C2.3 -9 9.7 -9 9.7 -4.2C9.7 -.9 5.9 -1 5.9 2", 3.3)
-            dot(-5.9, 6.8)
-            dot(5.9, 6.8)
-        case .missedWin:
-            context.stroke(Path(ellipseIn: CGRect(x: -5.4, y: -5.4, width: 10.8, height: 10.8)), with: .color(ink), lineWidth: 2.6)
-        }
-    }
-
-    /// The part of SVG's path notation that the drawings use: M, L, H, V, C and Z, all absolute.
-    static func path(_ drawing: String) -> Path {
-        var path = Path(), command: Character = "M", numbers: [CGFloat] = [], number = ""
-        func end() {
-            if let value = Double(number) { numbers.append(value) }
-            number = ""
-            let needed = switch command {
-            case "H", "V": 1
-            case "C": 6
-            default: 2
+        switch look.sign {
+        case .mark(let mark):
+            let size: CGFloat = switch (look.shape, mark.count) {
+            case (.diamond, 1): 27
+            case (.diamond, _): 22
+            case (_, 1): 32
+            default: 29
             }
-            guard numbers.count == needed else { return }
-            let here = path.currentPoint ?? .zero
-            switch command {
-            case "M": path.move(to: CGPoint(x: numbers[0], y: numbers[1]))
-            case "L": path.addLine(to: CGPoint(x: numbers[0], y: numbers[1]))
-            case "H": path.addLine(to: CGPoint(x: numbers[0], y: here.y))
-            case "V": path.addLine(to: CGPoint(x: here.x, y: numbers[0]))
-            case "C": path.addCurve(to: CGPoint(x: numbers[4], y: numbers[5]), control1: CGPoint(x: numbers[0], y: numbers[1]),
-                                    control2: CGPoint(x: numbers[2], y: numbers[3]))
-            default: break
-            }
-            numbers = []
+            context.draw(Text(verbatim: mark).font(Voice.font(size: size)).foregroundStyle(ink), at: .zero)
+        case .tick:
+            line([CGPoint(x: -10, y: 0), CGPoint(x: -3, y: 7), CGPoint(x: 10, y: -7)], 6)
+        case .book:
+            // Two pages and the fold between them.
+            line([CGPoint(x: 0, y: -6), CGPoint(x: -10, y: -9), CGPoint(x: -10, y: 7), CGPoint(x: 0, y: 10),
+                  CGPoint(x: 10, y: 7), CGPoint(x: 10, y: -9), CGPoint(x: 0, y: -6), CGPoint(x: 0, y: 10)], 3)
+        case .missed:
+            // A mate sign, crossed out.
+            for x in [-4.0, 4] { line([CGPoint(x: x + 2, y: -10), CGPoint(x: x - 2, y: 10)], 3) }
+            for y in [-4.0, 4] { line([CGPoint(x: -10, y: y), CGPoint(x: 10, y: y)], 3) }
+            line([CGPoint(x: -12, y: 12), CGPoint(x: 12, y: -12)], 4)
         }
-        for character in drawing {
-            if character.isLetter {
-                end()
-                command = character
-                if character == "Z" { path.closeSubpath() }
-            } else if character == " " || (character == "-" && !number.isEmpty) {
-                end()
-                if character == "-" { number = "-" }
-            } else {
-                number.append(character)
-            }
-        }
-        end()
-        return path
-    }
-}
-
-private extension Color {
-    init(rgb: Int) {
-        self.init(.sRGB, red: Double(rgb >> 16 & 0xFF) / 255, green: Double(rgb >> 8 & 0xFF) / 255, blue: Double(rgb & 0xFF) / 255)
     }
 }

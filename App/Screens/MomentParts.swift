@@ -7,27 +7,25 @@ import SwiftUI
 struct ExplanationText: View {
     let explanation: Explanation
     let answered: Bool
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Text(verbatim: explanation.summary).accessibilityIdentifier("reason")
             ForEach(Array(explanation.shown(answered: answered).points.enumerated()), id: \.offset) { index, point in
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.m) {
+                    // The same figure as the tab on the board.
                     Text(verbatim: "\(index + 1)")
                         .voice(.action)
-                        .foregroundStyle(Color(red: 0.16, green: 0.08, blue: 0.12))
+                        .foregroundStyle(.paper)
                         .frame(minWidth: 26, minHeight: 26)
-                        .background(Color(red: 0.98, green: 0.95, blue: 0.89), in: .rect(cornerRadius: 6))
-                        .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
+                        .background(.ink, ignoresSafeAreaEdges: [])
                     Text(verbatim: point)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("point-\(index + 1)")
             }
         }
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -44,11 +42,10 @@ struct LineList: View {
     /// The first move of the line the pointer is over, or nil when it leaves.
     var point: (Move?) -> Void = { _ in }
     let play: ([Move]) -> Void
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: oneRow ? 0 : 4) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text(scheme)).accessibilityAddTraits(.isHeader)
+            Text(title).voice(.action).accessibilityAddTraits(.isHeader)
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 Button { play(line.moves) } label: { row(line) }
                     .buttonStyle(.plain)
@@ -62,16 +59,16 @@ struct LineList: View {
     }
 
     private func row(_ line: ScoredLine) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
             Text(verbatim: ReviewWording.score(line.score))
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-                .padding(.horizontal, 8).padding(.vertical, 2)
+                .font(.subheadline.weight(.bold).monospacedDigit())
+                .padding(.horizontal, Space.s).padding(.vertical, Space.xs)
                 .frame(minWidth: 52)
-                .background(Theme.pill(scheme), in: .rect(cornerRadius: 6))
+                .overlay { Rectangle().strokeBorder(.ink, lineWidth: Stroke.hair) }
             Text(verbatim: ReviewWording.line(Array(line.moves.prefix(length)), from: start))
                 .font(.subheadline)
                 .multilineTextAlignment(.leading)
-                .foregroundStyle(Theme.text(scheme))
+                .foregroundStyle(.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(minHeight: 34)
@@ -86,7 +83,6 @@ struct EngineLinesView: View {
     var oneRow = false
     var point: (Move?) -> Void = { _ in }
     let play: ([Move], Position) -> Void
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         switch engine.state {
@@ -102,7 +98,7 @@ struct EngineLinesView: View {
     }
 
     private func words(_ text: LocalizedStringKey) -> some View {
-        Text(text).font(.subheadline).foregroundStyle(Theme.secondary(scheme)).accessibilityIdentifier("engine-state")
+        Text(text).font(.subheadline).foregroundStyle(.soft).accessibilityIdentifier("engine-state")
             // As tall as the title and the three lines that follow, so that nothing jumps.
             .frame(maxWidth: .infinity, minHeight: oneRow ? 122 : 134, alignment: .topLeading)
     }
@@ -117,8 +113,6 @@ struct VariationRow: View {
     let path: [Move]
     let go: ([Move]) -> Void
     let remove: ([Move]) -> Void
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
 
     private struct Word: Identifiable {
         let id: Int
@@ -136,16 +130,16 @@ struct VariationRow: View {
     }
 
     var body: some View {
-        WrappingRow(spacing: 2) {
+        WrappingRow(spacing: 0) {
             ForEach(words) { word in
                 let shown = word.path == path
                 Button { go(word.path) } label: {
                     Text(verbatim: word.text)
                         .voice(.action)
-                        .foregroundStyle(shown ? .white : Theme.text(scheme))
-                        .padding(.horizontal, 6)
+                        .foregroundStyle(shown ? .paper : .ink)
+                        .padding(.horizontal, Space.s)
                         .frame(minHeight: 32)
-                        .background(shown ? Theme.main(scheme) : .clear, in: .rect(cornerRadius: 6))
+                        .background(shown ? Tone.ink : .paper, ignoresSafeAreaEdges: [])
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -154,9 +148,9 @@ struct VariationRow: View {
                 .accessibilityAction(named: Text("Remove from here")) { remove(word.path) }
             }
         }
-        .padding(.leading, 8)
-        .overlay(alignment: .leading) { Rectangle().fill(Theme.brassLine(scheme)).frame(width: 2) }
-        .padding(.leading, 42 + CGFloat(row.depth) * 14)
+        .padding(.leading, Space.s)
+        .overlay(alignment: .leading) { Rule(thickness: Stroke.block, upright: true) }
+        .padding(.leading, Space.xxl + Space.s + CGFloat(row.depth) * Space.m)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Your line"))
@@ -165,7 +159,7 @@ struct VariationRow: View {
 
 /// Words one after the other, on as many rows as they need.
 struct WrappingRow: Layout {
-    var spacing: CGFloat = 4
+    var spacing = Space.xs
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
         let places = places(in: proposal.width ?? .infinity, subviews)
