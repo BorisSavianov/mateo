@@ -23,9 +23,15 @@ public enum LinkEvent: Sendable, Equatable {
     case closed(String)
 }
 
-/// TLS 1.3 in which each side proves it holds a key the other already trusts.
+/// TLS 1.3 in which each side proves it holds a key the other already trusts. While `pairing` says so, a key
+/// not yet known gets through too, for a connection that carries nothing but `pair`.
 enum LinkSecurity {
-    static func parameters(identity: LinkIdentity, trusted: @escaping @Sendable () -> Set<Data>, queue: DispatchQueue) -> NWParameters {
+    static func key(of certificate: SecCertificate) -> Data? {
+        SecCertificateCopyKey(certificate).flatMap { SecKeyCopyExternalRepresentation($0, nil) as Data? }
+    }
+
+    static func parameters(identity: LinkIdentity, trusted: @escaping @Sendable () -> Set<Data>,
+                           pairing: @escaping @Sendable () -> Bool, queue: DispatchQueue) -> NWParameters {
         let tls = NWProtocolTLS.Options()
         let options = tls.securityProtocolOptions
         sec_protocol_options_set_min_tls_protocol_version(options, .TLSv13)
@@ -33,8 +39,8 @@ enum LinkSecurity {
         sec_protocol_options_set_peer_authentication_required(options, true)
         sec_protocol_options_set_verify_block(options, { _, trust, complete in
             let chain = SecTrustCopyCertificateChain(sec_trust_copy_ref(trust).takeRetainedValue()) as? [SecCertificate]
-            let key = chain?.first.flatMap(SecCertificateCopyKey).flatMap { SecKeyCopyExternalRepresentation($0, nil) as Data? }
-            complete(key.map { trusted().contains($0) } ?? false)
+            let key = chain?.first.flatMap(Self.key)
+            complete(key.map { trusted().contains($0) || pairing() } ?? false)
         }, queue)
         let tcp = NWProtocolTCP.Options()
         tcp.noDelay = true
@@ -62,23 +68,32 @@ public final class LinkConnection: @unchecked Sendable {
     private var heard = false
     private var muted = false
     private var closed = false
+    private let trusted: @Sendable () -> Set<Data>
+    private var peer: Data?
+    private var isKnown = false
     var whenHeard: (@Sendable () -> Void)?
 
-    init(_ connection: NWConnection, queue: DispatchQueue, timing: LinkTiming) {
+    init(_ connection: NWConnection, queue: DispatchQueue, timing: LinkTiming, trusted: @escaping @Sendable () -> Set<Data>) {
         self.connection = connection
         self.queue = queue
         self.timing = timing
+        self.trusted = trusted
         (events, feed) = AsyncStream.makeStream()
     }
 
     /// Calls the other device.
     public convenience init(to endpoint: NWEndpoint, identity: LinkIdentity, trusted: @escaping @Sendable () -> Set<Data>,
-                            timing: LinkTiming = LinkTiming()) {
+                            pairing: @escaping @Sendable () -> Bool = { false }, timing: LinkTiming = LinkTiming()) {
         let queue = DispatchQueue(label: "link", qos: .userInitiated)
-        let parameters = LinkSecurity.parameters(identity: identity, trusted: trusted, queue: queue)
-        self.init(NWConnection(to: endpoint, using: parameters), queue: queue, timing: timing)
+        let parameters = LinkSecurity.parameters(identity: identity, trusted: trusted, pairing: pairing, queue: queue)
+        self.init(NWConnection(to: endpoint, using: parameters), queue: queue, timing: timing, trusted: trusted)
         start()
     }
+
+    /// The key the other device proved it holds, once connected: 65 bytes.
+    public var peerKey: Data? { queue.sync { peer } }
+    /// False for a connection that got through only because pairing was open.
+    public var isTrusted: Bool { queue.sync { isKnown } }
 
     func start() {
         queue.async { [self] in
@@ -126,6 +141,7 @@ public final class LinkConnection: @unchecked Sendable {
     private func changed(to state: NWConnection.State) {
         switch state {
         case .ready:
+            identify()
             ready = true
             lastHeard = .now // silence counts from here
             write(try? Frames.frame(Self.sign))
@@ -134,6 +150,20 @@ public final class LinkConnection: @unchecked Sendable {
         case .cancelled: end("cancelled")
         default: break // waiting and preparing: the silence limit decides how long
         }
+    }
+
+    private func identify() {
+        guard let tls = connection.metadata(definition: NWProtocolTLS.definition) as? NWProtocolTLS.Metadata else { return }
+        var first: SecCertificate?
+        _ = sec_protocol_metadata_access_peer_certificate_chain(tls.securityProtocolMetadata) { certificate in
+            if first == nil { first = sec_certificate_copy_ref(certificate).takeRetainedValue() }
+        }
+        peer = first.flatMap(LinkSecurity.key)
+        isKnown = peer.map { trusted().contains($0) } ?? false
+    }
+
+    private static func isPairing(_ message: Data) -> Bool {
+        ((try? JSONSerialization.jsonObject(with: message)) as? [String: Any])?["k"] as? String == "pair"
     }
 
     private func receive() {
@@ -160,7 +190,9 @@ public final class LinkConnection: @unchecked Sendable {
             whenHeard?()
             whenHeard = nil
         }
-        if message != Self.sign { feed.yield(.message(message)) }
+        guard message != Self.sign else { return }
+        guard isKnown || Self.isPairing(message) else { return end("not paired") }
+        feed.yield(.message(message))
     }
 
     private func write(_ frame: Data?) {

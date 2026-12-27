@@ -15,12 +15,15 @@ public final class LinkHost: @unchecked Sendable {
     private let feed: AsyncStream<LinkConnection>.Continuation
     private let queue = DispatchQueue(label: "link-host", qos: .userInitiated)
     private let parameters: NWParameters
+    private let trusted: @Sendable () -> Set<Data>
     private let serviceName: String?
     private let timing: LinkTiming
     private var listener: NWListener?
 
-    public init(identity: LinkIdentity, trusted: @escaping @Sendable () -> Set<Data>, serviceName: String?, timing: LinkTiming = LinkTiming()) {
-        parameters = LinkSecurity.parameters(identity: identity, trusted: trusted, queue: queue)
+    public init(identity: LinkIdentity, trusted: @escaping @Sendable () -> Set<Data>,
+                pairing: @escaping @Sendable () -> Bool = { false }, serviceName: String?, timing: LinkTiming = LinkTiming()) {
+        parameters = LinkSecurity.parameters(identity: identity, trusted: trusted, pairing: pairing, queue: queue)
+        self.trusted = trusted
         self.serviceName = serviceName
         self.timing = timing
         (connections, feed) = AsyncStream.makeStream()
@@ -33,7 +36,8 @@ public final class LinkHost: @unchecked Sendable {
         if let serviceName { listener.service = NWListener.Service(name: serviceName, type: LinkService.type) }
         listener.newConnectionHandler = { [weak self] incoming in
             guard let self else { return }
-            let connection = LinkConnection(incoming, queue: DispatchQueue(label: "link", qos: .userInitiated), timing: timing)
+            let connection = LinkConnection(incoming, queue: DispatchQueue(label: "link", qos: .userInitiated), timing: timing,
+                                            trusted: trusted)
             // Handed on only once it has spoken, which it can't without a trusted key.
             connection.whenHeard = { [weak self, weak connection] in
                 if let connection { self?.feed.yield(connection) }
