@@ -38,6 +38,9 @@ final class GamesModel {
         let limit = shownFilter == filter ? max(Self.page, games.count) : Self.page
         do {
             let games = try await database.library(filter, limit: limit)
+            // The lines first: counting them all takes longer, and nothing on screen waits for it.
+            guard !Task.isCancelled else { return }
+            if loaded { show(games) }
             let found = try await database.libraryCount(filter)
             let all = try await database.libraryCount()
             let deleted = try await database.recentlyDeleted().count
