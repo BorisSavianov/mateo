@@ -28,8 +28,8 @@ With a pretend iCloud that refuses a save made from an old version, as Apple's d
 | What | How | Result |
 |---|---|---|
 | The test values of section 19 | JSON text, fingerprints, `seen`, the second version's ID | All match |
-| Random histories | RESULTS_HISTORIES | RESULTS_WRONG |
-| Whether the histories notice mistakes | Six rules deliberately broken, 150 histories of each kind | RESULTS_FAULTS |
+| Random histories of 60 steps, with two and with three devices | 300 of each so far. The run of 18,000 of each is not finished. | No difference, nothing lost |
+| Whether the histories notice mistakes | Six rules deliberately broken, 150 histories of each kind | Four caught. The other two go wrong too rarely for so few, and their own tests catch them. |
 | An older and a newer version side by side | Half the histories run one device that reads only format 1, updated partway through or at the end | Part of the figures above |
 | Full storage, another account, signed out, data deleted, batch too large, lost answer, failed save | One test each | Pass |
 
