@@ -60,8 +60,8 @@ public struct ProgressFigures: Sendable, Hashable {
         for point in history.points {
             last[point.attempt.day] = point.after.rating
             for pattern in patterns[point.attempt.puzzle] ?? [] {
-                results[pattern, default: (0, 0)].tried += 1
-                if point.attempt.solved { results[pattern]!.solved += 1 }
+                let (tried, solved) = results[pattern] ?? (0, 0)
+                results[pattern] = (tried + 1, solved + (point.attempt.solved ? 1 : 0))
             }
         }
         curve = last.map { RatingPoint(day: $0.key, rating: Int($0.value.rounded())) }.sorted { $0.day < $1.day }
