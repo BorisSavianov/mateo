@@ -26,9 +26,11 @@ targetTemplates:
     supportedDestinations: [iOS, macOS]
     sources:
       - path: App
-        excludes: [Info.plist, Info-Test.plist, Entitlements]
+        excludes: [Info.plist, Info-Test.plist, Entitlements, Sounds]
       - path: Vendor/maia/Maia3.mlpackage # made by Scripts, see docs/plans/chess-milestone-3.md
         buildPhase: sources
+      - path: Vendor/downloads/nn-1a298aa575a0.nnue # fetched by Scripts/fetch-dependencies.sh
+        buildPhase: resources
     dependencies:
       - package: Modules
         product: ChessCore
@@ -40,6 +42,10 @@ targetTemplates:
         product: Engines
       - package: Modules
         product: Storage
+      - package: Modules
+        product: Review
+      - package: Modules
+        product: Training
     info:
       path: App/Info.plist
       properties:
@@ -81,11 +87,14 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.mateo.chess
         DISPLAY_NAME: Mateo
   # The second copy, for tests and measurements: its own identifier, so its own data.
-  # Stockfish's network, the link and iCloud are in the test version only, until the app uses them.
+  # The link and iCloud are in the test version only, until the app uses them.
+  # The sounds are too, until they've been heard and approved (roadmap, milestone 4).
   MateoTest:
     templates: [App]
     sources:
-      - path: Vendor/downloads/nn-1a298aa575a0.nnue # fetched by Scripts/fetch-dependencies.sh
+      - path: App/Sounds # made by Scripts/make-sounds.py
+        buildPhase: resources
+      - path: Tests/Fixtures/TestCollection.sqlite # 120 puzzles, made by Scripts/make-test-puzzles.py
         buildPhase: resources
     dependencies:
       - package: Modules
@@ -111,7 +120,10 @@ targets:
   MateoTests:
     type: bundle.unit-test
     supportedDestinations: [iOS, macOS]
-    sources: [Tests/AppTests]
+    sources:
+      - path: Tests/AppTests
+      - path: Modules/Tests/StorageTests/PretendCloud.swift
+      - path: Modules/Tests/ReviewTests/RealGames.swift # 120 real games, for the reviews that are run by hand
     dependencies:
       - target: MateoTest
     settings:

@@ -176,6 +176,17 @@ public struct Position: Sendable, Hashable {
         (kinds[PieceKind.king.rawValue] & sides[side.index]).trailingZeroBitCount
     }
 
+    /// How many of `side`'s pieces and pawns attack `square`, whether or not they could legally move there.
+    public func attackCount(on square: Square, by side: Side) -> Int {
+        let them = sides[side.index], occupied = sides[0] | sides[1], index = square.index
+        let attackers = Attacks.pawn[side.opposite.index][index] & kinds[0] | Attacks.knight[index] & kinds[1]
+            | Attacks.king[index] & kinds[5] | Attacks.bishop(index, occupied) & (kinds[2] | kinds[4])
+            | Attacks.rook(index, occupied) & (kinds[3] | kinds[4])
+        return (attackers & them).nonzeroBitCount
+    }
+
+    public var pieceCount: Int { (sides[0] | sides[1]).nonzeroBitCount }
+
     func isAttacked(_ square: Int, by side: Side) -> Bool {
         let them = sides[side.index], occupied = sides[0] | sides[1]
         return Attacks.pawn[side.opposite.index][square] & kinds[0] & them != 0

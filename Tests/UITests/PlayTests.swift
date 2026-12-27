@@ -67,7 +67,7 @@ final class PlayTests: XCTestCase {
         move("h5", "f7")
         expect(tray("white"), "CONTAINS", "Wins by checkmate")
         expect(tray("black"), "CONTAINS", "Checkmated")
-        try audit()
+        try app.audit()
         press("play-again")
         expect(square("e2"), "==", "e2, white pawn")
         XCTAssertEqual(tray("white").label, "You, Your move")
@@ -127,12 +127,93 @@ final class PlayTests: XCTestCase {
         expect(square("e2"), "==", "e2, white pawn")
     }
 
+    func testAHintInTwoSteps() throws {
+        app.launchArguments += ["-hint", "b1c3"]
+        launch(games: Self.games)
+        press("continue")
+        press("hint")
+        expect(tray("white"), "CONTAINS", "Try the knight on b1")
+        press("hint")
+        expect(tray("white"), "CONTAINS", "Knight to c3")
+        try app.audit()
+        move("d2", "d3")
+        XCTAssertFalse(tray("white").label.contains("Knight to c3"))
+    }
+
+    func testAnOfferedDraw() {
+        app.launchArguments += ["-draws", "YES"]
+        launch(replies: "e7e5", games: Self.games)
+        press("continue")
+        press("more")
+        press("Offer a draw")
+        expect(tray("white"), "CONTAINS", "Draw by agreement")
+    }
+
+    func testAStyleAndAnOpening() throws {
+        launch(replies: "e7e5")
+        press("new-game")
+        press("Solid")
+        expect(element("style-detail"), "==", "Trades pieces and castles more often.")
+        press("choose-opening")
+        let search = app.textFields["opening-search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        try app.audit()
+        search.tap()
+        search.typeText("najdorf")
+        let found = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sicilian Defense: Najdorf Variation'")).firstMatch
+        XCTAssertTrue(found.waitForExistence(timeout: 5))
+        found.tap()
+        expect(element("choose-opening"), "CONTAINS", "Najdorf")
+        // The last stop on the ruler is Stockfish, which has neither.
+        let ruler = element("strength")
+        for _ in 0..<4 where !ruler.isHittable { app.swipeDown() }
+        ruler.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: ruler.coordinate(withNormalizedOffset: CGVector(dx: 0.99, dy: 0.5)))
+        XCTAssertFalse(app.buttons["Solid"].exists)
+        press("White")
+        press("start-game")
+        expect(tray("black"), "CONTAINS", "Stockfish")
+    }
+
     func testAnOpponentThatFailsCanBeAskedAgain() {
         launch(replies: "a1a1")
         startAsWhite()
         move("e2", "e4")
         expect(tray("black"), "CONTAINS", "Couldn't find a move")
         press("try-again")
+    }
+
+    func testTheChessClock() throws {
+        launch()
+        func reads(_ element: XCUIElement, _ words: String, line: UInt = #line) {
+            let read = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value CONTAINS %@", words), object: element)
+            XCTAssertEqual(XCTWaiter.wait(for: [read], timeout: 5), .completed, "\(element.value ?? "nothing")", line: line)
+        }
+        press("chess-clock")
+        let near = element("clock-near"), far = element("clock-far")
+        XCTAssertTrue(near.waitForExistence(timeout: 5))
+        try app.audit()
+        far.tap() // starts the near side
+        near.tap()
+        far.tap()
+        press("pause-clock")
+        reads(near, "Paused")
+        XCTAssertTrue((far.value as? String)?.contains("1 moves") == false, "a single move is one move")
+        // Leaving the app keeps it paused, and closing keeps the times.
+        near.tap()
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssertTrue(near.waitForExistence(timeout: 5))
+        reads(near, "Paused")
+        press("close-clock")
+        press("chess-clock")
+        reads(near, "Paused")
+        press("reset-clock")
+        press("confirm-reset")
+        reads(near, "start")
+        press("clock-times")
+        press("3 min")
+        press("use-times")
+        reads(near, "3 minutes")
     }
 
     func testDeletingAGame() {
@@ -171,38 +252,38 @@ final class PlayTests: XCTestCase {
     func testEveryScreenPassesTheAudit() throws {
         launch(games: Self.games)
         XCTAssertTrue(app.buttons["continue"].waitForExistence(timeout: 5))
-        try audit()
+        try app.audit()
         press("settings")
         XCTAssertTrue(app.switches["Haptics"].waitForExistence(timeout: 5))
-        try audit()
+        try app.audit(inAList: true)
         press("Done")
         press("new-game")
         XCTAssertTrue(app.buttons["start-game"].waitForExistence(timeout: 5))
-        try audit()
+        try app.audit(withPictures: true)
         press("Close")
         press("continue")
         XCTAssertTrue(tray("white").waitForExistence(timeout: 5))
-        try audit()
+        try app.audit()
     }
 
     func testEveryScreenPassesTheAuditInDark() throws {
         XCUIDevice.shared.appearance = .dark
         launch(games: Self.games)
         XCTAssertTrue(app.buttons["continue"].waitForExistence(timeout: 5))
-        try audit(dark: true)
+        try app.audit(dark: true)
         press("new-game")
         XCTAssertTrue(app.buttons["start-game"].waitForExistence(timeout: 5))
-        try audit(dark: true)
+        try app.audit(dark: true)
         press("Close")
         press("continue")
         XCTAssertTrue(tray("white").waitForExistence(timeout: 5))
-        try audit(dark: true)
+        try app.audit(dark: true)
     }
 
     func testAGameAtTheLargestTextSize() throws {
         launch(replies: "e7e5", textSize: Self.largest)
         XCTAssertTrue(app.buttons["new-game"].waitForExistence(timeout: 5))
-        try audit()
+        try app.audit()
         startAsWhite()
         move("e2", "e4")
         expect(square("e5"), "==", "e5, black pawn")
@@ -217,22 +298,52 @@ final class PlayTests: XCTestCase {
         sleep(2)
         move("e2", "e4")
         expect(square("e5"), "==", "e5, black pawn")
-        for name in ["take-back", "more", "previous-move", "next-move"] {
+        for name in ["take-back", "hint", "more", "previous-move", "next-move"] {
             let button = app.buttons[name]
             XCTAssertTrue(button.isHittable, name)
             XCTAssertGreaterThanOrEqual(min(button.frame.width, button.frame.height), 44, name)
         }
-        try audit()
+        try app.audit()
     }
 
-    private func audit(dark: Bool = false) throws {
-        sleep(1) // nothing is still coming in or going out
-        try app.performAccessibilityAudit { issue in
-            // On the dark page's soft light the check also reports words that a picture shows at more than 8 to 1.
-            // ContrastTests measures every colour there instead. See BoardScreenTests too.
-            if dark, issue.auditType == .contrast { return true }
-            print("AUDIT", issue.compactDescription, issue.detailedDescription, issue.element?.debugDescription ?? "no element")
-            return false
+    func testAboutNamesEveryPart() throws {
+        launch()
+        press("settings")
+        let about = app.buttons["about"].firstMatch
+        for _ in 0..<6 where !(about.exists && about.isHittable) { app.swipeUp(velocity: .slow) }
+        about.tap()
+        XCTAssertTrue(app.staticTexts["version"].waitForExistence(timeout: 5))
+        for part in ["Stockfish 19", "Maia-3", "GRDB 7", "Lichess", "tiramisu"] {
+            XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch.exists, part)
+        }
+        try app.audit(inASheet: true)
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'GRDB 7'")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Permission is hereby granted'")).firstMatch.waitForExistence(timeout: 5))
+    }
+
+    func testSettingsSayWhyNothingSyncs() throws {
+        app.launchArguments += ["-cloud", "signedOut"]
+        launch()
+        press("settings")
+        let line = app.staticTexts["sync-line"].firstMatch
+        for _ in 0..<6 where !(line.exists && line.isHittable) { app.swipeUp(velocity: .slow) }
+        XCTAssertEqual(line.label, "Not syncing. You're signed out of iCloud.")
+        try app.audit(inAList: true)
+        let toggle = app.switches["sync"].firstMatch
+        XCTAssertEqual(toggle.value as? String, "1")
+        toggle.switches.firstMatch.tap()
+        XCTAssertTrue(line.waitForNonExistence(timeout: 5))
+    }
+
+    /// The words that `audit(inAList:)` can't judge.
+    func testSettingsGrowWithTheTextSize() {
+        launch(textSize: Self.largest)
+        press("settings")
+        for name in ["Computer can resign", "Sounds", "High contrast board"] {
+            let words = app.staticTexts[name].firstMatch
+            for _ in 0..<12 where !(words.exists && words.isHittable) { app.swipeUp(velocity: .slow) }
+            XCTAssertTrue(words.isHittable, name)
+            XCTAssertGreaterThan(words.frame.height, 50, "\(name) at the largest text size")
         }
     }
 }

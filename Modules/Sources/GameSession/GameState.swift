@@ -135,6 +135,14 @@ public struct GameState: Sendable, Equatable {
         append(.end(game.outcome!))
     }
 
+    public mutating func agreeDraw(at time: Duration) {
+        expire(at: time)
+        guard game.outcome == nil else { return }
+        stop(at: time)
+        game.agreeDraw()
+        append(.end(game.outcome!))
+    }
+
     /// Ends the game if the running clock has reached zero. Says whether it did.
     @discardableResult
     public mutating func expire(at time: Duration) -> Bool {

@@ -133,12 +133,12 @@ import Testing
         try await database.setDeleted(imported, true)
         clock.set(1_800_000_000 + 20 * 86_400)
         try await database.setDeleted("a", true)
-        #expect(try await database.emptyExpired(syncing: false) == 0)
+        #expect(try await database.empty(cloudOff: true) == 0)
 
         clock.set(1_800_000_000 + 30 * 86_400 + 60)
         // With syncing on, a deletion iCloud doesn't have yet waits.
-        #expect(try await database.emptyExpired(syncing: true) == 0)
-        #expect(try await database.emptyExpired(syncing: false) == 1)
+        #expect(try await database.empty(cloudOff: false) == 0)
+        #expect(try await database.empty(cloudOff: true) == 1)
         #expect(try await database.recentlyDeleted().map(\.id) == ["a"])
         let trace = try #require(try await database.game(imported))
         #expect(trace.json.text.count < 200 && trace.isEmptied && trace.isDeleted)

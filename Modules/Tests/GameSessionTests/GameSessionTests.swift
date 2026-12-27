@@ -60,6 +60,19 @@ struct Broken: Error {}
     var full = false
     var held: [CheckedContinuation<Void, Never>] = []
     var holds = false
+    var accepts = false
+    var gives = false
+
+    func acceptsDraw(in game: Game) async throws -> Bool {
+        order.append("offer")
+        if holds { await withCheckedContinuation { held.append($0) } }
+        return accepts
+    }
+
+    func resigns(in game: Game) async throws -> Bool {
+        order.append("resign?")
+        return gives
+    }
 
     func reply(to request: ReplyRequest) async throws -> Reply {
         requests.append(request)
@@ -238,6 +251,99 @@ struct Broken: Error {}
         session.askAgain(); await settle()
         #expect(!session.opponentFailed)
         #expect(session.state.logText == "e2e4 e7e5")
+    }
+}
+
+/// Draw offers, the computer's resigning, and hints.
+@MainActor @Suite struct OfferTests {
+    let timer = TestTimer(), script = Script()
+
+    func session(_ log: String, aids: [Int] = []) throws -> GameSession {
+        let state = try GameState(control: TimeControl("600+0"), log: log, left: log.split(separator: " ").map { _ in 600_000 }, now: nil)
+        let session = GameSession(id: "g", state: state, human: .white, pace: .instant, aids: aids, opponent: script, store: script, timer: timer)
+        session.enter()
+        return session
+    }
+
+    func settle() async { for _ in 0..<200 { await Task.yield() } }
+
+    @Test func anAcceptedOfferIsADraw() async throws {
+        script.accepts = true
+        let session = try session("e2e4 e7e5")
+        session.offerDraw()
+        #expect(session.drawOffer == .asked)
+        await settle()
+        #expect(session.state.logText == "e2e4 e7e5 1/2-1/2:agreement")
+        #expect(script.saved.last?.log == "e2e4 e7e5 1/2-1/2:agreement")
+        #expect(session.clocks == Clocks(white: 600_000, black: 600_000))
+        #expect(session.drawOffer == .none)
+    }
+
+    @Test func afterARefusalYouWaitFiveMoves() async throws {
+        let session = try session("e2e4 e7e5")
+        #expect(session.canOfferDraw)
+        session.offerDraw(); await settle()
+        #expect(session.drawOffer == .refused)
+        #expect(session.state.game.outcome == nil)
+        #expect(!session.canOfferDraw)
+        for (move, reply) in [("g1f3", "b8c6"), ("f1c4", "g8f6"), ("d2d3", "f8c5"), ("c2c3", "d7d6")] {
+            script.replies = [Reply(move: Move(uci: reply)!, likeliest: 1)]
+            try session.play(Move(uci: move)!); await settle()
+            #expect(session.drawOffer == .none)
+            #expect(!session.canOfferDraw)
+        }
+        session.offerDraw(); await settle()
+        #expect(script.order.filter { $0 == "offer" }.count == 1)
+        script.replies = [Reply(move: Move(uci: "a7a6")!, likeliest: 1)]
+        try session.play(Move(uci: "b2b4")!); await settle()
+        #expect(session.canOfferDraw)
+    }
+
+    @Test func offersAreMadeOnYourTurnInAGameThatHasBegun() async throws {
+        let session = try session("")
+        #expect(!session.canOfferDraw)
+        script.holds = true
+        try session.play(Move(uci: "e2e4")!); await settle()
+        #expect(!session.canOfferDraw) // the computer is thinking
+        session.offerDraw()
+        #expect(session.drawOffer == .none)
+        script.held.removeFirst().resume()
+    }
+
+    /// An answer that comes after your next move no longer counts.
+    @Test func movingOnWithdrawsTheOffer() async throws {
+        script.accepts = true
+        script.holds = true
+        let session = try session("e2e4 e7e5")
+        session.offerDraw(); await settle()
+        try session.play(Move(uci: "g1f3")!)
+        script.held.removeFirst().resume(); await settle()
+        #expect(session.state.logText == "e2e4 e7e5 g1f3")
+        #expect(session.drawOffer == .none)
+        for held in script.held { held.resume() }
+    }
+
+    @Test func theComputerResignsOnlyIfItMay() async throws {
+        script.gives = true
+        script.replies = [Reply(move: Move(uci: "b8c6")!, likeliest: 1)]
+        let session = try session("e2e4 e7e5")
+        try session.play(Move(uci: "g1f3")!); await settle()
+        #expect(session.state.logText == "e2e4 e7e5 g1f3 b8c6")
+        session.opponentMayResign = true
+        try session.play(Move(uci: "f1c4")!); await settle()
+        #expect(session.state.logText == "e2e4 e7e5 g1f3 b8c6 f1c4 1-0:resignation")
+        #expect(!session.isThinking)
+        #expect(script.order.filter { $0 == "resign?" }.count == 1)
+    }
+
+    @Test func aHintIsNotedOnceForEachPosition() async throws {
+        let session = try session("e2e4 e7e5", aids: [1])
+        session.noteHint()
+        session.noteHint()
+        #expect(session.aids == [1, 2])
+        await session.finishSaving()
+        #expect(script.saved.last?.aids == [1, 2])
+        #expect(script.saved.count == 1)
     }
 }
 

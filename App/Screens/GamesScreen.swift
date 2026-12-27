@@ -40,7 +40,7 @@ struct GamesScreen: View {
     var body: some View {
         layout
             .foregroundStyle(Theme.text(scheme))
-            .task(id: Reading(filter: model.filter, changes: changes + transfer.changes, ready: app.database != nil)) {
+            .task(id: Reading(filter: model.filter, changes: changes + transfer.changes + app.reviewsClosed + (app.sync?.arrivals ?? 0), ready: app.database != nil)) {
                 if let database = app.database { await model.reload(database) }
             }
             .task(id: app.database != nil) {
@@ -48,6 +48,11 @@ struct GamesScreen: View {
                 guard let database = app.database, let names = app.names else { return }
                 try? await database.nameOpenings(names)
                 changes += 1
+            }
+            .onChange(of: app.wantsImport, initial: true) { _, wanted in
+                guard wanted else { return }
+                app.wantsImport = false
+                picking = true
             }
             .fileImporter(isPresented: $picking, allowedContentTypes: [PGNDocument.type, .plainText]) { result in
                 if case .success(let url) = result, let database = app.database { transfer.importFile(url, into: database, names: app.names) }
@@ -165,7 +170,7 @@ struct GamesScreen: View {
 
     private var searching: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SearchField(words: $model.filter.words)
+            SearchField(app: app, words: $model.filter.words)
             Filters(filter: $model.filter, months: model.months, openings: model.openings)
         }
     }
@@ -275,7 +280,9 @@ struct PlaceTitle: View {
 }
 
 private struct SearchField: View {
+    let app: AppModel
     @Binding var words: String
+    @FocusState private var focused: Bool
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -291,7 +298,13 @@ private struct SearchField: View {
                 .textInputAutocapitalization(.never)
                 .submitLabel(.search)
                 #endif
+                .focused($focused)
                 .accessibilityIdentifier("search")
+                .onChange(of: app.wantsSearch, initial: true) { _, wanted in
+                    guard wanted else { return }
+                    app.wantsSearch = false
+                    focused = true
+                }
             if !words.isEmpty {
                 Button { words = "" } label: { Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44).contentShape(.rect) }
                     .buttonStyle(.plain)

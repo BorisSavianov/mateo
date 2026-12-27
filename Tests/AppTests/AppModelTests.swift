@@ -10,7 +10,7 @@ import Testing
     let folder = URL.temporaryDirectory.appending(path: "AppModelTests-\(UUID().uuidString)", directoryHint: .isDirectory)
 
     func app(_ replies: String = "") async -> AppModel {
-        let app = AppModel(folder: folder, keeper: DeviceIDKeeper(service: "app.mateo.device.unit-test")) { _, _ in ScriptedOpponent(replies) }
+        let app = AppModel(folder: folder, keeper: DeviceIDKeeper(service: "app.mateo.device.unit-test"), opponent: { _, _ in ScriptedOpponent(replies) })
         await app.open()
         app.pace = .instant
         app.choice.side = .white
@@ -65,6 +65,23 @@ import Testing
         #expect(again.clock[.white] != nil)
         again.board.play(Self.move("g1f3"))
         try await until("the reply") { again.game.moves.count == 4 }
+    }
+
+    /// Ten games count before the app suggests anybody (D-009).
+    @Test func aFairOpponentAfterTenGames() async throws {
+        let app = await app(), database = try #require(app.database)
+        for index in 0..<10 {
+            app.chooseNewGame()
+            try await until("New game opens") { app.place == .newGame }
+            #expect(app.fairOpponent == nil)
+            app.cancelNewGame()
+            let record = GameRecord.againstComputer(begun: .now, clock: nil, human: .white, computer: ComputerPlayer(setting: 1400, label: 1250, pace: "natural"))
+            try await database.savePlay(of: record, log: "e2e4 e7e5 \(index % 2 == 0 ? "1-0" : "0-1"):resignation", left: [nil, nil], now: nil)
+        }
+        app.chooseNewGame()
+        try await until("New game opens") { app.place == .newGame }
+        let fair = try #require(app.fairOpponent)
+        #expect((1150...1300).contains(fair))
     }
 
     @Test func aGameWithoutAMoveIsNotKept() async throws {
@@ -146,13 +163,13 @@ import Testing
 
     @Test func settingsAndChoicesAreKept() async throws {
         let first = await app()
-        first.choice.strength = 1500
+        first.choice.strength = .about(1500)
         first.haptics = false
         first.highContrast = true
         await first.finishKeeping()
-        let second = AppModel(folder: folder, keeper: DeviceIDKeeper(service: "app.mateo.device.unit-test")) { _, _ in ScriptedOpponent("") }
+        let second = AppModel(folder: folder, keeper: DeviceIDKeeper(service: "app.mateo.device.unit-test"), opponent: { _, _ in ScriptedOpponent("") })
         await second.open()
-        #expect(second.choice.strength == 1500 && second.choice.side == .white && second.pace == .instant)
+        #expect(second.choice.strength == .about(1500) && second.choice.side == .white && second.pace == .instant)
         #expect(!second.haptics && second.highContrast)
     }
 
@@ -160,11 +177,89 @@ import Testing
     @Test func theLastOfManyQuickChangesCounts() async throws {
         let app = await app()
         for round in 0..<20 {
-            for strength in stride(from: 600, through: 2050, by: 50) { app.choice.strength = strength }
-            app.choice.strength = 700 + 50 * round
+            for strength in stride(from: 600, through: 2050, by: 50) { app.choice.strength = .about(strength) }
+            app.choice.strength = .about(700 + 50 * round)
             await app.finishKeeping()
             #expect(try await app.database?.setting("new")?["strength"]?.int == 700 + 50 * round)
         }
+    }
+
+    // MARK: Hints, draws and resigning
+
+    /// An app whose hint is always g1f3, whatever the position.
+    func helped(_ replies: String = "e7e5", hint: String = "g1f3", draws: Bool = false, gives: Bool = false) async -> AppModel {
+        let app = AppModel(folder: folder, keeper: DeviceIDKeeper(service: "app.mateo.device.unit-test"), hint: { _ in Move(uci: hint) },
+                           opponent: { _, _ in ScriptedOpponent(replies, draws: draws, gives: gives) })
+        await app.open()
+        app.pace = .instant
+        app.choice.side = .white
+        return app
+    }
+
+    @Test func aHintShowsThePieceAndThenTheSquare() async throws {
+        let app = await helped(), game = try await start(app), knight = Self.move("g1f3")
+        game.board.play(Self.move("e2e4"))
+        try await until("the reply") { game.game.moves.count == 2 }
+        game.showHint()
+        #expect(game.hint == .asked && !game.canHint)
+        try await until("the hint") { game.hint == .piece(knight) }
+        #expect(game.board.hint == .init(from: Square("g1")!))
+        #expect(game.board.announcement?.text == "Try the knight on g1")
+        game.showHint()
+        #expect(game.hint == .move(knight) && game.board.hint == .init(from: Square("g1")!, to: Square("f3")!))
+        #expect(game.session.aids == [2]) // one hint, however often you press
+        game.board.play(knight)
+        #expect(game.hint == .none && game.board.hint == nil)
+        await game.leave()
+        #expect(try await app.database?.game(game.record.id)?.aids == [2])
+        // It's still known after the next start.
+        await app.refresh()
+        app.resume(try #require(app.unfinished.first))
+        #expect(app.game?.session.aids == [2])
+    }
+
+    @Test func lookingBackOrAnImpossibleMoveGivesNoHint() async throws {
+        let app = await helped(hint: "a1a8"), game = try await start(app)
+        game.showHint()
+        try await until("the answer") { game.hint == .failed }
+        #expect(game.session.aids.isEmpty && game.canHint)
+        game.board.play(Self.move("e2e4"))
+        try await until("the reply") { game.game.moves.count == 2 }
+        game.step(-1)
+        #expect(!game.canHint)
+        game.showHint()
+        #expect(game.hint == .none)
+    }
+
+    @Test func aDrawByAgreementEndsTheGame() async throws {
+        let app = await helped(draws: true), game = try await start(app)
+        game.board.play(Self.move("e2e4"))
+        try await until("the reply") { game.game.moves.count == 2 }
+        game.offerDraw()
+        try await until("the answer") { game.isOver }
+        #expect(game.game.outcome == Outcome(.draw, .agreement))
+    }
+
+    @Test func theComputerResignsOnlyWithTheSettingOn() async throws {
+        let app = await helped("e7e5 b8c6", gives: true), game = try await start(app)
+        game.board.play(Self.move("e2e4"))
+        try await until("the reply") { game.game.moves.count == 2 }
+        app.computerResigns = true
+        game.board.play(Self.move("g1f3"))
+        try await until("the end") { game.isOver }
+        #expect(game.game.outcome == Outcome(.white, .resignation))
+        await app.finishKeeping()
+        #expect(try await app.database?.setting("resigns")?.bool == true)
+    }
+
+    @Test func theChosenStyleAndOpeningAreInTheRecord() async throws {
+        let app = await helped()
+        app.choice.style = .solid
+        app.choice.opening = ["e2e4", "e7e5"].map(Self.move)
+        let game = try await start(app)
+        #expect(game.record.computer?.style == "solid" && game.record.computer?.opening == ["e2e4", "e7e5"])
+        let player = EngineLoaders().opponent(for: game.record) as? MaiaPlayer
+        #expect(player?.style == .solid && player?.opening.count == 2 && player?.setting == 1067)
     }
 
     @Test func aDamagedFileIsKeptAndTheAppGoesOn() async throws {

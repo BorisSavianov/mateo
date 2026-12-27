@@ -24,6 +24,15 @@ public struct Reply: Sendable, Equatable {
 
 public protocol Opponent: Sendable {
     func reply(to request: ReplyRequest) async throws -> Reply
+    /// Whether it takes the draw you offer on your turn.
+    func acceptsDraw(in game: Game) async throws -> Bool
+    /// Whether it gives this game up, on its own turn.
+    func resigns(in game: Game) async throws -> Bool
+}
+
+extension Opponent {
+    public func acceptsDraw(in game: Game) async throws -> Bool { false }
+    public func resigns(in game: Game) async throws -> Bool { false }
 }
 
 public enum Pace: String, Sendable, CaseIterable {
@@ -44,6 +53,8 @@ public struct GameSnapshot: Sendable, Equatable {
     public let log: String
     public let left: [Int?]
     public let now: Clocks?
+    /// For each hint, the number of events in the log when it was shown.
+    public let aids: [Int]
 }
 
 public protocol GameStore: Sendable {

@@ -38,6 +38,11 @@ extension GameDatabase {
     }
 }
 
+private extension PGNMove {
+    /// The move and what branches off there, without any words.
+    var bare: PGNMove { PGNMove(move, variations: variations.map { $0.map(\.bare) }) }
+}
+
 extension GameRecord {
     /// The current line, without takebacks, with what the game's file or clocks say about it.
     public var pgnGame: PGNGame? {
@@ -47,6 +52,12 @@ extension GameRecord {
         let same = zip(moves, replay.moves).prefix { $0.move == $1 }.count
         moves.removeSubrange(same...)
         moves += replay.moves.dropFirst(same).map { PGNMove($0) }
+        let variations = Variations(self)
+        for index in moves.indices {
+            // A file's own comments inside its variations are kept only while nobody has changed the lines there.
+            let lines = variations.written(after: replay.moves.prefix(index).map { $0 })
+            if lines.map({ $0.map(\.bare) }) != moves[index].variations.map({ $0.map(\.bare) }) { moves[index].variations = lines }
+        }
         for (index, clock) in replay.clocks.enumerated() where clock != nil { moves[index].clock = clock }
 
         var tags = json["pgn"]?["tags"]?.array?.compactMap { tag -> PGNTag? in

@@ -52,10 +52,10 @@ public final class GameDatabase: Sendable {
 
     /// Keep it in the Keychain, on this device only, and give it to `open` the next time.
     public let deviceID: String
-    let pool: DatabasePool
+    let pool: any DatabaseWriter
     let clock: @Sendable () -> Date
 
-    private init(pool: DatabasePool, deviceID: String, clock: @escaping @Sendable () -> Date) {
+    init(pool: any DatabaseWriter, deviceID: String, clock: @escaping @Sendable () -> Date) {
         self.pool = pool
         self.deviceID = deviceID
         self.clock = clock
@@ -180,7 +180,7 @@ public final class GameDatabase: Sendable {
 
     /// Saves a game after a move, a takeback, its end, or when its clocks stop. `game` says what the game is; it's
     /// written with the first move. A saved game only ever gets longer.
-    public func savePlay(of game: GameRecord, log: String, left: [Int?], now: [Int]?) async throws {
+    public func savePlay(of game: GameRecord, log: String, left: [Int?], now: [Int]?, aids: [Int] = []) async throws {
         let events = log.split(separator: " ")
         guard !events.isEmpty else { return }
         try await write { db, stamp in
@@ -189,7 +189,12 @@ public final class GameDatabase: Sendable {
             record.set("log", .string(log))
             record.set("left", .array(left.map { $0.map(JSON.int) ?? .null }))
             record.set("now", now.map { .array($0.map(JSON.int)) } ?? .null)
+            if !aids.isEmpty { record.set("aids", .array(Set(record.aids + aids).sorted().map(JSON.int))) }
             record.set("played", stamp.json)
+            // Deleted on the other device while it was open here: playing on keeps it.
+            if record.isDeleted, events.count > (try Self.game(game.id, db)?.events.count ?? 0) {
+                return try Self.save(Self.marked(record, false, stamp), db, gone: .some(nil))
+            }
             try Self.save(record, db)
         }
     }
@@ -233,7 +238,7 @@ public final class GameDatabase: Sendable {
         }
     }
 
-    private static func marked(_ record: GameRecord, _ deleted: Bool, _ stamp: Stamp) -> GameRecord {
+    static func marked(_ record: GameRecord, _ deleted: Bool, _ stamp: Stamp) -> GameRecord {
         var record = record
         record.set("del", .object(["on": .bool(deleted), "at": stamp.json, "seen": deleted ? .string(record.seen) : .null]))
         return record
@@ -286,11 +291,11 @@ public final class GameDatabase: Sendable {
             ?? .object(["v": .int(1), "e": .object([:])])
     }
 
-    private static func local(_ key: String, _ db: Database) throws -> JSON? {
+    static func local(_ key: String, _ db: Database) throws -> JSON? {
         try Data.fetchOne(db, sql: "select value from state where key = ?", arguments: [key]).map { try JSON($0) }
     }
 
-    private static func setLocal(_ key: String, _ value: JSON, _ db: Database) throws {
+    static func setLocal(_ key: String, _ value: JSON, _ db: Database) throws {
         try db.execute(sql: "insert into state (key, value) values (?, ?) on conflict (key) do update set value = excluded.value",
                        arguments: [key, value.data])
     }
@@ -321,12 +326,13 @@ public final class GameDatabase: Sendable {
     // MARK: Lists
 
     static func rebuildLists(_ db: Database) throws {
-        try db.execute(sql: "delete from library; delete from search")
+        try db.execute(sql: "delete from library; delete from search; delete from own")
         let bodies = try Data.fetchCursor(db, sql: "select body from record where kind = 1 and body is not null")
         while let body = try bodies.next() {
             // A record that can't be read is left alone.
             if let record = try? GameRecord(body) { try list(record, db) }
         }
+        try rebuildDays(db)
         try setLocal("derived", .int(derived), db)
     }
 
@@ -341,9 +347,11 @@ public final class GameDatabase: Sendable {
         // A line of `search` has the row number of its line in `library`, so that it's found at once.
         try db.execute(sql: "delete from search where rowid = (select rowid from library where id = ?)", arguments: [game.id])
         try db.execute(sql: "delete from library where id = ?", arguments: [game.id])
+        try db.execute(sql: "delete from own where game = ?", arguments: [game.id])
         guard !game.isEmptied else { return }
         let end = game.end, played = Double(game.played.milliseconds) / 1000, white = name(game, "white"), black = name(game, "black")
         let result = end.flatMap { results.firstIndex(of: $0.result) }, you = try side(of: game, db)
+        let person = game.computer.flatMap { $0.isStockfish ? nil : $0 }
         let counted = game.kind == .computer && end != nil && game.start == nil && !game.hasTakeback && !game.hasAids
             && !game.isDeleted && game.computer?.engine.hasPrefix("maia3") == true
         try db.execute(sql: """
@@ -354,18 +362,18 @@ public final class GameDatabase: Sendable {
                 game.id, game.json["of"]?.string, game.kind.flatMap(kinds.firstIndex(of:)), game.begun, played, end == nil ? nil : played,
                 game.isFinished, game.isDeleted ? Stamp(game.json["del"]?["at"]).map { Double($0.milliseconds) / 1000 } : nil,
                 result, end.flatMap { reasons.firstIndex(of: $0.reason) }, white, black, you.map { $0 == .white ? 0 : 1 },
-                game.computer?.setting, game.computer?.style, game.computer?.label, counted, game.halfMoves, opening,
+                person?.setting, person?.style, person?.label, counted, game.halfMoves, opening,
             ])
-        try db.execute(sql: "insert into search (rowid, id, words) values (?, ?, ?)",
+        try db.execute(sql: "insert or replace into search (rowid, id, words) values (?, ?, ?)",
                        arguments: [db.lastInsertedRowID, game.id,
                                    words(of: game, white: white, black: black, result: result, you: you, opening: opening)])
+        try Self.list(reviewOf: game, db)
     }
 
     static func name(_ game: GameRecord, _ side: String) -> String {
         let player = game.json[side]
         if let name = player?["name"]?.string { return name }
-        if let computer = ComputerPlayer(player) { return "Computer (about \(computer.label))" }
-        if player?["engine"]?.string?.hasPrefix("stockfish") == true { return "Stockfish" }
+        if let computer = ComputerPlayer(player) { return computer.isStockfish ? "Stockfish" : "Computer (about \(computer.label))" }
         if let device = player?["device"]?.string { return device == "mac" ? "Mac" : "iPhone" }
         return "You"
     }

@@ -80,7 +80,7 @@ public struct RatingHistory: Sendable, Hashable {
             guard tried.insert(attempt.puzzle).inserted, attempt.kind == .session || attempt.kind == .daily,
                   let puzzle = attempt.rating, let deviation = attempt.deviation else { continue }
             if let last {
-                rating = rating.rested(days: Double(attempt.stamp.milliseconds - last.milliseconds) / 86_400_000)
+                rating = rating.rested(days: (Double(attempt.stamp.milliseconds) - Double(last.milliseconds)) / 86_400_000)
             }
             let played = PuzzleRating.Played(
                 rating: Double(puzzle), deviation: Double(deviation), score: attempt.solved ? 1 : 0

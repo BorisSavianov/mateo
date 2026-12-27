@@ -223,27 +223,6 @@ extension GameDatabase {
         }
     }
 
-    /// Leaves only a trace of games deleted more than thirty days ago (data reference, section 9). With syncing
-    /// on, a deletion that iCloud doesn't have yet waits.
-    @discardableResult
-    public func emptyExpired(syncing: Bool) async throws -> Int {
-        let before = clock().timeIntervalSince1970 - Double(Self.keptDays) * 86_400
-        return try await write { db, _ in
-            let bodies = try Data.fetchAll(db, sql: """
-                select body from record where gone is not null and gone < ? and kind = 1 and held is null and body is not null
-                """ + (syncing ? " and unsent = 0" : ""), arguments: [before])
-            var count = 0
-            for body in bodies {
-                guard let old = try? GameRecord(body), old.isDeleted, !old.isEmptied else { continue }
-                var trace: [String: JSON] = ["id": .string(old.id), "gone": .bool(true)]
-                for key in ["v", "of", "del"] { trace[key] = old.json[key] }
-                try Self.save(try GameRecord(.object(trace)), db)
-                count += 1
-            }
-            return count
-        }
-    }
-
     // MARK: Which side was you
 
     /// Chooses your side in one game, or neither.

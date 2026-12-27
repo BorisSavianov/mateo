@@ -55,7 +55,7 @@ final class GamesTests: XCTestCase {
         appears(words("No games yet"))
         appears(app.buttons["Play a game"])
         appears(app.buttons["import"])
-        try audit()
+        try app.audit()
     }
 
     func testImportingAsksWhichPlayerYouAre() throws {
@@ -63,7 +63,7 @@ final class GamesTests: XCTestCase {
         appears(words("3 of 4 games added"))
         appears(words("Game 4 has an illegal move at move 2."))
         appears(words("Which player are you?"))
-        try audit()
+        try app.audit()
         press("Me, 2 games")
         press("import-done")
         counts(3)
@@ -117,7 +117,7 @@ final class GamesTests: XCTestCase {
         reads(square("f7"), "f7, black pawn")
         press("next-move")
         reads(square("f7"), "f7, white queen")
-        try audit()
+        try app.audit()
         press("close")
         counts(3)
     }
@@ -140,7 +140,7 @@ final class GamesTests: XCTestCase {
         counts(2)
         press("recently-deleted")
         appears(words("30 days left"))
-        try audit()
+        try app.audit()
         press("restore")
         appears(words("Nothing deleted"))
         press("close")
@@ -167,16 +167,16 @@ final class GamesTests: XCTestCase {
         press("white pawn")
         square("e2").tap()
         reads(square("e2"), "e2, white pawn")
-        try audit()
+        try app.audit()
         press("setup-done")
         reads(square("e2"), "e2, white pawn")
         square("e2").tap()
         square("e4").tap()
         reads(square("e4"), "e4, white pawn")
         reads(element("status"), "Black to move")
-        try audit()
+        try app.audit()
         press("add-to-games")
-        try audit()
+        try app.audit()
         press("add")
         reads(element("status"), "Added to Games")
     }
@@ -194,7 +194,7 @@ final class GamesTests: XCTestCase {
         press("fen")
         let field = element("fen-text")
         appears(field)
-        try audit() // before the keyboard is up, whose own suggestions the check finds fault with
+        try app.audit() // before the keyboard is up, whose own suggestions the check finds fault with
         press("Clear text")
         field.tap()
         field.typeText("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1")
@@ -207,45 +207,34 @@ final class GamesTests: XCTestCase {
         XCUIDevice.shared.appearance = .dark
         launch()
         counts(3)
-        try audit(dark: true)
+        try app.audit(dark: true)
         line("Won in 4 moves").tap()
         appears(square("f7"))
-        try audit(dark: true)
+        try app.audit(dark: true)
         press("close")
         press("more")
         press("Set up a position")
         press("set-up")
         appears(element("setup-done"))
-        try audit(dark: true)
+        try app.audit(dark: true)
         press("close")
-        try audit(dark: true)
+        try app.audit(dark: true)
     }
 
     func testAtTheLargestTextSize() throws {
         launch(textSize: Self.largest)
         appears(lines.firstMatch)
-        try audit()
+        try app.audit()
         lines.firstMatch.tap()
         appears(square("e2"))
-        try audit()
+        try app.audit()
         press("close")
         press("Add")
         press("Set up a position")
         appears(element("status"))
-        try audit()
+        try app.audit()
         press("set-up")
         appears(square("e2"))
-        try audit()
-    }
-
-    private func audit(dark: Bool = false) throws {
-        sleep(1) // nothing is still coming in or going out
-        try app.performAccessibilityAudit { issue in
-            // On the dark page's soft light the check also reports words that a picture shows at more than 8 to 1.
-            // ContrastTests measures every colour there instead. See BoardScreenTests too.
-            if dark, issue.auditType == .contrast { return true }
-            print("AUDIT", issue.compactDescription, issue.detailedDescription, issue.element?.debugDescription ?? "no element")
-            return false
-        }
+        try app.audit()
     }
 }

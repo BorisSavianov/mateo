@@ -36,7 +36,8 @@ struct GameScreen: View {
         let shown = game.shown
         return Tray(side: side,
                     status: GameWording.status(for: side, you: game.you, in: shown, lastMove: game.lastMove, lookingBack: game.lookingBack,
-                                               failed: game.session.opponentFailed, problem: game.savingProblem),
+                                               hint: game.hint, draw: game.session.drawOffer,
+                                               failed: game.session.opponentFailed, problem: game.savingProblem, notice: game.notice),
                     captured: shown.captured(by: side),
                     active: !game.lookingBack && !game.isOver && shown.position.sideToMove == side,
                     boardEdge: boardEdge,
@@ -167,6 +168,7 @@ struct GameActions: View {
         #if os(macOS)
         HStack(spacing: 12) {
             if game.isOver, !game.lookingBack {
+                Button("Review") { app.openReview(of: game.savedID) }.accessibilityIdentifier("review")
                 Button("Play again") { app.startAgain() }
                 Button("New game") { app.chooseNewGame() }
             } else {
@@ -176,8 +178,20 @@ struct GameActions: View {
                     Button("Return") { game.returnToGame() }
                 } else {
                     Button("Take back") { game.takeBack() }.disabled(!game.session.canTakeBack)
+                    Button("Hint") { game.showHint() }.disabled(!game.canHint)
                 }
-                Button("Resign") { game.question = .resign }.disabled(game.isOver)
+                Menu {
+                    Button("Turn board") { game.board.turn() }
+                    Divider()
+                    Button("Offer a draw") { game.offerDraw() }.disabled(!game.session.canOfferDraw)
+                    Button("Start again") { game.question = .startAgain }
+                    Button("Finish later") { app.finishLater() }
+                    Button("Resign") { game.question = .resign }
+                } label: {
+                    Text("More")
+                }
+                .menuStyle(.button)
+                .menuIndicator(.hidden)
             }
         }
         .buttonStyle(QuietButton())
@@ -189,11 +203,14 @@ struct GameActions: View {
             } else if game.lookingBack {
                 action("Return", "arrow.uturn.forward", id: "return") { game.returnToGame() }
             } else if game.isOver {
+                action("Review", "text.magnifyingglass", id: "review") { app.openReview(of: game.savedID) }
                 action("Play again", "arrow.counterclockwise", id: "play-again") { app.startAgain() }
                 action("Done", "checkmark", id: "done") { app.finishLater() }
             } else {
                 action("Take back", "arrow.uturn.backward", id: "take-back") { game.takeBack() }
                     .disabled(!game.session.canTakeBack)
+                action("Hint", "lightbulb", id: "hint") { game.showHint() }
+                    .disabled(!game.canHint)
             }
             more
         }
@@ -227,6 +244,7 @@ struct GameActions: View {
             }
             Button("Turn board", systemImage: "arrow.up.arrow.down") { game.board.turn() }
             if !game.isOver {
+                Button("Offer a draw", systemImage: "equal") { game.offerDraw() }.disabled(!game.session.canOfferDraw)
                 Button("Start again", systemImage: "arrow.counterclockwise") { game.question = .startAgain }
                 Button("Finish later", systemImage: "clock") { app.finishLater() }
                 Button("Resign", systemImage: "flag", role: .destructive) { game.question = .resign }

@@ -12,6 +12,7 @@ struct MarksLayer: View {
     let hover: Square?
     let checked: Square?
     let cursor: Square?
+    var hint: BoardController.Hint?
     var differentiate = false
 
     var body: some View {
@@ -51,6 +52,11 @@ struct MarksLayer: View {
                 }
                 .placed(on: square, geometry)
             }
+            if let hint {
+                // The same frame that marks a piece you can take: here is something to press.
+                captureFrame(size: size).placed(on: hint.from, geometry)
+                if let to = hint.to { captureFrame(size: size).placed(on: to, geometry) }
+            }
             if let hover, targets[hover] != nil {
                 Rectangle().fill(palette.brass.opacity(0.55))
                     .overlay { Rectangle().strokeBorder(palette.edge, lineWidth: 1.5) }
@@ -79,6 +85,94 @@ struct MarksLayer: View {
             .overlay { shape.strokeBorder(palette.edge, lineWidth: size * 0.09) }
             .overlay { shape.strokeBorder(palette.brass, lineWidth: size * 0.055).padding(size * 0.018) }
             .padding(size * 0.03)
+    }
+}
+
+/// A brass arrow over the pieces, from the middle of one square to the edge of the other's middle.
+struct HintArrow: View {
+    let from: Square
+    let to: Square
+    let geometry: BoardGeometry
+    let palette: BoardPalette
+
+    /// How much of its length is there.
+    var grown: CGFloat = 1
+
+    var body: some View {
+        let arrow = ArrowShape(from: geometry.center(of: from), to: geometry.center(of: to), size: geometry.squareSize, grown: grown)
+        arrow.fill(palette.brass).stroke(palette.edge, style: StrokeStyle(lineWidth: max(1.5, geometry.squareSize * 0.03), lineJoin: .round))
+            .shadow(color: .black.opacity(0.35), radius: geometry.squareSize * 0.05, y: geometry.squareSize * 0.03)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+}
+
+/// Its head stops short of the middle of the square, so that the piece there stays readable.
+private struct ArrowShape: Shape {
+    let from: CGPoint
+    let to: CGPoint
+    let size: CGFloat
+    var grown: CGFloat
+
+    var animatableData: CGFloat {
+        get { grown }
+        set { grown = newValue }
+    }
+
+    nonisolated func path(in _: CGRect) -> Path {
+        let start = from, end = to
+        let length = max(hypot(end.x - start.x, end.y - start.y) * grown, size * 0.7), half = size * 0.05, head = size * 0.17, tip = length - size * 0.12
+        var path = Path()
+        path.addLines([CGPoint(x: size * 0.3, y: -half), CGPoint(x: tip - head * 1.5, y: -half), CGPoint(x: tip - head * 1.5, y: -head),
+                       CGPoint(x: tip, y: 0), CGPoint(x: tip - head * 1.5, y: head), CGPoint(x: tip - head * 1.5, y: half),
+                       CGPoint(x: size * 0.3, y: half)])
+        path.closeSubpath()
+        return path.applying(CGAffineTransform(translationX: start.x, y: start.y).rotated(by: atan2(end.y - start.y, end.x - start.x)))
+    }
+}
+
+/// A move being explained. It lies under the pieces and grows from its start.
+struct NoteArrow: View {
+    let move: Move
+    let geometry: BoardGeometry
+    let palette: BoardPalette
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var grown = false
+
+    var body: some View {
+        HintArrow(from: move.from, to: move.to, geometry: geometry, palette: palette, grown: grown || reduceMotion ? 1 : 0)
+            .onAppear { withAnimation(.easeOut(duration: 0.25)) { grown = true } }
+    }
+}
+
+/// The ivory tabs on the squares that sentences talk about. A pin sits on the other corner.
+struct NumbersLayer: View {
+    let numbers: [Square: Int]
+    let geometry: BoardGeometry
+    @Environment(\.legibilityWeight) private var weight
+
+    var body: some View {
+        let size = geometry.squareSize * 0.32
+        ZStack {
+            ForEach(numbers.sorted { $0.value < $1.value }, id: \.key) { square, number in
+                Text(verbatim: "\(number)")
+                    .font(.custom(Lettering.face(weight), fixedSize: size * 0.72))
+                    .foregroundStyle(Color(hex: 0x2A141E))
+                    .frame(width: size, height: size)
+                    .background(Color(hex: 0xFBF3E4), in: .rect(cornerRadius: size * 0.18))
+                    .shadow(color: .black.opacity(0.4), radius: size * 0.05, y: size * 0.05)
+                    .position(tab(on: square, size))
+            }
+        }
+        .frame(width: geometry.side, height: geometry.side)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true) // its square says the number
+    }
+
+    private func tab(on square: Square, _ size: CGFloat) -> CGPoint {
+        let frame = geometry.frame(of: square)
+        return CGPoint(x: frame.minX + size * 0.56, y: frame.minY + size * 0.56)
     }
 }
 

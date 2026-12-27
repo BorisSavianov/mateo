@@ -104,7 +104,7 @@ let foolsMate = "1. f3 e5 2. g4 Qh4#"
         let id = try await database.library()[0].id
         try await database.setDeleted(id, true)
         clock.set(1_800_000_000 + 31 * 86_400)
-        #expect(try await database.emptyExpired(syncing: false) == 1)
+        #expect(try await database.empty(cloudOff: true) == 1)
         let summary = try await database.importGames(file)
         #expect(summary.added == 1)
         #expect(try await database.library().map(\.id) == [id])

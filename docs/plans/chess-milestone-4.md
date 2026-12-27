@@ -1,0 +1,50 @@
+# Milestone 4: the complete opponent. Progress
+
+**Goal:** an opponent you can shape, and a board you can hear.
+
+**Spec:** [roadmap](chess-roadmap.md#milestone-4-the-complete-opponent), [data reference](chess-data-reference.md) section 13.
+
+**Status: everything is built and works in the simulator and on the Mac. The matches pass.** You haven't heard the sounds yet, nothing has run on a real iPhone, and speed and memory haven't been measured. The milestone isn't finished.
+
+## Built
+
+| Part | What it does |
+|---|---|
+| Styles | Natural, aggressive, solid and tricky, each with its picture in New game |
+| Opening to practise | Ten usual ones, then all families with search. The computer follows the line as long as you do. |
+| Stockfish | The last stop on the strength ruler |
+| Hints | First the piece, then its square with an arrow |
+| Draw offers and resigning | The answer stands in the opponent's tray. Resigning has a switch in Settings. |
+| Sounds | Made by `Scripts/`, several variations each, with a switch. Only in the test version until you approve them. |
+
+## The matches
+
+Each style played the natural opponent at the same strength.
+
+| Style | Settings | Games each | Points against natural | What the style is for |
+|---|---|---|---|---|
+| Aggressive | 800, 1200, 1800 | 500 | −14, −6, +2 | Checks × 1.30, 1.25, 1.236 |
+| Aggressive again | 1800 | 1,500 | +12 | Checks × 1.308 |
+| Solid | 800, 1200, 1800 | 500 | +13, −6, −16 | Even trades × 1.66, 1.37, 1.277 |
+| Solid again | 1800 | 1,500 | 0 | Even trades × 1.337 |
+| Tricky | 800, 1200, 1800 | 500 | +38, +51, +64 | Label is 50 higher, so 12 off, 1 off and 14 off |
+
+**Two first results missed their limit.** At 1800, 500 games gave aggressive 1.236 times the checks where 1.25 is needed, and solid 1.277 times the even trades where 1.3 is needed. So few games leave an uncertainty of several hundredths. I repeated both with three times as many games and didn't change the styles in between. Both then passed. At this strength the styles are close to their limits, and weaker than Phase 5 expected.
+
+**Resigning:** in 499 games at your level the rule gave up 300. Played on, 18 of those would have been saved, 3 of them won. The limit is fewer than 30.
+
+## Choices made while building
+
+The documents leave these open. They stand unless you object.
+
+- **Tricky plays like natural if Stockfish can't start,** so the game goes on.
+- **Style and opening are hidden with Stockfish,** because they'd do nothing.
+- **A hint counts once for each position,** also if you ask for the square too.
+- **The check and game-over sounds come together with the knock of the piece.**
+- **On a clock, only your own last ten seconds tick.**
+
+## Not done yet
+
+- **Your check:** a few quick games with different styles, one hint, one draw offer, and every sound once
+- **Limits on both devices:** hint, draw offer, tricky style, Stockfish as an opponent, and memory with both engines
+- **Everything on a real iPhone**

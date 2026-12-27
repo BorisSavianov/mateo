@@ -51,6 +51,15 @@ enum TestModel {
         #expect(worst < 0.015)
     }
 
+    /// A review gives the positions themselves, because an imported game may play on where the rules would stop.
+    @Test(.enabled(if: TestModel.isThere)) func answersTheSameFromAListOfPositions() async throws {
+        let maia = try await TestModel.maia.value
+        let game = try TestModel.game("e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1")
+        let positions = game.moves.reduce(into: [game.start]) { $0.append($0.last!.applying($1)) }
+        let listed = try await maia.chances(after: positions, player: 1230, opponent: 1080)
+        #expect(try await maia.chances(in: game, player: 1230, opponent: 1080) == listed)
+    }
+
     @Test func aMissingModelIsAnErrorAndNotACrash() async {
         await #expect(throws: (any Error).self) { _ = try await Maia(contentsOf: URL(filePath: "/nowhere/Maia3.mlmodelc")) }
     }

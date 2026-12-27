@@ -28,6 +28,29 @@ public final class BoardController {
         }
     }
 
+    /// What a review points out: moves as arrows, and the squares its sentences talk about.
+    public struct Notes: Equatable, Sendable {
+        public var arrows: [Move]
+        /// The number each square carries, the same as beside its sentence.
+        public var numbers: [Square: Int]
+
+        public init(arrows: [Move] = [], numbers: [Square: Int] = [:]) {
+            self.arrows = arrows
+            self.numbers = numbers
+        }
+    }
+
+    /// The piece to move, and where to once you ask again.
+    public struct Hint: Equatable, Sendable {
+        public let from: Square
+        public let to: Square?
+
+        public init(from: Square, to: Square? = nil) {
+            self.from = from
+            self.to = to
+        }
+    }
+
     /// Something worth feeling. `serial` makes two of a kind in a row differ.
     public struct Feedback: Equatable, Sendable {
         public enum Kind: Equatable, Sendable { case pickUp, hover, setDown, capture, check, gameOver }
@@ -69,6 +92,10 @@ public final class BoardController {
     public private(set) var announcement: Announcement?
     /// The sides whose pieces can be moved here: both on a board for two, yours in a game.
     public var movers: Set<Side> = [.white, .black]
+    /// Shown until the position changes.
+    public var hint: Hint?
+    /// Shown until the position changes.
+    public var notes: Notes?
     /// Told about every move made on this board, once it's shown.
     @ObservationIgnored public var onPlay: ((Move) -> Void)?
 
@@ -208,8 +235,16 @@ public final class BoardController {
         tokens.reset(game.position)
         lastMove = nil
         cursor = nil
+        hint = nil
+        notes = nil
         feedback = nil
         announcement = nil
+    }
+
+    /// Says something about the board to those who can't see it.
+    public func announce(_ text: String) {
+        serial += 1
+        announcement = Announcement(text: text, serial: serial)
     }
 
     // MARK: Following
@@ -219,6 +254,8 @@ public final class BoardController {
         guard other.start != game.start || other.moves != game.moves || other.outcome != game.outcome else { return }
         cancelTouch()
         promotion = nil
+        hint = nil
+        notes = nil
         deselect()
         if other.start == game.start, other.moves.count == game.moves.count + 1, other.moves.starts(with: game.moves) {
             show(other.moves.last!, in: other, dragged: false)
@@ -284,6 +321,8 @@ public final class BoardController {
         let before = game.position
         let captures = before.capturedSquare(by: move) != nil
         game = after
+        hint = nil
+        notes = nil
         // A dragged piece is already there and only has to land.
         let distance = hypot(Double(move.to.file - move.from.file), Double(move.to.rank - move.from.rank))
         slideDuration = dragged ? 0.1 : 0.2 + 0.15 * min(max(distance - 1, 0) / 6, 1)
