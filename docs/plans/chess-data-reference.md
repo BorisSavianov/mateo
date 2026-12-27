@@ -377,7 +377,7 @@ An open board moves on to the longer log and says "Continued on your iPhone". If
 
 **Emptying:** when the app starts and once a day, a game is emptied if `del.on` is true, `record.gone` is more than 30 days ago, nothing about it is unsent and no newer version is held. With iCloud off, it doesn't matter whether it's unsent. Emptying is a change like any other, so it's sent.
 
-- Each device counts from when it first saw the deletion, by its own clock. So it doesn't matter if the two clocks differ. Only a clock that jumps ahead by weeks in the meantime empties a game early.
+- Each device counts from when it first saw the deletion, by its own clock. So it doesn't matter if the two clocks differ. Only a clock that jumps ahead by weeks in the meantime empties a game early. One that was ahead at the deletion and is put right later empties it late.
 - The first device to finish its thirty days empties the game for both.
 
 ## 10. New versions of the app

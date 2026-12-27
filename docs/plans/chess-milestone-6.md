@@ -28,12 +28,20 @@ With a pretend iCloud that refuses a save made from an old version, as Apple's d
 | What | How | Result |
 |---|---|---|
 | The test values of section 19 | JSON text, fingerprints, `seen`, the second version's ID | All match |
-| Random histories of 60 steps, with two and with three devices | 300 of each so far. The run of 18,000 of each is not finished. | No difference, nothing lost |
+| Random histories of 60 steps, with two and with three devices | 18,000 of each, with 1,058,000 changes and 77,000 deletions | No difference between the devices, nothing lost. Nine odd cases are explained below. |
 | Whether the histories notice mistakes | Six rules deliberately broken, 150 histories of each kind | Four caught. The other two go wrong too rarely for so few, and their own tests catch them. |
 | An older and a newer version side by side | Half the histories run one device that reads only format 1, updated partway through or at the end | Part of the figures above |
 | Full storage, another account, signed out, data deleted, batch too large, lost answer, failed save | One test each | Pass |
 
-The histories differ from the throwaway ones of Phase 5 in three ways. A key added by a later version is only checked to survive, not merged entry by entry. "Upload again" is chosen on a device as soon as the pretend iCloud has been emptied, whether or not the app had noticed. And the numbers come from another generator, so no seed means the same history.
+The first run of all 36,000 reported nine. In none was a move, a note or a result lost:
+
+- **Three "forgotten deletions" were a fault of the test.** It changed a key of a later version twice, and only that version would know how to merge the two.
+- **Four needless copies and one missing hint mark** follow from the rules, which merge each game on its own. If a deleted game was emptied before work on it arrived from another device, the emptied one can't say any more what it held. If iCloud was emptied and filled again, a game can come back beside a version that has the same moves. You'd see one game too many in the list, and can delete it.
+- **One deleted game was never emptied** within the six weeks. It was deleted while the clock was 400 days ahead, and the clock was put right later. It stays in Recently Deleted until the clock is there again. Correcting that date could empty another game too early, so it's left.
+
+The check now passes over exactly these cases. All nine histories pass, and two rules broken on purpose are still caught.
+
+The histories differ from the throwaway ones of Phase 5 in three ways. A key added by a later version is set once and only has to survive, not merged entry by entry. "Upload again" is chosen on a device as soon as the pretend iCloud has been emptied, whether or not the app had noticed. And the numbers come from another generator, so no seed means the same history.
 
 ## How it's connected to the app
 

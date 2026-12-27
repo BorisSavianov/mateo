@@ -47,5 +47,5 @@ Nothing since milestone 2 has run on it. Connect it, and the new version can be 
 ## Tidy up, if you like
 
 - **A macOS question may still be open** on the screen. One of the test runs caused it.
-- **Disk space:** only about 7 GB is free on the Mac. The tests need some of it.
+- **Disk space:** only about 4 GB is free on the Mac, and it shrank by itself during the morning. The tests need some of it.
 - `~/Library/Containers/app.mateo.chess.sandboxcheck` is left from a trial and can go.

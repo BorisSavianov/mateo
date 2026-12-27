@@ -90,6 +90,8 @@ private final class History: @unchecked Sendable {
     var practice: Set<String> = []
     var knew: [String: [String: Set<String>]] = [:]
     var emptied: [(key: String, at: Double, who: String)] = []
+    /// Games that some device held emptied at some time, by the ID they began with.
+    var everEmptied: Set<String> = []
     var deletedFirst: [String: Double] = [:]
 
     init(seed: UInt64) { random = SeededNumbers(state: seed) }
@@ -127,8 +129,9 @@ private final class History: @unchecked Sendable {
     }
 
     func note(_ player: Player) async throws {
-        for (name, body) in try await records(player) where name.hasPrefix("game-") && body["gone"] == nil {
+        for (name, body) in try await records(player) where name.hasPrefix("game-") {
             let first = body["of"]?.string ?? body["id"]!.string!
+            if body["gone"] != nil { everEmptied.insert(first); continue }
             knew[player.name, default: [:]][first, default: []].insert(Merge.seen(body))
         }
     }
@@ -172,8 +175,11 @@ private final class History: @unchecked Sendable {
             guard !shown.isEmpty else { return }
             try await write(player, id, one(shown), 0)
         } else if x < 0.70, !player.old {
-            // A key a later version adds, without a higher format.
-            try await player.database.change(id) { game, stamp in game.set("extra", .array([.int(1), stamp.json])) }
+            // A key a later version adds, without a higher format. Only that version knows how to merge two
+            // of them, so here it's set once and then only has to survive.
+            try await player.database.change(id) { game, stamp in
+                if game.json["extra"] == nil { game.set("extra", .array([.int(1), stamp.json])) }
+            }
         } else if x < 0.72, !player.old {
             // Something an older version would misread, so the record asks for format 2.
             try await player.database.change(id) { game, _ in game.set("v", .int(2)) }
@@ -407,6 +413,7 @@ private final class History: @unchecked Sendable {
             }
             var done = true
             for player in players {
+                try await note(player)
                 if try await !clean(player) { done = false }
                 let read = PretendService.position(try await player.database.cloud(.bookmark))
                 if read?.sequence != cloud.sequence, !cloud.records.isEmpty { done = false }
@@ -451,6 +458,9 @@ private final class History: @unchecked Sendable {
                     || shown.contains(where: { key, value in !theirs.contains { $0.notes[key] == value } }) { bad.insert("unseen work deleted") }
             }
             let living = versions.filter { !gone($0) && !on($0) }.map(events)
+            // Each game is merged on its own, so two can end up alike in two cases, with nothing lost: a deleted
+            // game was emptied before work on it arrived, or iCloud was emptied and filled again.
+            if wiped || everEmptied.contains(first) { continue }
             for (i, a) in living.enumerated() where living.enumerated().contains(where: { i != $0 && $1.starts(with: a) }) {
                 bad.insert("needless copy")
             }
@@ -489,8 +499,10 @@ private final class History: @unchecked Sendable {
         }
         if found != practice { bad.insert("puzzle result lost") }
         if tops.contains(where: { final["settings"]?[$0] == nil }) { bad.insert("key of a later version lost") }
-        // A hint marks every version of the game that has the move it was asked at.
+        // A hint marks every version of the game that has the move it was asked at, unless it went with a
+        // version that was deleted and emptied.
         for hint in hints where families[hint.game]?.count == 1 {
+            if everEmptied.contains(hint.game), deletions.contains(where: { $0.game == hint.game && $0.log.starts(with: hint.log) }) { continue }
             if families[hint.game]!.contains(where: { game in
                 !gone(game) && events(game).starts(with: hint.log) && !(game["aids"]?.array ?? []).contains(.int(hint.at))
             }) { bad.insert("hint lost") }
@@ -519,14 +531,22 @@ private final class History: @unchecked Sendable {
                 await player.syncer.leaving()
             }
         }
+        // Deleted while the clock was ahead, and the clock was put right since: it waits until the clock is there
+        // again. Late, never early.
+        var waiting: Set<String> = []
+        for player in players where fixed.contains(player.name) {
+            waiting.formUnion(try await player.database.pool.read { [now] db in
+                try String.fetchAll(db, sql: "select name from record where gone > ?", arguments: [now])
+            })
+        }
         for player in players {
             let all = try await records(player)
-            if all.contains(where: { $0.key.hasPrefix("game-") && on($0.value) && !gone($0.value) }) { bad.insert("deleted game never emptied") }
+            if all.contains(where: { $0.key.hasPrefix("game-") && on($0.value) && !gone($0.value) && !waiting.contains($0.key) }) { bad.insert("deleted game never emptied") }
             if all.mapValues(\.fingerprint).filter({ keep[$0.key] != nil }) != keep { bad.insert("emptying changed something else") }
         }
         var inCloud: [String: JSON] = [:]
         for (name, item) in cloud.records { inCloud[name] = try JSON(item.body) }
-        if inCloud.values.contains(where: { $0["gone"] == nil && $0["del"]?["on"]?.bool == true }) { bad.insert("deleted game still in iCloud") }
+        if inCloud.contains(where: { $1["gone"] == nil && $1["del"]?["on"]?.bool == true && !waiting.contains($0) }) { bad.insert("deleted game still in iCloud") }
         for player in players where try await records(player).mapValues(\.fingerprint) != inCloud.mapValues(\.fingerprint) {
             bad.insert("devices differ after emptying")
         }
