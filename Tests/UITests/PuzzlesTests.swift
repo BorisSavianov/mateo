@@ -134,5 +134,8 @@ final class PuzzlesTests: XCTestCase {
         app.buttons["section-progress"].tap()
         XCTAssertTrue(element("puzzle-rating").waitForExistence(timeout: 10))
         XCTAssertLessThan(element("puzzle-rating").frame.height, 450, "the name wraps letter by letter")
+        let from = app.staticTexts["curve-from"].firstMatch, to = app.staticTexts["curve-to"].firstMatch
+        XCTAssertTrue(from.exists && to.exists, "the graph's dates are words of their own at this size")
+        XCTAssertFalse(from.frame.intersects(to.frame), "the dates overlap")
     }
 }

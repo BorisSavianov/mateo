@@ -151,11 +151,31 @@ private struct NothingYet: View {
 /// The rating from day to day. The system reads it out as an audio graph.
 private struct RatingCurve: View {
     let points: [ProgressFigures.RatingPoint]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            chart
+            // Large words on an axis run into each other, so the first and last date stand under the graph instead.
+            if typeSize.isAccessibilitySize {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Space.l) { date(points[0], "curve-from").fixedSize(); Spacer(minLength: 0); date(points[points.count - 1], "curve-to").fixedSize() }
+                    VStack(alignment: .leading, spacing: Space.xs) { date(points[0], "curve-from"); date(points[points.count - 1], "curve-to") }
+                }
+            }
+        }
+    }
+
+    private var format: Date.FormatStyle { long ? .dateTime.month(.wide) : .dateTime.day().month(.abbreviated) }
+
+    private func date(_ point: ProgressFigures.RatingPoint, _ id: String) -> some View {
+        Text(point.day.date, format: format).font(.caption).foregroundStyle(.soft).accessibilityIdentifier(id)
+    }
+
+    private var chart: some View {
         let ratings = points.map(\.rating), lowest = ratings.min()!, highest = ratings.max()!
         let floor = Double(lowest) - max(Double(highest - lowest) * 0.25, 20), top = Double(highest) + 10
-        Chart {
+        return Chart {
             ForEach(points, id: \.day) { point in
                 AreaMark(x: .value("Day", point.day.date), yStart: .value("Lowest", floor), yEnd: .value("Puzzle rating", Double(point.rating)))
                     .foregroundStyle(.ink.opacity(0.14))
@@ -171,9 +191,10 @@ private struct RatingCurve: View {
         }
         .chartYScale(domain: floor...top)
         .chartYAxis(.hidden)
+        .chartXAxis(typeSize.isAccessibilitySize ? .hidden : .automatic)
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 3)) { _ in
-                AxisValueLabel(format: long ? .dateTime.month(.wide) : .dateTime.day().month(.abbreviated)).foregroundStyle(Tone.soft).font(.caption)
+                AxisValueLabel(format: format).foregroundStyle(Tone.soft).font(.caption)
             }
         }
         .frame(height: 150)
