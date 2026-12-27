@@ -45,7 +45,7 @@ Once both work, one setting puts them into the app itself (D-063). iCloud also n
   - A missed chance shows only the summary until you've found the move or asked for it.
   - After a finished game Review stands first, but nothing opens by itself.
   - Games between your devices allow no takebacks and no hints. They're only in the test version until you've played one.
-- **Merging.** Everything is on the branch `milestone-3` on this Mac. It isn't on GitHub and not in `main`.
+- **Merging.** Everything is on the branch `milestone-3`, on this Mac and in your private GitHub repository. It isn't in `main` yet.
 
 ## Tidy up, if you like
 
