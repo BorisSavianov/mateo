@@ -54,7 +54,7 @@ final class AppModel {
 
     @ObservationIgnored let folder: URL
     @ObservationIgnored let maia = MaiaLoader()
-    @ObservationIgnored private let names = Bundle.main.url(forResource: "Collection", withExtension: "sqlite").flatMap { try? OpeningNames(contentsOf: $0) }
+    @ObservationIgnored let names = Bundle.main.url(forResource: "Collection", withExtension: "sqlite").flatMap { try? OpeningNames(contentsOf: $0) }
     @ObservationIgnored private let opponent: (GameRecord, MaiaLoader) -> any Opponent
     @ObservationIgnored private let keeper: DeviceIDKeeper
     @ObservationIgnored private var keptChoice: JSON?
@@ -76,6 +76,8 @@ final class AppModel {
     func open() async {
         if case .ready = library { return }
         library = .opening
+        // Before the database, which may rebuild its lists as it opens.
+        GameDatabase.listFigures.withLock { [names] figures in figures = { ListFigures($0, names: names) } }
         while true {
             do {
                 let kept = keeper.read()
@@ -230,6 +232,21 @@ final class AppModel {
         await game.leave()
         self.game = nil
         await refresh()
+    }
+
+    // MARK: Reviews
+
+    /// The review of a game, for a screen to run while it's open.
+    func review(of record: GameRecord) -> ReviewModel {
+        let maia = maia
+        return ReviewModel(record: record, database: database, names: names) {
+            // Maia-3's memory goes with the engine's, unless a game still needs it.
+            try await ReviewTools.device(maia: maia) { await self.restUnlessPlaying() }
+        }
+    }
+
+    private func restUnlessPlaying() async {
+        if game == nil { await maia.release() }
     }
 
     // MARK: Leaving the app

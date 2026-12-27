@@ -14,9 +14,13 @@
 #include "ucioption.h"
 #include "nnue/network.h"
 #include <pthread.h>
+#include <algorithm>
+#include <atomic>
 #include <cstring>
 #include <deque>
+#include <map>
 #include <mutex>
+#include <sstream>
 
 using namespace Stockfish;
 namespace NN = Eval::NNUE;
@@ -47,6 +51,13 @@ struct Searcher {
     std::map<NumaIndex, SharedHistories> histories;
     Search::SearchManager::UpdateContext updates;
     MSFResult *result = nullptr;
+    uint32_t qos = 0;
+    // Set by a stop that may come before the search has begun, when Stockfish would forget it.
+    std::atomic<bool> cancelled{false};
+    // The last report's moves, best first, and each move's last exact line. A search that ends partway through
+    // a depth reports some lines with only a bound, and those keep their last exact figures.
+    std::vector<std::string> order;
+    std::map<std::string, MSFLine> exact;
 
     Searcher(Network &network, int hash) : shared(network) {
         options.add("NumaPolicy", Option("none"));
@@ -70,16 +81,24 @@ struct Searcher {
         updates.onIter = [](const auto &) {};
         updates.onStart = [] {};
         updates.onUpdateFull = [this](const Search::InfoFull &info) {
-            if (!info.bound.empty()) return;
-            if (info.score.is<Score::Mate>()) {
-                result->mate = true;
-                result->score = info.score.get<Score::Mate>().plies;
-            } else if (info.score.is<Score::InternalUnits>()) {
-                result->mate = false;
-                result->score = info.score.get<Score::InternalUnits>().value;
-            }
-            result->depth = info.depth;
+            const std::string pv(info.pv), first = pv.substr(0, pv.find(' '));
+            if (info.multiPV == 1) order.clear();
+            order.push_back(first);
             result->nodes = info.nodes;
+            if (!info.bound.empty() && exact.count(first)) return;
+            MSFLine line{};
+            if (info.score.is<Score::Mate>()) {
+                line.mate = true;
+                line.score = info.score.get<Score::Mate>().plies;
+            } else if (info.score.is<Score::InternalUnits>()) {
+                line.score = info.score.get<Score::InternalUnits>().value;
+            }
+            // Whole moves only.
+            size_t length = std::min(pv.size(), sizeof line.moves - 1);
+            if (length < pv.size() && pv[length] != ' ') length = pv.rfind(' ', length);
+            std::memcpy(line.moves, pv.data(), length);
+            exact[first] = line;
+            if (info.multiPV == 1) result->depth = info.depth;
         };
         updates.onBestmove = [this](std::string_view best, std::string_view) {
             strlcpy(result->best, std::string(best).c_str(), sizeof result->best);
@@ -90,18 +109,32 @@ struct Searcher {
         threads.ensure_network_replicated();
     }
 
-    bool search(const char *fen, uint64_t nodes, MSFResult *out) {
+    void set(uint32_t wanted) {
+        if (wanted == qos) return;
+        qos = wanted;
+        threads.run_on_thread(0, [wanted] { pthread_set_qos_class_self_np(static_cast<qos_class_t>(wanted), 0); });
+        threads.wait_on_thread(0);
+    }
+
+    bool search(const char *fen, uint64_t nodes, int lines, MSFResult *out) {
         table.clear(threads); // the same position gives the same answer, whatever was searched before
         threads.clear();
         states = StateListPtr(new std::deque<StateInfo>(1));
         if (position.set(fen, false, &states->back())) return false;
+        std::istringstream multiPV("name MultiPV value " + std::to_string(std::clamp(lines, 1, MSF_LINES)));
+        options.setoption(multiPV);
         std::memset(out, 0, sizeof *out);
         result = out;
+        order.clear();
+        exact.clear();
         Search::LimitsType limits;
         limits.startTime = now();
         limits.nodes = nodes;
         threads.start_thinking(options, position, states, limits);
+        if (cancelled) threads.stop = true;
         threads.main_thread()->wait_for_search_finished();
+        for (const auto &move : order)
+            if (out->count < MSF_LINES && exact.count(move)) out->lines[out->count++] = exact[move];
         return true;
     }
 };
@@ -124,17 +157,23 @@ void msf_network_free(void *network) { delete static_cast<Network *>(network); }
 
 void *msf_searcher_new(void *network, int32_t hash_mb, uint32_t qos) {
     auto *searcher = new Searcher(*static_cast<Network *>(network), hash_mb);
-    searcher->threads.run_on_thread(0, [qos] { pthread_set_qos_class_self_np(static_cast<qos_class_t>(qos), 0); });
-    searcher->threads.wait_on_thread(0);
+    searcher->set(qos);
     return searcher;
 }
 
 void msf_searcher_free(void *searcher) { delete static_cast<Searcher *>(searcher); }
 
-bool msf_searcher_search(void *searcher, const char *fen, uint64_t nodes, MSFResult *result) {
-    return static_cast<Searcher *>(searcher)->search(fen, nodes, result);
+bool msf_searcher_search(void *searcher, const char *fen, uint64_t nodes, int32_t lines, uint32_t qos, MSFResult *result) {
+    static_cast<Searcher *>(searcher)->set(qos);
+    return static_cast<Searcher *>(searcher)->search(fen, nodes, lines, result);
 }
 
-void msf_searcher_stop(void *searcher) { static_cast<Searcher *>(searcher)->threads.stop = true; }
+void msf_searcher_ready(void *searcher) { static_cast<Searcher *>(searcher)->cancelled = false; }
+
+void msf_searcher_stop(void *searcher) {
+    auto *self = static_cast<Searcher *>(searcher);
+    self->cancelled = true;
+    self->threads.stop = true;
+}
 
 void msf_set_giveback(bool on) { mateo_giveback = on; }

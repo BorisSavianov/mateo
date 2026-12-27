@@ -98,6 +98,83 @@ private let networkFile = URL(filePath: #filePath)
         }
     }
 
+    /// Every move of a line can be played, one after the other.
+    private func playable(_ moves: [Move], from position: Position) -> Bool {
+        var position = position
+        for move in moves {
+            guard position.legalMoves().contains(move) else { return false }
+            position = position.applying(move)
+        }
+        return true
+    }
+
+    @Test func givesTheBestLinesBestFirst() async throws {
+        let engine = try await Stockfish(network: Self.network)
+        let result = try await engine.search(.start, nodes: 100_000, lines: 3)
+        #expect(result.lines.count == 3)
+        #expect(result.lines[0].moves.first == result.best)
+        #expect(result.lines[0].score == result.score)
+        #expect(Set(result.lines.compactMap(\.moves.first)).count == 3)
+        #expect(result.lines.allSatisfy { !$0.moves.isEmpty && playable($0.moves, from: .start) })
+        let scores = result.lines.compactMap { if case .centipawns(let score) = $0.score { score } else { nil } }
+        #expect(scores == scores.sorted(by: >))
+        // The next search asks for one line again.
+        #expect(try await engine.search(.start, nodes: 20_000).lines.count == 1)
+        await engine.close()
+    }
+
+    @Test func givesOneLineWhereOnlyOneMoveIsLegal() async throws {
+        let engine = try await Stockfish(network: Self.network)
+        let position = try Position(fen: "k7/1R6/8/8/8/8/8/6K1 b - - 0 1") // only Kxb7
+        let result = try await engine.search(position, nodes: 20_000, lines: 2)
+        #expect(position.legalMoves().count == 1)
+        #expect(result.lines.count == 1)
+        await engine.close()
+    }
+
+    /// A review has to come out the same every time, however its searches are shared out, and in saving mode too.
+    @Test func answersTheSameHoweverTheSearchesAreSharedOut() async throws {
+        let positions = [
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+            "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+            "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+        ].map { try! Position(fen: $0) }
+        let engine = try await Stockfish(network: Self.network, searches: 4)
+        var alone: [SearchResult] = []
+        for position in positions { alone.append(try await engine.search(position, nodes: 60_000, lines: 2)) }
+        let together = try await withThrowingTaskGroup(of: (Int, SearchResult).self) { group in
+            for (index, position) in positions.enumerated().reversed() {
+                group.addTask { (index, try await engine.search(position, nodes: 60_000, lines: 2, saving: true)) }
+            }
+            var results: [Int: SearchResult] = [:]
+            for try await (index, result) in group { results[index] = result }
+            return results
+        }
+        for index in positions.indices {
+            #expect(together[index]?.lines == alone[index].lines, "position \(index)")
+        }
+        await engine.close()
+    }
+
+    /// A review is stopped by cancelling it, which must not disturb anyone else's search.
+    @Test func cancellingATaskEndsItsSearch() async throws {
+        let engine = try await Stockfish(network: Self.network, searches: 2)
+        let other = Task { try await engine.search(.start, nodes: 300_000) }
+        let asked = ContinuousClock.now
+        let early = Task { try await engine.search(.start, nodes: 2_000_000_000) }
+        early.cancel()
+        await #expect(throws: CancellationError.self) { _ = try await early.value }
+        let running = Task { try await engine.search(.start, nodes: 2_000_000_000) }
+        try await Task.sleep(for: .milliseconds(200))
+        running.cancel()
+        await #expect(throws: CancellationError.self) { _ = try await running.value }
+        #expect(ContinuousClock.now - asked < .seconds(2))
+        #expect(try await other.value.nodes >= 300_000)
+        #expect(try await engine.search(.start, nodes: 100_000).nodes >= 100_000)
+        await engine.close()
+    }
+
     /// Megabytes the system counts against this process.
     private func footprint() -> Double {
         var info = task_vm_info_data_t()

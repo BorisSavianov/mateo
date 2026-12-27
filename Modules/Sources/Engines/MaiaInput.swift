@@ -7,8 +7,10 @@ enum MaiaInput {
 
     /// The last eight positions, oldest first. With fewer, the oldest is repeated.
     static func history(of game: Game) -> [Position] {
-        var all = [game.start]
-        for move in game.moves { all.append(all.last!.applying(move)) }
+        history(of: game.moves.reduce(into: [game.start]) { $0.append($0.last!.applying($1)) })
+    }
+
+    static func history(of all: [Position]) -> [Position] {
         let last = Array(all.suffix(positions))
         return Array(repeating: last[0], count: positions - last.count) + last
     }

@@ -109,7 +109,7 @@ public struct GameReview: Sendable, Hashable {
     }
 
     /// White's chance where a position has no score: a mate, or else a draw.
-    private static func chanceOfAFinishedGame(_ position: Position) -> Double {
+    static func chanceOfAFinishedGame(_ position: Position) -> Double {
         guard position.isCheck, position.legalMoves().isEmpty else { return 50 }
         return position.sideToMove == .white ? 0 : 100
     }

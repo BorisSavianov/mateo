@@ -50,6 +50,8 @@ struct MateoApp: App {
         #if MATEO_TEST
         if TestHooks.startsOnBoard {
             BoardScreen(model: checks)
+        } else if TestHooks.reviewMoves != nil {
+            ReviewLauncher(app: model)
         } else {
             RootView(app: model)
                 #if os(macOS)

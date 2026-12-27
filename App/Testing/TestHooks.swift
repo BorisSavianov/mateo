@@ -2,6 +2,7 @@ import ChessCore
 import Foundation
 import GameSession
 import Storage
+import SwiftUI
 
 /// Where the app keeps its data and who answers your moves. The test version can be started differently.
 enum TestHooks {
@@ -65,6 +66,26 @@ enum TestHooks {
         try? await Task.sleep(for: .seconds(1))
     }
 
+    /// -review "e2e4 e7e5 …" opens the review of a game with those moves, against the computer, with you as
+    /// White, or as Black with -side b. It ends with -result 1-0:resignation, or whatever the moves lead to.
+    static var reviewMoves: String? { UserDefaults.standard.string(forKey: "review") }
+
+    static func gameToReview(_ database: GameDatabase) async -> GameRecord? {
+        guard let moves = reviewMoves else { return nil }
+        let you: Side = UserDefaults.standard.string(forKey: "side") == "b" ? .black : .white
+        let record = GameRecord.againstComputer(begun: .now, clock: "600+0", human: you,
+                                                computer: ComputerPlayer(setting: 1067, label: 1000, pace: "natural"))
+        var words = moves.split(separator: " ").map(String.init)
+        let ended = game(position: nil, moves: moves).outcome
+        if let result = UserDefaults.standard.string(forKey: "result") {
+            words.append(result)
+        } else if ended?.reason == .checkmate {
+            words.append(ended?.result == .white ? "1-0:checkmate" : "0-1:checkmate")
+        }
+        try? await database.savePlay(of: record, log: words.joined(separator: " "), left: words.map { _ in nil }, now: nil)
+        return try? await database.game(record.id)
+    }
+
     static var startingGame: Game {
         // -position "<FEN>" and -moves "e2e4 d7d5"
         game(position: UserDefaults.standard.string(forKey: "position"), moves: UserDefaults.standard.string(forKey: "moves"))
@@ -81,6 +102,59 @@ enum TestHooks {
 }
 
 #if MATEO_TEST
+/// The review screen on its own, for tests: the ways into it belong to the screens that list games.
+struct ReviewLauncher: View {
+    let app: AppModel
+    @State private var model: ReviewModel?
+    @State private var closed = false
+
+    var body: some View {
+        Group {
+            if let model, !closed {
+                ReviewScreen(app: app, model: model) { closed = true }
+            } else {
+                Text(verbatim: closed ? "Closed" : "Opening")
+            }
+        }
+        .task {
+            await app.open()
+            guard let database = app.database, let record = await TestHooks.gameToReview(database) else { return }
+            let review = app.review(of: record)
+            model = review
+            if ProcessInfo.processInfo.arguments.contains("-measure-review") { await measure(review) }
+        }
+    }
+
+    /// Frames and memory while the review runs on its own screen, then quits.
+    private func measure(_ review: ReviewModel) async {
+        #if os(iOS)
+        UIApplication.shared.isIdleTimerDisabled = true
+        #endif
+        var log = FrameLog(), peak = 0.0
+        let ticks = DisplayTicks()
+        ticks.onTick = { log.tick(at: ticks.timestamp, period: ticks.period) }
+        while review.state == .loading { try? await Task.sleep(for: .milliseconds(1)) }
+        let start = ContinuousClock.now
+        ticks.start()
+        while review.state == .running {
+            peak = max(peak, Measurement.memory)
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        ticks.stop()
+        let took = ContinuousClock.now - start
+        try? await Task.sleep(for: .seconds(2))
+        print("M|review, state|\(review.state)")
+        print("M|review, half-moves|\(review.moveCount)")
+        print("M|review, everything s|\(took.components.seconds)")
+        print("M|review, late ms per second|\(String(format: "%.1f", log.latePerSecond * 1000))")
+        print("M|review, longest pause ms|\(String(format: "%.1f", log.longestGap * 1000))")
+        print("M|review, most memory MB|\(Int(peak))")
+        print("M|review, memory after MB|\(Int(Measurement.memory))")
+        fflush(stdout)
+        exit(0)
+    }
+}
+
 /// Plays the given moves: the first one as its first move of a game, and so on.
 struct ScriptedOpponent: Opponent {
     struct Finished: Error {}
