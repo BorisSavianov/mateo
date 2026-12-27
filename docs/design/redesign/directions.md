@@ -1,11 +1,6 @@
 # Three directions
 
-Shown on 27 December 2026. **Double bang was chosen** (D-065). Each runs from `prototypes/` until the clean-up in stage 5:
-
-```
-docs/design/redesign/prototypes/run.sh flag|lamp|bang mac [macgame|review] [light|dark]
-docs/design/redesign/prototypes/run.sh flag|lamp|bang ios [game|play|moment] [light|dark]
-```
+Shown on 27 December 2026. **Double bang was chosen** (D-065). The three ran as prototype code, which was removed afterwards and is in the repository's history.
 
 The position is from the Opera Game, after 9...b5. The review words are written by hand: the app's own review calls 10.Nxb5 a strong move, not a brilliant one.
 

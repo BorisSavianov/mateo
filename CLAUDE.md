@@ -22,7 +22,7 @@ Native chess app for macOS and iPhone. The specification is `docs/plans/chess-sp
 ## Things that cost time before
 
 - The simulator can stay in Light after tests switch appearance. Shut it down and boot it.
-- Apple's contrast audit reports the dark page's soft light as a fault, even on an empty screen. That one complaint is passed over in `audit(dark:)`; `ContrastTests` measures the words.
+- Colours, type, sizes and durations come from `Modules/Sources/BoardUI/Design/`; `LookTests` fails a screen that writes its own, and `DesignContrastTests` measures the pairs.
 - An `.animation` on a view that holds text morphs the text on the processor. Put it on the background.
 - Instruments leaves `instruments*.ktrace` files of up to several GB in `$(getconf DARWIN_USER_TEMP_DIR)`. They filled the disk once. Check after every recording.
 - To record the iPhone, launch the app with `devicectl`, then attach `xctrace` to its process number. Launching through `xctrace` crashed it.

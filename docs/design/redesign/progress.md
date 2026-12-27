@@ -8,13 +8,13 @@ Read [brief.md](brief.md) first, then this. The screens and states are listed in
 - Stage 1 (audit): done.
 - Stage 2 (three directions): done. **Chosen: Double bang** (D-065), described in [design.md](design.md). Don't stop to ask about design again.
 - Stage 3 (design system, pieces, iPhone game): done.
-- Stage 4 (every screen): in progress. Play, New game, game on both devices, puzzles, Games and Review are redesigned.
+- Stage 4 (every screen): every screen, the icon, sounds and haptics are redesigned in code. The last pictures, fixes and screen-test runs are under way.
 
 ## Next step
 
-Analysis board, Progress, chess clock, device link, settings, scanning, About and navigation. Then icon, launch colour, sounds and haptics. Delete `prototypes/` in stage 5.
+Run all screen tests (`MateoUITests`) on the new build, export the link tests' pictures, photograph every state on both devices, then stage 5: a fresh reviewer (one Sonnet subagent), measuring on the Mac, and the final report.
 
-No box is ticked yet: the redesigned screens still need their Dark and Mac pictures and a clean run of the screen tests.
+No box is ticked yet: a box needs Dark and Mac pictures and a clean run of the screen tests.
 
 ## Checklist
 
@@ -60,10 +60,12 @@ A box is ticked when the screen and all its states in `audit.md` are redesigned 
 
 ## Unresolved
 
-- "Before" pictures still to take on the iPhone, first thing in stage 3, after a fresh build: review-summary to review-line in Light; review-tried, review-moves and review-line in Dark; trouble-damaged, trouble-newer, about and settings.
-- Screens not photographed because they need a camera, a download, a second device or a staged fault: see the blank cells in `audit.md`.
+- Not photographed because they need a camera, a download or a second device: see the blank cells in `audit.md`.
+- "Before" pictures exist for the game and Play on the iPhone and for the game and a key moment on the Mac. None for other screens.
+- Performance can't be measured on the iPhone here: MateoTest was removed from it on purpose (D-064).
 
 ## Faults in behaviour found on the way
 
 - Review marks on a framed (Mac) board were placed for the old, wider frame. Repaired with the redesign.
+- Once, a saved game opened right after an import lacked its opening's name above the board; a second try had it. Cause not looked into.
 - Layout faults of the old screens are listed in `audit.md`.
