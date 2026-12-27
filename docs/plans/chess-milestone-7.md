@@ -64,6 +64,7 @@ None. The test for 40 games twice, random stops, time and memory is written (`Re
 
 - The Mac app was never built or run: the 40 games, time, memory and smoothness on the Mac are open.
 - Nothing was run on the iPhone: speed, memory, heat, battery, the saving mode on a hot device and the 40 games there.
+- The older screen tests (play and board) were not run again, though the move list and Settings changed. The rating field and the Games list's small graph have no test and were not looked at.
 - The ways into the screen belong to another part of the app.
 - Six searches instead of four were not compared.
 - VoiceOver was not tried by hand. Apple's automatic check and the audio graph's description are in place.
