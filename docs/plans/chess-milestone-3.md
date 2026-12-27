@@ -102,10 +102,10 @@ Other sessions build parts of later milestones on their own branches, cut from t
 | Pieces sliding | 1.0 and 2.6 ms late per second, 17% of one core | 10 ms, 25% |
 | A piece being dragged | None late, 12% | 10 ms, 25% |
 | A button shows its reaction | 33 ms | 100 ms |
-| Running clock | 0.9% | 2% |
-| Running clock with tenths | 4.6% | 5% |
+| Running clock | 0.2% | 2% |
+| Running clock with tenths | 1.3% | 5% |
 
-- **The tenths took 8.8% at first.** Every new digit made the whole strip measure itself again. The clock now keeps its room, and only the digits change ten times a second.
+- **The tenths cost about twice as much at first,** because every new digit made the whole strip measure itself again. The clock now keeps its room, and only the digits change ten times a second.
 - **The longest pause while a piece slid** was 83 milliseconds in one run and 47 in the other. The limit for not responding is 100.
 
 ## Not done yet
