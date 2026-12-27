@@ -67,7 +67,7 @@ struct PlayScreen: View {
 
     private var title: some View {
         HStack {
-            Text("Play").font(.custom(Lettering.face(weight), size: 32, relativeTo: .largeTitle)).accessibilityAddTraits(.isHeader)
+            Text("Play").voice(.title).accessibilityAddTraits(.isHeader)
             Spacer()
             #if os(iOS)
             Button { showsSettings = true } label: {
@@ -92,18 +92,18 @@ struct PlayScreen: View {
                 games
                 if let link = app.link {
                     Divider()
-                    PlaceRow(title: LinkWording.play, symbol: "macbook.and.iphone",
+                    PlaceRow(title: LinkWording.play,
                              detail: link.session.isConnected ? String(localized: "Nearby") : nil) { app.openLink() }
                         .accessibilityIdentifier("play-someone")
                 }
                 #if os(iOS)
                 Divider()
-                PlaceRow(title: "Chess clock", symbol: "timer") { app.openClock() }.accessibilityIdentifier("chess-clock")
+                PlaceRow(title: "Chess clock") { app.openClock() }.accessibilityIdentifier("chess-clock")
                 #endif
             }
             #if MATEO_TEST && os(iOS)
             Divider()
-            PlaceRow(title: "Board and checks", symbol: "checklist") { showsChecks = true }.accessibilityIdentifier("board-and-checks")
+            PlaceRow(title: "Board and checks") { showsChecks = true }.accessibilityIdentifier("board-and-checks")
             #endif
         }
     }
@@ -111,7 +111,7 @@ struct PlayScreen: View {
     @ViewBuilder private var games: some View {
         if let latest = app.unfinished.first {
             LatestGame(app: app, saved: latest) { deleting = latest }
-            PlaceRow(title: "New game", symbol: "plus") { app.chooseNewGame() }.accessibilityIdentifier("new-game")
+            PlaceRow(title: "New game") { app.chooseNewGame() }.accessibilityIdentifier("new-game")
         } else {
             Button("New game") { app.chooseNewGame() }
                 .buttonStyle(MainButton())
@@ -167,7 +167,7 @@ private struct LatestGame: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         layout {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: GameWording.title(saved)).font(.custom(Lettering.face(weight), size: 23, relativeTo: .title3))
+                Text(verbatim: GameWording.title(saved)).voice(.name)
                 Text(verbatim: GameWording.detail(saved)).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -192,7 +192,7 @@ struct ProblemNote: View {
     var body: some View {
         let words = GameWording.library(problem)
         VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: words.title).font(.custom(Lettering.face(weight), size: 23, relativeTo: .title3)).accessibilityAddTraits(.isHeader)
+            Text(verbatim: words.title).voice(.name).accessibilityAddTraits(.isHeader)
             Text(verbatim: words.text).foregroundStyle(Theme.secondary(scheme))
             if problem == .damaged {
                 if let date = app.copyDate {

@@ -110,7 +110,7 @@ struct AdvantageGraph: View {
 
     private func flag(_ text: String) -> some View {
         Text(verbatim: text)
-            .font(.custom(Lettering.face(weight), size: 15, relativeTo: .footnote))
+            .voice(.action)
             .foregroundStyle(scheme == .dark ? Color.black : .white)
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(Theme.text(scheme), in: .rect(cornerRadius: 6))

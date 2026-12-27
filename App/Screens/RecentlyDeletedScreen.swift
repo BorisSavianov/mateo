@@ -27,7 +27,7 @@ struct RecentlyDeletedScreen: View {
                         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
                         layout {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: LibraryWording.headline(game)).font(.custom(Lettering.face(weight), size: 19, relativeTo: .body))
+                                Text(verbatim: LibraryWording.headline(game)).voice(.action)
                                 Text(verbatim: LibraryWording.detail(game)).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
                                 Text(verbatim: LibraryWording.daysLeft(game.daysLeft ?? 0)).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
                             }

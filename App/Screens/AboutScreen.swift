@@ -35,7 +35,7 @@ struct AboutScreen: View {
             HStack {
                 Spacer()
                 Button("Done") { dismiss() }
-                    .font(.custom(Lettering.face(weight), size: 19, relativeTo: .title3))
+                    .voice(.action)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(.rect)
                     .buttonStyle(.plain)
@@ -46,7 +46,7 @@ struct AboutScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: "Mateo").font(.custom(Lettering.face(weight), size: 44, relativeTo: .largeTitle)).accessibilityAddTraits(.isHeader)
+                        Text(verbatim: "Mateo").voice(.clock).accessibilityAddTraits(.isHeader)
                         Text("Version \(Self.version)").foregroundStyle(Theme.secondary(scheme)).accessibilityIdentifier("version")
                     }
                     Text("For Mateo, who got me playing again, and who'd sooner sacrifice his queen than his tiramisu.")

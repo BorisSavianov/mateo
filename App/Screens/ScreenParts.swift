@@ -24,7 +24,7 @@ struct ScreenHeader<Trailing: View>: View {
                 Color.clear.frame(width: 44, height: 44) // keeps the title in the middle
             }
             Text(verbatim: title)
-                .font(.custom(Lettering.face(weight), size: 20, relativeTo: .title3))
+                .voice(.name)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .accessibilityAddTraits(.isHeader)

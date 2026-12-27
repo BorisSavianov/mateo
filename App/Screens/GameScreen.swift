@@ -8,7 +8,6 @@ struct GameScreen: View {
     @Bindable var game: GameModel
     let board: Namespace.ID
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.colorScheme) private var scheme
     @State private var boardHeight: CGFloat?
 
     private var bottom: Side { game.board.flipped ? .black : .white }
@@ -32,7 +31,7 @@ struct GameScreen: View {
         Binding { game.question == question } set: { if !$0, game.question == question { game.question = nil } }
     }
 
-    private func tray(_ side: Side, boardEdge: VerticalEdge?, slim: Bool = false) -> Tray {
+    private func tray(_ side: Side, boardEdge: VerticalEdge?, slim: Bool = false, large: Bool = false) -> Tray {
         let shown = game.shown
         return Tray(side: side,
                     status: GameWording.status(for: side, you: game.you, in: shown, lastMove: game.lastMove, lookingBack: game.lookingBack,
@@ -43,17 +42,20 @@ struct GameScreen: View {
                     boardEdge: boardEdge,
                     name: side == game.you ? String(localized: "You") : GameWording.opponent(game.record),
                     clock: game.clock,
-                    slim: slim)
+                    slim: slim,
+                    large: large,
+                    stamp: ChessMark.band(side, you: game.you, in: shown),
+                    busy: game.board.selected != nil)
     }
 
     #if os(macOS)
     private var content: some View {
-        VStack(spacing: 14) {
-            tray(bottom.opposite, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
-            MoveList(game: game).frame(maxHeight: .infinity)
+        VStack(spacing: 0) {
+            tray(bottom.opposite, boardEdge: .bottom)
+            MoveList(game: game).frame(maxHeight: .infinity).padding(.top, Space.m)
             TypedMove(typed: game.typed, asks: game.isYourTurn && !game.lookingBack)
-            tray(bottom, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
-            GameActions(app: app, game: game)
+            tray(bottom, boardEdge: .top, large: true).fixedSize(horizontal: false, vertical: true)
+            GameActions(app: app, game: game).padding(.top, Space.m)
         }
     }
     #else
@@ -61,7 +63,7 @@ struct GameScreen: View {
         // The space decides the layout, so it holds on every screen, both ways round and on a fold.
         GeometryReader { proxy in
             if proxy.size.width > proxy.size.height {
-                HStack(spacing: 16) {
+                HStack(spacing: 0) {
                     boardView
                         .layoutPriority(1)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boardHeight = $0 }
@@ -69,8 +71,7 @@ struct GameScreen: View {
                         .frame(minWidth: 210)
                         .frame(height: boardHeight) // level with the board's top and bottom
                 }
-                .padding(.vertical, 8)
-                .padding(.trailing, 8)
+                .padding(.vertical, Space.s)
                 .frame(maxHeight: .infinity)
             } else {
                 let small = proxy.size.height < 700
@@ -98,13 +99,11 @@ struct GameScreen: View {
     }
 
     private var sideColumn: some View {
-        VStack(spacing: 8) {
-            tray(bottom.opposite, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
-            Spacer(minLength: 0)
+        VStack(spacing: 0) {
+            tray(bottom.opposite, boardEdge: .bottom, slim: true)
+            tray(bottom, boardEdge: .top, slim: true, large: true)
+            if !typeSize.isAccessibilitySize { GameRuler(game: game).padding(.horizontal, Space.s) }
             GameActions(app: app, game: game)
-            if !typeSize.isAccessibilitySize { GameRuler(game: game) }
-            Spacer(minLength: 0)
-            tray(bottom, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
         }
     }
 
@@ -113,21 +112,21 @@ struct GameScreen: View {
             if !small, !typeSize.isAccessibilitySize {
                 Text(verbatim: game.opening ?? " ")
                     .font(.subheadline)
-                    .foregroundStyle(Theme.secondary(scheme))
+                    .foregroundStyle(.soft)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Space.margin)
                     .accessibilityHidden(game.opening == nil)
                     .accessibilityIdentifier("opening")
             }
             tray(bottom.opposite, boardEdge: .bottom, slim: small)
             boardView.layoutPriority(1)
-            tray(bottom, boardEdge: .top, slim: small)
+            tray(bottom, boardEdge: .top, slim: small, large: true)
             if !typeSize.isAccessibilitySize {
-                GameRuler(game: game).padding(.horizontal, 12).padding(.top, small ? 0 : 10)
+                GameRuler(game: game).padding(.horizontal, Space.s)
             }
-            GameActions(app: app, game: game).padding(.top, small ? 0 : 8).padding(.horizontal, 12)
+            GameActions(app: app, game: game)
         }
     }
     #endif
@@ -162,13 +161,12 @@ struct GameActions: View {
     let app: AppModel
     let game: GameModel
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         #if os(macOS)
-        HStack(spacing: 12) {
+        HStack(spacing: Space.m) {
             if game.isOver, !game.lookingBack {
-                Button("Review") { app.openReview(of: game.savedID) }.accessibilityIdentifier("review")
+                Button("Review") { app.openReview(of: game.savedID) }.buttonStyle(MainButton()).accessibilityIdentifier("review")
                 Button("Play again") { app.startAgain() }
                 Button("New game") { app.chooseNewGame() }
             } else {
@@ -196,31 +194,33 @@ struct GameActions: View {
         }
         .buttonStyle(QuietButton())
         #else
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 6))
+        // A ruled row under the thumb. At the largest text sizes the cells stack.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
         layout {
             if game.session.opponentFailed {
-                action("Try again", "arrow.clockwise", id: "try-again") { game.askAgain() }
+                action("Try again", id: "try-again") { game.askAgain() }
             } else if game.lookingBack {
-                action("Return", "arrow.uturn.forward", id: "return") { game.returnToGame() }
+                action("Return", id: "return") { game.returnToGame() }
             } else if game.isOver {
-                action("Review", "text.magnifyingglass", id: "review") { app.openReview(of: game.savedID) }
-                action("Play again", "arrow.counterclockwise", id: "play-again") { app.startAgain() }
-                action("Done", "checkmark", id: "done") { app.finishLater() }
+                action("Review", id: "review", main: true) { app.openReview(of: game.savedID) }
+                action("Play again", id: "play-again") { app.startAgain() }
+                action("Done", id: "done") { app.finishLater() }
             } else {
-                action("Take back", "arrow.uturn.backward", id: "take-back") { game.takeBack() }
+                action("Take back", id: "take-back") { game.takeBack() }
                     .disabled(!game.session.canTakeBack)
-                action("Hint", "lightbulb", id: "hint") { game.showHint() }
+                action("Hint", id: "hint") { game.showHint() }
                     .disabled(!game.canHint)
             }
             more
         }
+        .overlay(alignment: .top) { Rule(thickness: Stroke.block) }
         #endif
     }
 
     #if os(iOS)
-    private func action(_ title: LocalizedStringKey, _ symbol: String, id: String, perform: @escaping () -> Void) -> some View {
-        Button(action: perform) { ActionLabel(title: title, symbol: symbol) }
-            .buttonStyle(ActionStyle())
+    private func action(_ title: LocalizedStringKey, id: String, main: Bool = false, perform: @escaping () -> Void) -> some View {
+        Button(title, action: perform)
+            .buttonStyle(CellStyle(main: main))
             .accessibilityIdentifier(id)
     }
 
@@ -252,11 +252,7 @@ struct GameActions: View {
                 Button("Done", systemImage: "checkmark") { app.finishLater() }
             }
         } label: {
-            ActionLabel(title: "More", symbol: "ellipsis")
-                .foregroundStyle(Theme.text(scheme))
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .contentShape(.rect)
+            CellLabel(title: "More")
         }
         .accessibilityIdentifier("more")
     }
@@ -269,19 +265,19 @@ struct TypedMove: View {
     let typed: String
     /// Whether a move is wanted now.
     let asks: Bool
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Group {
             if typed.isEmpty {
                 Text(asks ? "Type a move, such as Nf3, and press Return" : " ")
             } else {
-                Text(verbatim: typed).font(.title3.monospaced()).foregroundStyle(Theme.text(scheme))
+                Text(verbatim: typed).font(.title3.monospaced()).foregroundStyle(.ink)
             }
         }
         .font(.subheadline)
-        .foregroundStyle(Theme.secondary(scheme))
-        .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+        .foregroundStyle(.soft)
+        .frame(maxWidth: .infinity, minHeight: Target.least, alignment: .leading)
+        .padding(.horizontal, Space.margin)
         .accessibilityLabel(Text("Typed move"))
         .accessibilityValue(Text(verbatim: typed))
     }

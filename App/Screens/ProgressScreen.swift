@@ -51,7 +51,7 @@ struct ProgressScreen: View {
         if let rating = figures.puzzleRating {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(verbatim: "\(rating)").font(.custom(Lettering.face(weight), size: 44, relativeTo: .largeTitle))
+                    Text(verbatim: "\(rating)").voice(.clock)
                     Text("Puzzle rating").foregroundStyle(Theme.secondary(scheme))
                 }
                 .accessibilityElement(children: .combine)
@@ -70,7 +70,7 @@ struct ProgressScreen: View {
         return layout {
             Month(month: shown.month, today: shown.today)
             VStack(alignment: .leading, spacing: 2) {
-                Text(shown.month.count == 1 ? "1 day" : "\(shown.month.count) days").font(.custom(Lettering.face(weight), size: 23, relativeTo: .title2))
+                Text(shown.month.count == 1 ? "1 day" : "\(shown.month.count) days").voice(.name)
                 Text("of practice in \(shown.month.first.date.formatted(.dateTime.month(.wide)))").foregroundStyle(Theme.secondary(scheme))
             }
             .accessibilityElement(children: .combine)

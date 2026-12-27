@@ -102,7 +102,7 @@ private struct ScanNote: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                Text(title).font(.custom(Lettering.face(weight), size: 26, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
+                Text(title).voice(.name).accessibilityAddTraits(.isHeader)
                 Text(words).foregroundStyle(Theme.secondary(scheme))
                 Button(button, action: press).buttonStyle(MainButton()).accessibilityIdentifier("go-on")
                 Button("Set up by hand", action: byHand).buttonStyle(QuietButton()).accessibilityIdentifier("by-hand")

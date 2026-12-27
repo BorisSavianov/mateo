@@ -14,7 +14,7 @@ struct ActionLabel: View {
         VStack(spacing: 6) {
             Image(systemName: symbol).imageScale(.large).frame(height: typeSize.isAccessibilitySize ? nil : symbolHeight).accessibilityHidden(true)
             Text(title)
-                .font(.custom(Lettering.face(weight), size: 15, relativeTo: .subheadline))
+                .voice(.action)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true) // a second line rather than "Turn b…"
         }

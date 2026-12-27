@@ -37,7 +37,7 @@ struct TransferScreen: View {
 
     private func title(_ text: String) -> some View {
         Text(verbatim: text)
-            .font(.custom(Lettering.face(weight), size: 23, relativeTo: .title3))
+            .voice(.name)
             .multilineTextAlignment(.center)
             .accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("transfer-title")
@@ -57,7 +57,7 @@ struct TransferScreen: View {
         if summary.players.isEmpty {
             Button("Done") { transfer.close() }.buttonStyle(MainButton()).accessibilityIdentifier("import-done")
         } else {
-            Text("Which player are you?").font(.custom(Lettering.face(weight), size: 20, relativeTo: .title3)).padding(.top, 8)
+            Text("Which player are you?").voice(.name).padding(.top, 8)
                 .accessibilityAddTraits(.isHeader)
             ForEach(summary.players) { player in
                 Button { choose(player) } label: {

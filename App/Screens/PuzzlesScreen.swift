@@ -31,7 +31,7 @@ struct SectionTitle: View {
     init(_ name: LocalizedStringKey) { self.name = name }
 
     var body: some View {
-        Text(name).font(.custom(Lettering.face(weight), size: 32, relativeTo: .largeTitle)).accessibilityAddTraits(.isHeader)
+        Text(name).voice(.title).accessibilityAddTraits(.isHeader)
             .frame(minHeight: 44)
     }
 }
@@ -74,12 +74,12 @@ private struct PuzzlesHome: View {
             VStack(alignment: .leading, spacing: 0) {
                 if !overview.next.isEmpty { next(overview) }
                 if overview.daily != nil {
-                    PlaceRow(title: "Today’s puzzle", symbol: "calendar", detail: overview.dailySolved.map { $0 ? String(localized: "solved") : String(localized: "missed") }) { puzzles.start(.daily) }
+                    PlaceRow(title: "Today’s puzzle", detail: overview.dailySolved.map { $0 ? String(localized: "solved") : String(localized: "missed") }) { puzzles.start(.daily) }
                         .disabled(overview.dailySolved != nil)
                         .accessibilityIdentifier("daily")
                     Divider()
                 }
-                PlaceRow(title: "From your games", symbol: "chart.xyaxis.line", detail: overview.own.isEmpty ? nil : String(localized: "\(overview.own.count) waiting")) { puzzles.start(.own) }
+                PlaceRow(title: "From your games", detail: overview.own.isEmpty ? nil : String(localized: "\(overview.own.count) waiting")) { puzzles.start(.own) }
                     .disabled(overview.own.isEmpty)
                     .accessibilityIdentifier("own")
                 if overview.own.isEmpty {
@@ -87,7 +87,7 @@ private struct PuzzlesHome: View {
                         .padding(.leading, 44).padding(.bottom, 12)
                 }
                 Divider()
-                PlaceRow(title: "Missed before", symbol: "arrow.clockwise", detail: overview.missed.isEmpty ? String(localized: "none due") : String(localized: "\(overview.missed.count) to retry")) { puzzles.start(.missed) }
+                PlaceRow(title: "Missed before", detail: overview.missed.isEmpty ? String(localized: "none due") : String(localized: "\(overview.missed.count) to retry")) { puzzles.start(.missed) }
                     .disabled(overview.missed.isEmpty)
                     .accessibilityIdentifier("missed")
             }
@@ -106,7 +106,7 @@ private struct PuzzlesHome: View {
         return layout {
             VStack(alignment: .leading, spacing: 2) {
                 if let side = puzzles.shown {
-                    Text(PuzzleWording.toMove(side)).font(.custom(Lettering.face(weight), size: 23, relativeTo: .title3))
+                    Text(PuzzleWording.toMove(side)).voice(.name)
                 }
                 Text(overview.needsStart ? "Ten puzzles" : "Ten puzzles, about \(PuzzleWording.level(of: overview.next))").font(.subheadline).foregroundStyle(Theme.secondary(scheme))
             }
@@ -159,9 +159,9 @@ private struct StartRating: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Where should your puzzles start?").font(.custom(Lettering.face(weight), size: 23, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
+            Text("Where should your puzzles start?").voice(.name).accessibilityAddTraits(.isHeader)
             Text("Your chess rating is a good guess. After a few puzzles the level adapts to you.").foregroundStyle(Theme.secondary(scheme))
-            Text(verbatim: "\(rating)").font(.custom(Lettering.face(weight), size: 44, relativeTo: .largeTitle)).frame(maxWidth: .infinity).accessibilityHidden(true)
+            Text(verbatim: "\(rating)").voice(.clock).frame(maxWidth: .infinity).accessibilityHidden(true)
             Ruler(count: Self.count, place: place, tallEvery: 4) { place = $0 }
                 .accessibilityElement()
                 .accessibilityLabel(Text("Starting rating"))

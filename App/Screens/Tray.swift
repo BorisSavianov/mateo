@@ -2,65 +2,96 @@ import BoardUI
 import ChessCore
 import SwiftUI
 
-/// One side's strip: who it is, what is happening, and what they have taken. Lit when it is their turn.
+/// One side's band: who it is, what is happening, the clock and what they have taken. Yours is the large one,
+/// and it floods when your turn arrives.
 struct Tray: View {
     let side: Side
     let status: String
     let captured: [PieceKind]
     let active: Bool
-    /// The edge that touches the board. The brass line there marks the side to move, or how much time is left.
+    /// The edge that touches the board. The bar there marks the side to move, and how much time is left.
     let boardEdge: VerticalEdge?
     /// nil is the side's own name.
     var name: String?
     var clock: GameClock?
     /// Slimmer, on a small screen.
     var slim = false
+    /// Your own band during a game: the words large, the clock larger.
+    var large = false
+    /// A chess mark for how things stand, such as `+` or `#`.
+    var stamp: String?
+    /// You are doing something, so nothing shouts.
+    var busy = false
 
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.legibilityWeight) private var weight
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var flooded = false
+    @State private var arrivals = 0
+
+    private var ink: Tone { flooded ? .onHot : .ink }
+    private var quiet: Tone { flooded ? .onHot : .soft }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(alignment: large ? .top : .center, spacing: Space.m) {
             content
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: spoken))
                 .accessibilityIdentifier("tray-\(side == .white ? "white" : "black")")
-            if let clock { ClockFace(clock: clock, side: side, active: active) }
+            if !large, let clock { ClockFace(clock: clock, side: side, style: active ? .ink : .soft) }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, slim ? 6 : 10)
-        .frame(maxWidth: .infinity, minHeight: slim ? 62 : 70)
-        // Only the colour and the line fade. Animating the words too would redraw them on every frame.
+        .padding(.horizontal, Space.margin)
+        .padding(.vertical, slim ? Space.xs : Space.s)
+        .frame(maxWidth: .infinity, maxHeight: large ? .infinity : nil, alignment: boardEdge == .bottom ? .bottom : .top)
+        // The colour lands at once, with the pale words, and only its leaving is animated. Animating the words
+        // too would redraw them on every frame.
         .background {
-            Rectangle().fill(fill).animation(.easeInOut(duration: 0.35), value: active)
+            Rectangle().fill(.hot).opacity(flooded ? 1 : 0)
+                .animation(flooded ? nil : .easeOut(duration: Motion.floodOut), value: flooded)
         }
         .overlay(alignment: boardEdge == .top ? .top : .bottom) {
-            if boardEdge != nil { TimeLine(clock: clock, side: side, active: active) }
+            if boardEdge != nil { TurnBar(clock: clock, side: side, active: active) }
+        }
+        .onChange(of: active) { _, now in
+            if now, large, !reduceMotion { arrivals += 1 } else { flooded = false }
+        }
+        .onChange(of: busy) { _, now in if now { flooded = false } }
+        .task(id: arrivals) {
+            guard arrivals > 0, active else { return }
+            flooded = true
+            try? await Task.sleep(for: .seconds(Motion.floodHold))
+            if !Task.isCancelled { flooded = false }
         }
     }
 
     @ViewBuilder private var content: some View {
         if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 8) {
-                VStack(alignment: .leading, spacing: 2) { title; words }
+            VStack(alignment: .leading, spacing: Space.s) {
+                VStack(alignment: .leading, spacing: Space.xs) { title; words }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if clock == nil { taken(height: 40) } // in a game they are under More
+                if large, let clock { ClockFace(clock: clock, side: side, style: ink, voice: .clock) }
+                if clock == nil { taken(height: Target.least) } // in a game they are under More
+            }
+        } else if large {
+            // The words first, then your clock as large as there is room for.
+            ViewThatFits(in: .vertical) {
+                yours(words: .headline, clock: .bigClock)
+                yours(words: .title, clock: .clock)
+                yours(words: .name, clock: .name)
             }
         } else {
-            // As drawn, the taken pieces stand beside the words. When they would squeeze the words,
+            // The taken pieces stand beside the words. When they would squeeze the words,
             // they move up beside the name, and the words get a line of their own.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) { title; words }
+                HStack(spacing: Space.s) {
+                    VStack(alignment: .leading, spacing: 0) { title; words }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    taken(height: 40)
+                    taken(height: 30)
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: Space.s) {
                         title.fixedSize()
                         Spacer(minLength: 0)
-                        taken(height: 28)
+                        taken(height: 24)
                     }
                     words
                 }
@@ -69,19 +100,57 @@ struct Tray: View {
         }
     }
 
+    /// "Your move, 3 points ahead" is said large as far as the comma, and the rest beside your clock.
+    private var said: (head: String, rest: String?) {
+        guard let comma = status.range(of: ", ") else { return (status, nil) }
+        return (String(status[..<comma.lowerBound]), String(status[comma.upperBound...]))
+    }
+
+    private func yours(words voice: Voice, clock clockVoice: Voice) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                if let stamp { Stamp(mark: stamp, voice: voice).id(stamp) }
+                Text(verbatim: status.isEmpty ? " " : Self.sentence(said.head))
+                    .voice(voice)
+                    .foregroundStyle(flooded ? Tone.onHot : active ? .hot : .ink)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(alignment: .bottom, spacing: Space.s) {
+                if let clock { ClockFace(clock: clock, side: side, style: active || flooded ? ink : .soft, voice: clockVoice) }
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: Space.xs) {
+                    if let rest = said.rest { Text(verbatim: rest).font(.subheadline).foregroundStyle(quiet).multilineTextAlignment(.trailing) }
+                    taken(height: 30)
+                }
+            }
+        }
+    }
+
+    /// The words as a sentence in the voice: "Your move."
+    static func sentence(_ words: String) -> String {
+        guard let last = words.last, last.isLetter || last.isNumber else { return words }
+        return words + "."
+    }
+
     private var title: some View {
         Text(verbatim: name ?? StatusWording.name(side))
-            .font(.custom(Lettering.face(weight), size: 23, relativeTo: .title3))
-            .foregroundStyle(Theme.text(scheme))
+            .voice(.name)
+            .foregroundStyle(ink)
     }
 
     @ViewBuilder private var words: some View {
         if status.isEmpty {
-            Text(verbatim: " ").font(.subheadline).hidden() // only holds the tray's height
+            Text(verbatim: " ").font(.subheadline).hidden() // only holds the band's height
         } else {
-            Text(status)
-                .font(.subheadline)
-                .foregroundStyle(statusColor)
+            HStack(spacing: Space.xs) {
+                if let stamp { Stamp(mark: stamp, voice: .name).id(stamp) }
+                Text(status)
+                    .font(.subheadline)
+                    .foregroundStyle(active ? ink : quiet)
+            }
         }
     }
 
@@ -89,11 +158,9 @@ struct Tray: View {
         // Each piece overlaps the next, and more so where room is short.
         HStack(spacing: 0) {
             ForEach(Array(captured.enumerated()), id: \.offset) { _, kind in
-                // The image has room for a shadow around the piece, so it is drawn larger than its place.
                 PieceImage(Piece(side: side.opposite, kind: kind))
-                    .frame(width: 60, height: 60)
-                    .frame(minWidth: 9, maxWidth: 15)
-                    .frame(height: height)
+                    .frame(width: height, height: height)
+                    .frame(minWidth: 8, maxWidth: height * 0.55)
             }
         }
         .accessibilityHidden(true)
@@ -106,26 +173,19 @@ struct Tray: View {
         }
         return parts.filter { !$0.isEmpty }.joined(separator: ", ")
     }
-
-    private var statusColor: Color {
-        active ? Theme.activeStatus(scheme) : Theme.secondary(scheme)
-    }
-
-    private var fill: LinearGradient {
-        LinearGradient(colors: Theme.tray(lit: active, scheme), startPoint: .leading, endPoint: .trailing)
-    }
 }
 
-/// One side's clock. Only this and the line redraw while it runs.
+/// One side's clock. Only this and the bar redraw while it runs.
 struct ClockFace: View {
     let clock: GameClock
     let side: Side
-    let active: Bool
+    let style: Tone
+    var voice = Voice.clock
 
     var body: some View {
         if let reading = clock.frame(side) {
-            ClockDigits(text: reading.room, active: active).hidden()
-                .overlay(alignment: .trailing) { RunningDigits(clock: clock, side: side, active: active) }
+            ClockDigits(text: reading.room, style: style, voice: voice).hidden()
+                .overlay(alignment: .leading) { RunningDigits(clock: clock, side: side, style: style, voice: voice) }
                 .fixedSize(horizontal: false, vertical: true)
                 .layoutPriority(1)
                 .accessibilityElement(children: .ignore)
@@ -141,47 +201,44 @@ struct ClockFace: View {
 private struct RunningDigits: View {
     let clock: GameClock
     let side: Side
-    let active: Bool
+    let style: Tone
+    let voice: Voice
 
     var body: some View {
-        if let text = clock[side]?.text { ClockDigits(text: text, active: active) }
+        if let text = clock[side]?.text { ClockDigits(text: text, style: style, voice: voice) }
     }
 }
 
 private struct ClockDigits: View {
     let text: String
-    let active: Bool
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.legibilityWeight) private var weight
+    let style: Tone
+    let voice: Voice
 
     var body: some View {
         Text(verbatim: text)
-            .font(.custom(Lettering.face(weight), size: 38, relativeTo: .largeTitle))
-            .foregroundStyle(active ? Theme.text(scheme) : Theme.secondary(scheme))
+            .voice(voice)
+            .foregroundStyle(style)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
     }
 }
 
-/// The brass line between a tray and the board: with a clock it shows the time that is left.
-struct TimeLine: View {
+/// The bar between a band and the board. Heavy and `hot` for the side to move, a thin rule for the other;
+/// with a clock it shows the time that is left.
+struct TurnBar: View {
     let clock: GameClock?
     let side: Side
     let active: Bool
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        if let reading = clock?.frame(side) {
-            Rectangle().fill(Color.black.opacity(scheme == .dark ? 0.6 : 0.25))
-                .overlay(alignment: .leading) {
-                    Rectangle().fill(Theme.brassLine(scheme).opacity(active ? 1 : 0.45))
-                        .scaleEffect(x: reading.share, anchor: .leading)
-                }
-                .frame(height: 3)
-        } else {
-            Rectangle().fill(Theme.brassLine(scheme)).frame(height: 3)
-                .opacity(active ? 1 : 0)
-                .animation(.easeInOut(duration: 0.35), value: active)
-        }
+        let share = clock?.frame(side)?.share
+        Rectangle().fill(active ? Tone.wash : .paper)
+            .frame(height: active ? Stroke.turn : Stroke.block)
+            .overlay(alignment: .leading) {
+                Rectangle().fill(active ? Tone.hot : .ink)
+                    .scaleEffect(x: share ?? 1, anchor: .leading)
+            }
+            .animation(.easeOut(duration: Motion.turnBar), value: active)
+            .accessibilityHidden(true)
     }
 }

@@ -23,10 +23,12 @@ struct CoordinatesLayer: View {
     let geometry: BoardGeometry
     let palette: BoardPalette
     let marks: [Square: BoardPalette.Mark]
+    @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
-        Canvas { context, _ in
-            let font = Voice.font(size: geometry.squareSize * 0.19)
+        let heavy = weight == .bold
+        return Canvas { context, _ in
+            let font = Voice.font(size: geometry.squareSize * 0.19, weight: heavy ? .black : .semibold)
             func ink(_ square: Square) -> Color {
                 marks[square].map { palette.ink(onDark: square.isDark, mark: $0) } ?? palette.ink(onDark: square.isDark)
             }

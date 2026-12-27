@@ -120,13 +120,13 @@ private struct ClockHalf: View {
         Button { model.press(player) } label: {
             VStack(spacing: 8) {
                 Text(verbatim: reading.text)
-                    .font(.custom(Lettering.face(weight), size: 104, relativeTo: .largeTitle))
-                    .foregroundStyle(lit ? Theme.text(scheme) : Theme.secondary(scheme))
+                    .voice(.bigClock)
+                    .foregroundStyle(lit ? .onHot : .soft)
                     .lineLimit(1)
                     .minimumScaleFactor(0.3)
                 Text(verbatim: words)
                     .font(.title3)
-                    .foregroundStyle(lost ? Theme.text(scheme) : lit ? Theme.activeStatus(scheme) : Theme.secondary(scheme))
+                    .foregroundStyle(lit ? .onHot : lost ? .ink : .soft)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
             }
@@ -137,10 +137,10 @@ private struct ClockHalf: View {
         }
         .buttonStyle(.plain)
         .background {
-            Rectangle().fill(LinearGradient(colors: Theme.tray(lit: lit, scheme), startPoint: .topLeading, endPoint: .bottomTrailing))
-                .animation(.easeInOut(duration: 0.2), value: lit)
+            Rectangle().fill(lit ? Tone.hot : .paper)
+                .animation(.easeInOut(duration: Motion.fade), value: lit)
         }
-        .overlay { if lost { Rectangle().strokeBorder(Theme.brassLine(scheme), lineWidth: 5) } }
+        .overlay { if lost { Rectangle().strokeBorder(.hot, lineWidth: Stroke.turn) } }
         .accessibilityElement()
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { model.press(player) }

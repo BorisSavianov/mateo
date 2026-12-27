@@ -22,7 +22,7 @@ struct NewGameScreen: View {
                 .buttonStyle(.plain)
                 .keyboardShortcut(.cancelAction)
                 .accessibilityLabel(Text("Close"))
-                Text("New game").font(.custom(Lettering.face(weight), size: 20, relativeTo: .title3))
+                Text("New game").voice(.name)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity)
@@ -99,7 +99,7 @@ struct NewGameScreen: View {
         let isStockfish = app.choice.strength == .stockfish
         return VStack(spacing: 6) {
             Text(verbatim: GameWording.name(app.choice.strength))
-                .font(.custom(Lettering.face(weight), size: 44, relativeTo: .largeTitle))
+                .voice(.clock)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
                 .accessibilityHidden(true)

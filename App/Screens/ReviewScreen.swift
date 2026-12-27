@@ -342,7 +342,7 @@ struct ReviewScreen: View {
 
     private func title(_ words: String) -> some View {
         Text(verbatim: words)
-            .font(.custom(Lettering.face(weight), size: 19, relativeTo: .title3))
+            .voice(.action)
             .foregroundStyle(Theme.text(scheme))
             .lineLimit(2)
             .minimumScaleFactor(0.7)
@@ -395,7 +395,7 @@ struct ReviewScreen: View {
                     let isChosen = option.value == tab
                     Button { chosen.wrappedValue = option.value } label: {
                         Text(verbatim: option.name)
-                            .font(.custom(Lettering.face(weight), size: 16, relativeTo: .body))
+                            .voice(.action)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .foregroundStyle(isChosen ? Theme.chosenText(scheme) : Theme.text(scheme))
@@ -442,7 +442,7 @@ struct ReviewScreen: View {
                     VStack(alignment: .leading, spacing: 4) {
                         #if !os(macOS)
                         Text(verbatim: ReviewWording.headline(model.record, you: model.you, halfMoves: model.moveCount))
-                            .font(.custom(Lettering.face(weight), size: 30, relativeTo: .largeTitle))
+                            .voice(.title)
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityIdentifier("headline")
                         #endif
@@ -639,7 +639,7 @@ struct ReviewScreen: View {
         if walk.isInBranch {
             HStack(spacing: 8) {
                 Text("Your line")
-                    .font(.custom(Lettering.face(weight), size: 24, relativeTo: .title2))
+                    .voice(.name)
                     .foregroundStyle(Theme.text(scheme))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)

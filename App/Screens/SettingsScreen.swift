@@ -141,13 +141,13 @@ struct SettingsScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Text("Settings").font(.custom(Lettering.face(weight), size: 26, relativeTo: .title2))
+                Text("Settings").voice(.name)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button("Done") { dismiss() }
-                    .font(.custom(Lettering.face(weight), size: 19, relativeTo: .title3))
+                    .voice(.action)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(.rect)
                     .buttonStyle(.plain)

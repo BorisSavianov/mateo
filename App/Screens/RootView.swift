@@ -180,7 +180,7 @@ private struct GameHeader: View {
             .buttonStyle(.plain)
             .foregroundStyle(Theme.secondary(scheme))
             if let opening = game.opening {
-                Text(verbatim: opening).font(.custom(Lettering.face(weight), size: 15, relativeTo: .headline)).foregroundStyle(Theme.text(scheme))
+                Text(verbatim: opening).voice(.action).foregroundStyle(Theme.text(scheme))
             }
         }
         .padding(.leading, 84)

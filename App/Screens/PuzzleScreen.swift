@@ -106,7 +106,7 @@ struct PuzzleScreen: View {
 
     private var words: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.custom(Lettering.face(weight), size: 30, relativeTo: .title)).accessibilityAddTraits(.isHeader).accessibilityIdentifier("puzzle-title")
+            Text(title).voice(.title).accessibilityAddTraits(.isHeader).accessibilityIdentifier("puzzle-title")
             switch session.stage {
             case .waiting, .yourMove: Text("Find the best move.").foregroundStyle(Theme.secondary(scheme))
             case .wrong: Text("Try again, or look at the solution.").foregroundStyle(Theme.secondary(scheme))
@@ -193,7 +193,7 @@ private struct RatingLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(verbatim: "\(change.after)").font(.custom(Lettering.face(weight), size: 25, relativeTo: .title2))
+                Text(verbatim: "\(change.after)").voice(.name)
                 Text(verbatim: PuzzleWording.change(change)).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
             }
             Canvas { context, size in

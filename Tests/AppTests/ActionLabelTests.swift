@@ -1,4 +1,5 @@
 #if os(iOS) // the Mac has no larger text sizes to grow to
+import BoardUI
 import SwiftUI
 import Testing
 @testable import MateoTest
@@ -13,7 +14,7 @@ import Testing
     @Test(arguments: ["arrow.up.arrow.down", "doc.on.doc", "arrow.counterclockwise"])
     func theSymbolHasRoomAtTheLargestText(symbol: String) throws {
         let alone = try height(Image(systemName: symbol).imageScale(.large))
-        let words = try height(Text(verbatim: "Copy").font(.custom("Futura-Medium", size: 15, relativeTo: .subheadline)))
+        let words = try height(Text(verbatim: "Copy").voice(.action))
         #expect(try height(ActionLabel(title: "Copy", symbol: symbol)) >= alone + words)
     }
 

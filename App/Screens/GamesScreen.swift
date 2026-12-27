@@ -225,7 +225,7 @@ struct GamesScreen: View {
                 }
                 if model.deleted > 0 {
                     Divider().padding(.top, 12)
-                    PlaceRow(title: "Recently Deleted", symbol: "trash") { shown = .deleted }.accessibilityIdentifier("recently-deleted")
+                    PlaceRow(title: "Recently Deleted") { shown = .deleted }.accessibilityIdentifier("recently-deleted")
                 }
             }
             .padding(.bottom, 16)
@@ -304,7 +304,7 @@ struct PlaceTitle: View {
     @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
-        Text(title).font(.custom(Lettering.face(weight), size: 32, relativeTo: .largeTitle)).accessibilityAddTraits(.isHeader)
+        Text(title).voice(.title).accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -437,7 +437,7 @@ private struct GameLine<Actions: View>: View {
         Button(action: open) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: LibraryWording.headline(game)).font(.custom(Lettering.face(weight), size: 19, relativeTo: .body))
+                    Text(verbatim: LibraryWording.headline(game)).voice(.action)
                     Text(verbatim: LibraryWording.detail(game)).font(.subheadline).foregroundStyle(Theme.secondary(scheme))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -474,13 +474,13 @@ private struct NoGames: View {
                 .frame(maxWidth: 220)
                 .accessibilityHidden(true)
                 .padding(.top, 16)
-            Text("No games yet").font(.custom(Lettering.face(weight), size: 26, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
+            Text("No games yet").voice(.name).accessibilityAddTraits(.isHeader)
             Text("Games you finish are kept here.")
                 .foregroundStyle(Theme.secondary(scheme))
                 .multilineTextAlignment(.center)
             Button("Play a game") { app.chooseNewGame() }.buttonStyle(MainButton())
             Button("Import a PGN file", action: importFile).buttonStyle(QuietButton()).accessibilityIdentifier("import")
-            if hasDeleted { PlaceRow(title: "Recently Deleted", symbol: "trash", open: showDeleted).accessibilityIdentifier("recently-deleted") }
+            if hasDeleted { PlaceRow(title: "Recently Deleted", open: showDeleted).accessibilityIdentifier("recently-deleted") }
         }
         .frame(maxWidth: 360)
         .frame(maxWidth: .infinity)

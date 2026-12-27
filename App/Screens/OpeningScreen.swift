@@ -28,7 +28,7 @@ struct OpeningScreen: View {
                 }
                 Spacer()
                 Button("Done") { dismiss() }
-                    .font(.custom(Lettering.face(weight), size: 19, relativeTo: .title3))
+                    .voice(.action)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(.rect)
                     .buttonStyle(.plain)
@@ -59,7 +59,7 @@ struct OpeningScreen: View {
     }
 
     private func header(_ text: Text) -> some View {
-        text.font(.custom(Lettering.face(weight), size: 24, relativeTo: .title2))
+        text.voice(.name)
             .lineLimit(2)
             .minimumScaleFactor(0.6)
             .accessibilityAddTraits(.isHeader)

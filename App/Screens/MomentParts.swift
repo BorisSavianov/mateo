@@ -16,7 +16,7 @@ struct ExplanationText: View {
             ForEach(Array(explanation.shown(answered: answered).points.enumerated()), id: \.offset) { index, point in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(verbatim: "\(index + 1)")
-                        .font(.custom(Lettering.face(weight), size: 17, relativeTo: .body))
+                        .voice(.action)
                         .foregroundStyle(Color(red: 0.16, green: 0.08, blue: 0.12))
                         .frame(minWidth: 26, minHeight: 26)
                         .background(Color(red: 0.98, green: 0.95, blue: 0.89), in: .rect(cornerRadius: 6))
@@ -141,7 +141,7 @@ struct VariationRow: View {
                 let shown = word.path == path
                 Button { go(word.path) } label: {
                     Text(verbatim: word.text)
-                        .font(.custom(Lettering.face(weight), size: 15, relativeTo: .subheadline))
+                        .voice(.action)
                         .foregroundStyle(shown ? .white : Theme.text(scheme))
                         .padding(.horizontal, 6)
                         .frame(minHeight: 32)

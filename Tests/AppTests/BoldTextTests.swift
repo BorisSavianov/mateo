@@ -21,12 +21,6 @@ import Testing
         #expect(try getsBolder(Text(verbatim: "White").font(.title3)))
     }
 
-    /// A face that is missing falls back to the system's, which would pass the tests below by accident.
-    @Test(arguments: ["Futura-Medium", "Futura-Bold"])
-    func bothFacesAreThere(name: String) {
-        #expect(CTFontCopyPostScriptName(CTFontCreateWithName(name as CFString, 12, nil)) as String == name)
-    }
-
     /// The name alone: a tray with no words and no pieces.
     @Test func theNameInATrayGetsBolder() throws {
         #expect(try getsBolder(Tray(side: .white, status: "", captured: [], active: false, boardEdge: nil)))

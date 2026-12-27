@@ -70,7 +70,7 @@ private struct LinkLobby: View {
     }
 
     private func title(_ text: String) -> some View {
-        Text(verbatim: text).font(.custom(Lettering.face(weight), size: 24, relativeTo: .title2))
+        Text(verbatim: text).voice(.name)
             .accessibilityAddTraits(.isHeader).accessibilityIdentifier("link-title")
     }
 
@@ -93,7 +93,7 @@ private struct LinkLobby: View {
     @ViewBuilder private func pairing(_ code: String) -> some View {
         title(String(localized: "Do both devices show this code?"))
         Text(verbatim: "\(code.prefix(3)) \(code.suffix(3))")
-            .font(.custom(Lettering.face(weight), size: 56, relativeTo: .largeTitle).monospacedDigit())
+            .voice(.headline)
             .frame(maxWidth: .infinity)
             .accessibilityLabel(Text(verbatim: code.map(String.init).joined(separator: " ")))
             .accessibilityIdentifier("pairing-code")

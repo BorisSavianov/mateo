@@ -99,7 +99,7 @@ struct MoveList: View {
         return Button { look(at) } label: {
             HStack(spacing: 6) {
                 Text(verbatim: text)
-                    .font(.custom(Lettering.face(weight), size: 17, relativeTo: .body))
+                    .voice(.action)
                     .foregroundStyle(shown ? .white : Theme.text(scheme))
                 Spacer(minLength: 0)
                 if let pin { Pin(label: pin, size: 18) }

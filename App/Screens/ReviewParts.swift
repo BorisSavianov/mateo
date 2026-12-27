@@ -82,7 +82,7 @@ struct MoveTitle: View {
                 Pin(label: pin.label, size: 30).alignmentGuide(.firstTextBaseline) { $0.height * 0.75 }
             }
             Text(verbatim: model.title(at: place))
-                .font(.custom(Lettering.face(weight), size: 24, relativeTo: .title2))
+                .voice(.name)
                 .foregroundStyle(Theme.text(scheme))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
@@ -156,7 +156,7 @@ struct ReviewCounts: View {
                     Text("Accuracy").frame(maxWidth: .infinity, alignment: .leading)
                     ForEach(sides, id: \.self) { side in
                         Text(verbatim: accuracy(side))
-                            .font(.custom(Lettering.face(weight), size: 34, relativeTo: .largeTitle))
+                            .voice(.clock)
                             .frame(width: column, alignment: .trailing)
                     }
                 }

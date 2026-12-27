@@ -1,8 +1,9 @@
+import BoardUI
 import SwiftUI
 
-/// A ruler with a brass needle. You drag along it, press an end, or use the arrows.
+/// A ruler of moves with a solid marker. You drag along it, press an end, or use the arrows.
 struct Ruler: View {
-    /// How many marks there are, and where the needle stands, from 0 to `count`.
+    /// How many marks there are, and where the marker stands, from 0 to `count`.
     let count: Int
     let place: Int
     /// Every so many marks one is tall.
@@ -11,12 +12,11 @@ struct Ruler: View {
     var ahead = 0
     let move: (Int) -> Void
 
-    @Environment(\.colorScheme) private var scheme
     @GestureState private var firstShown: CGFloat?
 
     static let spacing: CGFloat = 10
 
-    /// The first mark in view, so that a long ruler moves along under the needle.
+    /// The first mark in view, so that a long ruler moves along under the marker.
     static func offset(place: Int, count: Int, width: CGFloat, spacing: CGFloat) -> CGFloat {
         let fits = width / spacing
         guard CGFloat(count) > fits else { return 0 }
@@ -25,25 +25,23 @@ struct Ruler: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let inset: CGFloat = 8, width = proxy.size.width - 2 * inset, all = count + ahead
+            let inset = Space.s, width = proxy.size.width - 2 * inset, all = count + ahead
             // A short ruler is spread over the width when it has nothing ahead, as the strength is.
             let spacing = ahead == 0 ? max(width / CGFloat(max(all, 1)), Self.spacing) : Self.spacing
             let first = firstShown ?? Self.offset(place: place, count: all, width: width, spacing: spacing)
             Canvas { context, size in
-                let middle = size.height / 2 + 4
+                let base = size.height - Space.m
                 for mark in 0...all {
                     let x = inset + (CGFloat(mark) - first) * spacing
                     guard x >= 0, x <= size.width else { continue }
                     let tall = mark.isMultiple(of: tallEvery), future = mark > count
-                    let height: CGFloat = future ? 7 : tall ? 24 : 15
-                    context.fill(Path(roundedRect: CGRect(x: x - 1, y: middle - height / 2, width: 2, height: height), cornerRadius: 1),
-                                 with: .color(Theme.mark(scheme, strong: tall && !future).opacity(future ? 0.45 : 1)))
+                    let height: CGFloat = future ? 5 : tall ? 18 : 11
+                    context.fill(Path(CGRect(x: x - 1, y: base - height, width: 2, height: height)),
+                                 with: .style(tall && !future ? Tone.ink : .soft))
                 }
-                let x = inset + (CGFloat(place) - first) * spacing, brass = GraphicsContext.Shading.color(Theme.brassLine(scheme))
-                context.fill(Path(roundedRect: CGRect(x: x - 1.5, y: middle - 18, width: 3, height: 36), cornerRadius: 1.5), with: brass)
-                context.fill(Path { path in
-                    path.addLines([CGPoint(x: x, y: middle - 25), CGPoint(x: x + 5, y: middle - 20), CGPoint(x: x, y: middle - 15), CGPoint(x: x - 5, y: middle - 20)])
-                }, with: brass)
+                let x = inset + (CGFloat(place) - first) * spacing
+                context.fill(Path(CGRect(x: x - 2.5, y: base - 24, width: 5, height: 24)), with: .style(Tone.hot))
+                context.fill(Path(CGRect(x: x - 6, y: base + 2, width: 12, height: 8)), with: .style(Tone.hot))
             }
             .contentShape(.rect)
             .gesture(DragGesture(minimumDistance: 0)
@@ -56,7 +54,7 @@ struct Ruler: View {
                     if next != place { move(next) }
                 })
         }
-        .frame(height: 58)
+        .frame(height: Target.least)
     }
 }
 
@@ -69,10 +67,9 @@ struct GameRuler: View {
     /// Faint marks after the last one, for what is still to come.
     var ahead = 0
     let look: (Int) -> Void
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Space.xs) {
             arrow("chevron.left", "Previous move", id: "previous-move", -1).disabled(place == 0)
             Ruler(count: count, place: place, tallEvery: 2, ahead: ahead, move: look)
                 .accessibilityElement()
@@ -93,11 +90,11 @@ struct GameRuler: View {
 
     private func arrow(_ symbol: String, _ name: LocalizedStringKey, id: String, _ moves: Int) -> some View {
         Button { step(moves) } label: {
-            Image(systemName: symbol).frame(width: 44, height: 44).contentShape(.rect)
+            Image(systemName: symbol).fontWeight(.heavy).frame(width: Target.least, height: Target.least).contentShape(.rect)
         }
         .buttonStyle(.plain)
         .buttonRepeatBehavior(.enabled)
-        .foregroundStyle(Theme.text(scheme))
+        .foregroundStyle(.ink)
         .accessibilityLabel(Text(name))
         .accessibilityIdentifier(id)
     }

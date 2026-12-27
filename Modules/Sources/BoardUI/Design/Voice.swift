@@ -19,14 +19,23 @@ public enum Voice: CaseIterable, Sendable {
         #else
         switch self {
         case .shout: 132
-        case .headline: 56
+        case .headline: 52
         case .title: 42
         case .name: 30
         case .clock: 40
-        case .bigClock: 84
+        case .bigClock: 76
         case .action: 22
         }
         #endif
+    }
+
+    /// The smaller voices leave a step to go up to, for Bold Text.
+    func weight(bold: Bool) -> Font.Weight {
+        switch self {
+        case .shout, .headline, .title, .bigClock: .black
+        case .name, .clock: bold ? .black : .heavy
+        case .action: bold ? .black : .bold
+        }
     }
 
     var textStyle: Font.TextStyle {
@@ -49,14 +58,15 @@ public enum Voice: CaseIterable, Sendable {
     }
 
     /// The same face at a size of your own, for drawings that don't follow Dynamic Type.
-    public static func font(size: CGFloat) -> Font {
-        .system(size: size, weight: .black).width(.compressed)
+    public static func font(size: CGFloat, weight: Font.Weight = .black) -> Font {
+        .system(size: size, weight: weight).width(.compressed)
     }
 }
 
 private struct VoiceModifier: ViewModifier {
     private let voice: Voice
     @ScaledMetric private var scaled: CGFloat
+    @Environment(\.legibilityWeight) private var legibility
 
     init(_ voice: Voice) {
         self.voice = voice
@@ -64,7 +74,7 @@ private struct VoiceModifier: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.font(Voice.font(size: min(scaled, voice.size * voice.growth)).monospacedDigit())
+        content.font(Voice.font(size: min(scaled, voice.size * voice.growth), weight: voice.weight(bold: legibility == .bold)).monospacedDigit())
     }
 }
 

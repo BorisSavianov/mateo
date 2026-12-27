@@ -13,8 +13,7 @@ public enum Motion {
     public static let lift = 0.1
     /// A mark landing, large to its size.
     public static let stamp = 0.16
-    /// The colour that floods your band when your turn arrives: in, held, out.
-    public static let floodIn = 0.12
+    /// The colour that floods your band when your turn arrives: there at once, held, then let go.
     public static let floodHold = 0.7
     public static let floodOut = 0.3
     /// The bar crossing to the side that moves.

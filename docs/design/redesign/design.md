@@ -44,11 +44,11 @@ The system's own face, so nothing is bundled and Bold Text and Dynamic Type work
 | Role | iPhone | Mac | Used for |
 |---|---|---|---|
 | `shout` | 132 | 210 | `!!`, `??`, `#` |
-| `headline` | 56 | 64 | "Your move.", "Mate." |
+| `headline` | 52 | 64 | "Your move.", "Mate." |
 | `title` | 42 | 42 | A screen's name |
 | `name` | 30 | 28 | Players, sections |
 | `clock` | 40 | 44 | Their clock |
-| `bigClock` | 84 | 104 | Your clock |
+| `bigClock` | 76 | 104 | Your clock |
 | `action` | 22 | 20 | Buttons |
 | `body`, `note`, `small` | system | system | Everything you read |
 
@@ -74,7 +74,7 @@ Nothing moves while you think, and nothing holds you up: you can pick up a piece
 |---|---|---|
 | A piece moves | It goes straight and stops dead, 0.14 to 0.22 s by distance | It fades from one square to the other |
 | Capture | The taken piece is gone as the other lands, and appears by your name | The same |
-| Your turn arrives | Your band floods `hot` (0.12 s), holds (0.7 s), then settles to paper with the hot bar (0.3 s). "Your move." stays in `hot` | The bar and words appear; no flood |
+| Your turn arrives | Your band floods `hot` at once, holds (0.7 s), then settles to paper with the hot bar (0.3 s). "Your move." stays in `hot` | The bar and words appear; no flood |
 | Their turn | The hot bar crosses to their side of the board | It appears |
 | Check | `+` is stamped on the king's square and in the band | It appears |
 | Mate | The king topples (0.5 s). `#` is stamped, then "Mate." | The king is shown lying |
