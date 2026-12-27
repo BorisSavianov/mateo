@@ -12,7 +12,7 @@ Written on 27 December 2026. Everything else is built or waits for something on 
 
 ## Try on the Mac
 
-1. **The new version.** Your open Mateo is from midnight. Close it, and the new one can be installed.
+1. **The new version.** It's installed since midday on 27 December. Are your earlier games still there?
 2. **A game:** leave it, continue it, finish it. Then a few quick ones with different styles, one hint and one draw offer.
 3. **A review** of one of your own games. Is every reason true, and does it help?
 4. **The sounds.** They stay out of the released version until you like them.
