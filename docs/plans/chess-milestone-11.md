@@ -36,7 +36,6 @@ The app makes one `LinkedSession` and one `LinkCarrier` for it (`App/Model/LinkP
 The app has to do this itself:
 
 - `GameClock.follow` takes a `GameSession`. It needs the clocks, the time control, whose turn it is and whether a clock runs.
-- Don't offer "Resign" before the first move: a game without a move keeps nothing, so such a resignation can be lost.
 - Keep the iPhone's screen on and the Mac awake while `isLive`.
 - Don't open a device game as a computer game. `AppModel` treats every unfinished record as one, and a device game has no `you`.
 - Explain the local network request at the first use, and a refusal.
@@ -47,11 +46,13 @@ The app has to do this itself:
 1. `side` in `invite` is the inviter's.
 2. `inv` and `offer` are random whole numbers.
 3. A first move can cross "Finish later". A game without a move is therefore kept in memory until the app closes, and becomes the latest game again if its first move arrives.
-4. The Mac can lose a move to a power cut in a game that isn't the latest. When the iPhone sees a shorter game come back, it sends `mine` a second time and the Mac takes the longer log.
+4. The Mac can lose a move or a resignation to a power cut in a game that isn't the latest. When the iPhone sees the game come back without it, it sends `mine` a second time, and the Mac takes the longer log, or adds the resignation also after another move.
 5. The `data` of pairing step 4 is the word "confirmed", written as hex like the other steps.
 6. The second key upload happens once for each search: take back, wait 30 s, publish.
 7. Keys paired with a code are kept on this device only.
 8. A move the iPhone made and the Mac didn't take can leave a game without any move. The iPhone then removes it from its database.
+9. Resigning before the first move also counts the game as left, so that it stays closed if the resignation never arrives and the device that made it has restarted.
+10. A `game` that lacks only events still on their way doesn't remove them, and one with nothing new doesn't interrupt a running clock.
 
 ## Test results
 
@@ -59,19 +60,18 @@ Measured on a MacBook Air (M4), Release builds, without real devices.
 
 **Simulation.** The real `LinkMachine` runs on both sides, over a connection that delays messages by 2 to 300 ms, repeats 1.5% of them, silently drops 0.3% of moves and confirmations, breaks, and delivers late messages of old connections. People lock their phones, take calls, restart, sometimes with a power cut, and do everything the game offers.
 
-10,000 evenings with the final check: 31,275 games, 443,137 events, 139,863 broken connections, 39,878 locks, 40,153 restarts (12,000 with a power cut). No game ended with different positions or clocks, and no move or resignation was lost or doubled.
+**200,000 evenings (seeds 0 to 199,999): no game ended with different positions or clocks, and no move or resignation was lost or doubled.** The long run uses the same source files in a small separate program, which is faster than the test package. The 10,000 evenings of the test run hold 31,275 games, 443,137 events, 139,863 broken connections, 39,878 locks and 40,153 restarts (12,000 with a power cut).
 
-**200,000 evenings: not yet clean.** The run made before the last corrections to the check failed in 86 evenings. In 64 of them the check's limit on a clock running after a break was too tight; the corrected limit was tried on seeds 10,000 to 39,999, where every such failure went. Of the other 22, replayed with the final check, 14 were faults of the check and **8 still fail**. The full 200,000 haven't been run again.
+An earlier long run didn't come out clean. Besides faults of the check itself, it found four in the game, each now covered by a test:
 
-| Seeds | What fails | What is known |
-|---|---|---|
-| 74176, 91556, 148228 | A resignation is lost | The iPhone resigns before the first move. In 74176 the link was already broken without either knowing: nothing keeps a game without a move, so it goes on. The other two look alike and weren't traced |
-| 90960, 166937 | A resignation is lost, mid-game | Not explained. May be a real fault |
-| 28161 | A move is lost | A `game` message sent before the Mac had the iPhone's first move made the iPhone drop it; the player moved again, and the first move counted |
-| 191143 | A move is lost | Not looked at |
-| 75762 | A clock lost 76 ms less than was used | Not looked at |
+- a resignation the Mac lost to a power cut stayed lost once the Mac's player had moved;
+- a `game` message could drop a move still on its way;
+- a `game` message with nothing new could give back, or take early, part of a turn;
+- a resignation before the first move was undone if the news was lost and the app restarted.
 
-Replay them with `MATEO_LINK_SEEDS=28161,75762,...` and `--filter noGameEndsWithDifferent`; `MATEO_LINK_SEED` prints the whole evening. A long run goes in parts with `MATEO_LINK_FROM`.
+The second and third need a message that arrives twice or out of step. The simulation repeats messages within a connection, which TLS over TCP doesn't.
+
+`MATEO_LINK_SEED` prints a whole evening, `MATEO_LINK_SEEDS=1,2,3` says what failed in some of them, and a long run goes in parts with `MATEO_LINK_EVENINGS` and `MATEO_LINK_FROM`.
 
 The check excuses these, which follow from the faults themselves:
 
@@ -79,6 +79,8 @@ The check excuses these, which follow from the faults themselves:
 - an older game the Mac lost moves of to a power cut, until it's opened again;
 - what hung on a message the simulation dropped without breaking the connection;
 - an event that power cuts took from both devices;
+- a resignation in a game that never got a move and is closed on both devices;
+- a move made while the other player's ending was on its way, when the Mac then lost that ending to a power cut;
 - the one-move game described under "Known limits".
 
 **The check itself.** Three versions broken on purpose are each caught: messages of games lost, an iPhone that saves nothing, and old connections that still count.
@@ -87,13 +89,14 @@ The check excuses these, which follow from the faults themselves:
 
 **Real connection.** Over TLS on this Mac's loopback: a game across two connections, a wrong key refused, pairing with a code, and nothing but `pair` getting through an unknown key.
 
-**Module tests.** All pass. One speed test (`takesWellUnderATenthOfASecond`, not part of this work) fails at background priority on a busy Mac and passes at normal priority.
+**Module tests.** All 477 pass. One speed test (`takesWellUnderATenthOfASecond`, not part of this work) has failed at background priority on a busy Mac.
 
-**Apps.** `Mateo` and `MateoTest` build for the Mac and for the iOS simulator (`ARCHS=arm64`), unsigned. The app tests weren't run.
+**Apps.** `Mateo` and `MateoTest` built for the Mac and for the iOS simulator (`ARCHS=arm64`), unsigned. That was before the last fixes in `GameSession`, which change no interface. The app tests weren't run.
 
 ## Known limits
 
 - If the Mac resigns before the first move while the iPhone moves, and the iPhone then loses power, the iPhone can keep a one-move game that the Mac doesn't have. Nothing is lost: the move came after the end.
+- If the Mac moves first, the iPhone resigns before it sees that move, the resignation is lost and the iPhone restarts, the game is left unfinished instead of resigned.
 - A game the Mac lost moves of, and that isn't opened again over the link, is repaired only by iCloud.
 - Rule 18, holding back the iPhone's upload until the connection or the game ends, belongs to milestone 6.
 - The app's code in `LinkPlay` and the Keychain item for paired keys have no tests: both need the real Keychain or two devices.
