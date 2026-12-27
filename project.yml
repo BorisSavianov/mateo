@@ -54,6 +54,15 @@ targetTemplates:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+        # The iPhone has no type for PGN, and without one a .pgn file is greyed out in the import window.
+        # The name is the one Apple's Chess gives it on the Mac.
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: com.apple.chess.pgn
+            UTTypeDescription: Chess games (PGN)
+            UTTypeConformsTo: [public.utf8-plain-text]
+            UTTypeTagSpecification:
+              public.filename-extension: [pgn]
+              public.mime-type: [application/x-chess-pgn]
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "1"

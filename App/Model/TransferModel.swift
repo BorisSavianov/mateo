@@ -7,7 +7,8 @@ import UniformTypeIdentifiers
 
 /// A PGN file on its way out of the app.
 struct PGNDocument: Transferable {
-    static let type = UTType(filenameExtension: "pgn", conformingTo: .plainText) ?? .plainText
+    // Declared in project.yml.
+    static let type = UTType(importedAs: "com.apple.chess.pgn", conformingTo: .utf8PlainText)
     let data: Data
 
     static var transferRepresentation: some TransferRepresentation {
