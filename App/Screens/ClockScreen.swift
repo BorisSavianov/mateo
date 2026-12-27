@@ -27,6 +27,9 @@ struct ClockScreen: View {
         .background(PageBackground())
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
+        #if MATEO_TEST
+        .task { if TestHooks.wants(sheet: "times") { choosesTime = true } }
+        #endif
         .sensoryFeedback(.impact(weight: .medium), trigger: model.clock.moves) { _, _ in app.haptics }
         .confirmationDialog(Text("Start the clock again?"), isPresented: $asks, titleVisibility: .visible) {
             Button("Start again", role: .destructive) { model.reset() }.accessibilityIdentifier("confirm-reset")

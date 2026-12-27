@@ -61,6 +61,13 @@ struct SettingsForm: View {
         .foregroundStyle(Theme.text(scheme))
         .tint(Theme.main(scheme))
         .sheet(isPresented: $showsAbout) { AboutScreen() }
+        #if MATEO_TEST && os(iOS)
+        .task {
+            guard TestHooks.wants(sheet: "about") else { return }
+            try? await Task.sleep(for: .seconds(1))
+            showsAbout = true
+        }
+        #endif
     }
 
     private func note(_ words: LocalizedStringKey) -> some View {

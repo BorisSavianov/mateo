@@ -143,6 +143,8 @@ struct ReviewScreen: View {
             better.begin(moment)
             try? await Task.sleep(for: .milliseconds(300))
             if part == "answer", let first = moment.line.first { board.play(first) } else { board.play(moment.played) }
+        case "moves":
+            open(.moves, at: wanted)
         case "line":
             open(.moves, at: wanted)
             for _ in 0..<4 {
@@ -151,6 +153,8 @@ struct ReviewScreen: View {
             }
         default: break
         }
+        try? await Task.sleep(for: .seconds(1))
+        if !part.isEmpty { TestHooks.markReady() }
     }
     #endif
 

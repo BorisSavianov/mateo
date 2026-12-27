@@ -46,6 +46,13 @@ struct NewGameScreen: View {
             if let openings = app.openings { OpeningScreen(list: openings, opening: $app.choice.opening) }
         }
         .task { await app.loadOpenings() }
+        #if MATEO_TEST
+        .task {
+            guard TestHooks.wants(sheet: "opening") else { return }
+            await app.loadOpenings()
+            choosesOpening = true
+        }
+        #endif
     }
 
     private func choices(showTime: @escaping () -> Void) -> some View {

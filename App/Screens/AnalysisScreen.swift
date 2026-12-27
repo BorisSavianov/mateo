@@ -64,6 +64,8 @@ struct AnalysisScreen: View {
             await model.restore(database)
             #if MATEO_TEST
             if TestHooks.gamesPlace == "setup" { model.beginSetup() }
+            if TestHooks.wants(sheet: "fen") { sheet = .fen }
+            if TestHooks.wants(sheet: "add") { sheet = .add }
             #endif
         }
         // Pressing a move in a line moves only the walk.

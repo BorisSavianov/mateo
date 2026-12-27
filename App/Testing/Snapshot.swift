@@ -14,11 +14,19 @@ enum Snapshot {
         try? await Task.sleep(for: .seconds(1))
         guard let window = NSApp.windows.first(where: { $0.contentView != nil && $0.isVisible }),
               let view = window.contentView else { exit(1) }
+        // -smallest, or -size 1600x1000, sets how large the window is.
+        let wanted = (UserDefaults.standard.string(forKey: "size") ?? "").split(separator: "x").compactMap { Int($0) }
         if arguments.contains("-smallest") {
             window.setContentSize(window.contentMinSize)
-            try? await Task.sleep(for: .seconds(1))
+        } else {
+            window.setContentSize(wanted.count == 2 ? CGSize(width: wanted[0], height: wanted[1]) : CGSize(width: 1180, height: 760))
         }
+        try? await Task.sleep(for: .seconds(1))
         if let app { await go(app) }
+        // A review takes its time.
+        if TestHooks.reviewMoves != nil, arguments.contains("-show") {
+            for _ in 0..<600 where !TestHooks.isReady { try? await Task.sleep(for: .milliseconds(200)) }
+        }
         // Games reads its list and works out names after it appears.
         if TestHooks.screen != nil { try? await Task.sleep(for: .seconds(2)) }
         try? await Task.sleep(for: .seconds(UserDefaults.standard.integer(forKey: "wait")))
@@ -27,7 +35,19 @@ enum Snapshot {
             for key in keys { press(key == "." ? "\r" : String(key)) }
             try? await Task.sleep(for: .seconds(1))
         }
-        print("W|\(Int(view.bounds.width))x\(Int(view.bounds.height))")
+        // -sheet settings and -sheet about are windows of their own.
+        if TestHooks.wants(sheet: "settings") { press(",", code: 43, command: true) }
+        if TestHooks.wants(sheet: "about"), let menu = NSApp.mainMenu?.items.first?.submenu,
+           let index = menu.items.firstIndex(where: { $0.title == "About Mateo" }) { menu.performActionForItem(at: index) }
+        var shown = view
+        if TestHooks.wants(sheet: "settings") || TestHooks.wants(sheet: "about") {
+            try? await Task.sleep(for: .seconds(1))
+            if let other = NSApp.windows.last(where: { $0 !== window && $0.isVisible && $0.contentView != nil && $0.frame.width > 200 }),
+               let content = other.contentView { shown = content }
+        } else if let sheet = window.attachedSheet?.contentView {
+            shown = sheet
+        }
+        print("W|\(Int(shown.bounds.width))x\(Int(shown.bounds.height))")
         for item in NSApp.mainMenu?.items ?? [] {
             item.submenu?.update()
             let entries = (item.submenu?.items ?? []).filter { !$0.isSeparatorItem }.map {
@@ -35,8 +55,8 @@ enum Snapshot {
             }
             print("N|\(item.submenu?.title ?? item.title): \(entries.joined(separator: ", "))")
         }
-        if let picture = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
-            view.cacheDisplay(in: view.bounds, to: picture)
+        if let picture = shown.bitmapImageRepForCachingDisplay(in: shown.bounds) {
+            shown.cacheDisplay(in: shown.bounds, to: picture)
             if let png = picture.representation(using: .png, properties: [:]) {
                 print("S|\(png.base64EncodedString())")
             }

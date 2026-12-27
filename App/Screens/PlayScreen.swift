@@ -24,6 +24,9 @@ struct PlayScreen: View {
             .sheet(isPresented: $showsSettings) { SettingsScreen(app: app) }
             #endif
             #if MATEO_TEST && os(iOS)
+            .task { if TestHooks.wants(sheet: "settings") || TestHooks.wants(sheet: "about") { showsSettings = true } }
+            #endif
+            #if MATEO_TEST && os(iOS)
             .fullScreenCover(isPresented: $showsChecks) { ChecksScreen() }
             #endif
     }

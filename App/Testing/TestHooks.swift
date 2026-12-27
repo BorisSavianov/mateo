@@ -250,8 +250,30 @@ enum TestHooks {
 
         """
 
+    /// The state asked for with -show is on the screen. Scripts/capture.sh waits for this line.
+    @MainActor static var isReady = false
+    @MainActor static func markReady() {
+        isReady = true
+        print("K|ready")
+        fflush(stdout)
+    }
+
+    /// -sheet settings, about, opening, fen, add, deleted, times or export opens that sheet, for a picture.
+    static func wants(sheet: String) -> Bool { UserDefaults.standard.string(forKey: "sheet") == sheet }
+
+    /// -tap "b7 a8" presses these squares of the game's board once it's open, for a picture.
+    @MainActor private static func press(_ app: AppModel) {
+        for name in (UserDefaults.standard.string(forKey: "tap") ?? "").split(separator: " ") {
+            guard let square = Square.all.first(where: { $0.name == name }) else { continue }
+            app.board.touchBegan(on: square, at: .zero)
+            app.board.touchEnded(on: square)
+        }
+    }
+
     /// -show puzzles, start, puzzle, solved, missed, clock, new, stockfish, game, back, hint or over goes there first, for a picture. It takes the latest game.
     @MainActor static func show(_ app: AppModel) async {
+        // A review says so itself, once it's finished.
+        defer { if UserDefaults.standard.string(forKey: "show") != nil, reviewMoves == nil { markReady() } }
         guard let place = UserDefaults.standard.string(forKey: "show") else { return }
         while app.database == nil { try? await Task.sleep(for: .milliseconds(50)) }
         if ["puzzles", "start", "puzzle", "missed", "solved"].contains(place), let puzzles = app.puzzles {
@@ -286,6 +308,7 @@ enum TestHooks {
             try? await Task.sleep(for: .seconds(1)); return
         }
         if place == "stockfish" { app.choice.strength = .stockfish }
+        if place == "link" { return }
         if place == "clock" {
             app.openClock()
             while app.chessClock == nil { try? await Task.sleep(for: .milliseconds(20)) }
@@ -294,6 +317,9 @@ enum TestHooks {
         }
         if place == "new" || place == "stockfish" { app.chooseNewGame() } else if let latest = app.unfinished.first { app.resume(latest) }
         try? await Task.sleep(for: .seconds(1))
+        press(app)
+        if place == "resigning" { app.game?.question = .resign }
+        if place == "restarting" { app.game?.question = .startAgain }
         if place == "back" { app.game?.step(-3) }
         if place == "over" { app.game?.resign() }
         if place == "hint" {
