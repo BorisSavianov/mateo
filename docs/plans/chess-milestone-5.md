@@ -30,7 +30,7 @@
 ## Not built, or not finished
 
 - **No real file from Chess.com or Lichess has been read.** The tests use files written the way those sites write them. Your own file, compared with another program's reading, is still to do.
-- **Files, search and deleting haven't been tried on a real iPhone.** Import, export and stepping were measured there and meet their limits, see the [performance strategy](chess-performance.md#other-everyday-steps).
+- **Files, search and deleting haven't been tried on a real iPhone.** Import, export and stepping were measured there, also with 20,000 games, and meet their limits, see the [performance strategy](chess-performance.md#other-everyday-steps).
 
 ## Measured on the Mac
 

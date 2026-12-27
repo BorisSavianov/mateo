@@ -13,9 +13,8 @@ The text of the AGPL licence is still missing, because gnu.org didn't answer all
 1. **Scan your board:** Games, the plus, "Scan a board". The first time it asks before it downloads 23 MB. Count the wrong squares in about 20 photos in different light. In 16 of them there should be at most three.
 2. **The chess clock:** ten moves at a real board
 3. **A session of ten puzzles,** and today's puzzle on the Mac
-4. **40 reviews in a row,** with the iPhone on power, unlocked and left alone for about 25 minutes. Claude starts them. They show whether the iPhone and the Mac give the same labels.
-5. **A night in the background and an hour of play** without Wi-Fi, for the battery
-6. **VoiceOver:** a game, a review and a few puzzles by ear
+4. **A night in the background and an hour of play** without Wi-Fi, for the battery
+5. **VoiceOver:** a game, a review and a few puzzles by ear
 
 ## Try on the Mac
 

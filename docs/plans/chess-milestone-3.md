@@ -128,7 +128,7 @@ Sliding misses its target of 15%, but stays within the limit.
 
 - **Not measured on the iPhone:** the running clock, battery and heat
 
-**Done since:** the messages for a full device, a damaged file, a full device at the start and a newer version have screen tests. Coming back to the app, both engines are ready in 0.16 s on the iPhone and 0.14 s on the Mac.
+**Done since:** the messages for a full device, a damaged file, a full device at the start and a newer version have screen tests. Leaving the app, the game is saved after at most 4 ms. Coming back, both engines are ready in 0.16 s on the iPhone and 0.14 s on the Mac, at worst 0.38 and 0.47.
 
 **Found by those tests:** if a backup brought back only the main file of the database, the app waited forever at the start. Now it opens it.
 

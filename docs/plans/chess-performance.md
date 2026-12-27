@@ -44,7 +44,7 @@ The measured starts and reviews are single results or ranges from a few runs. Al
 | Opponent ready after the first screen | 0.5 s | 1 s | 0.03 to 0.04 s | 0.02 to 0.03 s |
 | The same, first time after installing | 3 s | 5 s | 2.0 s | 1.7 s |
 | Back in the app, the board reacts | 0.2 s | 0.5 s | Not measured | Not measured |
-| Back in the app, both engines ready again | 0.5 s | 1 s | 0.16 s, at worst 0.28 | 0.14 s, at worst 0.15 |
+| Back in the app, both engines ready again | 0.5 s | 1 s | 0.16 s, at worst 0.38 | 0.14 s, at worst 0.47 |
 
 - Apple advised 0.4 seconds in 2019 and has published no newer figure that Claude found.
 - The time runs from the moment the system starts the app. The system's own animation comes on top.
@@ -143,12 +143,14 @@ Clocks show whole seconds, and tenths only in the last 20 seconds.
 | What | Target | Limit | Measured, iPhone | Measured, Mac |
 |---|---|---|---|---|
 | Saving a move | 5 ms | 20 ms at worst | 0.04 ms, at worst 12 | 0.05 ms, at worst 5 |
-| Games opens with 20,000 games | 50 ms | 100 ms | 22 ms | 3 to 22 ms, once 88 |
-| Search in 20,000 games | 50 ms | 100 ms | Under 1 ms, the first one 22 | Under 1 ms, the first one 19 |
+| Games opens with 20,000 games, with its drawing | 50 ms | 100 ms | 50 ms, at worst 90 | 51 ms, at worst 94 |
+| Search in 20,000 games, with its drawing | 50 ms | 100 ms | 38 ms, at worst 42 | 37 ms, at worst 41 |
 | 200 games arrive from iCloud and are saved | 0.2 s | 0.5 s | 0.04 s | 0.04 s |
 | A finished change is handed to Apple's sync | At once | 1 s | Not measured | Not measured |
 | It appears on the other device, both apps open | 30 s | None | Not measured | 2 s announced, 11 s asking every 10 s |
 
+- The Mac's figures for 20,000 games are from a quiet moment. While it was busy with other programs, opening took 121 ms at worst and a search as long.
+- Leaving the app with a game open, the game is saved after 1 to 4 ms on both devices.
 - The last line has no limit, because Apple decides when to send. Its documentation says "relatively quickly" under good conditions and names no time. The sync milestone measures it on your devices.
 - An unfinished game still waits up to a minute, as in the [data design](chess-data-design.md).
 

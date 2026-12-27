@@ -87,13 +87,15 @@ On your iPhone 16, on 27 December 2026. Each review ran on its own screen.
 
 **Six searches instead of four** gave the same scores and labels in six games on the Mac, and took no less time: 17 seconds in the middle against 13 and 15. The six ran after the four, on a warm Mac. So it stays at four. In that run, a game of 53 moves took 20.3 seconds with four. The limit of 20 is for a game of 40.
 
-On the iPhone a game of 53 moves took 42 seconds, and two shorter ones 24 each. The limit of 35 is for a game of 40 moves.
+**The iPhone and the Mac agree.** Of the 40 real games the iPhone finished 19, one after the other, and gave every move the same label and every position the same score as the Mac. The two games of 81 half-moves took 21 and 27 seconds, against a limit of 35. Two shorter ones took 38 and 60, late in the run. Whether heat or the locked screen caused it isn't known.
+
+**Why such runs stop early:** iOS ended the test app because it kept calculating after the iPhone was locked. A locked app may use 48 seconds of processor time a minute. Mateo itself stops a review when you lock the iPhone or leave, and goes on when you're back, so this doesn't happen to it.
 
 ## Not done
 
 - The cause of the two slow first points is open.
 - Not run on the iPhone: the first point and the first labels, heat, battery, and the saving mode on a hot device.
-- **The 40 games on the iPhone.** The run was cut off after three, because the test app was ended from outside. Why isn't known. It needs the iPhone to itself for about 25 minutes. The test prints a fingerprint of all labels and scores, to compare with the Mac.
+- **The other 21 of the 40 games on the iPhone.** It has to stay unlocked for about 20 minutes.
 - VoiceOver was not tried by hand. Apple's automatic check and the audio graph's description are in place.
 
 ## Wishes for the documents
