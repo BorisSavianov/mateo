@@ -569,6 +569,11 @@ final class LinkWorld {
             }
             let at = made.n < game.log.count ? game.log[made.n] : nil
             if at == made.event { continue }
+            // Nothing is kept of a game without a move, so closed everywhere is all a resignation can do to it.
+            if made.event.isEnd, !game.hasMoves, mac.machine.memory.open != made.id, phone.machine.memory.open != made.id { continue }
+            // The other player's ending came first, and a power cut then took that ending from the Mac.
+            if let ending = phone.machine.games[made.id]?.log.dropFirst(made.n).first, ending.isEnd,
+               cutBy["\(made.id) \(made.n) \(ending.text)"]?.contains(.mac) == true { continue }
             if dropped.contains("\(made.id) \(made.n) \(made.event.text)") { continue }
             if cutBy["\(made.id) \(made.n) \(made.event.text)"]?.count == 2 { continue }
             if game.isOver, made.n >= game.log.count - 1 { continue }
@@ -604,7 +609,7 @@ final class LinkWorld {
                 // A player's clock is what that player's own device says.
                 guard let own = device(role).machine.games[id] else { continue }
                 if own.clocks[side] < expected - slack { wrong.insert("a clock lost more than was used") }
-                if !own.isOver, !game.isOver, !droppedIn.contains(id), own.clocks[side] > expected + slack { wrong.insert("a clock lost less than was used") }
+                if !own.isOver, !game.isOver, !droppedIn.contains(id), own.clocks[side] > expected + slack { note("LESS \(role) \(id) side \(side) own \(own.clocks[side]) expected \(expected) thought \(thought[id]?[role] ?? 0) slack \(slack) log \(game.logText)"); wrong.insert("a clock lost less than was used") }
                 if outcome(game, lostOnTime: side), expected > slack { wrong.insert("time called too early") }
             }
         }

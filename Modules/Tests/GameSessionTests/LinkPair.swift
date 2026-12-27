@@ -52,6 +52,12 @@ struct LinkPair {
         take(phone.disconnect(at: time), from: .iphone)
     }
 
+    /// Delivers once more the latest such message, as a connection that repeats would.
+    mutating func again(from role: LinkRole, where matches: (LinkMessage) -> Bool) {
+        let message = sent.last { $0.from == role && matches($0.message) }!.message
+        take(self[role.other].receive(message, on: self[role.other].connection, at: time), from: role.other)
+    }
+
     /// Delivers until nothing is under way, or only what goes to `only`.
     mutating func deliver(to only: LinkRole? = nil) {
         while let index = wire.firstIndex(where: { only == nil || $0.to == only }) {
