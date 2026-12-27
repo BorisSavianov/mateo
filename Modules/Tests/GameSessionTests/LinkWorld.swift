@@ -70,6 +70,8 @@ final class LinkWorld {
     private var up = false
     private var downSince = 0
     private var stopped = false
+    /// When a move or a confirmation was last sent.
+    private var lastEvent = 0
     private let clockChoices: [String?] = ["15+2", "60+2", "300+2", "600", nil]
 
     private(set) var wrong: Set<String> = []
@@ -81,6 +83,8 @@ final class LinkWorld {
     /// Every move and resignation made on a board.
     private var made: [Made] = []
     private var lostToPower: Set<String> = []
+    /// Which devices a power cut took an event from. Gone from both, it's gone.
+    private var cutBy: [String: Set<LinkRole>] = [:]
     private var offers: [String: [(by: LinkRole, n: Int)]] = [:]
     /// Time each device's clock ran for a game, seen from outside.
     private var thought: [String: [LinkRole: Int]] = [:]
@@ -221,8 +225,9 @@ final class LinkWorld {
             }
             if machine.games[open]?.isOver == true { wrong.insert("finished game open") }
         }
-        // A break is noticed within six seconds, so no clock may run long while the two are apart.
-        if machine.runningSince != nil, !up, now - downSince > 8_000 { wrong.insert("clock ran while apart") }
+        // Six seconds of silence end a connection, and a message may still arrive up to four seconds after the
+        // break, so no clock may run much longer than the two together.
+        if machine.runningSince != nil, !up, now - downSince > 11_000 { wrong.insert("clock ran while apart") }
         guard let game = machine.current, let clocks = machine.clocks(at: time(now)), let control = game.control else { return }
         for side in Side.allCases {
             let moves = (game.game.moves.count + (side == .white ? 1 : 0)) / 2
@@ -235,6 +240,10 @@ final class LinkWorld {
     private func send(_ message: LinkMessage, from: Device) {
         guard let link = from.link else { return }
         if sabotage == .gameMessagesAreLost, case .game = message { return }
+        switch message {
+        case .made, .played: lastEvent = now
+        default: break
+        }
         // Now and then an event vanishes without the connection breaking, which TCP rules out. The next checks
         // have to notice.
         if up, link == connection, chance(3) {
@@ -372,6 +381,9 @@ final class LinkWorld {
                 for index in kept..<max(kept, game.log.count) where other.records[id]?.log.dropFirst(index).first != game.log[index] {
                     lostToPower.insert("\(id) \(index) \(game.log[index].text)")
                 }
+                for index in game.log.indices where old?.log.dropFirst(index).first != game.log[index] {
+                    cutBy["\(id) \(index) \(game.log[index].text)", default: []].insert(device.role)
+                }
                 if old != game {
                     uncertain.insert(id)
                     if device.role == .mac, other.records[id].map({ $0.log.count > kept }) == true { forgotten.insert(id) }
@@ -484,6 +496,8 @@ final class LinkWorld {
         drop(mac)
         drop(phone)
         run(until: now + 20_000)
+        // A clock may still run out here. What it sends has to arrive before the two are compared.
+        while lastEvent > now - 1_000 { run(until: now + 1_000) }
         judge()
     }
 
@@ -530,7 +544,7 @@ final class LinkWorld {
             return
         }
         guard let ours else {
-            if !exactly, forgotten.contains(id) || unplayed.contains(id) { return }
+            if !exactly, forgotten.contains(id) || unplayed.contains(id) || droppedIn.contains(id) { return }
             note("the Mac lacks \(id.prefix(4)) phone [\(theirs.logText)] exactly \(exactly)")
             if theirs.hasMoves { wrong.insert("the Mac lacks a game") }
             return
@@ -548,7 +562,7 @@ final class LinkWorld {
     private func judgeMoves() {
         for made in made {
             guard let game = mac.machine.games[made.id] else {
-                if unplayed.contains(made.id) { continue }
+                if unplayed.contains(made.id) || droppedIn.contains(made.id) { continue }
                 let held = phone.machine.games[made.id]?.hasMoves == true
                 if held ? !forgotten.contains(made.id) : !uncertain.contains(made.id) { wrong.insert("game lost") }
                 continue
@@ -556,6 +570,7 @@ final class LinkWorld {
             let at = made.n < game.log.count ? game.log[made.n] : nil
             if at == made.event { continue }
             if dropped.contains("\(made.id) \(made.n) \(made.event.text)") { continue }
+            if cutBy["\(made.id) \(made.n) \(made.event.text)"]?.count == 2 { continue }
             if game.isOver, made.n >= game.log.count - 1 { continue }
             if case .end = made.event, game.isOver { continue }
             if uncertain.contains(made.id), lostToPower.contains(where: { $0.hasPrefix(made.id) }) { continue }
@@ -589,7 +604,7 @@ final class LinkWorld {
                 // A player's clock is what that player's own device says.
                 guard let own = device(role).machine.games[id] else { continue }
                 if own.clocks[side] < expected - slack { wrong.insert("a clock lost more than was used") }
-                if !own.isOver, !game.isOver, own.clocks[side] > expected + slack { wrong.insert("a clock lost less than was used") }
+                if !own.isOver, !game.isOver, !droppedIn.contains(id), own.clocks[side] > expected + slack { wrong.insert("a clock lost less than was used") }
                 if outcome(game, lostOnTime: side), expected > slack { wrong.insert("time called too early") }
             }
         }

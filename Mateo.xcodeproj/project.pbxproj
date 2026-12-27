@@ -50,6 +50,7 @@
 		432D98A90E210E6F7A142D49 /* GamesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E47FBBB5570F2896DCE1E398 /* GamesModel.swift */; };
 		4368A5A1B9B015A56044CBFA /* ReviewRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 975683A3EC1B790AB3182839 /* ReviewRecords.swift */; };
 		43A2288B004CF5316A833C9F /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21D12A23C270E7AD1EE7C721 /* SettingsScreen.swift */; };
+		448B1F51E49BD33B9DD644A2 /* LinkPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC33984FBB0D3EC3DF44359 /* LinkPlay.swift */; };
 		46C6BA7D3A6972948D7EBA45 /* TrialLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 376174903CA4E30CAB51574A /* TrialLog.swift */; };
 		474DD5E6D1C9E5D6E7F65BA7 /* set-down-2.wav in Resources */ = {isa = PBXBuildFile; fileRef = E6178A8908FA6ABC2C524BCD /* set-down-2.wav */; };
 		47EF32EC1690A22D05785AD7 /* TestHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF7BA98263A8486ED31FA402 /* TestHooks.swift */; };
@@ -91,6 +92,7 @@
 		6726A0F6567BBD7BE006EDC7 /* BoardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 670E07C028FCEC9AEDE1354D /* BoardModel.swift */; };
 		69C1DCEB9B6EEC4FE577A5E3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 19FF23C8DC24FDA86019A2CA /* Assets.xcassets */; };
 		6B1830FA6D416AB2C69ADE4C /* GRDB.txt in Resources */ = {isa = PBXBuildFile; fileRef = BC908EC81D5D126582C00BAE /* GRDB.txt */; };
+		6D89198846E885C052BA8266 /* LinkPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC33984FBB0D3EC3DF44359 /* LinkPlay.swift */; };
 		6E4FF92C578CD031E3113E44 /* Sections.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5EE43DA39E9775D60E0AD48 /* Sections.swift */; };
 		6F546D2BBABDE084DE4B1288 /* ReviewParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F2640D58E884FD11D0FCE06 /* ReviewParts.swift */; };
 		70AC46B2DD1F100CC3B7BFCA /* SyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 650DBC9DEE1C9C2518A7E9F5 /* SyncTests.swift */; };
@@ -396,6 +398,7 @@
 		D6E820DE4CEA7A617276DA4A /* PuzzleSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleSession.swift; sourceTree = "<group>"; };
 		D7DB52C185B96C1F2C8ECAA5 /* TransferModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferModel.swift; sourceTree = "<group>"; };
 		D9C24C7261E6985A2D75B6D3 /* TestMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestMenu.swift; sourceTree = "<group>"; };
+		DAC33984FBB0D3EC3DF44359 /* LinkPlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkPlay.swift; sourceTree = "<group>"; };
 		DB76725469A09FFF0118C104 /* DeviceIDKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceIDKeeper.swift; sourceTree = "<group>"; };
 		DC6CA6F5694783D48C7778AF /* Opponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Opponents.swift; sourceTree = "<group>"; };
 		DE0E1FFE03C3DBA7C3A176F5 /* NewGameChoiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewGameChoiceTests.swift; sourceTree = "<group>"; };
@@ -469,6 +472,7 @@
 				F3A98D57EB94B2BB2608CF13 /* Join.swift */,
 				38418300F9F81080E9673FF6 /* LibraryWording.swift */,
 				3AC9CAF8B46949E4205185A9 /* LineWalk.swift */,
+				DAC33984FBB0D3EC3DF44359 /* LinkPlay.swift */,
 				B0AED1C568C3D6A7BD75EBA9 /* NewGameChoice.swift */,
 				61CBA0486192DD1C7F35EFBB /* OpeningList.swift */,
 				DC6CA6F5694783D48C7778AF /* Opponents.swift */,
@@ -1006,6 +1010,7 @@
 				BDAA08A6858ACD8027A85A38 /* Join.swift in Sources */,
 				F1F80A330DFF2BAF82AFF36D /* LibraryWording.swift in Sources */,
 				AB81B890322A3FA743C03409 /* LineWalk.swift in Sources */,
+				448B1F51E49BD33B9DD644A2 /* LinkPlay.swift in Sources */,
 				600DCBEC4FE90501A09FAA62 /* Maia3.mlpackage in Sources */,
 				8FD5E3FD91D6D70E81345291 /* MateoApp.swift in Sources */,
 				C2FFDEED3C2157B4A2C417D4 /* MeasureMath.swift in Sources */,
@@ -1125,6 +1130,7 @@
 				21EBF480DEA3AB421CCD7A85 /* Join.swift in Sources */,
 				80CBEA8A116DCB82626AC06C /* LibraryWording.swift in Sources */,
 				CE93BBEEB3C9BFC52E8FB6CB /* LineWalk.swift in Sources */,
+				6D89198846E885C052BA8266 /* LinkPlay.swift in Sources */,
 				D0BF3A860ECF7B124701382B /* Maia3.mlpackage in Sources */,
 				C3BF181DF757669953430B3D /* MateoApp.swift in Sources */,
 				C3AF301DB80D63281E671CAF /* MeasureMath.swift in Sources */,
