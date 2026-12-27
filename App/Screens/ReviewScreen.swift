@@ -378,8 +378,7 @@ struct ReviewScreen: View {
                     Button { chosen.wrappedValue = option.value } label: {
                         Text(verbatim: option.name)
                             .font(.custom(Lettering.face(weight), size: 16, relativeTo: .body))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                            .multilineTextAlignment(.center)
                             .foregroundStyle(isChosen ? Theme.chosenText(scheme) : Theme.text(scheme))
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .background(isChosen ? Theme.chosen(scheme) : .clear, in: .capsule.inset(by: 3))
@@ -431,7 +430,7 @@ struct ReviewScreen: View {
                         if !subtitle.isEmpty { Text(verbatim: subtitle).foregroundStyle(Theme.secondary(scheme)) }
                     }
                     .foregroundStyle(Theme.text(scheme))
-                    graph(words: true, height: 190)
+                    graph(words: false, height: 190)
                     ReviewCounts(model: model)
                     if typeSize.isAccessibilitySize { summaryButtons }
                 }

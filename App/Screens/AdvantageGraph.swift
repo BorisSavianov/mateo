@@ -45,7 +45,11 @@ struct AdvantageGraph: View {
                     }
                     if let place, chances.indices.contains(place) {
                         Rectangle().fill(Theme.main(scheme)).frame(width: 2).offset(x: point(place).x - 1)
-                        if let tag, !outside { flag(tag).position(x: min(max(point(place).x, 24), width - 24), y: 4) }
+                        if let tag, !outside {
+                            // Over the line, but never past the ends. The flag keeps its own size.
+                            let middle = point(place).x
+                            flag(tag).alignmentGuide(.leading) { -min(max(middle - $0.width / 2, 0), width - $0.width) }.offset(y: -8)
+                        }
                     }
                     ForEach(marks, id: \.place) { mark in
                         if chances.indices.contains(mark.place) {
