@@ -165,7 +165,7 @@ struct SavedGameScreen: View {
                     // In a narrow window they stand one above the other, and scroll as one page.
                     ScrollView {
                         VStack(spacing: Space.l) {
-                            board.frame(width: min(proxy.size.width, 260), height: min(proxy.size.width, 260))
+                            board.frame(width: min(proxy.size.width, 216), height: min(proxy.size.width, 216))
                             ReviewCounts(model: review)
                             graph(review, height: 80)
                         }

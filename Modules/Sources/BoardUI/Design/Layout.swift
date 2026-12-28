@@ -10,7 +10,6 @@ public enum Space {
     public static let l: CGFloat = 16
     public static let xl: CGFloat = 24
     public static let xxl: CGFloat = 32
-    public static let xxxl: CGFloat = 48
     /// From the edge of the screen or window to what is on it.
     #if os(macOS)
     public static let margin: CGFloat = 28

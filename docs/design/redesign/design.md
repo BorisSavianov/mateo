@@ -39,7 +39,7 @@ The system's own face, so nothing is bundled and Bold Text and Dynamic Type work
 
 - **The voice:** SF Compressed Black. Tall, narrow and loud, so a very large word still fits a phone.
 - **Reading:** SF Pro at its normal width, in the system's text styles.
-- Clocks and move numbers use equal-width digits.
+- Clocks and the largest numbers use equal-width digits. In words, digits keep their own widths.
 
 | Role | iPhone | Mac | Used for |
 |---|---|---|---|
@@ -153,10 +153,11 @@ A flat ink line over a tinted area, a rule across the middle, pins as stamps, an
 
 ## How screens are built
 
-- **A band** belongs to a player: name, clock, what is happening and what they've taken. During a game, yours is the large one.
+- **A band** belongs to a player: name, clock, what is happening and what they've taken. During a game, yours is the large one. Where there is no height for that, your words and clock share a row, and your clock is never the smaller of the two.
 - **A screen** opens with its name in the voice, and divides what follows with rules.
 - **One main action** is a solid `hot` bar, full width on the iPhone. Others are cells in a ruled row. A choice of a few is a row of cells with the chosen one solid ink.
-- **Short and large:** a short screen sets its choices closer rather than cutting one in half, and a rule shows where words pass under a pinned button. At the largest text sizes the main button stays in view: the picture of the board on Play and Puzzles is smaller, a puzzle's button is held at the bottom, and a finished game's way on comes before your band. During a game the screen scrolls and the board keeps its size (D-052).
+- **Short and large:** a short screen sets its choices closer rather than cutting one in half. A list that goes on below ends at a heavy rule and doesn't show through under it. At the largest text sizes the main button stays in view: the picture of the board on Play and Puzzles is smaller, a puzzle's and a key moment's button is held at the bottom, a key moment is named before its graph, and a finished game's way on comes before your band. During a game the screen scrolls and the board keeps its size (D-052).
+- **A review's board** is one width in all its parts. On a short iPhone it gives way, so that the move and why it matters can be read.
 - **On the Mac, a screen with a board** puts its title at the head of the column beside it, so that the two line up.
 - **Empty and failed states** speak chess too: `1.` for a list not yet started, `?` for something not yet known, `?!` for something that went wrong, with a sentence and a way out.
 - **iPhone:** the four tabs stay the system's own tab bar. **Mac:** the system sidebar. Both are kept on purpose, for VoiceOver, large text and the platform's habits.

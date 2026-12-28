@@ -533,6 +533,11 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Rationale:** two fresh reviewers, shown only the pictures and the design, found these unfinished or out of reach.
 - **What it changes:** how those screens look. No feature moves out of reach.
 
+### D-068: Choices made after the third review of the pictures
+
+- **Date:** 2026-12-28
+- **Decision:** Claude's choices, open to objection. (1) At the largest text sizes a key moment's main button is held at the bottom, and the move is named before its graph. (2) On a short iPhone the board gives way in the key moments, so that the move and why it matters can be read; elsewhere in a review it keeps one width. (3) In a game, your clock is never smaller than your opponent's: where there is no height, your words and clock share a row. (4) A list that goes on below ends at its rule instead of showing through under it. (5) Figures are equal-width in clocks and in the largest numbers only.
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.

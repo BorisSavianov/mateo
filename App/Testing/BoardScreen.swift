@@ -33,9 +33,9 @@ struct BoardScreen: View {
                 .layoutPriority(1)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boardHeight = $0 }
             VStack(spacing: 14) {
-                tray(bottom.opposite, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
+                tray(bottom.opposite, boardEdge: nil)
                 Spacer(minLength: 0)
-                tray(bottom, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
+                tray(bottom, boardEdge: nil)
                 ActionBar(model: model)
             }
             .frame(minWidth: 336, maxWidth: 420)
@@ -90,11 +90,11 @@ struct BoardScreen: View {
 
     private var sideColumn: some View {
         VStack(spacing: 12) {
-            tray(bottom.opposite, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
+            tray(bottom.opposite, boardEdge: nil)
             Spacer(minLength: 0)
             ActionBar(model: model)
             Spacer(minLength: 0)
-            tray(bottom, boardEdge: nil).clipShape(.rect(cornerRadius: 14))
+            tray(bottom, boardEdge: nil)
         }
     }
 

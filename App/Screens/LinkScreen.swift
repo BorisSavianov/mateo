@@ -52,6 +52,7 @@ private struct LinkLobby: View {
                     .padding(.vertical, Space.m)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .ruledWhileMore()
             // With the largest words it is held at the bottom, in view before anything is chosen.
             if typeSize.isAccessibilitySize, canInvite { inviteButton.padding(.vertical, Space.xs) }
         }
