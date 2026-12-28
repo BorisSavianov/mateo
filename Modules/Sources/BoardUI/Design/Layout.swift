@@ -32,6 +32,8 @@ public enum Stroke {
 public enum Short {
     /// The least height of a column of names, moves and buttons beside a board.
     public static let moves: CGFloat = 360
+    /// Under this height, the largest words leave no room for a picture above the main button.
+    public static let smallest: CGFloat = 640
     #if os(macOS)
     public static let screen: CGFloat = 760
     /// What the column beside a small board may grow to.
@@ -40,8 +42,6 @@ public enum Short {
     public static let screen: CGFloat = 720
     /// The least height of what a key moment tells, under a board that gives way to it.
     public static let told: CGFloat = 212
-    /// Under this height, the largest words leave no room for a picture above the main button.
-    public static let smallest: CGFloat = 640
     #endif
 }
 

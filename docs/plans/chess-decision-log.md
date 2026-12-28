@@ -538,6 +538,14 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Date:** 2026-12-28
 - **Decision:** Claude's choices, open to objection. (1) At the largest text sizes a key moment's main button is held at the bottom, and the move is named before its graph. (2) On a short iPhone the board gives way in the key moments, so that the move and why it matters can be read; elsewhere in a review it keeps one width. (3) In a game, your clock is never smaller than your opponent's: where there is no height, your words and clock share a row. (4) A list that goes on below ends at its rule instead of showing through under it. (5) Figures are equal-width in clocks and in the largest numbers only.
 
+### D-069: Choices made for the smallest iPhone at the largest text
+
+- **Date:** 2026-12-28
+- **Decision:** Claude's choices, open to objection. (1) When a game ends, "Review" alone is held at the bottom, and the other ways on stay under your band. This replaces part 3 of D-067. (2) On a very short screen, Play and Puzzles leave out the picture of the board. (3) After a solved puzzle the screen scrolls to how it went.
+- **Alternatives considered:** a smaller board and smaller type, which the largest text setting asks the app not to do.
+- **Rationale:** the screen tests, run on the smallest iPhone, found "Review" off the screen, "Start" under the tabs and the verdict behind the button.
+- **What it changes:** how those screens look on a small iPhone with the largest text. Nothing moves out of reach.
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.
