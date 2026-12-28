@@ -37,14 +37,17 @@ struct SectionTitle: View {
 private struct PuzzlesHome: View {
     @Bindable var puzzles: PuzzlesModel
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var boardHeight: CGFloat?
 
     var body: some View {
         GeometryReader { proxy in
             if proxy.size.width > proxy.size.height {
                 HStack(spacing: Space.xxl) {
-                    if showsBoard { picture.padding(.leading, Space.margin).layoutPriority(1) }
+                    if showsBoard { picture.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boardHeight = $0 }
+                        .padding(.leading, Space.margin).layoutPriority(1) }
                     ScrollView { VStack(alignment: .leading, spacing: 0) { SectionTitle("Puzzles"); standing; list } }.scrollBounceBehavior(.basedOnSize)
                         .frame(minWidth: 280, maxWidth: 420)
+                        .frame(height: showsBoard ? boardHeight.map { max($0, Short.moves) } : nil)
                 }
                 .padding(.trailing, Space.margin)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: showsBoard ? .center : .leading)

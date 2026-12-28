@@ -74,6 +74,8 @@ extension ReviewModel {
 struct MoveTitle: View {
     let model: ReviewModel
     let place: Int
+    /// On a short screen, so that the reason under it has room.
+    var oneLine = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.m) {
@@ -82,6 +84,8 @@ struct MoveTitle: View {
             }
             Text(verbatim: model.title(at: place))
                 .voice(.name)
+                .lineLimit(oneLine ? 1 : nil)
+                .minimumScaleFactor(oneLine ? 0.6 : 1)
                 .foregroundStyle(.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)

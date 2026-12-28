@@ -247,6 +247,7 @@ private struct SetupScreen: View {
                             }
                         }
                         .scrollBounceBehavior(.basedOnSize)
+                        .ruledWhileMore()
                     }
                 }
             }

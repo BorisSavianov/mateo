@@ -411,7 +411,7 @@ struct ReviewScreen: View {
                 }
             } label: {
                 HStack(spacing: Space.s) {
-                    Text(verbatim: name).voice(.action).lineLimit(2).minimumScaleFactor(0.7)
+                    Text(verbatim: name).voice(.action).lineLimit(1).minimumScaleFactor(0.5)
                     Image(systemName: "chevron.up.chevron.down").imageScale(.small)
                 }
                 .foregroundStyle(.ink)
@@ -521,11 +521,22 @@ struct ReviewScreen: View {
     private let momentGraph: CGFloat = 48
     #endif
 
+    private var isShortPhone: Bool {
+        #if os(macOS)
+        false
+        #else
+        isShort && !typeSize.isAccessibilitySize
+        #endif
+    }
+
+    private var momentGraphView: some View { graph(words: false, height: isShortPhone ? momentGraph - 12 : momentGraph) }
+
     private var momentsTab: some View {
         VStack(spacing: Space.s) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    graph(words: false, height: momentGraph)
+                    // With the largest words the move is named first, in what little room there is.
+                    if !typeSize.isAccessibilitySize { momentGraphView }
                     if model.moments.isEmpty {
                         Text("No move in this game stands out.").foregroundStyle(.soft)
                     } else {
@@ -535,7 +546,8 @@ struct ReviewScreen: View {
                         }
                         why
                     }
-                    if typeSize.isAccessibilitySize { momentButtons }
+                    if typeSize.isAccessibilitySize { momentGraphView }
+                    if typeSize.isAccessibilitySize { if mainIsOnward { tryButton } else { onwardButton } }
                 }
                 .padding(.vertical, Space.s)
             }
@@ -545,14 +557,20 @@ struct ReviewScreen: View {
             // On a short screen the board gives way, so that the move and why it matters can be read.
             .frame(minHeight: isShort && !typeSize.isAccessibilitySize ? Short.told : 0)
             #endif
-            if !typeSize.isAccessibilitySize { momentButtons }
+            if !typeSize.isAccessibilitySize {
+                momentButtons
+            } else if mainIsOnward {
+                onwardButton
+            } else {
+                tryButton
+            }
         }
     }
 
     /// The move, with a way back to the moment before it.
     private var momentTitle: some View {
         HStack(alignment: .top, spacing: Space.s) {
-            MoveTitle(model: model, place: place)
+            MoveTitle(model: model, place: place, oneLine: isShortPhone)
             if model.moments.contains(where: { $0.place < place }) {
                 Button { moment(-1) } label: { Image(systemName: "chevron.left").frame(width: Target.least, height: Target.least).contentShape(.rect) }
                     .buttonStyle(.plain)
@@ -593,33 +611,41 @@ struct ReviewScreen: View {
     }
 
     private var momentButtons: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.m))
-        // The main button is the next thing to do: find the move, and once that's done go on.
-        let isDone = answered.contains(place) || model.moments.isEmpty
-        return layout {
-            if model.moments.isEmpty {
-                EmptyView()
-            } else if !model.isSlip(place) {
-                if isDone {
-                    Button("Play it out") { showAnswer() }.buttonStyle(QuietButton()).accessibilityIdentifier("play-out")
-                } else {
-                    Button("Play it out") { showAnswer() }.buttonStyle(MainButton()).accessibilityIdentifier("play-out")
-                }
-            } else if answered.contains(place) {
-                Button("Show me") { showAnswer() }.buttonStyle(QuietButton()).accessibilityIdentifier("show-me")
-            } else if better.isOn {
-                Button("Show me") { showAnswer() }.buttonStyle(MainButton()).accessibilityIdentifier("show-me")
-            } else {
-                Button { if let moment = model.moment(at: place) { better.begin(moment) } } label: {
-                    // On the narrowest iPhone the words give way a little rather than break.
-                    Text("Find a better move").lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.7).padding(.horizontal, -Space.m)
-                }
-                    .buttonStyle(MainButton())
-                    .accessibilityIdentifier("find-better")
-            }
-            if isDone { onward.buttonStyle(MainButton()) } else { onward.buttonStyle(QuietButton()) }
+        HStack(spacing: Space.m) {
+            tryButton
+            onwardButton
         }
         .padding(.bottom, Space.xs)
+    }
+
+    /// The main button is the next thing to do: find the move, and once that's done go on.
+    private var mainIsOnward: Bool { answered.contains(place) || model.moments.isEmpty }
+
+    @ViewBuilder private var tryButton: some View {
+        if model.moments.isEmpty {
+            EmptyView()
+        } else if !model.isSlip(place) {
+            if mainIsOnward {
+                Button("Play it out") { showAnswer() }.buttonStyle(QuietButton()).accessibilityIdentifier("play-out")
+            } else {
+                Button("Play it out") { showAnswer() }.buttonStyle(MainButton()).accessibilityIdentifier("play-out")
+            }
+        } else if answered.contains(place) {
+            Button("Show me") { showAnswer() }.buttonStyle(QuietButton()).accessibilityIdentifier("show-me")
+        } else if better.isOn {
+            Button("Show me") { showAnswer() }.buttonStyle(MainButton()).accessibilityIdentifier("show-me")
+        } else {
+            Button { if let moment = model.moment(at: place) { better.begin(moment) } } label: {
+                // On the narrowest iPhone, and with the largest words, they give way a little rather than break.
+                Text("Find a better move").lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, -Space.m)
+            }
+                .buttonStyle(MainButton())
+                .accessibilityIdentifier("find-better")
+        }
+    }
+
+    @ViewBuilder private var onwardButton: some View {
+        if mainIsOnward { onward.buttonStyle(MainButton()) } else { onward.buttonStyle(QuietButton()) }
     }
 
     /// After the last moment comes the summary again.
@@ -659,7 +685,7 @@ struct ReviewScreen: View {
                     }
                 }
             } else {
-                graph(words: false, height: 56)
+                graph(words: false, height: 48)
                 // As tall as its words. Where there's no room for two rows of moves, the third line scrolls out.
                 ScrollView {
                     VStack(spacing: Space.s) {
@@ -673,9 +699,9 @@ struct ReviewScreen: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .ruledWhileMore()
-                .frame(minHeight: max(placeHeight - 34, 0), maxHeight: placeHeight)
+                .frame(minHeight: max(placeHeight - 48, 0), maxHeight: placeHeight)
                 .layoutPriority(1)
-                moveList(scrolls: true).frame(minHeight: 76)
+                moveList(scrolls: true).frame(minHeight: 60)
             }
             #endif
         }

@@ -242,7 +242,7 @@ private struct LinkTable: View {
         return VStack(spacing: 0) {
             tray(bottom.opposite, boardEdge: .bottom, slim: small)
             board.frame(width: proxy.size.width, height: proxy.size.width)
-            tray(bottom, boardEdge: .top, slim: small, large: !typeSize.isAccessibilitySize)
+            tray(bottom, boardEdge: .top, slim: small, large: true)
             if !typeSize.isAccessibilitySize {
                 GameRuler(count: link.moves.count, place: link.place, lastMove: link.lastMove) { link.look(at: $0) }
                     .padding(.horizontal, Space.m).padding(.top, small ? 0 : 10)

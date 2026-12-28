@@ -160,14 +160,14 @@ struct SavedGameScreen: View {
                                 .frame(width: min(330, max(260, top.size.width * 0.45)))
                         }
                     }
-                    graph(review)
+                    graph(review, height: 150)
                 } else {
                     // In a narrow window they stand one above the other, and scroll as one page.
                     ScrollView {
                         VStack(spacing: Space.l) {
-                            board.frame(width: min(proxy.size.width, 200), height: min(proxy.size.width, 200))
+                            board.frame(width: min(proxy.size.width, 150), height: min(proxy.size.width, 150))
                             ReviewCounts(model: review)
-                            graph(review)
+                            graph(review, height: 80)
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -180,15 +180,14 @@ struct SavedGameScreen: View {
                     }
                     Button("Move by move") { app.openReview(of: model.id, at: .moves) }.buttonStyle(QuietButton())
                 }
-                .frame(maxWidth: 420)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 
-    private func graph(_ review: ReviewModel) -> some View {
+    private func graph(_ review: ReviewModel, height: CGFloat) -> some View {
         AdvantageGraph(chances: review.chances, count: review.moveCount + 1, marks: review.moments, place: model.ply,
-                       tag: review.score(at: model.ply), height: 110) { model.look(at: $0) }
+                       tag: review.score(at: model.ply), height: height) { model.look(at: $0) }
     }
 
     private var steps: some View {

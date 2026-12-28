@@ -64,7 +64,9 @@ private struct VoiceModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         // No ceiling: Apple's audit reports a type that stops growing as only partly following the text size.
-        content.font(Voice.font(size: scaled, weight: voice.weight(bold: legibility == .bold)).monospacedDigit())
+        let font = Voice.font(size: scaled, weight: voice.weight(bold: legibility == .bold))
+        // Equal-width figures where they run or stand in columns. In words they would read as "1 7 moves".
+        content.font(voice == .shout || voice == .clock || voice == .bigClock ? font.monospacedDigit() : font)
     }
 }
 

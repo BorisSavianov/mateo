@@ -220,6 +220,9 @@ struct GameActions: View {
             }
             more
         }
+        // One line each in a narrow column; stacked, the largest words take what they need.
+        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+        .minimumScaleFactor(0.7)
         .overlay(alignment: .top) { Rule(thickness: Stroke.block) }
         #endif
     }

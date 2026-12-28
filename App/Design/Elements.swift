@@ -49,7 +49,9 @@ private struct RuledWhileMore: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onScrollGeometryChange(for: Bool.self) { $0.visibleRect.maxY < $0.contentSize.height - 1 } action: { hasMore = $1 }
+            .onScrollGeometryChange(for: Bool.self) { $0.visibleRect.maxY < $0.contentSize.height - Space.m } action: { hasMore = $1 }
+            // The list ends at the rule, and doesn't show through under it where the screen goes on below.
+            .clipped()
             .overlay(alignment: .bottom) { if hasMore { Rule(thickness: Stroke.block) } }
     }
 }

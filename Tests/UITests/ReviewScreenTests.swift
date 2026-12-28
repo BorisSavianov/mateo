@@ -100,6 +100,10 @@ final class ReviewScreenTests: XCTestCase {
         try audit()
         press("open-moments")
         XCTAssertTrue(element("move-title").waitForExistence(timeout: 5))
+        // The next thing to do is in view without scrolling.
+        let find = app.buttons["find-better"].firstMatch
+        XCTAssertTrue(find.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(find.frame.maxY, app.frame.maxY, "Find a better move is off the screen")
         keep("largest-moments")
         try audit()
         press("review-tabs")

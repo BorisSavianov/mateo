@@ -76,7 +76,7 @@ struct Tray: View {
             ViewThatFits(in: .vertical) {
                 yours(words: .headline, clock: .bigClock)
                 yours(words: .title, clock: .clock)
-                yours(words: .name, clock: .name)
+                inARow
             }
         } else {
             // The taken pieces stand beside the words. When they would squeeze the words,
@@ -127,6 +127,24 @@ struct Tray: View {
                     taken(height: 30)
                 }
             }
+        }
+    }
+
+    /// Where there's no height for two rows: the words, what you have taken and your clock beside each other.
+    private var inARow: some View {
+        HStack(spacing: Space.s) {
+            if let stamp { Stamp(mark: stamp, voice: .name).id(stamp) }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: status.isEmpty ? " " : Self.sentence(said.head))
+                    .voice(.name)
+                    .foregroundStyle(flooded ? Tone.onHot : active ? .hot : .ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                if let rest = said.rest { Text(verbatim: rest).font(.subheadline).foregroundStyle(quiet).lineLimit(1) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            taken(height: 24)
+            if let clock { ClockFace(clock: clock, side: side, style: active || flooded ? ink : .soft) }
         }
     }
 
@@ -222,6 +240,7 @@ private struct ClockDigits: View {
     var body: some View {
         Text(verbatim: text)
             .voice(voice)
+            .monospacedDigit() // also where a small band gives the clock a smaller voice
             .foregroundStyle(style)
             .lineLimit(1)
             .minimumScaleFactor(0.6)

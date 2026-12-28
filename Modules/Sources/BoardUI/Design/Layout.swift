@@ -31,16 +31,16 @@ public enum Stroke {
 
 /// A screen with little height sets its choices closer together, so that all of them are in view.
 public enum Short {
+    /// The least height of a column of names, moves and buttons beside a board.
+    public static let moves: CGFloat = 360
     #if os(macOS)
     public static let screen: CGFloat = 760
     /// What the column beside a small board may grow to.
     public static let column: CGFloat = 620
-    /// The least height of a saved game's names, moves and buttons beside its board.
-    public static let moves: CGFloat = 360
     #else
     public static let screen: CGFloat = 720
     /// The least height of what a key moment tells, under a board that gives way to it.
-    public static let told: CGFloat = 180
+    public static let told: CGFloat = 200
     #endif
 }
 
