@@ -57,7 +57,7 @@ private struct PuzzlesHome: View {
                         SectionTitle("Puzzles").padding(.horizontal, Space.margin)
                         standing.padding(.horizontal, Space.margin)
                         // Small enough that the button and the other puzzles fit under it.
-                        if showsBoard { picture(proxy.size) }
+                        if showsBoard, !(typeSize.isAccessibilitySize && proxy.size.height < Short.smallest) { picture(proxy.size) }
                         list.padding(.horizontal, Space.margin)
                     }
                 }

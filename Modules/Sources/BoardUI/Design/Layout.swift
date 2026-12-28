@@ -40,6 +40,8 @@ public enum Short {
     public static let screen: CGFloat = 720
     /// The least height of what a key moment tells, under a board that gives way to it.
     public static let told: CGFloat = 212
+    /// Under this height, the largest words leave no room for a picture above the main button.
+    public static let smallest: CGFloat = 640
     #endif
 }
 

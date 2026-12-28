@@ -54,7 +54,7 @@ struct PlayScreen: View {
                         title.padding(.horizontal, Space.margin)
                         standing.padding(.horizontal, Space.margin)
                         // Small enough that the button and the other ways to play fit under it.
-                        picture(proxy.size)
+                        if !(typeSize.isAccessibilitySize && proxy.size.height < Short.smallest) { picture(proxy.size) }
                         list.padding(.horizontal, Space.margin)
                     }
                 }

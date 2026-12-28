@@ -76,7 +76,17 @@ struct GameScreen: View {
                 .frame(maxHeight: .infinity)
             } else {
                 let small = proxy.size.height < 700
-                fitted(portrait(small: small), keepsHeight: true)
+                VStack(spacing: 0) {
+                    fitted(portrait(small: small), keepsHeight: true)
+                    // With very large words the next thing to do is held at the bottom, in view on any screen.
+                    if holdsReview {
+                        Button("Review") { app.openReview(of: game.savedID) }
+                            .buttonStyle(MainButton())
+                            .accessibilityIdentifier("review")
+                            .padding(.horizontal, Space.margin)
+                            .padding(.vertical, Space.xs)
+                    }
+                }
             }
         }
     }
@@ -108,6 +118,8 @@ struct GameScreen: View {
         }
     }
 
+    private var holdsReview: Bool { typeSize.isAccessibilitySize && game.isOver && !game.lookingBack }
+
     private func portrait(small: Bool) -> some View {
         VStack(spacing: 0) {
             if !small, !typeSize.isAccessibilitySize {
@@ -123,14 +135,11 @@ struct GameScreen: View {
             }
             tray(bottom.opposite, boardEdge: .bottom, slim: small)
             boardView.layoutPriority(1)
-            // With very large words the way on from a finished game comes before your band, so that it's in view.
-            let leadsOn = typeSize.isAccessibilitySize && game.isOver && !game.lookingBack
-            if leadsOn { GameActions(app: app, game: game) }
             tray(bottom, boardEdge: .top, slim: small, large: true)
             if !typeSize.isAccessibilitySize {
                 GameRuler(game: game).padding(.horizontal, Space.s)
             }
-            if !leadsOn { GameActions(app: app, game: game) }
+            GameActions(app: app, game: game, reviewApart: holdsReview)
         }
     }
     #endif
@@ -164,6 +173,8 @@ private struct StayingAwake: ViewModifier {
 struct GameActions: View {
     let app: AppModel
     let game: GameModel
+    /// "Review" stands on its own, so it isn't repeated here.
+    var reviewApart = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -209,7 +220,7 @@ struct GameActions: View {
             } else if game.lookingBack {
                 action("Return", id: "return") { game.returnToGame() }
             } else if game.isOver {
-                action("Review", id: "review", main: true) { app.openReview(of: game.savedID) }
+                if !reviewApart { action("Review", id: "review", main: true) { app.openReview(of: game.savedID) } }
                 action("Play again", id: "play-again") { app.startAgain() }
                 action("Done", id: "done") { app.finishLater() }
             } else {

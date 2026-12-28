@@ -29,20 +29,26 @@ struct PuzzleScreen: View {
             } else {
                 VStack(spacing: 0) {
                     header.padding(.horizontal, Space.m)
-                    ScrollView {
-                        // Closer with very large words, which need the room.
-                        VStack(spacing: typeSize.isAccessibilitySize ? Space.s : Space.l) {
-                            board
-                            words.padding(.horizontal, Space.margin)
-                            // Two large buttons held at the bottom would cover the words, so the second follows them.
-                            if typeSize.isAccessibilitySize { otherButton.padding(.horizontal, Space.margin) }
+                    ScrollViewReader { page in
+                        ScrollView {
+                            // Closer with very large words, which need the room.
+                            VStack(spacing: typeSize.isAccessibilitySize ? Space.s : Space.l) {
+                                board
+                                words.padding(.horizontal, Space.margin)
+                                // Two large buttons held at the bottom would cover the words, so the second follows them.
+                                if typeSize.isAccessibilitySize { otherButton.padding(.horizontal, Space.margin) }
+                            }
+                            // On a wide screen the board leaves room for the words.
+                            .frame(maxWidth: max(proxy.size.height * 0.62, 320))
+                            .frame(maxWidth: .infinity)
                         }
-                        // On a wide screen the board leaves room for the words.
-                        .frame(maxWidth: max(proxy.size.height * 0.62, 320))
-                        .frame(maxWidth: .infinity)
+                        .scrollBounceBehavior(.basedOnSize)
+                        .ruledWhileMore()
+                        // With very large words how it went is brought into view above the button.
+                        .onChange(of: session.stage) { _, stage in
+                            if typeSize.isAccessibilitySize, stage == .solved || stage == .shown { page.scrollTo("said", anchor: .top) }
+                        }
                     }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .ruledWhileMore()
                     Group {
                         if typeSize.isAccessibilitySize { mainButton } else { buttons }
                     }
@@ -135,6 +141,7 @@ struct PuzzleScreen: View {
                 Text(title).voice(.headline).minimumScaleFactor(0.5).foregroundStyle(session.stage == .yourMove ? .hot : .ink)
                     .accessibilityAddTraits(.isHeader).accessibilityIdentifier("puzzle-title")
             }
+            .id("said")
             switch session.stage {
             case .waiting, .yourMove: Text("Find the best move.").foregroundStyle(.soft)
             case .wrong: Text("Try again, or look at the solution.").foregroundStyle(.soft)
