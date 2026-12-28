@@ -39,6 +39,8 @@ public enum Short {
     public static let moves: CGFloat = 360
     #else
     public static let screen: CGFloat = 720
+    /// The least height of what a key moment tells, under a board that gives way to it.
+    public static let told: CGFloat = 180
     #endif
 }
 

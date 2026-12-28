@@ -34,7 +34,7 @@ struct ReviewScreen: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
-    /// A low window on the Mac, where the summary's graph gives the counts their room.
+    /// A low window or a short screen, where what is told keeps its room.
     @State private var isShort = false
 
     /// `close` is what the button at the top does; without it the screen dismisses itself.
@@ -325,6 +325,7 @@ struct ReviewScreen: View {
             } else {
                 VStack(spacing: Space.s) {
                     header.padding(.horizontal, Space.m)
+                        .onChange(of: proxy.size.height < Short.screen, initial: true) { _, short in isShort = short }
                     if showsProgress || tab != .summary {
                         // The board first, so that it is as wide in one part of the review as in another.
                         PinnedBoard(controller: board, pin: pin).layoutPriority(2)
@@ -540,6 +541,10 @@ struct ReviewScreen: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .ruledWhileMore()
+            #if os(iOS)
+            // On a short screen the board gives way, so that the move and why it matters can be read.
+            .frame(minHeight: isShort && !typeSize.isAccessibilitySize ? Short.told : 0)
+            #endif
             if !typeSize.isAccessibilitySize { momentButtons }
         }
     }
