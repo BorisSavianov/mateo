@@ -165,7 +165,7 @@ struct SavedGameScreen: View {
                     // In a narrow window they stand one above the other, and scroll as one page.
                     ScrollView {
                         VStack(spacing: Space.l) {
-                            board.frame(width: min(proxy.size.width, 150), height: min(proxy.size.width, 150))
+                            board.frame(width: min(proxy.size.width, 260), height: min(proxy.size.width, 260))
                             ReviewCounts(model: review)
                             graph(review, height: 80)
                         }
@@ -241,7 +241,7 @@ struct SavedGameScreen: View {
                             tray(bottom.opposite, boardEdge: nil)
                             ruler
                             tray(bottom, boardEdge: nil)
-                            reviewButton
+                            if !typeSize.isAccessibilitySize { reviewButton }
                         }
                     }
                     .scrollBounceBehavior(.basedOnSize)
@@ -251,7 +251,13 @@ struct SavedGameScreen: View {
             } else {
                 // With larger words the screen scrolls, so that the board keeps its size.
                 // Otherwise the board gives way on a short screen, so that nothing is cut off.
-                if typeSize > .large {
+                if typeSize.isAccessibilitySize {
+                    // The next thing to do is held at the bottom.
+                    VStack(spacing: Space.xs) {
+                        ScrollView { portrait }.scrollBounceBehavior(.basedOnSize).ruledWhileMore()
+                        reviewButton
+                    }
+                } else if typeSize > .large {
                     ScrollView { portrait.frame(minHeight: proxy.size.height, alignment: .top) }.scrollBounceBehavior(.basedOnSize)
                 } else {
                     portrait.frame(maxHeight: .infinity, alignment: .top)
@@ -267,7 +273,7 @@ struct SavedGameScreen: View {
             board.layoutPriority(-1)
             tray(bottom, boardEdge: .top)
             ruler.padding(.top, Space.s)
-            reviewButton.padding(.top, Space.s)
+            if !typeSize.isAccessibilitySize { reviewButton.padding(.top, Space.s) }
         }
     }
     #endif

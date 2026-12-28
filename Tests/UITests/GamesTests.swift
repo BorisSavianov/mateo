@@ -302,6 +302,8 @@ final class GamesTests: XCTestCase {
         try app.audit()
         lines.firstMatch.tap()
         appears(square("e2"))
+        // The next thing to do is in view without scrolling.
+        XCTAssertLessThanOrEqual(app.buttons["review"].firstMatch.frame.maxY, app.frame.maxY, "Review is off the screen")
         try app.audit()
         press("close")
         press("Add")

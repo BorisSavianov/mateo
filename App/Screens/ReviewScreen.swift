@@ -529,7 +529,7 @@ struct ReviewScreen: View {
         #endif
     }
 
-    private var momentGraphView: some View { graph(words: false, height: isShortPhone ? momentGraph - 12 : momentGraph) }
+    private var momentGraphView: some View { graph(words: false, height: momentGraph) }
 
     private var momentsTab: some View {
         VStack(spacing: Space.s) {
@@ -671,7 +671,10 @@ struct ReviewScreen: View {
             #if os(macOS)
             placeTitle
             lines
+            // Rules say where the list scrolls: a row may be half under either.
+            Rule()
             moveList(scrolls: true)
+            Rule()
             graph(words: false, height: 90)
             #else
             if typeSize.isAccessibilitySize {

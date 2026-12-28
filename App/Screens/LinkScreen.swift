@@ -24,7 +24,10 @@ private struct LinkLobby: View {
     #if os(macOS)
     /// The pieces set up, as they will be.
     @State private var board = BoardController()
+    #endif
+    @Environment(\.dynamicTypeSize) private var typeSize
 
+    #if os(macOS)
     var body: some View {
         HStack(spacing: Space.xxl) {
             BoardView(controller: board, style: .framed, use: .picture).layoutPriority(1).accessibilityHidden(true)
@@ -49,8 +52,22 @@ private struct LinkLobby: View {
                     .padding(.vertical, Space.m)
             }
             .scrollBounceBehavior(.basedOnSize)
+            // With the largest words it is held at the bottom, in view before anything is chosen.
+            if typeSize.isAccessibilitySize, canInvite { inviteButton.padding(.vertical, Space.xs) }
         }
         .foregroundStyle(.ink)
+    }
+
+    /// Whether the choices for an invitation are what the screen shows.
+    private var canInvite: Bool {
+        link.isOn && link.session.updateNeeded == nil && link.carrier.code == nil && !link.carrier.hasNoKeys && !link.carrier.isRefused
+            && link.session.isConnected && link.session.invitation == nil && !link.session.isInviting
+    }
+
+    private var inviteButton: some View {
+        Button { link.invite() } label: { Text("Invite \(LinkWording.other)").lineLimit(1).minimumScaleFactor(0.5) }
+            .buttonStyle(MainButton())
+            .accessibilityIdentifier("invite")
     }
 
     @ViewBuilder private var content: some View {
@@ -126,7 +143,7 @@ private struct LinkLobby: View {
         Choice(title: "You play", selection: $link.side,
                options: [(.white, StatusWording.name(.white)), (.black, StatusWording.name(.black)), (nil, String(localized: "Either"))])
         TimeChoice(clock: $link.control) {}
-        Button { link.invite() } label: { Text("Invite \(LinkWording.other)") }.buttonStyle(MainButton()).accessibilityIdentifier("invite")
+        if !typeSize.isAccessibilitySize { inviteButton }
     }
 }
 

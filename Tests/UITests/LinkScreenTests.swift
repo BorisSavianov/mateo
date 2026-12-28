@@ -143,6 +143,9 @@ final class LinkScreenTests: XCTestCase {
         launch("accept e7e5 lose")
         see("nearby")
         keep("large-nearby")
+        // From the top, as the screen is first seen: the next thing to do is in view without scrolling.
+        for _ in 0..<3 { app.swipeDown() }
+        seenWhole("invite")
         press("White")
         press("invite")
         see("square-e2")

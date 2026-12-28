@@ -63,7 +63,8 @@ struct RootView: View {
     }
 
     private var playing: some View {
-        HStack(spacing: Space.xxl) {
+        // Level at the top: a small board stands beside its title, not halfway down the column.
+        HStack(alignment: .top, spacing: Space.xxl) {
             BoardView(controller: app.board, style: .framed, use: app.place == .game ? .withoutKeys : .picture)
                 .layoutPriority(1)
                 .accessibilityHidden(app.place != .game)

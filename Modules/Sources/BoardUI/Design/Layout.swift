@@ -40,7 +40,7 @@ public enum Short {
     #else
     public static let screen: CGFloat = 720
     /// The least height of what a key moment tells, under a board that gives way to it.
-    public static let told: CGFloat = 200
+    public static let told: CGFloat = 212
     #endif
 }
 
