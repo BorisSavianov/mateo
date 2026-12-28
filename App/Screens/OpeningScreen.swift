@@ -69,7 +69,15 @@ struct OpeningScreen: View {
         if let family {
             ForEach(family.lines) { line($0) }
         } else if !search.isEmpty {
-            if found.isEmpty { Text("No opening has that name or code.").foregroundStyle(.soft) }
+            if found.isEmpty {
+                VStack(spacing: Space.m) {
+                    Stamp(mark: "?", voice: .headline)
+                    Text("No opening has that name or code.").multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, Space.xxl)
+                .listRowSeparator(.hidden)
+            }
             ForEach(found.prefix(200)) { line($0) }
         } else {
             row(String(localized: "Their choice"), detail: String(localized: "The computer plays what a person would"), chosen: opening == nil) { choose(nil) }

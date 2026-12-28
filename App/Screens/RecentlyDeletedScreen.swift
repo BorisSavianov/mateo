@@ -19,7 +19,12 @@ struct RecentlyDeletedScreen: View {
                     Text("Deleted games are kept for 30 days.")
                         .font(.subheadline).foregroundStyle(.soft).padding(.vertical, Space.s)
                     if let games, games.isEmpty {
-                        Text("Nothing deleted").frame(maxWidth: .infinity).padding(.top, Space.xxl)
+                        VStack(spacing: Space.m) {
+                            Text(verbatim: "1.").voice(.shout).accessibilityHidden(true)
+                            Text("Nothing deleted").voice(.name)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, Space.xxl)
                     }
                     ForEach(games ?? []) { game in
                         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.s))
