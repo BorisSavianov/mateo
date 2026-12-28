@@ -22,6 +22,16 @@ The text of the AGPL licence is still missing, because gnu.org didn't answer all
 2. **The keyboard alone:** type moves such as Nf3 and press Return, in a game and in a review. The arrows step.
 3. **A review** of one of your own Chess.com games. Is every reason true, and does it help?
 
+## The new look
+
+Built on 28 December from the `redesign` branch. It changes nothing in what is stored or synced.
+
+1. **Pieces on the iPhone:** can you tell them apart at a glance, above all bishop, knight and pawn?
+2. **Haptics and sounds:** a move, a capture, check, the end of a game
+3. **Sliding and dragging pieces:** do they feel as smooth as before? In the simulator a sliding piece now drops a frame on some moves.
+4. **The largest text size,** if you use it
+5. **Measure** on the Mac and, if you want the test version there again, on the iPhone: the commands are in [redesign/progress.md](../design/redesign/progress.md)
+
 ## Bring
 
 - **Your Chess.com games** as a PGN file, for the import
