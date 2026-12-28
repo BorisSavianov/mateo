@@ -4,7 +4,7 @@ Read [brief.md](brief.md) first, then this. The screens and states are listed in
 
 ## Where it stands
 
-- Branch `redesign`, made from `milestone-3`, in the worktree `.claude/worktrees/milestone-3`. Not merged, not pushed.
+- Branch `redesign`, made from `milestone-3`, in the worktree `.claude/worktrees/milestone-3`. Not merged, not pushed. On your "install" (2026-12-28) it replaced Mateo on your Mac and iPhone (Release build), without being opened.
 - Stages 1 to 5 are done, apart from what is listed below. **Chosen: Double bang** (D-065), described in [design.md](design.md). Don't stop to ask about design again.
 - Rules, engines, review results, storage, sync and the device link: no file of theirs changed. All changes to modules are in `BoardUI`.
 - All tests passed on 28 December: the modules', and the app's 252 on an iPhone 16 simulator (243 passed, 9 measurements that are run by hand skipped). The app's unit tests also passed on the Mac (151). The smallest iPhone ran the play and puzzle screen tests.
