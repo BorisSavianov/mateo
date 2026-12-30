@@ -617,6 +617,13 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Alternatives considered:** keeping them.
 - **Rationale:** you asked for the stale tags to be cleaned up.
 
+### D-080: The website redesigned, and built from the repository root
+
+- **Date:** 2026-12-30
+- **Decision:** The site keeps the one played game (D-073) and is laid out anew: the app's screens on the first page, five chapters on five marked moves, a ruler to step through the moves. `vercel.json` now stands at the root and names `site` as what is served. The reasons are in [website.md](../design/website.md).
+- **Alternatives considered:** setting the root directory in Vercel's dashboard, which would not be recorded here.
+- **Rationale:** you asked for the overhaul. Every address had answered 404, because pushes to `main` deployed the repository root.
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.

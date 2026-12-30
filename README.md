@@ -91,7 +91,7 @@ The app and its screens, in a simulator:
 xcodebuild -project Mateo.xcodeproj -scheme MateoTest -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO test
 ```
 
-The website's game:
+The website:
 
 ```bash
 node --test "Tests/site/*.test.mjs"

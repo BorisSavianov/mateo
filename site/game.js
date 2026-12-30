@@ -36,3 +36,14 @@ export function positionAfter(ply) {
   }
   return position;
 }
+
+/** The chess marks the site stamps, by half move. */
+export const marks = { 6: "?!", 18: "?", 19: "!", 25: "!", 31: "!!", 33: "#" };
+
+/** The move after `ply` half moves as a score sheet writes it, with its mark. */
+export function notation(ply) {
+  const move = moves[ply - 1];
+  if (!move) return "";
+  const mark = marks[ply] && !move.san.endsWith(marks[ply]) ? marks[ply] : "";
+  return `${Math.ceil(ply / 2)}${ply % 2 ? "." : "..."} ${move.san}${mark}`;
+}

@@ -11,54 +11,76 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to the content</a>
 <header class="top">
-  <a class="name voice" href="/">Mateo</a>
+  <a class="brand" href="/"><img src="img/icon-64.png" width="32" height="32" alt="">Mateo</a>
   <nav aria-label="Main">
-    <a href="/#get">Get it</a>
-    <a href="https://github.com/BorisSavianov/mateo">Source</a>
+    <a class="wide" href="/#play">Play</a>
+    <a class="wide" href="/#review">Review</a>
+    <a class="wide" href="/#practice">Practice</a>
     <a href="support">Help</a>
+    <a class="wide" href="https://github.com/BorisSavianov/mateo">Source</a>
   </nav>
+  <a class="button main small" href="https://github.com/BorisSavianov/mateo/releases/latest/download/Mateo.dmg">Download<span class="wide"> for Mac</span></a>
 </header>
-<main class="page">
-<h1>Privacy</h1>
+<main class="page" id="content">
+  <div class="page-head">
+    <h1>Privacy</h1>
+    <nav class="contents" aria-label="On this page">
+      <a href="#what-stays-on-your-device">What stays on your device</a>
+      <a href="#icloud-if-you-turn-it-on">iCloud</a>
+      <a href="#game-center-if-youre-signed-in">Game Center</a>
+      <a href="#playing-between-two-devices">Between two devices</a>
+      <a href="#camera">Camera</a>
+      <a href="#the-one-download">The one download</a>
+      <a href="#what-apple-may-share">What Apple may share</a>
+      <a href="#keeping-and-deleting">Keeping and deleting</a>
+      <a href="#this-website">This website</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+  <div class="page-body">
 <p>Mateo collects no data about you. There are no accounts, ads, analytics or trackers, and its developer runs no server that the app talks to.</p>
 <p>This policy covers Mateo for iPhone and Mac, and this website. It was last updated on 30 December 2026.</p>
 
-<h2>What stays on your device</h2>
+<h2 id="what-stays-on-your-device">What stays on your device</h2>
 <p>Your games, reviews, puzzles, progress and settings are stored in the app on your device. The opponent, the review and the engine all run there too.</p>
 
-<h2>iCloud, if you turn it on</h2>
+<h2 id="icloud-if-you-turn-it-on">iCloud, if you turn it on</h2>
 <p>iCloud is off until you switch it on in Settings. Your games, puzzles and settings are then stored in your private iCloud database, under your Apple Account, and copied between your devices. The developer of Mateo cannot see them. Apple handles that storage under <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>.</p>
 
-<h2>Game Center, if you're signed in</h2>
+<h2 id="game-center-if-youre-signed-in">Game Center, if you're signed in</h2>
 <p>In the App Store versions, if your device is already signed in to Game Center, your puzzle rating is sent to a leaderboard that Apple runs, where other players can see it under your Game Center name. Nothing else is sent, and signed out nothing is sent at all. Apple handles it under <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>. The Mac download from this site does not use Game Center.</p>
-<h2>Playing between two devices</h2>
+<h2 id="playing-between-two-devices">Playing between two devices</h2>
 <p>When you play between your iPhone and Mac, the two connect directly over the local network with an encrypted connection. Moves and clock times go only to the other device. Your system asks for your permission first.</p>
 
-<h2>Camera</h2>
+<h2 id="camera">Camera</h2>
 <p>If you scan a board, Mateo uses the camera of your iPhone to read the position. The photo is read on the iPhone and is not sent anywhere.</p>
 
-<h2>The one download</h2>
+<h2 id="the-one-download">The one download</h2>
 <p>Reading a board needs a model called ChessQ, which is not part of the app. If you agree to download it, it comes from <a href="https://huggingface.co">Hugging Face</a>, which receives your IP address and the usual details of a web request, under its own <a href="https://huggingface.co/privacy">privacy policy</a>. You can delete the model in Settings.</p>
 
-<h2>What Apple may share</h2>
+<h2 id="what-apple-may-share">What Apple may share</h2>
 <p>If you have agreed to share analytics with app developers in your device's settings, Apple may give the developer crash reports and usage totals that do not identify you.</p>
 
-<h2>Keeping and deleting</h2>
+<h2 id="keeping-and-deleting">Keeping and deleting</h2>
 <p>Your data stays until you delete it. A deleted game waits 30 days in Recently Deleted. Deleting the app removes what is stored on that device. Data in iCloud can be removed in your device's iCloud storage settings. Switching iCloud off stops the copying.</p>
 
-<h2>This website</h2>
+<h2 id="this-website">This website</h2>
 <p>The site sets no cookies and runs no analytics. It is hosted by Vercel, which records requests, including IP addresses, to serve and protect it, under <a href="https://vercel.com/legal/privacy-policy">Vercel's privacy policy</a>. Downloads for the Mac come from GitHub, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p>
 
-<h2>Contact</h2>
+<h2 id="contact">Contact</h2>
 <p>Questions about privacy go to <a href="mailto:bsavyanov@proton.me">bsavyanov@proton.me</a>. If this policy changes, the new version appears on this page with its date.</p>
+  </div>
 </main>
 <footer class="foot">
   <nav aria-label="Footer">
     <a href="privacy">Privacy policy</a>
     <a href="support">Help and support</a>
     <a href="https://github.com/BorisSavianov/mateo">Source code</a>
+    <a href="https://github.com/BorisSavianov/mateo/blob/main/LICENSE">GPL license</a>
   </nav>
+  <p>The pieces, the icon and the sounds were made for Mateo. It is not affiliated with Chess.com or Lichess.</p>
 </footer>
 </body>
 </html>

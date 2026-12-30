@@ -19,6 +19,10 @@
   --square-dark: #a6ae9f;
   --black-edge: #17171a;
   --margin: clamp(1rem, 4vw, 3.5rem);
+  /* The page's side margin, which grows so that nothing is wider than 92rem. */
+  --edge: max(var(--margin), calc((100% - 92rem) / 2));
+  --top: 4.25rem; /* the height of the header */
+  --stick: var(--top); /* how much of the window it keeps as the page moves */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -36,8 +40,9 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--stick); }
 
 body {
   background: var(--paper);
@@ -50,69 +55,133 @@ a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1.
 a:hover { color: var(--hot); }
 :focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
 
-.voice,
 h1,
 h2,
-.notation {
+h3,
+dt,
+.brand,
+.button,
+.notation,
+.caption {
   font-stretch: 62%;
   font-weight: 900;
-  line-height: 0.88;
+  line-height: 0.9;
+  word-spacing: 0.08em; /* condensed capitals close up their word spaces */
   font-variant-numeric: tabular-nums;
 }
+h1, h2, h3, dt { text-wrap: balance; }
 
 .skip { position: absolute; left: -100rem; }
 .skip:focus { left: var(--margin); top: 0.5rem; z-index: 10; background: var(--ink); color: var(--paper); padding: 0.5rem 1rem; }
 
+/* ---------- Buttons ---------- */
+
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.25rem 1.5rem;
+  border: 3px solid var(--ink);
+  font-size: 1.75rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.button:hover { background: var(--ink); color: var(--paper); }
+.button.main { background: var(--hot); border-color: var(--hot); color: var(--on-hot); }
+.button.main:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.button.small { min-height: 2.75rem; padding-inline: 1rem; font-size: 1.35rem; }
+.button.small span { white-space: pre; }
+
 /* ---------- Head of every page ---------- */
 
 .top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem var(--margin);
+  align-items: center;
+  gap: clamp(0.75rem, 3vw, 2rem);
+  height: var(--top);
+  padding-inline: var(--edge);
+  background: var(--paper);
   border-bottom: 3px solid var(--ink);
 }
-.top .name { font-size: 2rem; text-decoration: none; }
-.top nav { display: flex; gap: clamp(0.75rem, 3vw, 2rem); }
-.top nav a { display: inline-block; min-height: 2.75rem; line-height: 2.75rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 2rem; text-decoration: none; }
+.top nav { display: flex; gap: clamp(0.75rem, 2.5vw, 2rem); margin-left: auto; }
+.top nav a { display: inline-block; line-height: 2.75rem; font-size: 1rem; text-decoration: none; }
+.top nav a:hover { text-decoration: underline; }
+
+/* ---------- The first screen ---------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.5rem, 4vh, 2.5rem) 3rem;
+  padding: clamp(1.5rem, 4vh, 3rem) var(--edge) clamp(3rem, 8vh, 6rem);
+  border-bottom: 3px solid var(--ink);
+}
+.hero h1 { grid-column: 1 / -1; font-size: clamp(3.75rem, min(12.2vw, 19.5vh), 12rem); line-height: 0.86; }
+.shout { display: inline-block; margin-left: 0.1em; color: var(--hot); word-spacing: 0; animation: stamp 0.16s ease-in 0.45s both; }
+.pitch { display: flex; flex-direction: column; align-items: flex-start; }
+.lede { font-size: 1.3rem; line-height: 1.45; max-width: 34rem; }
+.pitch .button { margin: 1.75rem 0 1rem; }
+.needs { font-size: 1rem; color: var(--soft); max-width: 34rem; }
+
+/* The columns are in the ratio of the two pictures, so that they stand the same height. */
+.screens { display: grid; grid-template-columns: 1.6fr 0.46fr; gap: clamp(0.75rem, 1.5vw, 1.5rem); align-items: start; }
+.frame { display: block; width: 100%; height: auto; border: 3px solid var(--ink); }
 
 /* ---------- The game ---------- */
 
-.game { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+.game-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 1rem clamp(2rem, 5vw, 5rem);
+  padding: clamp(3rem, 8vh, 5rem) var(--edge) 1rem;
+}
+.game-head h2,
+.also h2 { font-size: clamp(3.25rem, 7vw, 6.5rem); }
+.game-head p { max-width: 34rem; }
+
+.game-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0 clamp(2rem, 5vw, 5rem);
+  padding-inline: var(--edge);
+}
 
 .stage {
   position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
+  top: var(--stick);
+  align-self: start;
+  height: calc(100vh - var(--stick));
+  height: calc(100svh - var(--stick));
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
-  gap: 0.75rem;
-  padding: var(--margin);
-  border-right: 3px solid var(--ink);
   background: var(--paper);
 }
-
-.board-frame { width: min(100%, calc(100svh - 2 * var(--margin) - 3rem)); border: 3px solid var(--ink); line-height: 0; }
+.table { width: min(100%, calc(100svh - var(--stick) - 11rem)); min-width: min(100%, 18rem); }
+.board-frame { border: 3px solid var(--ink); line-height: 0; }
 .board { width: 100%; height: auto; overflow: visible; }
 .board .light { fill: var(--square-light); }
 .board .dark { fill: var(--square-dark); }
-.board .coords { font: 700 17px Archivo, system-ui, sans-serif; fill: #101012; }
+.board .coords { font: 700 19px Archivo, system-ui, sans-serif; fill: #101012; }
 .board .last { display: none; fill: var(--hot); opacity: 0.34; }
 
-.piece { transition: transform 0.18s cubic-bezier(0.3, 0, 0.2, 1), opacity 0s 0.18s; }
+.piece { transition: transform 0.16s cubic-bezier(0.3, 0, 0.2, 1), opacity 0s 0.16s; }
 .piece.taken { opacity: 0; }
-.piece.fallen { transition: transform 0.5s cubic-bezier(0.5, 0, 0.9, 0.6) 0.25s; }
+.piece.fallen { transition: transform 0.5s cubic-bezier(0.5, 0, 0.9, 0.6) 0.2s; }
 
 .stamp {
-  font: 900 92px Archivo, system-ui, sans-serif;
+  font: 900 104px Archivo, system-ui, sans-serif;
   font-stretch: 62%;
   fill: var(--hot);
   stroke: #ffffff;
-  stroke-width: 12px;
+  stroke-width: 14px;
   stroke-linejoin: round;
   paint-order: stroke;
   transform-box: fill-box;
@@ -121,109 +190,195 @@ h2,
 .stamp.landing { animation: stamp 0.16s ease-in both; }
 @keyframes stamp { from { transform: scale(1.6); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1); } }
 
-/* The flood: the page behind the board turns at once, holds, and settles. It happens once per visit to the move. */
+/* The flood: the page behind the board turns at once, holds, and settles. */
 .stage.flood { animation: flood 1s linear both; }
 @keyframes flood { 0%, 70% { background: var(--hot); } 100% { background: var(--paper); } }
 
-.caption { font-size: 1rem; color: var(--soft); text-align: center; min-height: 1.55em; }
-
-/* ---------- The score ---------- */
-
-.score { list-style: none; padding: 0; }
-.read { min-width: 0; }
-.read .foot { border-top: 0; }
-
-.move { padding: 0 var(--margin); border-bottom: 1.5px solid var(--ink); }
-
-.notation {
+/* The ruler steps through the moves, as in the app. */
+.ruler {
   display: grid;
-  grid-template-columns: 2.6em 1fr 1fr;
-  align-items: baseline;
-  font-size: clamp(2rem, 3.6vw, 3.25rem);
-  padding: 1.1rem 0;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  grid-template-areas: "back track on" ". caption .";
+  align-items: end;
+  gap: 0 0.25rem;
+  margin-top: 0.5rem;
 }
-.notation span:first-child { color: var(--soft); }
-.notation b { font-weight: inherit; }
-.notation .sign { color: var(--hot); margin-left: 0.12em; }
-
-.quiet { min-height: 24vh; display: flex; flex-direction: column; justify-content: center; }
-
-.story { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; padding-block: 3rem; }
-.story h2 { font-size: clamp(3rem, 6vw, 5.5rem); margin: 0.5rem 0 1.25rem; text-wrap: balance; }
-.story p { max-width: 34rem; }
-.story p + p { margin-top: 0.9rem; }
-.story .fine { font-size: 1rem; color: var(--soft); }
-.move.current .notation span:first-child { color: var(--hot); }
-
-.shot { display: block; width: min(100%, 17rem); height: auto; margin-top: 2rem; border: 3px solid var(--ink); }
-.shot.wide { width: min(100%, 34rem); }
-
-/* ---------- The first and last move ---------- */
-
-.opening { min-height: calc(100svh - 5rem); display: flex; flex-direction: column; justify-content: center; padding-block: 3rem; }
-.opening h1 { font-size: clamp(7rem, 17vw, 15rem); letter-spacing: -0.005em; line-height: 0.8; }
-.opening .says { font-size: clamp(2.25rem, 4.4vw, 4rem); margin: 1.5rem 0 1rem; text-wrap: balance; }
-.opening p { max-width: 32rem; }
-
-.get { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 2rem 0 0.75rem; }
-.button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3.5rem;
-  padding: 0.25rem 1.4rem;
-  border: 3px solid var(--ink);
-  font-size: 1.6rem;
-  text-decoration: none;
+.step {
+  grid-area: back;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 2.25rem/1 Archivo, system-ui, sans-serif;
+  cursor: pointer;
 }
-.button.main { background: var(--hot); border-color: var(--hot); color: var(--on-hot); }
-.button.main:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.button.waiting { border-style: dashed; color: var(--soft); }
-.needs { font-size: 1rem; color: var(--soft); }
+.step[data-step="1"] { grid-area: on; }
+.step:hover { color: var(--hot); }
+.track { grid-area: track; position: relative; min-width: 0; height: 4rem; }
+.pins,
+.ticks { position: absolute; left: 6px; right: 6px; pointer-events: none; }
+.pins { top: 0; height: 1.25rem; }
+.pins span {
+  position: absolute;
+  transform: translateX(-50%);
+  color: var(--hot);
+  font: 900 1.2rem/1.1 Archivo, system-ui, sans-serif;
+  font-stretch: 62%;
+}
+.ticks {
+  bottom: 0.875rem;
+  height: 1rem;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px calc(100% / 33));
+  border-right: 2px solid var(--ink);
+  margin-inline: -1px;
+}
+.track input {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 2.75rem;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  cursor: pointer;
+}
+.track input::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 2.25rem; background: var(--hot); border: 0; border-radius: 0; }
+.track input::-moz-range-thumb { width: 12px; height: 2.25rem; background: var(--hot); border: 0; border-radius: 0; }
 
-.mate h2 { font-size: clamp(8rem, 20vw, 17rem); margin-bottom: 1rem; }
-.mate { min-height: 85svh; border-bottom: 3px solid var(--ink); }
+.caption { grid-area: caption; min-height: 2.25rem; margin-top: 0.25rem; text-align: center; font-size: 2rem; }
 
-.dedication { border-top: 10px solid var(--hot); padding-top: 1rem; margin-top: 2rem; max-width: 30rem; font-size: 1.35rem; line-height: 1.4; }
+.chapters { list-style: none; padding: 0; min-width: 0; }
+.chapter {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: calc(100svh - var(--stick));
+  padding-block: 3rem;
+}
+.chapter + .chapter { border-top: 1.5px solid var(--ink); }
+.notation { font-size: 2.25rem; }
+.notation .sign { font-style: normal; color: var(--hot); margin-left: 0.08em; }
+.chapter h3 { font-size: clamp(2.75rem, 5vw, 4.75rem); margin: 0.75rem 0 1.25rem; }
+.chapter h3.big { font-size: clamp(7rem, 15vw, 13rem); line-height: 0.82; }
+.chapter p { max-width: 34rem; }
+.shot { width: min(100%, 17rem); margin-top: 2rem; }
+.shot.words { width: min(100%, 30rem); }
+.dedication { max-width: 30rem; margin-top: 2rem; padding-top: 1rem; border-top: 10px solid var(--hot); font-size: 1.35rem; line-height: 1.4; }
 
-/* ---------- Foot and the plain pages ---------- */
+/* ---------- The smaller things, as ruled rows ---------- */
 
-.foot { padding: 2rem var(--margin) 3rem; border-top: 3px solid var(--ink); font-size: 1rem; color: var(--soft); }
-.foot nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-bottom: 1rem; color: var(--ink); }
+.also { padding: clamp(3rem, 8vh, 5rem) var(--edge); border-top: 3px solid var(--ink); }
+.also h2 { margin-bottom: 2rem; }
+.also dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0.5rem clamp(2rem, 5vw, 5rem);
+  align-items: start;
+  padding-block: 1.5rem;
+  border-top: 1.5px solid var(--ink);
+}
+.also dt { font-size: clamp(2rem, 3.4vw, 3rem); }
+.also dd { max-width: 34rem; }
+
+/* ---------- "Your move." ---------- */
+
+.finale { padding: clamp(3rem, 10vh, 6rem) var(--edge); border-top: 10px solid var(--hot); }
+.finale h2 { font-size: clamp(5.5rem, 19vw, 17rem); line-height: 0.82; margin-bottom: 2rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 2rem 0 1rem; }
+.finale.arrived { animation: arrive 1s linear both; }
+.finale.arrived .needs { animation: arrive-soft 1s linear both; }
+@keyframes arrive { 0%, 70% { background: var(--hot); color: var(--on-hot); } 100% { background: var(--paper); color: var(--ink); } }
+@keyframes arrive-soft { 0%, 70% { color: var(--on-hot); } 100% { color: var(--soft); } }
+
+/* ---------- Foot ---------- */
+
+.foot { padding: 2rem var(--edge) 3rem; border-top: 3px solid var(--ink); font-size: 1rem; color: var(--soft); }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-bottom: 0.75rem; color: var(--ink); }
+.foot nav a { display: inline-block; line-height: 2.75rem; }
 .foot p { max-width: 42rem; }
 
-.page { max-width: 48rem; padding: 3rem var(--margin) 4rem; }
-.page h1 { font-size: clamp(4rem, 12vw, 8rem); margin-bottom: 2rem; }
-.page h2 { font-size: 2.5rem; margin: 3rem 0 0.75rem; padding-top: 1rem; border-top: 3px solid var(--ink); }
-.page p,
-.page ul { max-width: 40rem; }
-.page p + p,
-.page ul + p,
-.page p + ul { margin-top: 0.9rem; }
-.page li { margin-top: 0.35rem; }
+/* ---------- Help, privacy and a wrong address ---------- */
 
-/* ---------- Narrow screens: the board stays on top, the score passes under it ---------- */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 42rem);
+  align-items: start;
+  gap: 2rem 5rem;
+  padding: 3rem var(--edge) 5rem;
+}
+.page-head { position: sticky; top: calc(var(--top) + 2rem); }
+.page h1 { font-size: clamp(4.5rem, 9vw, 7.5rem); margin-bottom: 1.5rem; }
+.contents { display: flex; flex-direction: column; border-top: 3px solid var(--ink); }
+.contents a { padding-block: 0.6rem; border-bottom: 1.5px solid var(--ink); font-size: 1rem; line-height: 1.35; text-decoration: none; }
+.page h2 { font-size: 2.5rem; margin: 3rem 0 0.75rem; padding-top: 1rem; border-top: 3px solid var(--ink); }
+.page p + p { margin-top: 0.9rem; }
+
+.lost { min-height: calc(100svh - var(--top)); padding: 3rem var(--edge); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.lost .mark { color: var(--hot); font-size: clamp(9rem, 30vw, 18rem); line-height: 0.85; font-stretch: 62%; font-weight: 900; }
+.lost h1 { font-size: clamp(3rem, 8vw, 6rem); margin: 1rem 0; }
+.lost .button { margin-top: 2rem; }
+
+/* ---------- Narrower screens ---------- */
+
+@media (max-width: 68rem) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .top nav a.wide { display: none; }
+}
 
 @media (max-width: 54rem) {
-  .game { display: block; }
+  /* On a phone the header moves away with the page, to leave the room to the board and the words. */
+  :root { --top: 3.75rem; --stick: 0px; }
+  .top { position: relative; }
+  .brand { font-size: 1.75rem; }
+  .top .button span { display: none; }
+  .hero { padding-bottom: 3rem; }
+  /* "Chess that says" is 5.75 times as wide as its size, so the line fills the width and breaks once. */
+  .hero h1 { font-size: min(calc((100vw - 2 * var(--margin)) / 5.75), max(3rem, 22svh)); }
+
+  .game-head,
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .game-grid { display: block; padding-inline: 0; }
   .stage {
     z-index: 2;
     height: auto;
-    padding: 0.75rem var(--margin) 0.5rem;
-    border-right: 0;
+    align-items: center;
+    padding: 0.5rem var(--margin) 0.25rem;
     border-bottom: 3px solid var(--ink);
-    gap: 0.25rem;
   }
-  .board-frame { width: min(100%, 46svh); }
-  .story { min-height: 70vh; }
-  .quiet { min-height: 18vh; }
-  .opening { min-height: 0; }
-  .mate { min-height: 60vh; }
+  .table { width: min(100%, 36svh); min-width: min(100%, 14rem); }
+  /* A thumb can't pick one move of 33 out of a short ruler, so the move's name stands between the arrows. */
+  .ruler { grid-template-areas: "back caption on"; align-items: center; margin-top: 0.25rem; }
+  .track { display: none; }
+  .caption { font-size: 1.5rem; min-height: 0; margin: 0; }
+  .chapter { min-height: 55svh; padding: 3rem var(--margin); }
+  .also dl > div { grid-template-columns: minmax(0, 1fr); }
+  .page-head { position: static; }
+  .contents { display: none; }
+}
+
+/* Too narrow for the Mac's screen to be read. */
+@media (max-width: 40rem) {
+  .screens { display: flex; justify-content: center; }
+  .screens .mac { display: none; }
+  .screens .phone { width: min(100%, 19rem); }
+}
+
+/* A wide, short window keeps the board beside the text, or there would be no room to read under it. */
+@media (max-width: 54rem) and (orientation: landscape) {
+  .game-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .stage { height: calc(100svh - var(--stick)); border-bottom: 0; }
+  .table { width: min(100%, calc(100svh - var(--stick) - 5rem)); min-width: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .piece,
   .piece.fallen { transition: none; }
+  .shout,
   .stamp.landing,
-  .stage.flood { animation: none; }
+  .stage.flood,
+  .finale.arrived,
+  .finale.arrived .needs { animation: none; }
 }
