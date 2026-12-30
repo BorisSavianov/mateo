@@ -14,7 +14,7 @@
   <a href="https://mateo-chess.vercel.app/privacy">Privacy</a>
 </p>
 
-The App Store versions for iPhone and Mac are on their way.
+On the App Store it is called **Mateo Chess**. The iPhone and Mac versions are on their way, and the link will be added here. China mainland is left out: the store asks for filings there that this project doesn't have.
 
 <p align="center">
   <img src="store/screenshots/iphone-6.3/01-play.png" alt="A game against a human-like opponent" width="32%">
@@ -27,9 +27,10 @@ The App Store versions for iPhone and Mac are on their way.
 - **Play** a human-like opponent (Maia-3) at the strength, style and opening you choose, or Stockfish at full strength.
 - **Review** a finished game: the moments that decided it, the better move, how often players at your level find it, and a reason when one can be proved.
 - **Practise** with 150,000 puzzles from Lichess and new ones made from your own mistakes.
-- **Play across your devices:** one side on the Mac, one on the iPhone, directly over the local network.
+- **Play across your devices:** one side on the Mac, one on the iPhone, directly over the local network. The two know each other through iCloud Keychain, or you pair them by checking that both show the same six-digit code.
 - **Bring a real board:** read a position from a photo with the iPhone, or use the iPhone as a chess clock.
 - **Keep your games:** import and export PGN, and, if you switch it on, keep both devices in step through your own iCloud.
+- **Compare puzzle ratings:** one Game Center leaderboard, if you're signed in. It is in the App Store versions only, because Apple doesn't allow it in the Mac download.
 
 Everything runs on your device.
 
@@ -39,7 +40,7 @@ macOS 27 on a Mac with Apple silicon, or iOS 27 on an iPhone.
 
 ## Known limits
 
-- It has been used on one Mac (M4) and one iPhone (iPhone 16). The iPhone's screens are also tested in the simulator. Other devices may be slower than the [performance targets](docs/plans/chess-performance.md).
+- It has been used on one Mac (M4) and one iPhone (iPhone 16). The link between the two has only been used on that pair. The iPhone's screens are also tested in the simulator. Other devices may be slower than the [performance targets](docs/plans/chess-performance.md).
 - There is no iPad layout and no Intel Mac.
 - iCloud sync is new. It is off until you switch it on. Export your games first.
 - Reading a position from a photo has seen little real use. It needs a 23 MB download, which the app asks for. The Mac doesn't offer it.
@@ -74,7 +75,7 @@ Open `Mateo.xcodeproj` and run the `Mateo` scheme. It builds for the Mac and the
 
 After adding or removing a file, run `xcodegen generate`.
 
-`Config/Local.xcconfig` also says what your developer account allows (`MATEO_ACCOUNT`): `none` builds without one, `team` lets the two devices pass each other their keys through iCloud Keychain, and `icloud` adds iCloud in your own container. The test version uses it as it is. For the app itself, also set `MATEO_DEVICES = YES`, and deploy the container's layout to production first, in Apple's CloudKit console.
+`Config/Local.xcconfig` also says what your developer account allows (`MATEO_ACCOUNT`): `none` builds without one, `team` lets the two devices pass each other their keys through iCloud Keychain, and `icloud` adds iCloud in your own container. The test version uses it as it is. For the app itself, also set `MATEO_DEVICES = YES`, and deploy the container's layout to production first, in Apple's CloudKit console. `MATEO_GAME_CENTER = YES` adds the leaderboard, for an App Store build.
 
 ## Test
 
