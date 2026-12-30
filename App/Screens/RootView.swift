@@ -13,6 +13,9 @@ struct RootView: View {
 
     var body: some View {
         content
+            #if os(iOS)
+            .modifier(RoomForWindowButtons())
+            #endif
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(PageBackground())
             .environment(\.boardHighContrast, app.highContrast)
@@ -158,7 +161,7 @@ struct ReviewCover: ViewModifier {
     func body(content: Content) -> some View {
         content.fullScreenCover(isPresented: Binding { app.openReview != nil && app.reviewIsOverSavedGame == overSavedGame }
                                 set: { if !$0 { app.closeReview() } }) {
-            if let review = app.openReview { ReviewScreen(app: app, model: review) { app.closeReview() } }
+            if let review = app.openReview { ReviewScreen(app: app, model: review) { app.closeReview() }.modifier(RoomForWindowButtons()) }
         }
     }
 }

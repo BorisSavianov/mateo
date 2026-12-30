@@ -4,6 +4,21 @@ import SwiftUI
 import AppKit
 #endif
 
+#if os(iOS)
+/// Room at the top in a window on iPad, where the system draws the window's buttons over the first line
+/// and leaves too little safe area for them. Mateo is an iPhone app, so an iPad runs it in such a window.
+struct RoomForWindowButtons: ViewModifier {
+    @State private var top: CGFloat = 0
+    private static let onIPad = UIDevice.current.model == "iPad"
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.top, Self.onIPad && top < Space.xl ? Space.xxl : 0)
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { top = $0 }
+    }
+}
+#endif
+
 /// The top of a screen: a way back, the title in the middle, and at most one button after it.
 struct ScreenHeader<Trailing: View>: View {
     let title: String
