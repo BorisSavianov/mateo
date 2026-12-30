@@ -161,6 +161,37 @@ struct Banner: View {
     }
 }
 
+/// The App Store's product page header. Narrow screens cut its sides off, so the words stay in the middle.
+struct Header: View {
+    let left: NSImage
+    let right: NSImage
+
+    func device(_ image: NSImage) -> some View {
+        framed(image, rule: 14)
+            .frame(width: 640)
+            .frame(height: 1646, alignment: .top)
+            .offset(y: 190)
+    }
+
+    var body: some View {
+        ZStack {
+            HStack {
+                device(left)
+                Spacer(minLength: 0)
+                device(right)
+            }
+            .padding(.horizontal, 230)
+            VStack(spacing: 0) {
+                Text("!!").font(voice(560)).foregroundStyle(hot).fixedSize()
+                    .padding(.bottom, -70)
+                Text("Mateo").font(voice(520)).foregroundStyle(ink).fixedSize()
+                    .padding(.bottom, -20)
+                Text("Chess that says it out loud").font(voice(130)).foregroundStyle(ink).fixedSize()
+            }
+        }
+    }
+}
+
 @MainActor func run() {
     for (folder, size, output) in [("iphone69", (1320, 2868), "iphone-6.9"), ("iphone63", (1206, 2622), "iphone-6.3")] {
         for card in phone {
@@ -175,6 +206,8 @@ struct Banner: View {
     write(Banner(width: 1280, height: 640, phone: hero), width: 1280, height: 640, to: "store/banners/github-social.png")
     write(Banner(width: 1200, height: 630, phone: hero), width: 1200, height: 630, to: "site/img/og.png")
     write(Banner(width: 1600, height: 640, phone: hero), width: 1600, height: 640, to: "docs/pictures/banner.png")
+    write(Header(left: hero, right: shot("iphone69/review-moment-light.png")), width: 3840, height: 1646,
+          to: "store/banners/appstore-header.png")
     // The website's and README's own pictures, without headlines.
     let plain = [("iphone69/game-light.png", "game", 603, 1311), ("iphone69/puzzle-light.png", "puzzle", 603, 1311),
                  ("mac/review-moment-light.png", "review", 1440, 900)]
