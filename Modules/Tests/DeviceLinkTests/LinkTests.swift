@@ -114,3 +114,24 @@ import Testing
         #expect(seen.count == 1)
     }
 }
+
+@Suite struct CallChoiceTests {
+    @Test func yourOwnPhoneIsCalledWhenItsKeyIsKnown() {
+        var tried: Set<String> = []
+        for _ in 1...3 {
+            #expect(LinkBrowser.pick(["chess-theirs", "chess-mine"], peers: ["mine"], tried: &tried) == "chess-mine")
+        }
+    }
+
+    @Test func otherwiseEachPhoneHasItsTurnSoThatAStrangersCannotStandInFront() {
+        var tried: Set<String> = []
+        let seen = ["chess-theirs", "chess-mine"]
+        let calls = (1...4).map { _ in LinkBrowser.pick(seen, peers: [], tried: &tried) }
+        #expect(calls == ["chess-theirs", "chess-mine", "chess-theirs", "chess-mine"])
+    }
+
+    @Test func noPhoneNoCall() {
+        var tried: Set<String> = []
+        #expect(LinkBrowser.pick([], peers: ["mine"], tried: &tried) == nil)
+    }
+}

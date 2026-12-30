@@ -96,6 +96,8 @@ final class LinkCarrier: LinkCarrying {
     private var upload = KeyUpload()
     private var connection: LinkConnection?
     private var pairing: Pairing?
+    /// The iPhones the Mac has already called in this round.
+    private var tried: Set<String> = []
 
     init(session: LinkedSession) { self.session = session }
 
@@ -188,9 +190,10 @@ final class LinkCarrier: LinkCarrying {
         }
         for await all in browser.found {
             let others = all.filter { !$0.name.hasSuffix(own) }
-            let peers = keys.peers()
             // A device paired with a code has no name here: any other one is worth a call, and TLS decides.
-            if let match = others.first(where: { found in peers.contains { found.name.hasSuffix($0) } }) ?? others.first { return match }
+            if let name = LinkBrowser.pick(others.map(\.name).sorted(), peers: keys.peers(), tried: &tried) {
+                return others.first { $0.name == name }
+            }
         }
         return nil
     }

@@ -95,6 +95,16 @@ public final class LinkBrowser: @unchecked Sendable {
         (found, feed) = AsyncStream.makeStream(bufferingPolicy: .bufferingNewest(1))
     }
 
+    /// Which of the iPhones seen to call. Your own, when its key is known. Otherwise each in turn, so that a
+    /// stranger's iPhone nearby can't stand in front of yours while you pair them.
+    public static func pick(_ names: [String], peers: [String], tried: inout Set<String>) -> String? {
+        if let own = names.first(where: { name in peers.contains { name.hasSuffix($0) } }) { return own }
+        if names.allSatisfy(tried.contains) { tried = [] }
+        let next = names.first { !tried.contains($0) }
+        if let next { tried.insert(next) }
+        return next
+    }
+
     public func start() {
         browser.browseResultsChangedHandler = { [feed] results, _ in
             feed.yield(results.compactMap { result in
