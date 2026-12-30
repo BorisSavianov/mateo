@@ -146,7 +146,7 @@ Not designed for: complete beginners who still learn the rules, and masters who 
 | Streaks, badges, reminders, notifications | Not planned |
 | Reviews in the background on the iPhone | Not planned |
 | A rating estimate from one game, named characters, chess variants | Not planned |
-| Accounts, leaderboards, social features | Not planned |
+| Accounts and social features. One Game Center leaderboard is the exception (D-077) | Not planned |
 
 The reasons are in the [feature scope](chess-feature-scope.md).
 

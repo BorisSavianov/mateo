@@ -14,6 +14,11 @@ ICLOUD_ENVIRONMENT = Development
 // YES adds iCloud and the game between your devices to the real app, as far as MATEO_ACCOUNT allows.
 // The test version always has them.
 MATEO_DEVICES = NO
+
+// YES adds Game Center, for builds that go through the App Store (Scripts/release.sh sets it). Apple does not
+// allow it in a Mac app given out directly. It needs MATEO_DEVICES = YES and MATEO_ACCOUNT = icloud.
+MATEO_GAME_CENTER = NO
+GAMES_YES = -games
 DEVICES_CONDITION_YES = MATEO_DEVICES
 DEVICES_CONDITION_NO =
 DEVICES_ACCOUNT_YES = $(MATEO_ACCOUNT)

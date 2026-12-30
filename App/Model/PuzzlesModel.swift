@@ -34,6 +34,8 @@ final class PuzzlesModel {
     /// Everything the screen shows, worked out away from it.
     struct Overview: Sendable {
         var rating = 1200
+        /// The rating once a puzzle has counted towards it.
+        var ranked: Int?
         var needsStart = true
         var next: [PuzzleCard] = []
         var daily: PuzzleCard?
@@ -53,6 +55,8 @@ final class PuzzlesModel {
     let hasCollection: Bool
     let board = BoardController()
     @ObservationIgnored var hear: (@MainActor ([BoardSound]) -> Void)?
+    /// Told the rating once a puzzle has counted towards it, for Game Center.
+    @ObservationIgnored var onRated: (@MainActor (Int) -> Void)?
 
     @ObservationIgnored private let collection: PuzzleCollection?
     @ObservationIgnored private let store: any PracticeStore
@@ -77,6 +81,7 @@ final class PuzzlesModel {
             let practice = try await store.practice(), kept = overview?.next ?? []
             overview = try await Self.work(practice, collection, today(), kept: kept)
             failed = false
+            if let ranked = overview?.ranked { onRated?(ranked) }
         } catch {
             failed = true
         }
@@ -98,6 +103,7 @@ final class PuzzlesModel {
         let history = RatingHistory(attempts: practice.attempts, starts: practice.starts), tried = Set(practice.attempts.map(\.puzzle))
         var overview = Overview()
         overview.rating = Int(history.current.rating.rounded())
+        overview.ranked = history.points.isEmpty ? nil : overview.rating
         overview.needsStart = ChosenStart.isNeeded(starts: practice.starts, attempts: practice.attempts)
         func card(_ id: String, _ kind: Attempt.Kind) throws -> PuzzleCard? {
             if let own = practice.own.first(where: { $0.id == id }) {
@@ -186,7 +192,9 @@ final class PuzzlesModel {
             guard note.card.kind == .session || note.card.kind == .daily else { return nil }
             let practice = try await store.practice()
             guard let point = RatingHistory(attempts: practice.attempts, starts: practice.starts).points.last(where: { $0.attempt.puzzle == note.card.id }) else { return nil }
-            return RatingChange(before: Int(point.before.rating.rounded()), after: Int(point.after.rating.rounded()))
+            let change = RatingChange(before: Int(point.before.rating.rounded()), after: Int(point.after.rating.rounded()))
+            onRated?(change.after)
+            return change
         } catch {
             failed = true
             return nil

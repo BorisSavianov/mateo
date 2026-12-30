@@ -46,6 +46,7 @@
 		2E64236AE9EB5DCE2A3D66E9 /* ProgressScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1520594987AAB7E3272C0767 /* ProgressScreen.swift */; };
 		2EA2C5823FAD13BAE3687F6C /* set-down-1.wav in Resources */ = {isa = PBXBuildFile; fileRef = A6324A865D1B3946702D37EE /* set-down-1.wav */; };
 		2ECC36A6268CD2216D2A8B68 /* GameClockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65B5E9F44220C95B21CD5B00 /* GameClockTests.swift */; };
+		2F330790E51E93280F3AAB13 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE126D03EE959A4CECEF3173 /* GameCenter.swift */; };
 		30F8D0DD3E82576456EAF2C7 /* PuzzlesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B7FBE21FF79037D73BAE84 /* PuzzlesModel.swift */; };
 		3145DB4FCCC4A19DFA3B49A0 /* ScanModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67F28C0DF2CCC04A462B42AE /* ScanModel.swift */; };
 		332D6BF94D9D541D0306B155 /* ReviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EC54E2F69984A5C03FB8A9E /* ReviewTests.swift */; };
@@ -58,6 +59,7 @@
 		394FCC4FBA9A97564C656545 /* wrong-3.wav in Resources */ = {isa = PBXBuildFile; fileRef = 76F0DBABDA52892F3EC92022 /* wrong-3.wav */; };
 		3A1F982E36D72DB9ECC0D81D /* stamp-1.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57EAC5FE0841D22C97DAB555 /* stamp-1.wav */; };
 		3B1546D7331113773B98CE4A /* EngineMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F228A36E502962F5A495BD78 /* EngineMemory.swift */; };
+		3B60D44ABA1A85C0B779C706 /* GameCenterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C477B424F82D533A92846FF /* GameCenterTests.swift */; };
 		3BCA7F25D17B3B962B97556B /* MoveList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6A8AE7A580436089A5A5877 /* MoveList.swift */; };
 		3D11359D48EE6CB41A9781B9 /* ChecksScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61322F379861D8C9C5B74BB /* ChecksScreen.swift */; };
 		3D2028C53F819C05806DCE72 /* DeviceTrialScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B278ABEB410C2C1529C286D /* DeviceTrialScreen.swift */; };
@@ -279,6 +281,7 @@
 		E539D0A884446BC96210C605 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B09CF59485158009F5693F9E /* AppModel.swift */; };
 		E5A7114585FCDB379A196128 /* GameModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87CC1439F5CD2E9463861D80 /* GameModel.swift */; };
 		E5ED3FE30FD65C1C7BE27E92 /* SavedGameScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 099F07F001E1F433A5B03C0C /* SavedGameScreen.swift */; };
+		E66249E238970800C2124457 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE126D03EE959A4CECEF3173 /* GameCenter.swift */; };
 		E6C3E434C26D20472F3BA3FE /* game-over-2.wav in Resources */ = {isa = PBXBuildFile; fileRef = 412A48DAB0A2B3CE11C70963 /* game-over-2.wav */; };
 		E6D0C0D65F6B5EC4A53C0098 /* AGPL-3.0.txt in Resources */ = {isa = PBXBuildFile; fileRef = 31FB0098D7FBCA3BC892146C /* AGPL-3.0.txt */; };
 		E82C910A7EC7D7EB412CEEB9 /* ScanScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CE2D61974617AFE66892AE1 /* ScanScreen.swift */; };
@@ -370,6 +373,7 @@
 		38418300F9F81080E9673FF6 /* LibraryWording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryWording.swift; sourceTree = "<group>"; };
 		3AC9CAF8B46949E4205185A9 /* LineWalk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineWalk.swift; sourceTree = "<group>"; };
 		3C22762B964558ADA85C3F58 /* set-down-4.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "set-down-4.wav"; sourceTree = "<group>"; };
+		3C477B424F82D533A92846FF /* GameCenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterTests.swift; sourceTree = "<group>"; };
 		3EF96E5E454DC2C9360091EE /* Elements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Elements.swift; sourceTree = "<group>"; };
 		3F3F9A586971154D224FC1E8 /* ActionLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionLabel.swift; sourceTree = "<group>"; };
 		412A48DAB0A2B3CE11C70963 /* game-over-2.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "game-over-2.wav"; sourceTree = "<group>"; };
@@ -465,6 +469,7 @@
 		C7A184EADF465A83FFA36480 /* MeasureMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeasureMathTests.swift; sourceTree = "<group>"; };
 		C9787807407E5F54017CC539 /* RecentlyDeletedScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentlyDeletedScreen.swift; sourceTree = "<group>"; };
 		CCB5BFF95C499756E3C0A0D2 /* TrialLane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialLane.swift; sourceTree = "<group>"; };
+		CE126D03EE959A4CECEF3173 /* GameCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenter.swift; sourceTree = "<group>"; };
 		CE205B21F36881D63008AA51 /* GPL-3.0.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "GPL-3.0.txt"; sourceTree = "<group>"; };
 		CEE7F6D4EA364E8CA5027D58 /* ScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanTests.swift; sourceTree = "<group>"; };
 		CF176B6BCBC7480F05BB00EA /* DeviceTrial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceTrial.swift; sourceTree = "<group>"; };
@@ -567,6 +572,7 @@
 				DB76725469A09FFF0118C104 /* DeviceIDKeeper.swift */,
 				7ED9AAB48C8B4D8D2B3D2680 /* EngineLines.swift */,
 				100A20758C9092158DF17AB3 /* Explanation.swift */,
+				CE126D03EE959A4CECEF3173 /* GameCenter.swift */,
 				617D35B0B1DEA894F38079BD /* GameClock.swift */,
 				87CC1439F5CD2E9463861D80 /* GameModel.swift */,
 				E47FBBB5570F2896DCE1E398 /* GamesModel.swift */,
@@ -788,6 +794,7 @@
 				AA504367CCB242D25B0FEB5D /* BoldTextTests.swift */,
 				AB28B51139BE7E9F43ABB659 /* ClockModelTests.swift */,
 				2C67528F0E47189B53D08FF0 /* EngineMeasureTests.swift */,
+				3C477B424F82D533A92846FF /* GameCenterTests.swift */,
 				65B5E9F44220C95B21CD5B00 /* GameClockTests.swift */,
 				02A229D57D9E8882F7C66E4A /* GraphPinTests.swift */,
 				4D40A911D8A8DE23DA12E752 /* KeyMomentTests.swift */,
@@ -1177,6 +1184,7 @@
 				D28C8EC0DEC1EB957F61B69E /* EngineLines.swift in Sources */,
 				3B1546D7331113773B98CE4A /* EngineMemory.swift in Sources */,
 				A0D9C80107228D07AD76B084 /* Explanation.swift in Sources */,
+				2F330790E51E93280F3AAB13 /* GameCenter.swift in Sources */,
 				0A5C094518CC2AA9926EE470 /* GameClock.swift in Sources */,
 				DA7622F866DAA1137C7914EA /* GameModel.swift in Sources */,
 				7DBD2F8BBEB6A23A01A04021 /* GameScreen.swift in Sources */,
@@ -1255,6 +1263,7 @@
 				1279A0E9379F41533AEDB108 /* BoldTextTests.swift in Sources */,
 				D57A29E9C10060AF45DB0191 /* ClockModelTests.swift in Sources */,
 				D358CA2D0D5C5C8FF1E888E6 /* EngineMeasureTests.swift in Sources */,
+				3B60D44ABA1A85C0B779C706 /* GameCenterTests.swift in Sources */,
 				2ECC36A6268CD2216D2A8B68 /* GameClockTests.swift in Sources */,
 				66BCABBC1D6A8E7487DC2FDA /* GraphPinTests.swift in Sources */,
 				C89DFF1CCD551902C253A7BB /* KeyMomentTests.swift in Sources */,
@@ -1312,6 +1321,7 @@
 				BBCA8F4FC2F906C944D21571 /* EngineLines.swift in Sources */,
 				E0BC0D8182D370DCCB2223EF /* EngineMemory.swift in Sources */,
 				7A686F94942454D400B93CAB /* Explanation.swift in Sources */,
+				E66249E238970800C2124457 /* GameCenter.swift in Sources */,
 				A3E6F6FF4F2E0E1099EE72A4 /* GameClock.swift in Sources */,
 				E5A7114585FCDB379A196128 /* GameModel.swift in Sources */,
 				C9839E91005E271B98067EE0 /* GameScreen.swift in Sources */,
@@ -1654,7 +1664,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = "App/Entitlements/$(DEVICES_ACCOUNT_$(MATEO_DEVICES)).entitlements";
+				CODE_SIGN_ENTITLEMENTS = "App/Entitlements/$(DEVICES_ACCOUNT_$(MATEO_DEVICES))$(GAMES_$(MATEO_GAME_CENTER)).entitlements";
 				DISPLAY_NAME = Mateo;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1683,7 +1693,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = "App/Entitlements/$(DEVICES_ACCOUNT_$(MATEO_DEVICES)).entitlements";
+				CODE_SIGN_ENTITLEMENTS = "App/Entitlements/$(DEVICES_ACCOUNT_$(MATEO_DEVICES))$(GAMES_$(MATEO_GAME_CENTER)).entitlements";
 				DISPLAY_NAME = Mateo;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;

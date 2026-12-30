@@ -62,6 +62,10 @@ struct ProgressScreen: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("puzzle-rating")
                 if figures.curve.count > 1 { RatingCurve(points: figures.curve) }
+                if app.gameCenter.isSignedIn {
+                    Button("Leaderboard") { app.gameCenter.showLeaderboard() }.buttonStyle(QuietButton())
+                        .accessibilityIdentifier("leaderboard")
+                }
             }
         } else {
             Hint(title: "Puzzle rating", text: "It appears after your first puzzle.")

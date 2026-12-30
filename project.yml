@@ -100,7 +100,7 @@ targets:
         DISPLAY_NAME: Mateo
         # iCloud and the game between your devices stay out until MATEO_DEVICES is YES (Config/Base.xcconfig).
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) $(DEVICES_CONDITION_$(MATEO_DEVICES))
-        CODE_SIGN_ENTITLEMENTS: App/Entitlements/$(DEVICES_ACCOUNT_$(MATEO_DEVICES)).entitlements
+        CODE_SIGN_ENTITLEMENTS: App/Entitlements/$(DEVICES_ACCOUNT_$(MATEO_DEVICES))$(GAMES_$(MATEO_GAME_CENTER)).entitlements
         ICLOUD_ENVIRONMENT: Production # your real games
         ENABLE_OUTGOING_NETWORK_CONNECTIONS: $(MATEO_DEVICES)
         ENABLE_INCOMING_NETWORK_CONNECTIONS: $(MATEO_DEVICES)

@@ -39,6 +39,7 @@ final class AppModel {
     /// Which section is behind a game.
     var section = AppSection.play
     private(set) var puzzles: PuzzlesModel?
+    let gameCenter = GameCenter()
     private(set) var progress: ProgressModel?
     /// nil in a build without iCloud.
     private(set) var sync: SyncModel?
@@ -402,7 +403,11 @@ final class AppModel {
     private func openPuzzles(_ database: GameDatabase) {
         let puzzles = PuzzlesModel(collection: TestHooks.puzzles, store: DatabasePractice(database: database, now: TestHooks.now), today: { TestHooks.today })
         puzzles.hear = { [weak self] in self?.hear($0) }
+        puzzles.onRated = { [weak self] in self?.gameCenter.rated($0) }
         self.puzzles = puzzles
+        #if !MATEO_TEST
+        gameCenter.signIn()
+        #endif
         progress = ProgressModel(database: database, patterns: TestHooks.collection.flatMap { try? PuzzlePatterns(contentsOf: $0) }, today: { TestHooks.today })
     }
 

@@ -597,6 +597,19 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Decision:** A notarised DMG, signed with a Developer ID certificate, on GitHub Releases and linked from the site.
 - **Rationale:** you asked for it.
 
+### D-077: Game Center, with one leaderboard
+
+- **Date:** 2026-12-30
+- **Decision:** The App Store versions use Game Center for one leaderboard of puzzle ratings. It is used only while the player is already signed in, and no sign-in window is shown. The disk image does not have it, because Apple does not allow it there. This replaces "leaderboards: not planned" in the specification.
+- **Alternatives considered:** only ticking Game Center in App Store Connect, which the app would not back up; adding achievements, which each need artwork.
+- **Rationale:** you asked for Mateo to be in Game Center.
+
+### D-078: Mainland China is left out
+
+- **Date:** 2026-12-30
+- **Decision:** The app is offered in every country and region except mainland China.
+- **Rationale:** Apple asks for documents there that the project does not have, and you said to skip China if it needs documents.
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.

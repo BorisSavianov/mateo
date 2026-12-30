@@ -89,6 +89,21 @@ actor MemoryPractice: PracticeStore {
         #expect(PuzzleSession([broken], board: BoardController(), rest: .zero) { _ in nil }.stage == .finished)
     }
 
+    @Test func theRatingIsOfferedToTheLeaderboardOnlyOnceAPuzzleHasCounted() async throws {
+        let store = MemoryPractice(), model = PuzzlesModel(collection: Self.collection, store: store, rest: .zero, today: { LocalDay("2027-01-05")! })
+        var sent: [Int] = []
+        model.onRated = { sent.append($0) }
+        await model.refresh()
+        await model.chooseStart(1000)
+        #expect(sent.isEmpty)
+        model.start(.ten)
+        let session = try #require(model.session)
+        try await until("your move") { session.stage == .yourMove }
+        session.showSolution()
+        try await until("the rating") { session.change != nil }
+        #expect(sent == [try #require(session.change).after])
+    }
+
     @Test func aWholeSessionOfTen() async throws {
         let store = MemoryPractice(), model = PuzzlesModel(collection: Self.collection, store: store, rest: .zero, today: { LocalDay("2027-01-05")! })
         await model.refresh()
