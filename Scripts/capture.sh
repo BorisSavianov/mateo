@@ -88,7 +88,7 @@ if [[ $platform == ios ]]; then
   udid=$(xcrun simctl list devices available | grep -F "$device (" | head -1 | grep -oE '[0-9A-F-]{36}')
   xcrun simctl boot "$udid" 2>/dev/null
   xcrun simctl bootstatus "$udid" >/dev/null 2>&1
-  xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 >/dev/null 2>&1
+  xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiBars 3 --cellularBars 4 --operatorName "" --batteryState discharging --batteryLevel 100 >/dev/null 2>&1
   xcrun simctl install "$udid" build/dd/Build/Products/Debug-iphonesimulator/MateoTest.app
   # The simulator takes paths as its own, under its data folder.
   root=$HOME/Library/Developer/CoreSimulator/Devices/$udid/data
@@ -113,6 +113,7 @@ for look in $looks; do
         sleep 1
       elif [[ $name == game-reviewed ]]; then sleep 45
       elif [[ $name == review-running ]]; then sleep 2
+      elif [[ $name == progress ]]; then sleep 8
       else sleep 3.5
       fi
       xcrun simctl io "$udid" screenshot ${MATEO_DISPLAY:+--display=$MATEO_DISPLAY} "$out/$name-$look.png" >/dev/null 2>&1

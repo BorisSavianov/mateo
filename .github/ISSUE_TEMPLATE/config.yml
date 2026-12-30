@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Help with using Mateo
+    url: https://mateo-chess.vercel.app/support
+    about: Answers to common questions, and how to reach the developer.

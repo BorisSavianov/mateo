@@ -1,0 +1,20 @@
+name: Something is wrong
+description: The app or the website does not do what it should.
+labels: [bug]
+body:
+  - type: input
+    attributes:
+      label: Device and system
+      placeholder: iPhone 16, iOS 27.4
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Mateo version
+      placeholder: 1.0.0
+  - type: textarea
+    attributes:
+      label: What you did, what happened, and what you expected
+      description: A position (FEN) or game (PGN) helps a lot. Remove other people's names.
+    validations:
+      required: true

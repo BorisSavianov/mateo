@@ -1,0 +1,26 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  modules:
+    name: Modules and website
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: Vendor
+          key: vendor-${{ hashFiles('Scripts/fetch-dependencies.sh') }}
+      - run: sudo xcode-select -s /Applications/Xcode_27.3.app
+      - run: Scripts/fetch-dependencies.sh
+      - run: swift test -c release
+        working-directory: Modules
+      - run: node --test "Tests/site/*.test.mjs"

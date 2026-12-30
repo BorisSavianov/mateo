@@ -101,9 +101,22 @@
 - [ ] `vercel deploy --prod` from `site/`; load all three pages from the public address.
 - [ ] Tag `v1.0.0` and create the GitHub release from the changelog.
 
-### Task 8: App Store Connect
+### Task 8: The Mac download
+
+**Files:** `Scripts/make-dmg.sh` (new), `site/index.html`, `README.md`.
+
+- [ ] Archive the `Mateo` scheme for macOS in Release, export with method `developer-id` and destination `upload` (Xcode may create the certificate: approved), then `-exportNotarizedApp`.
+- [ ] `spctl -a -vv Mateo.app` says `accepted` and `source=Notarized Developer ID`; `codesign -d --entitlements -` shows the production iCloud environment.
+- [ ] Make `Mateo-1.0.0.dmg` with the app and an Applications link, attach it to the `v1.0.0` release, link it from the site and README as `releases/latest/download/Mateo.dmg`.
+- [ ] Download it from the public address and open it.
+
+### Task 9: App Store Connect
 
 - [ ] Archive both platforms in Release with `MATEO_DEVICES = YES`; check `codesign -d --entitlements -` shows the production environments.
 - [ ] You sign in to App Store Connect in the browser pane. Create the record (name "Mateo", identifier `app.mateo.chess`, both platforms).
 - [ ] `xcodebuild -exportArchive` with method `app-store-connect` and destination `upload`, for each platform.
 - [ ] Fill the listing, pictures, age rating and privacy answers. Stop before Submit and list what only you can do.
+
+### Task 10: Your GitHub profile
+
+- [ ] Only when the site is live and there is a store page to link: add Mateo to the profile (profile repository README, pinned repository), with the site and store links.

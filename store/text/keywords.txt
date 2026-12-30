@@ -1,0 +1,1 @@
+chess,puzzles,analysis,review,tactics,offline,openings,board game,pgn,engine,training,clock

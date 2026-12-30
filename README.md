@@ -1,20 +1,50 @@
-# Mateo
+<p align="center">
+  <img src="docs/pictures/banner.png" alt="Mateo: chess that says it out loud" width="100%">
+</p>
 
-A chess app for Mac and iPhone. It is being built in milestones; see the [roadmap](docs/plans/chess-roadmap.md).
+<p align="center">
+  A chess app for iPhone and Mac that plays like a person, tells you why a move was wrong, and stamps the good ones.<br>
+  Free, open source, no accounts, no ads, no tracking.
+</p>
 
-You can play against a human-like opponent at the strength and in the style you choose, have a finished game reviewed with a reason for each mistake, practise with 150,000 puzzles from Lichess and those from your own games, read a position from a photo of a real board with the iPhone, import and export games, and follow your progress. Everything runs on your device.
+<p align="center">
+  <a href="https://mateo-chess.vercel.app">Website</a> ·
+  <a href="https://github.com/BorisSavianov/mateo/releases/latest/download/Mateo.dmg">Download for Mac</a> ·
+  <a href="https://mateo-chess.vercel.app/support">Help</a> ·
+  <a href="https://mateo-chess.vercel.app/privacy">Privacy</a>
+</p>
 
-**It isn't finished.** Games and reviews have been tried on a real Mac and iPhone. Playing between Mac and iPhone and keeping both in step through iCloud are switched off in the app until they've been tried in the test version. The progress notes in `docs/plans` say what is open.
+The App Store versions for iPhone and Mac are on their way.
+
+<p align="center">
+  <img src="store/screenshots/iphone-6.3/01-play.png" alt="A game against a human-like opponent" width="32%">
+  <img src="store/screenshots/iphone-6.3/02-review.png" alt="A review with the reason for a move" width="32%">
+  <img src="store/screenshots/iphone-6.3/03-puzzles.png" alt="A puzzle" width="32%">
+</p>
+
+## What it does
+
+- **Play** a human-like opponent (Maia-3) at the strength, style and opening you choose, or Stockfish at full strength.
+- **Review** a finished game: the moments that decided it, the better move, how often players at your level find it, and a reason when one can be proved.
+- **Practise** with 150,000 puzzles from Lichess and new ones made from your own mistakes.
+- **Play across your devices:** one side on the Mac, one on the iPhone, directly over the local network.
+- **Bring a real board:** read a position from a photo with the iPhone, or use the iPhone as a chess clock.
+- **Keep your games:** import and export PGN, and, if you switch it on, keep both devices in step through your own iCloud.
+
+Everything runs on your device.
+
+## You need
+
+macOS 27 on a Mac with Apple silicon, or iOS 27 on an iPhone.
 
 ## Known limits
 
-- It's made for one Mac (M4) and one iPhone (iPhone 16), on macOS 27 and iOS 27. The iPhone's screens are tested in the simulator on an iPhone 16, and checked on an iPhone SE and a closed iPhone Duo. Other devices may be slower than the [performance targets](docs/plans/chess-performance.md).
-- Apple silicon only, and no iPad.
-- Reading a position from a photo hasn't been tried on a real board. It needs a download of 23 MB, which the app asks for first. The Mac doesn't offer it.
-- The computer's strength is an estimate on Chess.com's scale, and so is your accuracy.
+- It has been used on one Mac (M4) and one iPhone (iPhone 16). The iPhone's screens are also tested in the simulator. Other devices may be slower than the [performance targets](docs/plans/chess-performance.md).
+- There is no iPad layout and no Intel Mac.
+- iCloud sync is new. It is off until you switch it on. Export your games first.
+- Reading a position from a photo has seen little real use. It needs a 23 MB download, which the app asks for. The Mac doesn't offer it.
+- The computer's strength and your accuracy are estimates.
 - Exporting 1,000 games takes two to three seconds.
-
-The [technical overview](docs/technical-overview.md) explains how it's put together, and the [design](docs/design/redesign/design.md) says how it looks, moves and sounds. The pieces, the icon and the sounds are the project's own, made by the code in this repository.
 
 ## Build
 
@@ -57,7 +87,13 @@ cd Modules && swift test -c release
 The app and its screens, in a simulator:
 
 ```bash
-xcodebuild -project Mateo.xcodeproj -scheme MateoTest -destination 'platform=iOS Simulator,name=iPhone 17' test
+xcodebuild -project Mateo.xcodeproj -scheme MateoTest -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO test
+```
+
+The website's game:
+
+```bash
+node --test "Tests/site/*.test.mjs"
 ```
 
 One test compares the legal moves with the Stockfish program on 100,000 positions, and is skipped if the script could not build it. The tests of Maia-3 are skipped until its weights are converted. Two more play 2,000 whole games, take several minutes and run only when asked:
@@ -86,6 +122,16 @@ cd Modules && MATEO_LONG=1 swift test -c release --filter WholeGameTests
 
 The devices screen writes what happens to `devices.jsonl` in the app's Documents folder.
 
-## License
+## How it was made
 
-GPL v3 or later.
+The [technical overview](docs/technical-overview.md) explains how it is put together, and the [design](docs/design/redesign/design.md) says how it looks, moves and sounds. The pieces, the icon and the sounds are drawn and calculated by the code in this repository. The working documents, from the first [decision](docs/plans/chess-decision-log.md) to this release, are in [docs/plans](docs/plans).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
+
+## Licence
+
+Mateo is free software under the [GNU GPL, version 3 or later](LICENSE), with one [additional permission](APPSTORE-PERMISSION.md) for Apple's stores that covers Mateo's own material only. The parts that come from others keep their own licences: see [third-party notices](THIRD-PARTY-NOTICES.md).
+
+For Mateo, who got me playing again, and who'd sooner sacrifice his queen than his tiramisu.

@@ -11,7 +11,8 @@ Mateo becomes a public project: anyone can read and build the code, and anyone w
 1. The repository is public, tidy and buildable by a stranger, tagged `v1.0.0`.
 2. Version 1.0.0 is uploaded to App Store Connect for iPhone and Mac, with a complete listing ready for you to press Submit.
 3. Screenshots and banners made from the running app.
-4. A small, expressive website with a support page and a privacy policy.
+4. A small, expressive website with a support page, a privacy policy and a direct download of the Mac app.
+5. When the site is live and there is a store page to link, your GitHub profile names Mateo.
 
 **Not goals:** new chess features, an iPad layout, other languages, a video preview, accounts, analytics.
 
@@ -28,6 +29,8 @@ Mateo becomes a public project: anyone can read and build the code, and anyone w
 | Public contact | Your Proton address, on the support and privacy pages. |
 | Internal documents | All stay in the public repository, with their history. |
 | Go-ahead | Publish the repository, deploy the site and upload both builds without asking again. You press Submit. |
+| Mac download | Added later the same day: a DMG, signed with a Developer ID certificate that Xcode may create, and notarised. |
+| GitHub profile | Added later the same day: updated last. |
 
 **Stated once, because it affects other people:** iCloud sync has not been tried on your devices, and the week of ordinary use (A-035) has not happened. It is off until a user switches it on.
 
@@ -66,7 +69,7 @@ README with pictures, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF
 
 `site/`, deployed to Vercel. No cookies, no analytics, no third-party requests. Pages: `/`, `/privacy`, `/support`.
 
-The front page is the Opera Game (Paris, 1858), played on a large board in the app's own pieces as you scroll. It was chosen because it is short, famous, and ends with a queen sacrifice (16. Qb8+!!) and mate (17. Rd8#), which is what the app's dedication jokes about. Key moves are stamped with chess signs, and each introduces one feature. Mate leads to the download and the source. Before the app is approved, the button says it is coming.
+The front page is the Opera Game (Paris, 1858), played on a large board in the app's own pieces as you scroll. It was chosen because it is short, famous, and ends with a queen sacrifice (16. Qb8+!!) and mate (17. Rd8#), which is what the app's dedication jokes about. Key moves are stamped with chess signs, and each introduces one feature. Mate leads to the download and the source. Before the app is approved, the store button says it is coming. The Mac app can be downloaded directly; the file sits on GitHub Releases, because it is too large to serve from Vercel.
 
 It must work on a phone and a desktop, in light and dark, with a keyboard, with Reduce Motion, and be readable with JavaScript off.
 

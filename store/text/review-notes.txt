@@ -1,0 +1,12 @@
+Mateo is a free chess app. It needs no account and no sign-in, and everything can be tried on one device.
+
+To see a game review: Play > New game > Start game, make a few moves, then More > Resign, then Review. Or import a PGN file under Games > + and open a game.
+
+Optional features, none of them needed:
+- A game between iPhone and Mac ("Play someone on your Mac" / "on your iPhone") needs both devices on one local network. That is the only use of the local network permission.
+- iCloud sync is off until switched on in Settings. It uses the user's private CloudKit database. The remote-notification background mode is for this.
+- Scanning a board (iPhone only: Games > + > Scan a board) uses the camera. The first time, the app asks before it downloads a 23 MB Core ML model (data, not code) from huggingface.co. Photos stay on the device.
+
+The app is free software (GNU GPL v3 or later) and includes Stockfish (GPL v3), Maia-3 (AGPL v3) and GRDB (MIT). Licenses are shown under Settings > About, and the complete source is at https://github.com/BorisSavianov/mateo
+
+Privacy: the app collects no data.

@@ -546,6 +546,57 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Rationale:** the screen tests, run on the smallest iPhone, found "Review" off the screen, "Start" under the tabs and the verdict behind the button.
 - **What it changes:** how those screens look on a small iPhone with the largest text. Nothing moves out of reach.
 
+### D-070: Mateo is public, and 1.0.0 goes to the App Store
+
+- **Date:** 2026-12-30
+- **Decision:** The repository becomes public with version 1.0.0, and the app is submitted to the App Store for iPhone and Mac. This replaces D-004, which left the App Store for later, and meets D-044.
+- **Alternatives considered:** code only, with a notarised Mac download.
+- **Rationale:** you asked for it.
+- **What it commits us to:** a privacy policy, a support address and answers to App Review.
+
+### D-071: The public contact is your Proton address
+
+- **Date:** 2026-12-30
+- **Decision:** It stands on the support and privacy pages and in `PRIVACY.md`.
+- **Alternatives considered:** a new alias; GitHub issues only.
+- **Rationale:** you chose it.
+- **What it changes:** the address holds your surname, so this is the one exception to the rule about personal names.
+
+### D-072: All documents are public
+
+- **Date:** 2026-12-30
+- **Decision:** The working documents stay in the repository, with their history.
+- **Alternatives considered:** a tidy set; a fresh history.
+- **Rationale:** you chose it.
+
+### D-073: The website is one played game
+
+- **Date:** 2026-12-30
+- **Decision:** A static site on Vercel, built around the Opera Game, played as the page is read.
+- **Alternatives considered:** a puzzle to solve; a printed poster.
+- **Rationale:** you chose it. The game ends with a queen sacrifice and mate.
+
+### D-074: Every feature ships in 1.0.0
+
+- **Date:** 2026-12-30
+- **Decision:** iCloud sync, the game between devices and board scanning are all in the store build.
+- **Alternatives considered:** testing first; switching off what was not tried.
+- **Rationale:** you chose it, and confirmed that the game between Mac and iPhone works.
+- **What it leaves open:** iCloud sync and scanning on a real board have not been tried by you, and the week of use (A-035) has not happened.
+
+### D-075: The licence risk on the App Store is accepted
+
+- **Date:** 2026-12-30
+- **Decision:** The app is submitted although R-001 stands. Mateo's own material gets an additional permission for Apple's stores.
+- **Alternatives considered:** asking the Stockfish and Maia-3 authors first; staying out of the store.
+- **Rationale:** you chose it. Lichess's app is published this way.
+
+### D-076: The Mac app is also a direct download
+
+- **Date:** 2026-12-30
+- **Decision:** A notarised DMG, signed with a Developer ID certificate, on GitHub Releases and linked from the site.
+- **Rationale:** you asked for it.
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.
@@ -627,7 +678,7 @@ Closed: Q-001 and Q-003 (pricing) by D-002, Q-002 by D-003, Q-004 by D-027, Q-00
 
 ### R-001: App Store terms may conflict with the GPL
 
-- **Not in play for 1.0**, because D-004 leaves the App Store for later.
+- **Accepted for 1.0.0** (D-075), which goes to the App Store (D-070).
 - **Concern:** In its GNU Go case, which involved GPL v2, the Free Software Foundation said the App Store's usage rules are "further restrictions" the GPL prohibits ([FSF post](https://www.fsf.org/blogs/licensing/more-about-the-app-store-gpl-enforcement)). Stockfish's copyright belongs to its contributors, so we can't waive this on their behalf.
 - **Precedent:** [Lichess's app](https://github.com/lichess-org/mobile) is GPL v3, bundles Stockfish and was last updated on the App Store on 2026-12-21. Its licence files contain no App Store exception that Claude could find.
 - **Weighed in Phase 4:** we can add an App Store permission for our own code, but not for Stockfish or Maia-3. Decide on it before accepting code from anyone else, because every contributor would then have to agree. Asking the Stockfish team and offering the Mac app as a direct download wait until a release is planned.

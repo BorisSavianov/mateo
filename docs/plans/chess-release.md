@@ -4,7 +4,7 @@
 
 **Spec:** [roadmap](chess-roadmap.md#release-10).
 
-**Status: prepared as far as it goes without you.** Nothing is public. The release itself comes after the open checks in [what needs you](chess-your-turn.md), a week of ordinary use and your yes to publishing.
+**Status: released as 1.0.0 on 30 December 2026** on your decision (D-070, D-074), before the open checks below and the week of use. The plan of that day is in [public release](chess-public-release.md).
 
 ## Done
 

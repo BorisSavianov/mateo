@@ -1,0 +1,21 @@
+Chess has a loud voice: !! ! ?! ? ??. Mateo speaks it very large. Everything else is paper, ink and a still position.
+
+PLAY SOMEONE, NOT SOMETHING
+Choose a rating, a style and an opening to practice. The opponent moves the way people at that level move, mistakes and all. For a harder test, play the Stockfish engine at full strength.
+
+EVERY SLIP, WITH ITS REASON
+After a game, Mateo walks you through the moments that decided it. It shows the better move and how often players at your level find it. It gives a reason only when it can prove one.
+
+PRACTICE WHAT YOU MISSED
+150,000 puzzles that follow your level, a puzzle every day, and new ones made from your own mistakes. No streaks to keep alive.
+
+BRING THE REAL BOARD
+Photograph a position and play on from it (needs a one-time 23 MB download). At the table, your iPhone is the chess clock.
+
+ACROSS IPHONE AND MAC
+Set up a game between your iPhone and your Mac, one side on each, directly over your local network. Turn on iCloud, if you like, to keep your games and puzzles the same on both.
+
+YOURS
+Import and export your games as PGN. Watch your puzzle rating, themes and days of practice add up.
+
+No accounts, no ads, no tracking. Everything runs on your device. Mateo is free and open source.
