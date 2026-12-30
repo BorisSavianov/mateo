@@ -624,6 +624,13 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Alternatives considered:** setting the root directory in Vercel's dashboard, which would not be recorded here.
 - **Rationale:** you asked for the overhaul. Every address had answered 404, because pushes to `main` deployed the repository root.
 
+### D-081: The website as a playable review
+
+- **Date:** 2026-12-30
+- **Decision:** The first screen is the position before 16.Qb8+, drawn at an angle, and the visitor plays the last two moves. Below it the site reviews the game at five marked moves, then shows the app's own screens. It plays the app's sounds once the visitor touches the board. The design is in [website.md](../design/website.md).
+- **Alternatives considered:** a product page with large screenshots and short sections; a game in which the visitor finds Morphy's moves throughout.
+- **Rationale:** you judged the page of D-080 plain, with screenshots that looked pasted in, and chose the review with one move to play.
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.

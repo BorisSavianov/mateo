@@ -5,27 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mateo: help and support</title>
 <meta name="description" content="How to get help with Mateo, and answers to common questions.">
-<meta name="theme-color" content="#ecebe7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#c52e13">
 <link rel="icon" href="img/icon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="early.js"></script>
+<script type="module" src="page.js"></script>
 </head>
-<body>
+<body class="sub">
 <a class="skip" href="#content">Skip to the content</a>
 <header class="top">
   <a class="brand" href="/"><img src="img/icon-64.png" width="32" height="32" alt="">Mateo</a>
   <nav aria-label="Main">
-    <a class="wide" href="/#play">Play</a>
-    <a class="wide" href="/#review">Review</a>
-    <a class="wide" href="/#practice">Practice</a>
+    <a class="wide" href="/#review">The review</a>
+    <a class="wide" href="/#app">The app</a>
     <a href="support">Help</a>
     <a class="wide" href="https://github.com/BorisSavianov/mateo">Source</a>
   </nav>
-  <a class="button main small" href="https://github.com/BorisSavianov/mateo/releases/latest/download/Mateo.dmg">Download<span class="wide"> for Mac</span></a>
+  <a class="button solid small get mac-only" href="https://github.com/BorisSavianov/mateo/releases/latest/download/Mateo.dmg">Download for Mac</a>
+  <a class="button solid small get touch-only" href="/#get">Get Mateo</a>
 </header>
-<main class="page" id="content">
-  <div class="page-head">
+
+<main id="content">
+  <div class="page-head field-hot">
     <h1>Help</h1>
+  </div>
+  <div class="page">
     <nav class="contents" aria-label="On this page">
       <a href="#what-you-need">What you need</a>
       <a href="#installing-the-mac-download">Installing the Mac download</a>
@@ -35,8 +41,7 @@
       <a href="#moving-games-in-and-out">Moving games in and out</a>
       <a href="#i-deleted-a-game">I deleted a game</a>
     </nav>
-  </div>
-  <div class="page-body">
+    <div class="page-body">
 <p>Write to <a href="mailto:bsavyanov@proton.me">bsavyanov@proton.me</a>, or <a href="https://github.com/BorisSavianov/mateo/issues">open an issue on GitHub</a>. Say which device and system version you have, what you did, and what happened.</p>
 
 <h2 id="what-you-need">What you need</h2>
@@ -60,8 +65,9 @@
 <h2 id="i-deleted-a-game">I deleted a game</h2>
 <p>It waits in Recently Deleted, under Games, for 30 days.</p>
   </div>
+</div>
 </main>
-<footer class="foot">
+<footer class="foot field-ink">
   <nav aria-label="Footer">
     <a href="privacy">Privacy policy</a>
     <a href="support">Help and support</a>

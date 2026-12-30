@@ -5,27 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mateo: privacy policy</title>
 <meta name="description" content="Mateo collects no data. What stays on your device, what goes to your own iCloud, and the one optional download.">
-<meta name="theme-color" content="#ecebe7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#c52e13">
 <link rel="icon" href="img/icon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="early.js"></script>
+<script type="module" src="page.js"></script>
 </head>
-<body>
+<body class="sub">
 <a class="skip" href="#content">Skip to the content</a>
 <header class="top">
   <a class="brand" href="/"><img src="img/icon-64.png" width="32" height="32" alt="">Mateo</a>
   <nav aria-label="Main">
-    <a class="wide" href="/#play">Play</a>
-    <a class="wide" href="/#review">Review</a>
-    <a class="wide" href="/#practice">Practice</a>
+    <a class="wide" href="/#review">The review</a>
+    <a class="wide" href="/#app">The app</a>
     <a href="support">Help</a>
     <a class="wide" href="https://github.com/BorisSavianov/mateo">Source</a>
   </nav>
-  <a class="button main small" href="https://github.com/BorisSavianov/mateo/releases/latest/download/Mateo.dmg">Download<span class="wide"> for Mac</span></a>
+  <a class="button solid small get mac-only" href="https://github.com/BorisSavianov/mateo/releases/latest/download/Mateo.dmg">Download for Mac</a>
+  <a class="button solid small get touch-only" href="/#get">Get Mateo</a>
 </header>
-<main class="page" id="content">
-  <div class="page-head">
+
+<main id="content">
+  <div class="page-head field-hot">
     <h1>Privacy</h1>
+  </div>
+  <div class="page">
     <nav class="contents" aria-label="On this page">
       <a href="#what-stays-on-your-device">What stays on your device</a>
       <a href="#icloud-if-you-turn-it-on">iCloud</a>
@@ -38,8 +44,7 @@
       <a href="#this-website">This website</a>
       <a href="#contact">Contact</a>
     </nav>
-  </div>
-  <div class="page-body">
+    <div class="page-body">
 <p>Mateo collects no data about you. There are no accounts, ads, analytics or trackers, and its developer runs no server that the app talks to.</p>
 <p>This policy covers Mateo for iPhone and Mac, and this website. It was last updated on 30 December 2026.</p>
 
@@ -72,8 +77,9 @@
 <h2 id="contact">Contact</h2>
 <p>Questions about privacy go to <a href="mailto:bsavyanov@proton.me">bsavyanov@proton.me</a>. If this policy changes, the new version appears on this page with its date.</p>
   </div>
+</div>
 </main>
-<footer class="foot">
+<footer class="foot field-ink">
   <nav aria-label="Footer">
     <a href="privacy">Privacy policy</a>
     <a href="support">Help and support</a>

@@ -3,23 +3,25 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 from=store/screenshots
-to=site/img/screens
+to=site/img/app
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$to"
 
-# name, source, width:height:x:y inside the store picture, width on the page at 2x
+# name, source, width:height:x:y inside the store picture. Kept at full size, so that the words can be read.
 cut() {
-    ffmpeg -v error -y -i "$from/$2" -vf "crop=$3,scale=$4:-1:flags=lanczos" "$work/$1.png"
-    cwebp -quiet -q 84 -sharp_yuv "$work/$1.png" -o "$to/$1.webp"
+    ffmpeg -v error -y -i "$from/$2" -vf "crop=$3" "$work/$1.png"
+    cwebp -quiet -q 82 -sharp_yuv "$work/$1.png" -o "$to/$1.webp"
 }
 
+mac=2182:1364:349:348
 phone=913:1984:146:556
-cut mac-play mac/02-play.png 2182:1364:349:348 1600
-# The two in the chapters leave out the status bar and the controls, so that they fit beside the board.
-cut phone-play iphone-6.3/01-play.png 913:1500:146:700 640
-cut phone-play-dark iphone-6.3/06-dark.png 913:1500:146:700 640
-cut phone-review iphone-6.3/02-review.png "$phone" 640
-cut phone-puzzle iphone-6.3/03-puzzles.png 913:1300:146:706 640
-cut review-words mac/01-review.png 750:640:1680:495 750
+cut mac-play mac/02-play.png "$mac"
+cut mac-review mac/01-review.png "$mac"
+cut mac-study mac/04-line.png "$mac"
+cut mac-progress mac/05-progress.png "$mac"
+cut phone-play iphone-6.3/01-play.png "$phone"
+cut phone-review iphone-6.3/02-review.png "$phone"
+cut phone-study iphone-6.3/04-summary.png "$phone"
+cut phone-progress iphone-6.3/05-progress.png "$phone"
 ls -l "$to"

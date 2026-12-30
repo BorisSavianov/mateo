@@ -10,184 +10,223 @@
 <meta property="og:image" content="https://mateo-chess.vercel.app/img/og.png">
 <meta property="og:url" content="https://mateo-chess.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ecebe7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#c52e13">
 <link rel="icon" href="img/icon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="early.js"></script>
 <script type="module" src="page.js"></script>
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#content">Skip to the content</a>
 <header class="top">
   <a class="brand" href="/"><img src="img/icon-64.png" width="32" height="32" alt="">Mateo</a>
   <nav aria-label="Main">
-    <a class="wide" href="#play">Play</a>
-    <a class="wide" href="#review">Review</a>
-    <a class="wide" href="#practice">Practice</a>
+    <a class="wide" href="#review">The review</a>
+    <a class="wide" href="#app">The app</a>
     <a href="support">Help</a>
     <a class="wide" href="https://github.com/BorisSavianov/mateo">Source</a>
   </nav>
-  <a class="button main small" href="https://github.com/BorisSavianov/mateo/releases/latest/download/Mateo.dmg">Download<span class="wide"> for Mac</span></a>
+  <a class="button solid small get mac-only" href="https://github.com/BorisSavianov/mateo/releases/latest/download/Mateo.dmg">Download for Mac</a>
+  <a class="button solid small get touch-only" href="#get">Get Mateo</a>
 </header>
 
 <main id="content">
-<section class="hero">
-  <h1>Chess that says it out loud<span class="shout" aria-hidden="true">!!</span></h1>
-  <div class="pitch">
-    <p class="lede">Mateo is a chess app for Mac and iPhone that plays like a person, tells you why a move was wrong, and stamps the good ones.</p>
-    <a class="button main" href="https://github.com/BorisSavianov/mateo/releases/latest/download/Mateo.dmg">Download for Mac</a>
-    <p class="needs">Free and open source. Needs macOS 27 on Apple silicon.</p>
-    <p class="needs">The iPhone version, for iOS 27, is coming to the App Store.</p>
+<section class="hero" data-state="turn">
+  <div class="hero-words">
+    <h1><span>Chess that</span> <span>says it</span> <span>out loud<em class="shout" aria-hidden="true">!!</em></span></h1>
+    <p class="lede">A free chess app for Mac and iPhone. It plays like a person, tells you why a move was wrong, and stamps the good ones.</p>
+    <p class="actions">
+      <a class="button solid mac-only" href="https://github.com/BorisSavianov/mateo/releases/latest/download/Mateo.dmg">Download for Mac</a>
+      <button type="button" class="button solid touch-only send">Send to your Mac</button>
+      <a class="button" href="#review">See a game reviewed</a>
+    </p>
+    <p class="needs">Free and open source. 138 MB, for macOS 27 on Apple silicon. The iPhone version is coming to the App Store.</p>
+    <p class="needs sent" role="status"></p>
   </div>
-  <div class="screens">
-    <img class="frame mac" src="img/screens/mac-play.webp" width="1600" height="1000" alt="Mateo on a Mac in the middle of a game: the board, the list of moves, and Your move above the clock">
-    <img class="frame phone" src="img/screens/phone-review.webp" width="640" height="1391" alt="Mateo on iPhone reviewing the same game: 10.Nxb5 was a strong move, it wins two pawns">
+  <div class="hero-table">
+    <div class="board-scene">
+      <noscript><img class="fallback" src="img/app/phone-play.webp" width="913" height="1984" alt="A game on iPhone"></noscript>
+    </div>
+    <div class="slam" aria-hidden="true"></div>
+    <div class="turn">
+      <div aria-live="polite">
+        <p class="turn-title">Your move.</p>
+        <p class="turn-text">Paris Opera, 1858. White gave up the queen here and mated next move. Find the square.</p>
+      </div>
+      <p class="turn-actions">
+        <button type="button" class="cell show-me">Show me</button>
+        <button type="button" class="cell again" hidden>Play it again</button>
+        <button type="button" class="cell sound" aria-pressed="true">Sound on</button>
+        <a class="cell solid after mac-only" href="https://github.com/BorisSavianov/mateo/releases/latest/download/Mateo.dmg" hidden>Download for Mac</a>
+      </p>
+    </div>
   </div>
 </section>
 
-<section class="game" aria-labelledby="game-title">
-  <div class="game-head">
-    <h2 id="game-title">One game, out loud.</h2>
-    <p>Paris Opera, 1858. Paul Morphy has White, against a duke and a count in their box. Scroll to follow it, or step through the moves under the board.</p>
-  </div>
-  <div class="game-grid">
-    <div class="stage">
-      <div class="table">
-        <div class="board-frame">
-      <svg class="board" viewBox="0 0 800 800" role="img" aria-label="The game, before the first move">
-        <rect class="light" width="800" height="800"/>
-        <path class="dark" d="M0 100h100v100h-100zM0 300h100v100h-100zM0 500h100v100h-100zM0 700h100v100h-100zM100 0h100v100h-100zM100 200h100v100h-100zM100 400h100v100h-100zM100 600h100v100h-100zM200 100h100v100h-100zM200 300h100v100h-100zM200 500h100v100h-100zM200 700h100v100h-100zM300 0h100v100h-100zM300 200h100v100h-100zM300 400h100v100h-100zM300 600h100v100h-100zM400 100h100v100h-100zM400 300h100v100h-100zM400 500h100v100h-100zM400 700h100v100h-100zM500 0h100v100h-100zM500 200h100v100h-100zM500 400h100v100h-100zM500 600h100v100h-100zM600 100h100v100h-100zM600 300h100v100h-100zM600 500h100v100h-100zM600 700h100v100h-100zM700 0h100v100h-100zM700 200h100v100h-100zM700 400h100v100h-100zM700 600h100v100h-100z"/>
-        <rect class="last" width="100" height="100"/>
-        <rect class="last" width="100" height="100"/>
-        <text class="coords" x="88" y="793">a</text>
-        <text class="coords" x="188" y="793">b</text>
-        <text class="coords" x="288" y="793">c</text>
-        <text class="coords" x="388" y="793">d</text>
-        <text class="coords" x="488" y="793">e</text>
-        <text class="coords" x="588" y="793">f</text>
-        <text class="coords" x="688" y="793">g</text>
-        <text class="coords" x="788" y="793">h</text>
-        <text class="coords" x="6" y="20">8</text>
-        <text class="coords" x="6" y="120">7</text>
-        <text class="coords" x="6" y="220">6</text>
-        <text class="coords" x="6" y="320">5</text>
-        <text class="coords" x="6" y="420">4</text>
-        <text class="coords" x="6" y="520">3</text>
-        <text class="coords" x="6" y="620">2</text>
-        <text class="coords" x="6" y="720">1</text>
-        <g class="piece" data-home="a1" transform="translate(0 700)"><use href="img/pieces.svg#wR" width="100" height="100"/></g>
-        <g class="piece" data-home="a2" transform="translate(0 600)"><use href="img/pieces.svg#wP" width="100" height="100"/></g>
-        <g class="piece" data-home="a7" transform="translate(0 100)"><use href="img/pieces.svg#bP" width="100" height="100"/></g>
-        <g class="piece" data-home="a8" transform="translate(0 0)"><use href="img/pieces.svg#bR" width="100" height="100"/></g>
-        <g class="piece" data-home="b1" transform="translate(100 700)"><use href="img/pieces.svg#wN" width="100" height="100"/></g>
-        <g class="piece" data-home="b2" transform="translate(100 600)"><use href="img/pieces.svg#wP" width="100" height="100"/></g>
-        <g class="piece" data-home="b7" transform="translate(100 100)"><use href="img/pieces.svg#bP" width="100" height="100"/></g>
-        <g class="piece" data-home="b8" transform="translate(100 0)"><use href="img/pieces.svg#bN" width="100" height="100"/></g>
-        <g class="piece" data-home="c1" transform="translate(200 700)"><use href="img/pieces.svg#wB" width="100" height="100"/></g>
-        <g class="piece" data-home="c2" transform="translate(200 600)"><use href="img/pieces.svg#wP" width="100" height="100"/></g>
-        <g class="piece" data-home="c7" transform="translate(200 100)"><use href="img/pieces.svg#bP" width="100" height="100"/></g>
-        <g class="piece" data-home="c8" transform="translate(200 0)"><use href="img/pieces.svg#bB" width="100" height="100"/></g>
-        <g class="piece" data-home="d1" transform="translate(300 700)"><use href="img/pieces.svg#wQ" width="100" height="100"/></g>
-        <g class="piece" data-home="d2" transform="translate(300 600)"><use href="img/pieces.svg#wP" width="100" height="100"/></g>
-        <g class="piece" data-home="d7" transform="translate(300 100)"><use href="img/pieces.svg#bP" width="100" height="100"/></g>
-        <g class="piece" data-home="d8" transform="translate(300 0)"><use href="img/pieces.svg#bQ" width="100" height="100"/></g>
-        <g class="piece" data-home="e1" transform="translate(400 700)"><use href="img/pieces.svg#wK" width="100" height="100"/></g>
-        <g class="piece" data-home="e2" transform="translate(400 600)"><use href="img/pieces.svg#wP" width="100" height="100"/></g>
-        <g class="piece" data-home="e7" transform="translate(400 100)"><use href="img/pieces.svg#bP" width="100" height="100"/></g>
-        <g class="piece" data-home="e8" transform="translate(400 0)"><use href="img/pieces.svg#bK" width="100" height="100"/></g>
-        <g class="piece" data-home="f1" transform="translate(500 700)"><use href="img/pieces.svg#wB" width="100" height="100"/></g>
-        <g class="piece" data-home="f2" transform="translate(500 600)"><use href="img/pieces.svg#wP" width="100" height="100"/></g>
-        <g class="piece" data-home="f7" transform="translate(500 100)"><use href="img/pieces.svg#bP" width="100" height="100"/></g>
-        <g class="piece" data-home="f8" transform="translate(500 0)"><use href="img/pieces.svg#bB" width="100" height="100"/></g>
-        <g class="piece" data-home="g1" transform="translate(600 700)"><use href="img/pieces.svg#wN" width="100" height="100"/></g>
-        <g class="piece" data-home="g2" transform="translate(600 600)"><use href="img/pieces.svg#wP" width="100" height="100"/></g>
-        <g class="piece" data-home="g7" transform="translate(600 100)"><use href="img/pieces.svg#bP" width="100" height="100"/></g>
-        <g class="piece" data-home="g8" transform="translate(600 0)"><use href="img/pieces.svg#bN" width="100" height="100"/></g>
-        <g class="piece" data-home="h1" transform="translate(700 700)"><use href="img/pieces.svg#wR" width="100" height="100"/></g>
-        <g class="piece" data-home="h2" transform="translate(700 600)"><use href="img/pieces.svg#wP" width="100" height="100"/></g>
-        <g class="piece" data-home="h7" transform="translate(700 100)"><use href="img/pieces.svg#bP" width="100" height="100"/></g>
-        <g class="piece" data-home="h8" transform="translate(700 0)"><use href="img/pieces.svg#bR" width="100" height="100"/></g>
-        <text class="stamp" text-anchor="middle" aria-hidden="true"></text>
+<div class="sheet field-ink" aria-hidden="true"><p>1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6? 7.Qb3! Qe7 8.Nc3 c6 9.Bg5 b5? 10.Nxb5! cxb5?! 11.Bxb5+ Nbd7 12.O-O-O Rd8 13.Rxd7!! Rxd7 14.Rd1 Qe6 15.Bxd7+ Nxd7 16.Qb8+!! Nxb8 17.Rd8#</p></div>
+
+<section class="review" id="review" aria-labelledby="review-title">
+  <div class="stage">
+    <h2 id="review-title">One game, reviewed out loud.</h2>
+    <div class="graph" role="group" aria-label="White's chances through the game">
+      <svg viewBox="0 0 330 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="area" d=""/>
+        <line class="mid" x1="0" y1="50" x2="330" y2="50" vector-effect="non-scaling-stroke"/>
+        <path class="line" d="" vector-effect="non-scaling-stroke"/>
       </svg>
-        </div>
-        <div class="ruler" hidden>
-          <button type="button" class="step" data-step="-1" aria-label="Previous move">&lsaquo;</button>
-          <div class="track">
-            <div class="pins" aria-hidden="true"></div>
-            <div class="ticks" aria-hidden="true"></div>
-            <input type="range" min="0" max="33" step="1" value="0" aria-label="Move in the game" autocomplete="off">
-          </div>
-          <button type="button" class="step" data-step="1" aria-label="Next move">&rsaquo;</button>
-          <p class="caption">White to move.</p>
-        </div>
-      </div>
+      <span class="cursor"></span>
+      <div class="pins"></div>
+      <p class="score"></p>
     </div>
-
-    <ol class="chapters">
-      <li class="chapter" id="play" data-ply="6">
-        <p class="notation">3... Bg4<i class="sign">?!</i></p>
+    <div class="stage-board">
+      <p class="slam" aria-hidden="true"></p>
+      <div class="board-scene" role="img" aria-label="The board at the move being reviewed"></div>
+    </div>
+    <ol class="moments">
+      <li class="moment on" id="play" data-ply="12">
+        <p class="verdict"><span class="pin mistake" aria-hidden="true">?</span><span><span class="notation">6... Nf6?</span> was a mistake</span></p>
         <h3>Play someone, not something.</h3>
-        <p>Choose a rating, a style and an opening to practice. The opponent moves the way people at that level move, doubtful pins included. When you want to lose properly, Stockfish is there.</p>
-        <picture>
-          <source srcset="img/screens/phone-play-dark.webp" media="(prefers-color-scheme: dark)">
-          <img class="frame shot" src="img/screens/phone-play.webp" width="640" height="1051" loading="lazy" alt="A game on iPhone: the opponent's clock above the board, Your move and your clock below it">
-        </picture>
+        <p>Choose a rating, a style and an opening to practice. The opponent moves the way people at that level move, mistakes and all. For a harder test there is Stockfish.</p>
+        <div class="ui bands" aria-hidden="true">
+          <p class="them"><b>About 1000</b><span>Knight to f6</span><time>9:21</time></p>
+          <p class="you"><b>Your move.</b><time>9:14</time></p>
+        </div>
       </li>
-
-      <li class="chapter" id="review" data-ply="19">
-        <p class="notation">10. Nxb5<i class="sign">!</i></p>
+      <li class="moment" id="reason" data-ply="19">
+        <p class="verdict"><span class="pin strong" aria-hidden="true">!</span><span><span class="notation">10. Nxb5!</span> was a strong move</span></p>
         <h3>Every turning point, with its reason.</h3>
-        <p>After a game, Mateo walks you through the moments that decided it. It shows the better move and how often players at your level find it. It gives a reason only when it can prove one.</p>
-        <img class="frame shot words" src="img/screens/review-words.webp" width="750" height="640" loading="lazy" alt="The review of this move: a graph of the game, 10.Nxb5 was a strong move, the reason in two steps, about 1 in 7 players at your level find it">
+        <p>After a game, Mateo walks you through the moments that decided it and shows the better move. It gives a reason only when it can prove one.</p>
+        <div class="ui why">
+          <p>Wins two pawns.</p>
+          <ol>
+            <li><b>1</b>Nxb5 takes the pawn.</li>
+            <li><b>2</b>Then Bxb5+ takes the pawn.</li>
+          </ol>
+          <p class="quiet">About 1 in 7 players at your level find this move.</p>
+        </div>
       </li>
-
-      <li class="chapter" id="practice" data-ply="25">
-        <p class="notation">13. Rxd7<i class="sign">!</i></p>
+      <li class="moment" id="practice" data-ply="25">
+        <p class="verdict"><span class="pin brilliant" aria-hidden="true">!!</span><span><span class="notation">13. Rxd7!!</span> was brilliant</span></p>
         <h3>Practice what you missed.</h3>
-        <p>150,000 puzzles from Lichess that follow your level, and new ones made from your own mistakes. No streaks to keep alive.</p>
-        <img class="frame shot" src="img/screens/phone-puzzle.webp" width="640" height="911" loading="lazy" alt="A puzzle on iPhone: White to move, find the best move">
+        <p>150,000 puzzles from Lichess that follow your level, a puzzle every day, and new ones made from your own mistakes.</p>
+        <div class="ui rating" aria-hidden="true">
+          <p><b>1416</b> Puzzle rating</p>
+          <div class="days"><i class="none"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i class="today"></i><i></i></div>
+        </div>
       </li>
-
-      <li class="chapter" id="sacrifice" data-ply="31">
-        <p class="notation">16. Qb8+<i class="sign">!!</i></p>
+      <li class="moment" id="sacrifice" data-ply="31">
+        <p class="verdict"><span class="pin brilliant" aria-hidden="true">!!</span><span><span class="notation">16. Qb8+!!</span> was brilliant</span></p>
         <h3>Some moves get two marks.</h3>
-        <p>White gives away the queen. It is the reason this game is still played through, more than a century and a half later.</p>
+        <p>White gives away the queen and mates next move. It is why this game is still played through, more than a century and a half later.</p>
         <p class="dedication">For Mateo, who got me playing again, and who'd sooner sacrifice his queen than his tiramisu.</p>
       </li>
-
-      <li class="chapter last" id="mate" data-ply="33">
-        <p class="notation">17. Rd8<i class="sign">#</i></p>
+      <li class="moment" id="mate" data-ply="33">
+        <p class="verdict"><span class="pin mate" aria-hidden="true">#</span><span><span class="notation">17. Rd8#</span> ended it</span></p>
         <h3 class="big">Mate.</h3>
         <p>Seventeen moves, and Black's king never left its square.</p>
+        <table class="ui tally">
+          <thead><tr><td></td><th scope="col">White</th><th scope="col">Black</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Accuracy</th><td>99</td><td>84</td></tr>
+            <tr><th scope="row">Brilliant !!</th><td>2</td><td>0</td></tr>
+            <tr><th scope="row">Strong !</th><td>2</td><td>0</td></tr>
+            <tr><th scope="row">Mistake ?</th><td>0</td><td>2</td></tr>
+          </tbody>
+        </table>
       </li>
     </ol>
+    <div class="steps">
+      <button type="button" class="cell">Previous</button>
+      <button type="button" class="cell solid">Next moment</button>
+    </div>
   </div>
 </section>
 
-<section class="also" aria-labelledby="also-title">
-  <h2 id="also-title">Also in Mateo</h2>
-  <dl>
-    <div><dt>Two devices, one game</dt><dd>Play across your Mac and iPhone, one side on each. They find each other over the local network, so no move goes over the internet.</dd></div>
-    <div><dt>Bring the real board</dt><dd>Photograph a position with your iPhone and play on from it. Reading a photo needs a one-time 23 MB download, and the app asks first.</dd></div>
-    <div><dt>A chess clock</dt><dd>At the table, your iPhone times both players.</dd></div>
-    <div><dt>Your games stay yours</dt><dd>Import and export them as PGN files. Turn on iCloud, if you like, and they are the same on both devices, in your own iCloud.</dd></div>
-  </dl>
+<section class="app field-ink" id="app" aria-labelledby="app-title">
+  <h2 id="app-title">This is the app.</h2>
+  <div class="tabs" role="tablist" aria-label="Screens of the app">
+    <button type="button" role="tab" data-tab="play" aria-selected="true">Play</button>
+    <button type="button" role="tab" data-tab="review" aria-selected="false" tabindex="-1">Review</button>
+    <button type="button" role="tab" data-tab="study" aria-selected="false" tabindex="-1">Study</button>
+    <button type="button" role="tab" data-tab="progress" aria-selected="false" tabindex="-1">Progress</button>
+  </div>
+  <p class="tab-note" aria-live="polite">A game against an opponent of about 1000, on both devices.</p>
+  <div class="devices">
+    <figure class="mac">
+      <span class="bar" aria-hidden="true"><i></i><i></i><i></i></span>
+      <img src="img/app/mac-play.webp" width="2182" height="1364" loading="lazy" alt="A game on the Mac: the board, the move list, Your move and your clock">
+    </figure>
+    <figure class="phone">
+      <img src="img/app/phone-play.webp" width="913" height="1984" loading="lazy" alt="The same game on iPhone">
+    </figure>
+  </div>
 </section>
 
-<section class="finale" id="get" aria-labelledby="get-title">
+<section class="rest" aria-label="Also in Mateo">
+  <article class="block puzzles">
+    <p class="huge">150,000</p>
+    <h3>Puzzles that follow your level.</h3>
+    <p>No streaks to keep alive. Add your own mistakes and solve those too.</p>
+  </article>
+  <article class="block clock">
+    <h3>A chess clock for the table.</h3>
+    <p>Your iPhone times both players. Try it: tap your side to start the other clock.</p>
+    <div class="clocks">
+      <button type="button" class="face" aria-pressed="false">White <b>5:00</b></button>
+      <button type="button" class="face" aria-pressed="false">Black <b>5:00</b></button>
+    </div>
+  </article>
+  <article class="block pair">
+    <h3>Two devices, one game.</h3>
+    <p>One side each, directly over your local network. No move goes over the internet.</p>
+    <div class="pair-art flat" aria-hidden="true">
+      <div class="desk"><div class="board-scene"></div></div>
+      <div class="hand"><div class="board-scene"></div></div>
+    </div>
+  </article>
+  <article class="block scan">
+    <h3>Bring the real board.</h3>
+    <p>Photograph a position with your iPhone and play on from it. It needs a one-time 23 MB download, and the app asks first.</p>
+    <div class="scan-art" aria-hidden="true">
+      <div class="board-scene"></div>
+      <i></i><i></i><i></i><i></i>
+      <p class="readout">Position read.</p>
+    </div>
+  </article>
+  <article class="block yours">
+    <h3>Your games stay yours.</h3>
+    <p>Import and export them as PGN files. Turn on iCloud, if you like, and they are the same on both devices, in your own iCloud.</p>
+  </article>
+  <article class="block keys">
+    <h3>Made for the keyboard.</h3>
+    <p>Type your moves, step through a game with the arrow keys, and find every action in the menus.</p>
+    <p class="keycaps" aria-hidden="true"><kbd>N</kbd><kbd>f</kbd><kbd>3</kbd><kbd>return</kbd></p>
+  </article>
+</section>
+
+<section class="never field-ink" aria-label="What Mateo does not do">
+  <p class="line">No accounts.</p>
+  <p class="line">No ads.</p>
+  <p class="line">No tracking.</p>
+  <p class="under">Everything runs on your device. Mateo is free software under the GPL.</p>
+</section>
+
+<section class="finale field-hot" id="get" aria-labelledby="get-title">
   <h2 id="get-title">Your move.</h2>
-  <p class="lede">Mateo is free, with no accounts, no ads and no tracking. Everything runs on your device.</p>
   <p class="actions">
-    <a class="button main" href="https://github.com/BorisSavianov/mateo/releases/latest/download/Mateo.dmg">Download for Mac</a>
+    <a class="button solid mac-only" href="https://github.com/BorisSavianov/mateo/releases/latest/download/Mateo.dmg">Download for Mac</a>
+    <button type="button" class="button solid touch-only send">Send to your Mac</button>
     <a class="button" href="https://github.com/BorisSavianov/mateo">Read the source</a>
   </p>
-  <p class="needs">Needs macOS 27 on Apple silicon. The iPhone version, for iOS 27, is coming to the App Store.</p>
+  <p class="needs">Mateo.dmg, 138 MB. Needs macOS 27 on Apple silicon. The iPhone version, for iOS 27, is coming to the App Store.</p>
+  <p class="needs touch-only"><a href="https://github.com/BorisSavianov/mateo/releases/latest/download/Mateo.dmg">Download the disk image anyway</a></p>
+  <p class="needs sent" role="status"></p>
 </section>
 </main>
 
-<footer class="foot">
+<footer class="foot field-ink">
   <nav aria-label="Footer">
     <a href="privacy">Privacy policy</a>
     <a href="support">Help and support</a>

@@ -20,6 +20,12 @@ test("has a page for a wrong address", () => {
   assert.ok(pages.includes("404.html"));
 });
 
+test("asks for the not-found page's files from the root, as it is served at any depth", () => {
+  for (const [, address] of read("site/404.html").matchAll(/(?:src|href|srcset)="([^"]+)"/g)) {
+    assert.match(address, /^(\/|https:|#)/, address);
+  }
+});
+
 test("asks for no file that is not there", () => {
   for (const page of pages) {
     for (const [, address] of read("site/" + page).matchAll(/(?:src|href|srcset)="([^"]+)"/g)) {
@@ -60,7 +66,7 @@ test("puts every chapter on a move that has a mark, in the order of the game", (
 
 test("prints in each chapter the move it stands on", () => {
   const html = read("site/index.html");
-  for (const [, ply, written] of html.matchAll(/data-ply="(\d+)"[\s\S]*?<p class="notation">([\s\S]*?)<\/p>/g)) {
+  for (const [, ply, written] of html.matchAll(/data-ply="(\d+)"[\s\S]*?<span class="notation">([\s\S]*?)<\/span>/g)) {
     assert.equal(written.replace(/<[^>]+>/g, "").trim(), notation(Number(ply)));
   }
 });
