@@ -610,6 +610,13 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Decision:** The app is offered in every country and region except mainland China.
 - **Rationale:** Apple asks for documents there that the project does not have, and you said to skip China if it needs documents.
 
+### D-079: The milestone tags removed
+
+- **Date:** 2026-12-30
+- **Decision:** The tags `m1-board` and `m2-uncertain-parts` are removed. Their commits stay in `main`: milestone 1 is `1bb196c` and milestone 2 is `a32300a`. Only release tags are kept.
+- **Alternatives considered:** keeping them.
+- **Rationale:** you asked for the stale tags to be cleaned up.
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.
