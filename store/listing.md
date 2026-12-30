@@ -10,6 +10,7 @@ One app record, `app.mateo.chess`, for iPhone and Mac. The texts are in [text](t
 | Price | Free |
 | Availability | Every country and region except China mainland, which asks for filings the app does not have |
 | Product page header | [appstore-header.png](banners/appstore-header.png), iPhone only |
+| Search result picture | [appstore-search.png](banners/appstore-search.png), iPhone only |
 | Privacy policy URL | https://mateo-chess.vercel.app/privacy |
 | Support URL | https://mateo-chess.vercel.app/support |
 | Marketing URL | https://mateo-chess.vercel.app |
