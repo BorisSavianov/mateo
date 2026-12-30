@@ -47,14 +47,14 @@ test("keeps to the content security policy: no inline script or style", () => {
 test("writes each move the way a score sheet does", () => {
   assert.equal(notation(0), "");
   assert.equal(notation(1), "1. e4");
-  assert.equal(notation(6), "3... Bg4?!");
+  assert.equal(notation(12), "6... Nf6?");
   assert.equal(notation(31), "16. Qb8+!!");
   assert.equal(notation(33), "17. Rd8#");
 });
 
 test("puts every chapter on a move that has a mark, in the order of the game", () => {
   const chapters = [...read("site/index.html").matchAll(/data-ply="(\d+)"/g)].map((match) => Number(match[1]));
-  assert.deepEqual(chapters, [6, 19, 25, 31, 33]);
+  assert.deepEqual(chapters, [12, 19, 25, 31, 33]);
   for (const ply of chapters) assert.ok(marks[ply], `no mark on ply ${ply}`);
 });
 
@@ -68,4 +68,23 @@ test("prints in each chapter the move it stands on", () => {
 test("marks only moves that are in the game", () => {
   for (const ply of Object.keys(marks).map(Number)) assert.ok(ply >= 1 && ply <= moves.length);
   assert.equal(marks[33], "#");
+});
+
+test("asks nothing of another host", () => {
+  for (const name of readdirSync(root + "site").filter((name) => /\.(html|css|js)$/.test(name))) {
+    const loads = read("site/" + name).match(/(src=|srcset=|url\(|import[^;]*from |new Audio\()\s*["'`]?https?:[^"'`)]*/g);
+    assert.deepEqual(loads ?? [], [], name);
+  }
+});
+
+test("has every sound and picture that the scripts name", () => {
+  for (const name of readdirSync(root + "site").filter((name) => name.endsWith(".js"))) {
+    for (const [, path] of read("site/" + name).matchAll(/["'`]((?:img|sounds)\/[\w./-]+\.\w+)["'`#]/g)) {
+      assert.ok(existsSync(root + "site/" + path), `${name}: ${path}`);
+    }
+  }
+});
+
+test("says what the download weighs", () => {
+  assert.match(read("site/index.html"), /138 MB/);
 });
