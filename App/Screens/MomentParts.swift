@@ -11,22 +11,31 @@ struct ExplanationText: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
             Text(verbatim: explanation.summary).accessibilityIdentifier("reason")
-            ForEach(Array(explanation.shown(answered: answered).points.enumerated()), id: \.offset) { index, point in
-                HStack(alignment: .firstTextBaseline, spacing: Space.m) {
-                    // The same figure as the tab on the board.
-                    Text(verbatim: "\(index + 1)")
-                        .voice(.action)
-                        .foregroundStyle(.paper)
-                        .frame(minWidth: 26, minHeight: 26)
-                        .background(.ink, ignoresSafeAreaEdges: [])
-                    Text(verbatim: point)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("point-\(index + 1)")
-            }
+            NumberedPoints(points: explanation.shown(answered: answered).points)
         }
         .foregroundStyle(.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Sentences with the figures that the board shows too.
+struct NumberedPoints: View {
+    let points: [String]
+
+    var body: some View {
+        ForEach(Array(points.enumerated()), id: \.offset) { index, point in
+            HStack(alignment: .firstTextBaseline, spacing: Space.m) {
+                // The same figure as the tab on the board.
+                Text(verbatim: "\(index + 1)")
+                    .voice(.action)
+                    .foregroundStyle(.paper)
+                    .frame(minWidth: 26, minHeight: 26)
+                    .background(.ink, ignoresSafeAreaEdges: [])
+                Text(verbatim: point)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("point-\(index + 1)")
+        }
     }
 }
 

@@ -24,6 +24,8 @@ struct ReviewScreen: View {
     /// Looking for a better move at a key moment, or watching a line.
     @State private var better: BetterMove
     @State private var engine: EngineLines
+    /// "What's the plan?" for the move shown.
+    @State private var reading: ReadingModel
     /// What the last move of a line of your own is.
     @State private var judge: TriedJudge
     /// Key moments whose better move you've found or seen.
@@ -60,6 +62,8 @@ struct ReviewScreen: View {
         _better = State(initialValue: BetterMove(board: board, check: check))
         _judge = State(initialValue: TriedJudge(check: check))
         _engine = State(initialValue: EngineLines { try await app.judge($0, nodes: EngineLines.nodes, count: EngineLines.count) })
+        _reading = State(initialValue: ReadingModel(ask: { try await app.judge($0, nodes: ReadingModel.nodes, count: ReadingModel.count) },
+                                                    isOpening: { app.names?.contains($0) == true }))
     }
 
     /// Half-moves of the game, before any line of your own.
@@ -110,7 +114,12 @@ struct ReviewScreen: View {
             .onChange(of: model.figures.key.count) { if !better.isOn { show() } }
             .onChange(of: model.variations) { walk.update(model.variations) }
             .onChange(of: judge.judged) { if !better.isOn { show() } }
-            .onChange(of: better.state) { if better.isAnswered { answered.insert(place); pointOut() } }
+            .onChange(of: better.state) { _, new in
+                // A move tried or a line played takes the board.
+                if new != .off && new != .trying { reading.close() }
+                if better.isAnswered { answered.insert(place); pointOut() }
+            }
+            .onChange(of: reading.state) { if better.isOn { board.notes = reading.notes } else { show() } }
             .onChange(of: model.done) { if showsProgress { place = model.done } }
             .onChange(of: model.state) { old, new in
                 if old == .running, new == .finished {
@@ -136,6 +145,7 @@ struct ReviewScreen: View {
 
     /// Stops, saves, and gives the memory back, with the time iOS needs for that.
     private func putAway() {
+        reading.close()
         better.stop()
         engine.follow(nil)
         judge.follow(nil, nil)
@@ -199,11 +209,39 @@ struct ReviewScreen: View {
 
     /// Another place, or another part of the review.
     private func moved() {
+        reading.close()
         better.stop()
         if tab != .moves || showsProgress, walk.isInBranch { return place = place }
         show()
         engine.follow(tab == .moves && !showsProgress ? wantedLines : nil)
         judgeYourMove()
+        readByItself()
+    }
+
+    /// Whether the move shown is one to ask about: yours, or any where your side isn't known.
+    private var offersPlan: Bool {
+        guard place > 0, !showsProgress, tab != .summary, !walk.isInBranch else { return false }
+        return model.you == nil || model.line.positions[place - 1].sideToMove == model.you
+    }
+
+    private var isReading: Bool { reading.state != .closed }
+
+    private func readPlan(onlyIfQuiet: Bool = false) {
+        reading.open(model.line.positions[place - 1], played: model.line.moves[place - 1], stored: model.figures.key[place],
+                     onlyIfQuiet: onlyIfQuiet)
+    }
+
+    private func togglePlan() {
+        guard reading.state == .closed else { return reading.close() }
+        if better.state == .showing { better.stop() }
+        readPlan()
+    }
+
+    /// A slip of yours with no proven reason is read without being asked, where nothing was forced.
+    private func readByItself() {
+        guard offersPlan, let review = model.review, review.moves.indices.contains(place - 1), review.moves[place - 1].loss >= 5,
+              model.explanation(at: place) == nil else { return }
+        readPlan(onlyIfQuiet: true)
     }
 
     /// The last move of your own line, held against the game's where it replaces one.
@@ -224,6 +262,13 @@ struct ReviewScreen: View {
     }
 
     private func show() {
+        if reading.shown != nil, place > 0 {
+            // A reading is about the position before the move.
+            board.follow(Game(start: model.line.positions[place - 1]))
+            board.notes = reading.notes
+            board.movers = []
+            return
+        }
         if tab == .moments, !showsProgress, let told = model.explanation(at: place), told.givesItAway, answered.contains(place) {
             // The sentences are about the better move, which starts from the position before.
             board.follow(Game(start: model.line.positions[place - 1]))
@@ -254,6 +299,7 @@ struct ReviewScreen: View {
     /// The pin of the move on the board, unless the board shows something else.
     private var pin: (square: Square, label: MoveLabel)? {
         if better.isOn { return better.pin }
+        if reading.shown != nil { return nil }
         if walk.isInBranch { return judged.flatMap { judged in judged.tried.name.label.map { (judged.tried.move.to, $0) } } }
         if tab == .moments, answered.contains(place), model.explanation(at: place)?.givesItAway == true { return nil }
         return model.pin(at: place)
@@ -668,16 +714,29 @@ struct ReviewScreen: View {
             Text(verbatim: words).voice(.name).foregroundStyle(.ink).accessibilityIdentifier("hint-words")
         }
         // A try that stays on the board has its own reason. The one about the game's move would be about another.
+        // Neither stands beside a reading, whose numbers are on the board instead.
         if better.canTakeBack {
             if let told = better.explanation { ExplanationText(explanation: told, answered: false) }
-        } else if let told = model.explanation(at: place) {
+        } else if reading.shown == nil, let told = model.explanation(at: place) {
             ExplanationText(explanation: told, answered: isAnswered)
         }
+        if !better.canTakeBack { plan(full: isAnswered) }
         if isAnswered {
             if let often = model.howOften(at: place) {
                 Text(verbatim: often).font(.subheadline).foregroundStyle(.ink).accessibilityIdentifier("how-often")
             }
             keyLines
+        }
+    }
+
+    /// The button and, once asked, what the position was about.
+    @ViewBuilder private func plan(full: Bool) -> some View {
+        if offersPlan {
+            PlanButton(isOpen: reading.state != .closed) { togglePlan() }
+            if reading.state == .searching { Text("Reading the position…").foregroundStyle(.soft) }
+            if let shown = reading.shown {
+                ReadingView(reading: shown, full: full, engineFailed: reading.state == .engineFailed(shown))
+            }
         }
     }
 
@@ -690,7 +749,7 @@ struct ReviewScreen: View {
 
     /// The pointer is over a line: its first move, where it can be played from what the board shows.
     private func point(_ move: Move?) {
-        guard !better.isOn else { return }
+        guard !better.isOn, reading.shown == nil else { return }
         guard let move else { return show() }
         board.notes = .init(arrows: [move])
     }
@@ -817,9 +876,10 @@ struct ReviewScreen: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .ruledWhileMore()
-                .frame(minHeight: max(placeHeight - 48, 0), maxHeight: placeHeight)
-                .layoutPriority(1)
-                moveList(scrolls: true).frame(minHeight: 60)
+                // A reading is long: it takes the list's room and scrolls, and the board keeps its size.
+                .frame(minHeight: isReading ? 0 : max(placeHeight - 48, 0), maxHeight: isReading ? .infinity : placeHeight)
+                .layoutPriority(isReading ? 0 : 1)
+                if !isReading { moveList(scrolls: true).frame(minHeight: 60) }
             }
             #endif
         }
@@ -847,6 +907,7 @@ struct ReviewScreen: View {
     }
 
     @ViewBuilder private var lines: some View {
+        plan(full: true)
         if !walk.isInBranch, model.figures.key[place] != nil {
             keyLines
         } else {

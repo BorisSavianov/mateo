@@ -48,7 +48,7 @@ final class ReviewScreenTests: XCTestCase {
         add(attachment)
     }
 
-    private func audit(line: UInt = #line) throws { try app.audit(line: line) }
+    private func audit(line: UInt = #line) throws { try app.audit(withNumbers: true, line: line) }
 
     private func walk(dark: Bool = false, name: String) throws {
         finished()
@@ -63,7 +63,7 @@ final class ReviewScreenTests: XCTestCase {
         press("All moves")
         XCTAssertTrue(element("move-title").waitForExistence(timeout: 5))
         keep("\(name)-moves")
-        try app.audit(overCutRows: true)
+        try app.audit(overCutRows: true, withNumbers: true)
     }
 
     func testTheReviewOfAGame() throws {
@@ -150,6 +150,34 @@ final class ReviewScreenTests: XCTestCase {
         for _ in 0..<12 where app.buttons["next-moment"].firstMatch.exists { press("next-moment") }
         press("back-to-summary")
         XCTAssertTrue(element("headline").waitForExistence(timeout: 5))
+    }
+
+    /// The first key moment is a slip with no proven reason, so "What's the plan?" is open there: the board speaks,
+    /// and nothing gives the better move away.
+    func testAQuietSlipIsRead() throws {
+        app.launch()
+        finished()
+        press("open-moments")
+        reads("move-title", "14.Bb2")
+        XCTAssertTrue(element("reading").waitForExistence(timeout: 30), "the position is read without being asked")
+        let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Best line'")).firstMatch
+        XCTAssertFalse(line.exists, "the best line would give the answer away")
+        XCTAssertFalse(element("best-lines").exists)
+        keep("plan-before-answering")
+        try audit()
+        press("plan") // back to the move
+        XCTAssertTrue(element("reading").waitForNonExistence(timeout: 5))
+        press("plan")
+        XCTAssertTrue(element("reading").waitForExistence(timeout: 30), "and when asked")
+        press("plan")
+        press("find-better")
+        press("show-me")
+        press("plan")
+        XCTAssertTrue(line.waitForExistence(timeout: 30), "once answered, the line is told")
+        keep("plan-answered")
+        try audit()
+        press("next-moment")
+        XCTAssertFalse(line.waitForExistence(timeout: 2), "the next moment starts unanswered")
     }
 
     func testALineOfYourOwn() throws {
