@@ -631,6 +631,13 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Alternatives considered:** a product page with large screenshots and short sections; a game in which the visitor finds Morphy's moves throughout.
 - **Rationale:** you judged the page of D-080 plain, with screenshots that looked pasted in, and chose the review with one move to play.
 
+### D-084: Version 1.0.2, lessons
+
+- **Date:** 2026-12-31
+- **Decision:** 1.0.2 (build 5) adds Learn (twelve lessons on the middlegame and the endgame), "What's the plan?" in reviews and on the analysis board, and practice puzzles after the endgame lessons, as written in the [1.0.2 design](../superpowers/specs/2026-12-31-learn-design.md). It is built before 1.1.
+- **Alternatives considered:** advice from fixed rules alone; a mined collection of drills; plans written by a language model.
+- **Rationale:** you manage openings but are often unsure in the middlegame, and chose lessons joined to your own games. The reading says only what the board shows and what the engine's best lines do (D-015).
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.
@@ -795,10 +802,3 @@ From App Store listings and vendor pages on 2026-12-25. Claude has not used the 
 | [Lichess](https://apps.apple.com/us/app/id1662361230) | iPhone, iPad; no Mac listed | Free and open source, bundles Stockfish | Not checked. |
 
 Neither the Chessful nor the BEST CHESS listing mentions playing between your own Mac and iPhone, or opponents trained on human games.
-
-### D-084: Version 1.0.2, lessons
-
-- **Date:** 2026-12-31
-- **Decision:** 1.0.2 (build 5) adds Learn (twelve lessons on the middlegame and the endgame), "What's the plan?" in reviews and on the analysis board, and practice puzzles after the endgame lessons, as written in the [1.0.2 design](../superpowers/specs/2026-12-31-learn-design.md). It is built before 1.1.
-- **Alternatives considered:** advice from fixed rules alone; a mined collection of drills; plans written by a language model.
-- **Rationale:** you manage openings but are often unsure in the middlegame, and chose lessons joined to your own games. The reading says only what the board shows and what the engine's best lines do (D-015).
