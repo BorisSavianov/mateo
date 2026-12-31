@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 (31 December 2026)
+
+- A move you try in a review or a puzzle stays on the board, with its name, the reply and the reason, until you take it back
+- Your own moves in a line beside a reviewed game are named too
+- Hints come in three steps in games, reviews and puzzles: the idea, the piece, then the square
+- Brilliant and Strong moves are celebrated on the board, with a new sound for Brilliant
+- Progress shows the mistakes that keep happening in your reviewed games, with the way back to each one
+
 ## 1.0.0 (30 December 2026)
 
 The first public release.
