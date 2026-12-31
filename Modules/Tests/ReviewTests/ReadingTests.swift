@@ -88,7 +88,7 @@ private func line(_ centipawns: Int, _ text: String) -> ScoredLine {
 
     @Test func theReadingInWords() {
         let reading = Reading(.start, lines: [line(30, "g1f3 g8f6"), line(-100, "e2e4 e7e5")], played: Move(uci: "a2a3"))
-        #expect(reading.text.summary == "The engine's best moves here are all piece moves. The move played was a pawn move.")
+        #expect(reading.text.summary == "The engine's top moves here are piece moves. The move played was a pawn move.")
         #expect(reading.text.points.first == "The knight on g1 is still on its starting square.")
         #expect(reading.text.deeds == ["It brings the knight out."])
     }
@@ -105,11 +105,17 @@ private func line(_ centipawns: Int, _ text: String) -> ScoredLine {
         ("r3k3/1pp5/8/8/8/8/1P1P4/1R2K3 w - - 0 1", "The a-file is open, and White has no rook on it."),
         ("4k3/8/8/8/p7/3p4/8/N3K3 w - - 0 1", "The pawn on d3 is passed."),
         ("6k1/5p2/8/7Q/8/8/1B3PPP/6K1 w - - 0 1", "Black's king has little cover, and more pieces aim at it than stand near it."),
+        ("4k3/1p4p1/8/8/4P3/5N2/8/4K3 w - - 0 1", "No Black pawn can advance to attack d5."),
     ])
     func factsInWords(fen: String, sentence: String) throws {
         let position = try Position(fen: fen)
         let sentences = Fact.all(in: position).map { ReadingText.sentence($0, in: position) }
         #expect(sentences.contains(sentence), "\(sentences)")
+    }
+
+    @Test func aPieceThatAimsBesideTheKingIsSaidToDoThat() throws {
+        let reading = try read("6k1/5ppp/8/8/8/4N3/5PPP/6K1 w - - 0 1", [line(20, "e3f5 g8f8")])
+        #expect(reading.text.deeds.contains("It aims a piece at the squares beside the king."))
     }
 
     @Test func aPieceAwayFromHomeWithNowhereToGo() throws {

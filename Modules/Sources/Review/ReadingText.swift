@@ -33,7 +33,7 @@ public struct ReadingText: Sendable, Hashable {
         case .passedPawn: return "The pawn on \(square) is passed."
         case .isolatedPawn: return "The pawn on \(square) is isolated: its side has no pawn on the files beside it."
         case .doubledPawn: return "The pawn on \(square) is doubled."
-        case .outpost: return "No \(other) pawn can ever attack \(square)."
+        case .outpost: return "No \(other) pawn can advance to attack \(square)."
         case .pawnBreak: return "\(side) can break with a pawn to \(square)."
         case .space: return "\(side) has more space."
         case .bishopPair: return "\(side) has both bishops."
@@ -51,7 +51,7 @@ public struct ReadingText: Sendable, Hashable {
         case .gainsSpace: "It gains space."
         case .trades(let own, let theirs): "It trades a \(own.name) for a \(theirs.name)."
         case .kingComes: "It brings the king in."
-        case .closesIn: "It moves a piece toward the king."
+        case .closesIn: "It aims a piece at the squares beside the king."
         }
     }
 }
@@ -69,8 +69,8 @@ extension Reading {
 
     private var movesSentence: String? {
         switch moves {
-        case .pieces: "The engine's best moves here are all piece moves."
-        case .pawns: "The engine's best moves here are all pawn moves."
+        case .pieces: "The engine's top moves here are piece moves."
+        case .pawns: "The engine's top moves here are pawn moves."
         case .either: "Pawn and piece moves both work here."
         case nil: nil
         }
