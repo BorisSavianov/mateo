@@ -2,7 +2,7 @@
 import PackageDescription
 
 // Apart from the app, a module may use only ChessCore. ModuleBoundaryTests enforces it.
-let modules = ["ChessCore", "GameSession", "Engines", "Review", "Training", "Storage", "DeviceLink", "BoardUI", "Scanning"]
+let modules = ["ChessCore", "GameSession", "Engines", "Review", "Training", "Storage", "DeviceLink", "BoardUI", "Scanning", "Lessons"]
 
 let package = Package(
     name: "Modules",
@@ -46,6 +46,7 @@ let package = Package(
         // The real engine only for ReadingGate, which runs by hand.
         .testTarget(name: "ReviewTests", dependencies: ["Review", "Engines"]),
         .testTarget(name: "TrainingTests", dependencies: ["Training"]),
+        .testTarget(name: "LessonsTests", dependencies: ["Lessons"]),
         // The figures of the Progress screen from raw records, through the three modules that the app joins.
         .testTarget(name: "ProgressTests", dependencies: ["Storage", "Training", "Engines"], resources: [.copy("Fixtures")]),
         .testTarget(name: "ScanningTests", dependencies: ["Scanning"], resources: [.copy("Fixtures")]),

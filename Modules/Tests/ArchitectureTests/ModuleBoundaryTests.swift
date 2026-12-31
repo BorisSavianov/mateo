@@ -4,7 +4,7 @@ import Testing
 /// Apart from the app, a module may use only ChessCore. This reads every source file, so it also
 /// catches an import that happens to compile because another target built the module first.
 @Suite struct ModuleBoundaryTests {
-    static let modules = ["ChessCore", "GameSession", "Engines", "Review", "Training", "Storage", "DeviceLink", "BoardUI", "Scanning"]
+    static let modules = ["ChessCore", "GameSession", "Engines", "Review", "Training", "Storage", "DeviceLink", "BoardUI", "Scanning", "Lessons"]
     static let sources = URL(filePath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         .appending(path: "Sources")

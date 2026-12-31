@@ -52,6 +52,8 @@ targetTemplates:
         product: DeviceLink
       - package: Modules
         product: Scanning
+      - package: Modules
+        product: Lessons
     info:
       path: App/Info.plist
       properties:
