@@ -21,10 +21,13 @@ struct PinnedBoard: View {
                         let square = geometry.frame(of: pin.square), size = geometry.squareSize * 0.48
                         // On the corner of the square, but never over the edge of the board.
                         let x = min(square.maxX - size * 0.2, geometry.side - size / 2), y = max(square.minY + size * 0.2, size / 2)
+                        let at = CGPoint(x: (proxy.size.width - outer) / 2 + border + x, y: (proxy.size.height - outer) / 2 + border + y)
+                        // What is placed fills the whole of the board's space, so it grows from the pin and not its middle.
+                        let anchor = UnitPoint(x: at.x / proxy.size.width, y: at.y / proxy.size.height)
                         Pin(label: pin.label, size: size)
-                            .position(x: (proxy.size.width - outer) / 2 + border + x, y: (proxy.size.height - outer) / 2 + border + y)
+                            .position(at)
                             // Stamped: it starts large and lands at its size.
-                            .transition(reduceMotion ? .opacity : .scale(scale: pin.label.landsFrom).combined(with: .opacity))
+                            .transition(reduceMotion ? .opacity : .scale(scale: pin.label.landsFrom, anchor: anchor).combined(with: .opacity))
                             .id("\(pin.square.name) \(pin.label)")
                     }
                 }

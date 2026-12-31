@@ -25,25 +25,47 @@ struct CelebrationRings: View {
     let celebration: BoardController.Celebration
     let geometry: BoardGeometry
     let palette: BoardPalette
-    @State private var out = false
 
     var body: some View {
         let loud = celebration.kind == .brilliant
-        let size = geometry.squareSize
         ZStack {
+            // They start as the stamp lands, one after the other.
             ForEach(0..<(loud ? 2 : 1), id: \.self) { ring in
-                Ring(center: geometry.center(of: celebration.square), radius: out ? (loud ? geometry.side * 1.2 : size * 2.2) : size * 0.3)
-                    .stroke(loud ? palette.color(.hot) : palette.black, lineWidth: out ? Stroke.hair : loud ? Stroke.turn : Stroke.block * 2)
-                    .opacity(out ? 0 : 1)
-                    // They start as the stamp lands, one after the other.
-                    .animation(.easeOut(duration: Motion.ring).delay(Motion.stamp + Double(ring) * Motion.stampGap), value: out)
+                Wave(center: geometry.center(of: celebration.square), near: geometry.squareSize * 0.3,
+                     far: loud ? geometry.side * 1.2 : geometry.squareSize * 2.2, width: loud ? Stroke.turn : Stroke.block * 2,
+                     colour: loud ? palette.color(.hot) : palette.black, after: Motion.stamp + Double(ring) * Motion.stampGap)
             }
         }
         .frame(width: geometry.side, height: geometry.side)
         .clipped()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .onAppear { out = true }
+    }
+}
+
+/// One ring going out. Before its turn there is nothing to see.
+private struct Wave: View {
+    let center: CGPoint
+    let near, far, width: CGFloat
+    let colour: Color
+    let after: Double
+    @State private var started = false
+    @State private var out = false
+
+    var body: some View {
+        ZStack {
+            Color.clear
+            if started {
+                Ring(center: center, radius: out ? far : near)
+                    .stroke(colour, lineWidth: out ? Stroke.hair : width)
+                    .opacity(out ? 0 : 1)
+                    .onAppear { withAnimation(.easeOut(duration: Motion.ring)) { out = true } }
+            }
+        }
+        .task {
+            try? await Task.sleep(for: .seconds(after))
+            started = true
+        }
     }
 }
 
