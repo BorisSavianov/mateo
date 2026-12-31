@@ -62,8 +62,7 @@ struct ReviewScreen: View {
         _better = State(initialValue: BetterMove(board: board, check: check))
         _judge = State(initialValue: TriedJudge(check: check))
         _engine = State(initialValue: EngineLines { try await app.judge($0, nodes: EngineLines.nodes, count: EngineLines.count) })
-        _reading = State(initialValue: ReadingModel(ask: { try await app.judge($0, nodes: ReadingModel.nodes, count: ReadingModel.count) },
-                                                    isOpening: { app.names?.contains($0) == true }))
+        _reading = State(initialValue: ReadingModel(app: app))
     }
 
     /// Half-moves of the game, before any line of your own.
@@ -733,10 +732,7 @@ struct ReviewScreen: View {
     @ViewBuilder private func plan(full: Bool) -> some View {
         if offersPlan {
             PlanButton(isOpen: reading.state != .closed) { togglePlan() }
-            if reading.state == .searching { Text("Reading the position…").foregroundStyle(.soft) }
-            if let shown = reading.shown {
-                ReadingView(reading: shown, full: full, engineFailed: reading.state == .engineFailed(shown))
-            }
+            PlanText(model: reading, full: full)
         }
     }
 

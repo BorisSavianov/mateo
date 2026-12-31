@@ -17,6 +17,8 @@ struct AnalysisScreen: View {
     /// Off each time the board is opened (D-048).
     @State private var showsEngine = false
     @State private var engine: EngineLines
+    /// "What's the plan?" for the position on the board.
+    @State private var reading: ReadingModel
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -32,6 +34,7 @@ struct AnalysisScreen: View {
         self.newPhoto = newPhoto
         _model = State(initialValue: model ?? AnalysisModel())
         _engine = State(initialValue: EngineLines { try await app.judge($0, nodes: EngineLines.nodes, count: EngineLines.count) })
+        _reading = State(initialValue: ReadingModel(app: app))
     }
 
     var body: some View {
@@ -57,9 +60,14 @@ struct AnalysisScreen: View {
             engine.follow(on ? model.position : nil)
             if !on { giveBack() }
         }
-        .onChange(of: model.position) { _, position in if showsEngine { engine.follow(position) } }
+        .onChange(of: model.position) { _, position in
+            reading.close()
+            if showsEngine { engine.follow(position) }
+        }
+        .onChange(of: reading.state) { model.board.notes = reading.notes }
         .onChange(of: app.isVisible) { _, visible in engine.follow(visible && showsEngine ? model.position : nil) }
         .onDisappear {
+            reading.close()
             engine.follow(nil)
             if showsEngine { giveBack() }
         }
@@ -115,7 +123,16 @@ struct AnalysisScreen: View {
         }
     }
 
-    private func point(_ move: Move?) { model.board.notes = move.map { .init(arrows: [$0]) } }
+    private func point(_ move: Move?) { model.board.notes = move.map { .init(arrows: [$0]) } ?? reading.notes }
+
+    /// Nothing to plan where nobody can move.
+    @ViewBuilder private var planButton: some View {
+        if !model.position.legalMoves().isEmpty {
+            PlanButton(isOpen: reading.state != .closed, closing: "Hide the plan") {
+                if reading.state == .closed { reading.open(model.position, played: nil, stored: nil) } else { reading.close() }
+            }
+        }
+    }
 
     private var status: some View {
         Text(verbatim: added ? String(localized: "Added to Games") : model.state)
@@ -166,7 +183,13 @@ struct AnalysisScreen: View {
                     header
                     status
                     engineLines.frame(maxWidth: .infinity, alignment: .leading)
-                    if wide { moveList(scrolls: true).frame(maxHeight: .infinity) }
+                    planButton
+                    // A reading is long: it takes the list's room.
+                    if reading.state != .closed {
+                        ScrollView { PlanText(model: reading) }.scrollBounceBehavior(.basedOnSize).ruledWhileMore()
+                    } else if wide {
+                        moveList(scrolls: true).frame(maxHeight: .infinity)
+                    }
                     ruler
                     actions
                 }
@@ -181,7 +204,12 @@ struct AnalysisScreen: View {
             if proxy.size.width > proxy.size.height {
                 HStack(spacing: Space.l) {
                     BoardView(controller: model.board).layoutPriority(1)
-                    ScrollView { VStack(spacing: Space.s) { status; ruler; engineLines; actions; if !model.moves.isEmpty { moveList(scrolls: false) } } }
+                    ScrollView {
+                        VStack(spacing: Space.s) {
+                            status; ruler; engineLines; planButton; PlanText(model: reading); actions
+                            if !model.moves.isEmpty { moveList(scrolls: false) }
+                        }
+                    }
                         .scrollBounceBehavior(.basedOnSize)
                         .frame(minWidth: 210)
                 }
@@ -193,6 +221,8 @@ struct AnalysisScreen: View {
                         BoardView(controller: model.board)
                         ruler
                         engineLines
+                        planButton
+                        PlanText(model: reading)
                         actions
                         if !model.moves.isEmpty { moveList(scrolls: false) }
                     }

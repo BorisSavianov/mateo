@@ -21,6 +21,11 @@ private func moves(_ text: String) -> [Move] { text.split(separator: " ").map { 
         ReadingModel(ask: ask) { _ in isOpening }
     }
 
+    @Test func beforeTheFirstMoveIsTheOpeningToo() {
+        #expect(ReadingModel.inOpening(.start, names: nil))
+        #expect(!ReadingModel.inOpening(try! Position(fen: Self.fork), names: nil))
+    }
+
     @Test func openingItSearchesAndTells() async {
         let model = model()
         model.open(.start, played: nil, stored: nil)

@@ -5,14 +5,26 @@ import SwiftUI
 /// The button that asks what a position is about, and takes you back to the move.
 struct PlanButton: View {
     let isOpen: Bool
+    var closing: LocalizedStringKey = "Back to the move"
     let act: () -> Void
 
     var body: some View {
         Button(action: act) {
-            Text(isOpen ? "Back to the move" : "What's the plan?").lineLimit(1).minimumScaleFactor(0.5)
+            Text(isOpen ? closing : "What's the plan?").lineLimit(1).minimumScaleFactor(0.5)
         }
         .buttonStyle(QuietButton())
         .accessibilityIdentifier("plan")
+    }
+}
+
+/// What there is to read: that it's being looked for, or what it says.
+struct PlanText: View {
+    let model: ReadingModel
+    var full = true
+
+    var body: some View {
+        if model.state == .searching { Text("Reading the position…").foregroundStyle(.soft) }
+        if let shown = model.shown { ReadingView(reading: shown, full: full, engineFailed: model.state == .engineFailed(shown)) }
     }
 }
 

@@ -2,6 +2,7 @@ import BoardUI
 import ChessCore
 import Observation
 import Review
+import Storage
 
 /// "What's the plan?" about one position: from lines a review kept, or from a search of its own.
 @MainActor
@@ -27,6 +28,17 @@ final class ReadingModel {
     init(ask: @escaping Ask, isOpening: @escaping (Position) -> Bool) {
         self.ask = ask
         self.isOpening = isOpening
+    }
+
+    /// Asks the app's engine.
+    convenience init(app: AppModel) {
+        self.init(ask: { try await app.judge($0, nodes: Self.nodes, count: Self.count) },
+                  isOpening: { Self.inOpening($0, names: app.names) })
+    }
+
+    /// The first position, and one the list of openings names.
+    static func inOpening(_ position: Position, names: OpeningNames?) -> Bool {
+        position == .start || names?.contains(position) == true
     }
 
     /// What is told, once there is something to tell.

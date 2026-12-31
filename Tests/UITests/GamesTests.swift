@@ -190,6 +190,17 @@ final class GamesTests: XCTestCase {
         XCTAssertTrue(element("best-lines").waitForExistence(timeout: 30), "and the next position's")
     }
 
+    func testAskingThePlanOnTheAnalysisBoard() throws {
+        launch("analysis", sample: false)
+        press("plan")
+        XCTAssertTrue(element("reading").waitForExistence(timeout: 30))
+        keepPicture("analysis-plan")
+        try app.audit()
+        square("e2").tap()
+        square("e4").tap()
+        XCTAssertTrue(element("reading").waitForNonExistence(timeout: 5), "a move closes it")
+    }
+
     /// The first line stays when another one is played beside it, and any of them can be opened, shortened and removed.
     func testSeveralLinesOnTheAnalysisBoard() throws {
         launch("analysis", sample: false)
@@ -203,8 +214,8 @@ final class GamesTests: XCTestCase {
         square("c5").tap()
         reads(square("c5"), "c5, black pawn")
         let own = app.buttons["1…c5"].firstMatch
-        if !own.waitForExistence(timeout: 2) {
-            // On a short screen the list is further down. A swipe on the board would pick up a piece.
+        // On a short screen the list is further down. A swipe on the board would pick up a piece.
+        for _ in 0..<2 where !own.waitForExistence(timeout: 2) || !app.buttons["Nf3"].firstMatch.exists {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.95))
                 .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.3)))
         }
