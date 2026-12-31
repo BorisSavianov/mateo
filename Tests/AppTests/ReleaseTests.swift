@@ -1,4 +1,5 @@
 import Foundation
+import Security
 import Testing
 @testable import MateoTest
 
@@ -29,4 +30,17 @@ import Testing
         #expect(manifest["NSPrivacyTracking"] as? Bool == false)
         #expect((manifest["NSPrivacyCollectedDataTypes"] as? [Any])?.isEmpty == true)
     }
+
+    #if os(macOS)
+    /// Only the iPhone listens for the game between devices: the Mac calls it. App Review turns away a
+    /// Mac app that asks to accept connections and never does.
+    @Test func theMacAsksToCallButNotToListen() {
+        let task = SecTaskCreateFromSelf(nil)
+        func has(_ name: String) -> Bool {
+            task.flatMap { SecTaskCopyValueForEntitlement($0, name as CFString, nil) } as? Bool == true
+        }
+        #expect(has("com.apple.security.network.client"))
+        #expect(!has("com.apple.security.network.server"))
+    }
+    #endif
 }

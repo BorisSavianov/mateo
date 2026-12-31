@@ -15,7 +15,7 @@ settings:
     SWIFT_VERSION: "6.0"
     ARCHS: arm64 # Apple silicon only: the engine isn't built for Intel
     MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: 2
+    CURRENT_PROJECT_VERSION: 3
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 packages:
   Modules:
@@ -91,6 +91,7 @@ targetTemplates:
         ENABLE_APP_SANDBOX: YES
         ENABLE_USER_SELECTED_FILES: readwrite # PGN files you choose to import or save
         ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_INCOMING_NETWORK_CONNECTIONS: NO # the Mac calls and the iPhone listens
 targets:
   Mateo:
     templates: [App]
@@ -103,7 +104,6 @@ targets:
         CODE_SIGN_ENTITLEMENTS: App/Entitlements/$(DEVICES_ACCOUNT_$(MATEO_DEVICES))$(GAMES_$(MATEO_GAME_CENTER)).entitlements
         ICLOUD_ENVIRONMENT: Production # your real games
         ENABLE_OUTGOING_NETWORK_CONNECTIONS: $(MATEO_DEVICES)
-        ENABLE_INCOMING_NETWORK_CONNECTIONS: $(MATEO_DEVICES)
   # The second copy, for tests and measurements: its own identifier, so its own data.
   MateoTest:
     templates: [App]
@@ -122,7 +122,6 @@ targets:
         ENABLE_TESTABILITY: YES
         CODE_SIGN_ENTITLEMENTS: App/Entitlements/$(MATEO_ACCOUNT).entitlements
         ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
-        ENABLE_INCOMING_NETWORK_CONNECTIONS: YES
   MateoTests:
     type: bundle.unit-test
     supportedDestinations: [iOS, macOS]
