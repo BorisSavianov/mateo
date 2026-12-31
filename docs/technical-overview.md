@@ -15,7 +15,8 @@ Each module may use only `ChessCore`, and a test enforces that.
 | `ChessCore` | The rules, positions, notation, PGN and openings |
 | `GameSession` | A game as a list of events, with clocks and takebacks, and the game between two devices |
 | `Engines` | Maia-3 through Core ML, Stockfish through a thin C++ layer, styles and hints |
-| `Review` | Labels, accuracy, player levels, and the reasons with their proofs |
+| `Review` | Labels, accuracy, player levels, the reasons with their proofs, and the reading of a position's plans |
+| `Lessons` | The twelve lessons: their positions, answers, goals and words |
 | `Training` | Puzzle rating, the choice of the next puzzle, progress figures and the app's estimate of your rating |
 | `Storage` | The database, backups, import and export, and the exchange through iCloud |
 | `DeviceLink` | Finding the other device, pairing, and the encrypted connection |

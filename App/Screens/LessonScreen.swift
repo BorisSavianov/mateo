@@ -11,7 +11,7 @@ struct LessonSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        LessonScreen(session: session) { dismiss() }
+        LessonScreen(session: session, back: "Close") { dismiss() }
             .background(PageBackground())
             .onChange(of: session.board.feedback) { _, new in if let new { app.hear(BoardSound.heard(for: new.kind)) } }
             // Take Back and Hint are the lesson's while it is up.
@@ -34,6 +34,8 @@ struct LessonScreen: View {
     let session: LessonSession
     /// Ten puzzles of the lesson's theme, where they can be started from here.
     var practise: ((String) -> Void)?
+    /// Where closing leads, as the Mac's button says it.
+    var back: LocalizedStringKey = "Learn"
     let close: () -> Void
     @Environment(\.boardHaptics) private var haptics
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -105,7 +107,7 @@ struct LessonScreen: View {
         HStack(spacing: Space.s) {
             Button(action: close) {
                 #if os(macOS)
-                HStack(spacing: Space.xs) { Image(systemName: "chevron.left"); Text("Learn") }.voice(.action).frame(minHeight: Target.least).contentShape(.rect)
+                HStack(spacing: Space.xs) { Image(systemName: "chevron.left"); Text(back) }.voice(.action).frame(minHeight: Target.least).contentShape(.rect)
                 #else
                 Image(systemName: "xmark").font(.title3.weight(.heavy)).frame(width: Target.least, height: Target.least).contentShape(.rect)
                 #endif
@@ -179,14 +181,20 @@ struct LessonScreen: View {
         }
     }
 
+    private var name: some View { Text(verbatim: session.lesson.title).font(.subheadline).foregroundStyle(.soft) }
+
     private var words: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Text(verbatim: session.lesson.title).font(.subheadline).foregroundStyle(.soft)
+            // With very large words what to do comes first, and the lesson's name after it.
+            if !typeSize.isAccessibilitySize { name }
             Text(verbatim: title).voice(.headline).minimumScaleFactor(0.5).foregroundStyle(session.stage == .yourMove ? .hot : .ink)
+                // On one line with very large words, or half of it is under the buttons. A tried move's name is longer.
+                .lineLimit(typeSize.isAccessibilitySize && session.tried == nil ? 1 : nil)
                 .accessibilityAddTraits(.isHeader).accessibilityIdentifier("lesson-title")
             if let aim, session.stage != .finished { Text(verbatim: aim).foregroundStyle(.soft).accessibilityIdentifier("lesson-goal") }
             if let said { Text(verbatim: said).voice(.name).accessibilityIdentifier("lesson-said") }
             if case .wrong(let tried) = session.stage, let reason = tried.reason { ExplanationText(explanation: Explanation(reason), answered: false) }
+            if typeSize.isAccessibilitySize { name }
             // The idea, before the first position and once more at the end.
             if session.index == 0 || session.stage == .finished {
                 ForEach(session.lesson.idea, id: \.self) { Text(verbatim: $0) }

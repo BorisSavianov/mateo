@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 (31 December 2026)
+
+- Learn: twelve lessons on the middlegame and the endgame, each played on the board
+- Endgame lessons end by playing a position out against Stockfish, or with ten practice puzzles that don't change your rating
+- "What's the plan?" in reviews and on the analysis board: what stands out in the position, and whether the engine's best moves are piece moves or pawn moves
+- A quiet slip with no proven reason now gets that reading by itself, with the lesson that fits
+
 ## 1.0.1 (31 December 2026)
 
 - A move you try in a review or a puzzle stays on the board, with its name, the reply and the reason, until you take it back

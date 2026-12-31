@@ -49,4 +49,16 @@ final class LearnScreenTests: XCTestCase {
         XCTAssertTrue(element("lesson-what-now").waitForExistence(timeout: 10))
         XCTAssertTrue(element("lesson-what-now").label.contains("1 of 3"), element("lesson-what-now").label)
     }
+
+    /// Whose move it is stays in view under the board, however large the words.
+    func testTheLargestText() throws {
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        app.tabBars.buttons["Learn"].firstMatch.tap()
+        press("lesson-what-now")
+        XCTAssertTrue(element("lesson-title").waitForExistence(timeout: 10))
+        keep("lesson-large")
+        XCTAssertLessThanOrEqual(element("lesson-title").frame.maxY, app.buttons["hint"].firstMatch.frame.minY, "the heading is out of view")
+        try app.audit()
+    }
 }

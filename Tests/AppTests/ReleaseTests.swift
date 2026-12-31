@@ -6,7 +6,7 @@ import Testing
 /// What the app has to carry before it is given to others.
 @MainActor @Suite struct ReleaseTests {
     @Test func theVersionIsTheRelease() {
-        #expect(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String == "1.0.1")
+        #expect(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String == "1.0.2")
     }
 
     @Test func theLicencesThatAskForTheirTextAreInTheApp() {

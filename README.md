@@ -26,6 +26,7 @@ On the App Store it is called **Mateo Chess**. The iPhone and Mac versions are o
 
 - **Play** a human-like opponent (Maia-3) at the strength, style and opening you choose, or Stockfish at full strength.
 - **Review** a finished game: the moments that decided it, the better move, how often players at your level find it, and a reason when one can be proved.
+- **Learn** the middlegame and the endgame in twelve lessons on the board, and ask "What's the plan?" of your own positions.
 - **Practise** with 150,000 puzzles from Lichess and new ones made from your own mistakes.
 - **Play across your devices:** one side on the Mac, one on the iPhone, directly over the local network. The two know each other through iCloud Keychain, or you pair them by checking that both show the same six-digit code.
 - **Bring a real board:** read a position from a photo with the iPhone, or use the iPhone as a chess clock.
