@@ -401,7 +401,14 @@ final class AppModel {
     // MARK: Puzzles
 
     private func openPuzzles(_ database: GameDatabase) {
-        let puzzles = PuzzlesModel(collection: TestHooks.puzzles, store: DatabasePractice(database: database, now: TestHooks.now), today: { TestHooks.today })
+        let puzzles = PuzzlesModel(collection: TestHooks.puzzles, store: DatabasePractice(database: database, now: TestHooks.now), today: { TestHooks.today },
+                                   check: { [weak self] position in
+            guard let lines = try await self?.judge(position, nodes: ReviewSettings().firstNodes, count: 1), let first = lines.first else {
+                throw CancellationError()
+            }
+            return first
+        })
+        puzzles.onLeft = { [weak self] in await self?.restUnlessPlaying() }
         puzzles.hear = { [weak self] in self?.hear($0) }
         puzzles.onRated = { [weak self] in self?.gameCenter.rated($0) }
         self.puzzles = puzzles
@@ -518,7 +525,10 @@ final class AppModel {
         var takeBack: @MainActor () -> Void
         var hint: @MainActor () -> Void
     }
-    @ObservationIgnored var screenActions: ScreenActions?
+    @ObservationIgnored var reviewActions: ScreenActions?
+    var screenActions: ScreenActions? {
+        reviewActions ?? puzzles?.session.map { session in ScreenActions(takeBack: { session.takeBack() }, hint: { session.showHint() }) }
+    }
 
     /// The review on the screen, over everything else.
     private(set) var openReview: ReviewModel?

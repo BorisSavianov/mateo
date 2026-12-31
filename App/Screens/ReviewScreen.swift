@@ -120,9 +120,9 @@ struct ReviewScreen: View {
                 if phase == .background { putAway() } else if phase == .active { model.resume(after: .away) }
             }
             #endif
-            .onAppear { app.screenActions = .init(takeBack: { [better] in better.takeBack() }, hint: { [better] in better.hint() }) }
+            .onAppear { app.reviewActions = .init(takeBack: { [better] in better.takeBack() }, hint: { [better] in better.hint() }) }
             .onDisappear {
-                app.screenActions = nil
+                app.reviewActions = nil
                 putAway()
             }
     }

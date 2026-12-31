@@ -74,8 +74,9 @@ struct PuzzleScreen: View {
     }
 
     private var board: some View {
-        // The tick of a best move, once you've found the last one.
-        let pin = session.stage == .solved ? puzzles.board.lastMove.map { (square: $0.to, label: MoveLabel.best) } : nil
+        // The tick of a best move, once you've found the last one, and the pin of a wrong one once it's judged.
+        var pin = session.stage == .solved ? puzzles.board.lastMove.map { (square: $0.to, label: MoveLabel.best) } : nil
+        if let tried = session.verdict, !tried.counts, let label = tried.name.label { pin = (tried.move.to, label) }
         #if os(macOS)
         return PinnedBoard(controller: puzzles.board, pin: pin, framed: true, use: .full)
         #else
@@ -143,8 +144,13 @@ struct PuzzleScreen: View {
             }
             .id("said")
             switch session.stage {
-            case .waiting, .yourMove: Text("Find the best move.").foregroundStyle(.soft)
-            case .wrong: Text("Try again, or look at the solution.").foregroundStyle(.soft)
+            case .waiting, .yourMove:
+                if let words = session.hintWords {
+                    Text(verbatim: words).voice(.name).accessibilityIdentifier("hint-words")
+                } else {
+                    Text("Find the best move.").foregroundStyle(.soft)
+                }
+            case .wrong: wrongWords
             case .solved, .shown:
                 if let patterns = PatternNames.list(session.card?.patterns ?? []) { Text(verbatim: patterns).voice(.name) }
                 Text(verbatim: session.solution.joined(separator: " ")).foregroundStyle(.soft).accessibilityIdentifier("solution")
@@ -160,6 +166,19 @@ struct PuzzleScreen: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    @ViewBuilder private var wrongWords: some View {
+        if let tried = session.verdict, let before = session.verdictBefore {
+            if tried.counts {
+                Text("\(before.san(for: tried.move)) is also strong, but not the move this puzzle is after.").accessibilityIdentifier("puzzle-verdict")
+            } else {
+                Text(verbatim: CoachWording.title(tried, before: before)).voice(.name).accessibilityIdentifier("puzzle-verdict")
+                if let reason = tried.reason { ExplanationText(explanation: Explanation(reason), answered: false) }
+            }
+        } else {
+            Text("Try again, or look at the solution.").foregroundStyle(.soft)
+        }
+    }
+
     private var buttons: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.m))
         return layout {
@@ -170,12 +189,11 @@ struct PuzzleScreen: View {
 
     @ViewBuilder private var mainButton: some View {
         switch session.stage {
-        case .waiting, .yourMove, .wrong:
-            Button { session.showSolution() } label: {
-                // One line, so that the button leaves the words above it their room.
-                Text("Show the solution").lineLimit(1).minimumScaleFactor(0.5)
-            }
-            .buttonStyle(QuietButton()).accessibilityIdentifier("show-solution")
+        case .waiting, .yourMove:
+            solutionButton
+        case .wrong:
+            Button { session.takeBack() } label: { Text("Take back").lineLimit(1).minimumScaleFactor(0.5) }
+                .buttonStyle(MainButton()).keyboardShortcut(.defaultAction).accessibilityIdentifier("take-back-try")
         case .solved, .shown:
             Button(session.index + 1 < session.cards.count ? "Next puzzle" : "Finish") { session.next() }
                 .buttonStyle(MainButton()).keyboardShortcut(.defaultAction).accessibilityIdentifier("next-puzzle")
@@ -184,9 +202,23 @@ struct PuzzleScreen: View {
         }
     }
 
+    private var solutionButton: some View {
+        Button { session.showSolution() } label: {
+            // One line, so that the button leaves the words above it their room.
+            Text("Show the solution").lineLimit(1).minimumScaleFactor(0.5)
+        }
+        .buttonStyle(QuietButton()).accessibilityIdentifier("show-solution")
+    }
+
     @ViewBuilder private var otherButton: some View {
         switch session.stage {
-        case .waiting, .yourMove, .wrong: EmptyView()
+        case .waiting, .yourMove:
+            if let title = HintLadder.button(after: session.hints?.rung ?? 0) {
+                Button { session.showHint() } label: { Text(title).lineLimit(1).minimumScaleFactor(0.5) }
+                    .buttonStyle(QuietButton()).disabled(!session.canHint).accessibilityIdentifier("hint")
+            }
+        case .wrong:
+            solutionButton
         case .solved, .shown:
             Button("Look again") { session.lookAgain() }.buttonStyle(QuietButton()).accessibilityIdentifier("look-again")
         case .finished:

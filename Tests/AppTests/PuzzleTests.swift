@@ -2,6 +2,7 @@ import BoardUI
 import ChessCore
 import Foundation
 import Storage
+import Review
 import Testing
 import Training
 @testable import MateoTest
@@ -52,7 +53,7 @@ actor MemoryPractice: PracticeStore {
         #expect(session.stage == .finished && session.whole == RatingChange(before: 1000, after: 1030))
     }
 
-    @Test func aWrongMoveGoesBackAndCountsOnce() async throws {
+    @Test func aWrongMoveStaysUntilTakenBackAndCountsOnce() async throws {
         var notes: [AttemptNote] = [], heard: [BoardSound] = []
         let board = BoardController()
         let session = PuzzleSession([Self.mate], board: board, rest: .zero) { notes.append($0); return nil }
@@ -60,14 +61,52 @@ actor MemoryPractice: PracticeStore {
         try await until("your move") { session.stage == .yourMove }
         let before = board.game
         board.play(Self.move("d1d7"))
-        #expect(session.stage == .wrong)
-        try await until("the board goes back") { board.game == before && board.movers == [.white] }
+        #expect(session.stage == .wrong && board.movers.isEmpty && board.game != before)
+        // Without an engine there is nothing to say about it, and you can still take it back.
+        #expect(session.verdict == nil)
+        session.takeBack()
+        #expect(session.stage == .yourMove && board.game == before && board.movers == [.white])
         board.play(Self.move("d1d2"))
-        try await until("the board goes back") { board.game == before && board.movers == [.white] }
+        session.takeBack()
         board.play(Self.move("d1d8"))
         #expect(session.stage == .solved && session.results == [false])
         try await until("the note") { !notes.isEmpty }
         #expect(notes.count == 1 && notes[0].wrong == "d1d7" && !notes[0].solved && heard == [.wrong, .wrong, .solved])
+    }
+
+    @Test func aWrongMoveIsNamedAndAnswered() async throws {
+        let board = BoardController()
+        let session = PuzzleSession([Self.mate], board: board, rest: .zero, check: { position in
+            guard let first = position.legalMoves().first else { throw CancellationError() }
+            // White is winning at the start, and level once the rook has left the back rank.
+            return ScoredLine(score: .centipawns(position.piece(on: Square("d1")!) == nil ? 0 : 900), moves: [first])
+        }) { _ in nil }
+        try await until("your move") { session.stage == .yourMove }
+        board.play(Self.move("d1d2"))
+        try await until("the verdict") { session.verdict != nil }
+        #expect(session.verdict?.name == .blunder && board.notes?.arrows.isEmpty == false)
+        session.takeBack()
+        #expect(session.verdict == nil && board.notes == nil)
+    }
+
+    @Test func aHintCountsAsMissedOnceAndClimbs() async throws {
+        var notes: [AttemptNote] = []
+        let board = BoardController()
+        let session = PuzzleSession([Self.mate], board: board, rest: .zero) { notes.append($0); return nil }
+        // Before it's your turn there is nothing to help with.
+        session.showHint()
+        #expect(session.hints == nil)
+        try await until("your move") { session.stage == .yourMove }
+        session.showHint()
+        session.showHint()
+        #expect(session.hints?.rung == 2 && board.hint == .init(from: Square("d1")!) && session.results == [false])
+        session.showHint()
+        session.showHint()
+        #expect(board.hint == .init(from: Square("d1")!, to: Square("d8")!) && !session.canHint)
+        board.play(Self.move("d1d8"))
+        #expect(session.stage == .solved && session.hints == nil)
+        try await until("the note") { !notes.isEmpty }
+        #expect(notes.count == 1 && notes[0].wrong == nil && !notes[0].solved)
     }
 
     @Test func theSolutionPlaysItselfAndCountsAsMissed() async throws {

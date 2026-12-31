@@ -62,12 +62,16 @@ final class PuzzlesModel {
     @ObservationIgnored private let store: any PracticeStore
     @ObservationIgnored private let today: @Sendable () -> LocalDay
     @ObservationIgnored private let rest: Duration
+    @ObservationIgnored private let check: BetterMove.Check?
     @ObservationIgnored private var wanted: Kind?
+    /// Told when a sitting is left, so that the engine's memory can come back.
+    @ObservationIgnored var onLeft: (@MainActor () async -> Void)?
 
     enum Kind: Sendable { case ten, daily, own, missed }
 
     init(collection: PuzzleCollection?, store: any PracticeStore, rest: Duration = .milliseconds(600),
-         today: @escaping @Sendable () -> LocalDay = { LocalDay(Date(), in: .current) }) {
+         today: @escaping @Sendable () -> LocalDay = { LocalDay(Date(), in: .current) }, check: BetterMove.Check? = nil) {
+        self.check = check
         self.collection = collection
         self.store = store
         self.rest = rest
@@ -165,7 +169,7 @@ final class PuzzlesModel {
             asksStart = true
             return
         }
-        let session = PuzzleSession(cards, board: board, rest: rest) { [weak self] in await self?.note($0) }
+        let session = PuzzleSession(cards, board: board, rest: rest, check: check) { [weak self] in await self?.note($0) }
         session.hear = { [weak self] in self?.hear?($0) }
         self.session = session
     }
@@ -182,6 +186,7 @@ final class PuzzlesModel {
     func leave() async {
         session?.leave()
         session = nil
+        await onLeft?()
         await refresh()
     }
 

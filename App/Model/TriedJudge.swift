@@ -19,6 +19,8 @@ final class TriedJudge {
     }
 
     private(set) var judged: Judged?
+    /// Told when a move has been judged.
+    @ObservationIgnored var onJudged: (() -> Void)?
     @ObservationIgnored private let check: BetterMove.Check
     @ObservationIgnored private var asked: Asked?
     @ObservationIgnored private var search: Task<Void, Never>?
@@ -43,6 +45,7 @@ final class TriedJudge {
                 guard line != nil, !Task.isCancelled else { return }
             }
             judged = Judged(before: new.before, tried: TriedMove(new.before, new.move, best: best, after: line, played: played))
+            onJudged?()
         }
     }
 

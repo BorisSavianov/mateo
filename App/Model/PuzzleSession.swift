@@ -1,6 +1,7 @@
 import BoardUI
 import ChessCore
 import Observation
+import Review
 import SwiftUI
 import Training
 
@@ -39,7 +40,7 @@ final class PuzzleSession {
         /// The opponent's move is being shown, or a reply.
         case waiting
         case yourMove
-        /// That wasn't it. The board goes back, and you can try again.
+        /// That wasn't it. It stays on the board until you take it back.
         case wrong
         case solved
         /// You asked for the solution.
@@ -59,8 +60,12 @@ final class PuzzleSession {
     private(set) var whole: RatingChange?
     /// The solution in words, once the puzzle is over.
     private(set) var solution: [String] = []
+    /// The help you've asked for with the move to find now.
+    private(set) var hints: HintLadder?
     let board: BoardController
 
+    /// Says what a wrong move was. Without an engine there is none.
+    private let judge: TriedJudge?
     @ObservationIgnored private var solving: PuzzleSolving?
     @ObservationIgnored private var game = Game()
     @ObservationIgnored private var moving: Task<Void, Never>?
@@ -71,18 +76,26 @@ final class PuzzleSession {
     @ObservationIgnored private let note: @MainActor (AttemptNote) async -> RatingChange?
     @ObservationIgnored var hear: (@MainActor ([BoardSound]) -> Void)?
 
-    init(_ cards: [PuzzleCard], board: BoardController, rest: Duration = .milliseconds(600), note: @escaping @MainActor (AttemptNote) async -> RatingChange?) {
+    init(_ cards: [PuzzleCard], board: BoardController, rest: Duration = .milliseconds(600), check: BetterMove.Check? = nil,
+         note: @escaping @MainActor (AttemptNote) async -> RatingChange?) {
+        judge = check.map { TriedJudge(check: $0) }
         self.cards = cards
         self.board = board
         self.rest = rest
         self.note = note
         results = Array(repeating: nil, count: cards.count)
+        judge?.onJudged = { [weak self] in self?.pointOut() }
         begin()
     }
 
     var card: PuzzleCard? { cards.indices.contains(index) ? cards[index] : nil }
     var isOver: Bool { stage == .solved || stage == .shown }
     var solvedCount: Int { results.count { $0 == true } }
+    /// What your wrong move was, once it has been looked at, and the position it was made in.
+    var verdict: TriedMove? { stage == .wrong ? judge?.judged?.tried : nil }
+    var verdictBefore: Position? { judge?.judged?.before }
+    var canHint: Bool { (stage == .yourMove || stage == .wrong) && (hints?.rung ?? 0) < 3 }
+    var hintWords: String? { solving.flatMap { solving in hints?.words(in: solving.position) } }
 
     func next() {
         guard isOver else { return }
@@ -90,7 +103,42 @@ final class PuzzleSession {
         begin()
     }
 
+    /// Takes a wrong move off the board, so that you can try another.
+    func takeBack() {
+        guard stage == .wrong else { return }
+        judge?.follow(nil, nil)
+        board.follow(game)
+        yourTurn()
+        board.hint = hints?.boardHint
+    }
+
+    /// A step more of help with the move to find. The first one counts the puzzle as missed.
+    func showHint() {
+        guard canHint, let solving else { return }
+        takeBack()
+        if hints == nil {
+            let theme = card?.patterns.first { PatternNames.name($0) != nil }
+            hints = HintLadder(solving.position, line: solving.rest, theme: theme)
+            self.solving?.noteHint()
+            settle()
+        } else {
+            hints?.climb()
+        }
+        board.hint = hints?.boardHint
+        if let hintWords { board.announce(hintWords) }
+    }
+
+    /// The reason's numbers and arrows, or else the reply, on the board with your move.
+    private func pointOut() {
+        guard let tried = verdict, !tried.counts else { return }
+        var notes = tried.reason.map(Explanation.init)?.shown(answered: false).notes ?? .init()
+        if notes.arrows.isEmpty, let reply = tried.reply { notes.arrows = [reply] }
+        board.notes = notes
+    }
+
     func leave() {
+        judge?.follow(nil, nil)
+        hints = nil
         moving?.cancel()
         board.onPlay = nil
         board.movers = []
@@ -100,6 +148,9 @@ final class PuzzleSession {
     func showSolution() {
         guard stage == .yourMove || stage == .wrong || stage == .waiting, solving != nil else { return }
         moving?.cancel()
+        judge?.follow(nil, nil)
+        hints = nil
+        board.hint = nil
         board.follow(game)
         let rest = solving?.showSolution() ?? []
         settle()
@@ -122,6 +173,8 @@ final class PuzzleSession {
     private func begin() {
         moving?.cancel()
         solution = []
+        hints = nil
+        judge?.follow(nil, nil)
         change = nil
         noted = false
         while let card {
@@ -166,6 +219,7 @@ final class PuzzleSession {
         case .ignored:
             board.follow(game)
         case .right(let reply):
+            hints = nil
             try? game.play(move)
             board.movers = []
             stage = .waiting
@@ -176,6 +230,7 @@ final class PuzzleSession {
                 yourTurn()
             }
         case .solved:
+            hints = nil
             try? game.play(move)
             hear?([.solved])
             settle()
@@ -185,12 +240,7 @@ final class PuzzleSession {
             settle()
             board.movers = []
             stage = .wrong
-            moving = Task { [weak self, rest] in
-                try? await Task.sleep(for: rest)
-                guard !Task.isCancelled, let self else { return }
-                board.follow(game)
-                board.movers = [you]
-            }
+            judge?.follow(solving?.position, move)
         }
     }
 
