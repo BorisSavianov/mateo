@@ -79,4 +79,17 @@ private let isWanted = ProcessInfo.processInfo.environment["MATEO_MEASURE_ENGINE
         print("M|memory, 2 s after leaving MB|\(Int(Measurement.memory))|200 250")
         #expect(Measurement.memory <= 250)
     }
+
+    /// The search behind "What's the plan?" where a review has kept none (docs/experiments/learn/gate.md).
+    @Test func aReading() async throws {
+        let folder = URL.temporaryDirectory.appending(path: "EngineMeasure-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = AppModel(folder: folder, keeper: DeviceIDKeeper(service: "app.mateo.device.unit-test"))
+        await app.open()
+        _ = try await app.engines.stockfish.stockfish()
+        try await measure("reading", target: 4_000, limit: 8_000) { position in
+            _ = Reading(position, lines: try await app.judge(position, nodes: 3_000_000, count: 3))
+        }
+        await app.engines.release()
+    }
 }

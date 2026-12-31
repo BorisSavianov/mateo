@@ -43,7 +43,8 @@ let package = Package(
         .testTarget(name: "StorageTests", dependencies: ["Storage", "SaveUntilKilled"], resources: [.copy("Fixtures")]),
         // Saves moves until the test closes it by force.
         .executableTarget(name: "SaveUntilKilled", dependencies: ["Storage"], path: "Tests/SaveUntilKilled"),
-        .testTarget(name: "ReviewTests", dependencies: ["Review"]),
+        // The real engine only for ReadingGate, which runs by hand.
+        .testTarget(name: "ReviewTests", dependencies: ["Review", "Engines"]),
         .testTarget(name: "TrainingTests", dependencies: ["Training"]),
         // The figures of the Progress screen from raw records, through the three modules that the app joins.
         .testTarget(name: "ProgressTests", dependencies: ["Storage", "Training", "Engines"], resources: [.copy("Fixtures")]),

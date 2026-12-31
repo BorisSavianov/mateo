@@ -56,6 +56,18 @@ import Testing
         #expect(!(try facts("6k1/5ppp/8/7Q/8/8/1B3PPP/6K1 w - - 0 1")).contains { $0.kind == .bareKing })
     }
 
+    @Test func pawnsBesideTheKingAreCoverToo() throws {
+        #expect(!(try facts("8/5pkp/6p1/7Q/5N2/8/5PPP/6K1 w - - 0 1")).contains { $0.kind == .bareKing })
+    }
+
+    /// Active pieces alone are not space, and there is none to claim with an enemy pawn in your half.
+    @Test func spaceNeedsPawnsForward() throws {
+        #expect(!(try facts("4k3/8/8/8/1Q6/8/4P3/4K3 w - - 0 1")).contains { $0.kind == .space })
+        #expect(!(try facts("4k3/8/8/2PPPP2/8/3p4/8/4K3 w - - 0 1")).contains { $0.kind == .space })
+        // Pawn for pawn as far forward as theirs.
+        #expect(!(try facts("4k3/8/8/3p4/1Q1P4/8/8/4K3 w - - 0 1")).contains { $0.kind == .space })
+    }
+
     @Test func anEndgameKingAtHome() throws {
         #expect(has(try facts("8/4k3/8/8/8/8/4P3/4K3 w - - 0 1"), .homeKing, "e1"))
         #expect(!(try facts("3qk3/8/8/8/8/8/4P3/3QK3 w - - 0 1")).contains { $0.kind == .homeKing })

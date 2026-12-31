@@ -30,6 +30,8 @@ public struct Reading: Sendable, Hashable {
     public let facts: [Fact]
     /// What kind the good moves are.
     public let moves: Moves?
+    /// How many of the engine's lines are good.
+    public let goodMoves: Int
     /// The kind of the move played, only where the good moves are all of the other kind.
     public let played: Moves?
     /// Two at most, in the order of the line.
@@ -50,6 +52,7 @@ public struct Reading: Sendable, Hashable {
         guard state == .read else {
             facts = []
             moves = nil
+            goodMoves = 0
             self.played = nil
             deeds = []
             line = []
@@ -57,7 +60,10 @@ public struct Reading: Sendable, Hashable {
         }
         let line = best.map { Self.playable($0.moves, from: position) } ?? []
         self.line = Array(line.prefix(5))
-        let kind = Self.kind(of: lines, in: position)
+        let good = Self.good(lines, in: position)
+        goodMoves = good.count
+        let kinds = Set(good.map { Self.kind(of: $0, in: position) })
+        let kind = kinds.count > 1 ? .either : kinds.first
         moves = kind
         self.played = played.flatMap { move in
             guard let kind, kind != .either, position.legalMoves().contains(move) else { return nil }
@@ -91,16 +97,15 @@ public struct Reading: Sendable, Hashable {
         position.piece(on: move.from)?.kind == .pawn ? .pawns : .pieces
     }
 
-    /// The kind of every line's first move that is as good as the best.
-    private static func kind(of lines: [ScoredLine], in position: Position) -> Moves? {
+    /// The first move of every line that is as good as the best.
+    private static func good(_ lines: [ScoredLine], in position: Position) -> [Move] {
         let side = position.sideToMove, legal = position.legalMoves()
-        guard let best = lines.first?.score.winningChance(for: side) else { return nil }
-        let kinds = Set(lines.compactMap { line -> Moves? in
+        guard let best = lines.first?.score.winningChance(for: side) else { return [] }
+        return lines.compactMap { line in
             guard best - line.score.winningChance(for: side) < allowance, let first = line.moves.first,
                   legal.contains(first) else { return nil }
-            return kind(of: first, in: position)
-        })
-        return kinds.count > 1 ? .either : kinds.first
+            return first
+        }
     }
 
     // MARK: What the line does
@@ -109,29 +114,32 @@ public struct Reading: Sendable, Hashable {
     private static func deeds(of line: [Move], from start: Position) -> [Deed] {
         let root = Fact.Board(start)
         var position = start, moved: Set<Square> = [], found: [Deed] = []
+        /// Where the move before this one took something.
+        var taken: Square?
         for (ply, move) in line.prefix(5).enumerated() {
             if ply.isMultiple(of: 2) {
                 let reply = line.indices.contains(ply + 1) ? line[ply + 1] : nil
-                let fresh = !moved.contains(move.from) && root.isIdle(move.from)
-                for deed in Self.deeds(of: move, in: position, reply: reply, idle: fresh)
+                let fromHome = !moved.contains(move.from) && root.isIdle(move.from) && root.isHome(move.from)
+                for deed in Self.deeds(of: move, in: position, reply: reply, fromHome: fromHome, takesBack: taken == move.to)
                 where !found.contains(where: { $0.name == deed.name }) {
                     found.append(deed)
                 }
                 moved.formUnion([move.from, move.to])
             }
+            taken = position.capturedSquare(by: move) == nil ? nil : move.to
             position = position.applying(move)
         }
         return Array(found.prefix(2))
     }
 
-    private static func deeds(of move: Move, in position: Position, reply: Move?, idle: Bool) -> [Deed] {
+    private static func deeds(of move: Move, in position: Position, reply: Move?, fromHome: Bool, takesBack: Bool) -> [Deed] {
         let board = Fact.Board(position), side = position.sideToMove
         guard let piece = position.piece(on: move.from) else { return [] }
         let after = position.applying(move)
         let taken = position.capturedSquare(by: move).flatMap { position.piece(on: $0) }
         var deeds: [Deed] = []
-        if idle { deeds.append(.bringsOut(piece.kind, from: move.from)) }
-        if piece.kind == .rook || piece.kind == .queen, move.to.file != move.from.file,
+        if fromHome, taken == nil { deeds.append(.bringsOut(piece.kind, from: move.from)) }
+        if piece.kind == .rook, taken == nil, board.rank(move.to, side) == 0, move.to.file != move.from.file,
            !board.pawns(side).contains(where: { $0.file == move.to.file }) {
             deeds.append(.takesFile(move.to.file))
         }
@@ -144,7 +152,7 @@ public struct Reading: Sendable, Hashable {
                 deeds.append(.gainsSpace)
             }
         }
-        if let taken, taken.kind != .pawn, piece.kind != .king, Self.isAnEvenTrade(piece.kind, taken.kind),
+        if let taken, !takesBack, taken.kind != .pawn, piece.kind != .king, Self.isAnEvenTrade(piece.kind, taken.kind),
            let reply, reply.to == move.to {
             deeds.append(.trades(piece.kind, taken.kind))
         }
@@ -187,7 +195,12 @@ public struct Reading: Sendable, Hashable {
                 }
             }
         }
-        return Array((all.filter(isUsed) + all.filter { !isUsed($0) }).prefix(3))
+        // One more piece that is doing nothing is enough, a knight or bishop before a rook or queen.
+        let rest = all.filter { !isUsed($0) }
+        let idle = rest.filter { $0.kind == .idle }
+        let minor = idle.first { [.knight, .bishop].contains(position.piece(on: $0.square)?.kind) }
+        let one = minor ?? idle.first
+        return Array((all.filter(isUsed) + rest.filter { $0.kind != .idle || $0 == one }).prefix(3))
     }
 }
 

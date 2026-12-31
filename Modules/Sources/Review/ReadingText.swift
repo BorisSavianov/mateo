@@ -33,7 +33,7 @@ public struct ReadingText: Sendable, Hashable {
         case .passedPawn: return "The pawn on \(square) is passed."
         case .isolatedPawn: return "The pawn on \(square) is isolated: its side has no pawn on the files beside it."
         case .doubledPawn: return "The pawn on \(square) is doubled."
-        case .outpost: return "No \(other) pawn can advance to attack \(square)."
+        case .outpost: return "The square \(square) is an outpost: no \(other) pawn can advance to attack it."
         case .pawnBreak: return "\(side) can break with a pawn to \(square)."
         case .space: return "\(side) has more space."
         case .bishopPair: return "\(side) has both bishops."
@@ -49,7 +49,8 @@ public struct ReadingText: Sendable, Hashable {
         case .breaks: "It breaks with a pawn."
         case .pushesPasser: "It pushes the passed pawn."
         case .gainsSpace: "It gains space."
-        case .trades(let own, let theirs): "It trades a \(own.name) for a \(theirs.name)."
+        case .trades(let own, let theirs):
+            own == theirs ? "It trades \(own.name)s." : "It trades a \(own.name) for a \(theirs.name)."
         case .kingComes: "It brings the king in."
         case .closesIn: "It aims a piece at the squares beside the king."
         }
@@ -69,8 +70,8 @@ extension Reading {
 
     private var movesSentence: String? {
         switch moves {
-        case .pieces: "The engine's top moves here are piece moves."
-        case .pawns: "The engine's top moves here are pawn moves."
+        case .pieces: goodMoves == 1 ? "The engine's best move here is a piece move." : "The engine's top moves here are piece moves."
+        case .pawns: goodMoves == 1 ? "The engine's best move here is a pawn move." : "The engine's top moves here are pawn moves."
         case .either: "Pawn and piece moves both work here."
         case nil: nil
         }

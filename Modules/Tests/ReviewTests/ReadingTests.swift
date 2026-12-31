@@ -42,7 +42,8 @@ private func line(_ centipawns: Int, _ text: String) -> ScoredLine {
     @Test func aKnightIsBroughtOut() {
         let reading = Reading(.start, lines: [line(30, "g1f3 g8f6")])
         #expect(reading.deeds == [.bringsOut(.knight, from: Square("g1")!)])
-        #expect(reading.facts.count == 3 && reading.facts.first?.square == Square("g1"))
+        // One more piece at home is enough, a knight or bishop before a rook or queen.
+        #expect(reading.facts.map(\.square.name) == ["g1", "b1"])
         #expect(reading.line == moves("g1f3 g8f6"))
     }
 
@@ -88,7 +89,7 @@ private func line(_ centipawns: Int, _ text: String) -> ScoredLine {
 
     @Test func theReadingInWords() {
         let reading = Reading(.start, lines: [line(30, "g1f3 g8f6"), line(-100, "e2e4 e7e5")], played: Move(uci: "a2a3"))
-        #expect(reading.text.summary == "The engine's top moves here are piece moves. The move played was a pawn move.")
+        #expect(reading.text.summary == "The engine's best move here is a piece move. The move played was a pawn move.")
         #expect(reading.text.points.first == "The knight on g1 is still on its starting square.")
         #expect(reading.text.deeds == ["It brings the knight out."])
     }
@@ -105,7 +106,7 @@ private func line(_ centipawns: Int, _ text: String) -> ScoredLine {
         ("r3k3/1pp5/8/8/8/8/1P1P4/1R2K3 w - - 0 1", "The a-file is open, and White has no rook on it."),
         ("4k3/8/8/8/p7/3p4/8/N3K3 w - - 0 1", "The pawn on d3 is passed."),
         ("6k1/5p2/8/7Q/8/8/1B3PPP/6K1 w - - 0 1", "Black's king has little cover, and more pieces aim at it than stand near it."),
-        ("4k3/1p4p1/8/8/4P3/5N2/8/4K3 w - - 0 1", "No Black pawn can advance to attack d5."),
+        ("4k3/1p4p1/8/8/4P3/5N2/8/4K3 w - - 0 1", "The square d5 is an outpost: no Black pawn can advance to attack it."),
     ])
     func factsInWords(fen: String, sentence: String) throws {
         let position = try Position(fen: fen)
@@ -116,6 +117,35 @@ private func line(_ centipawns: Int, _ text: String) -> ScoredLine {
     @Test func aPieceThatAimsBesideTheKingIsSaidToDoThat() throws {
         let reading = try read("6k1/5ppp/8/8/8/4N3/5PPP/6K1 w - - 0 1", [line(20, "e3f5 g8f8")])
         #expect(reading.text.deeds.contains("It aims a piece at the squares beside the king."))
+    }
+
+    @Test func twoGoodMovesAreCalledTheTopMoves() {
+        let reading = Reading(.start, lines: [line(30, "g1f3 g8f6"), line(25, "b1c3 g8f6"), line(-100, "e2e4 e7e5")])
+        #expect(reading.text.summary == "The engine's top moves here are piece moves.")
+    }
+
+    @Test func onlyAPieceFromItsStartingSquareIsBroughtOut() throws {
+        let boxed = try read("4k3/8/8/8/8/8/1P6/B3K3 w - - 0 1", [line(20, "b2b3 e8e7 a1d4")])
+        #expect(!boxed.deeds.contains { $0.name == "bringsOut" })
+        let recapture = try read("4k3/8/8/8/6b1/5N2/8/3QK3 w - - 0 1", [line(0, "e1f2 g4f3 d1f3")])
+        #expect(recapture.state == .read && !recapture.deeds.contains { $0.name == "bringsOut" }, "\(recapture)")
+    }
+
+    @Test func onlyARookOnTheBackRankTakesAFile() throws {
+        for (fen, moves) in [("4k3/pp4pp/8/8/8/8/PP4PP/Q3K3 w - - 0 1", "a1d1 e8e7"),
+                             ("4k3/pp4pp/8/R7/8/8/PP4PP/4K3 w - - 0 1", "a5d5 e8e7")] {
+            #expect(!(try read(fen, [line(20, moves)])).deeds.contains { $0.name == "takesFile" }, "\(moves)")
+        }
+    }
+
+    @Test func aRecaptureIsNotATradeYouMake() throws {
+        let reading = try read("7k/8/2b2n2/8/4B3/2N5/8/4R1K1 w - - 0 1", [line(0, "g1f2 c6e4 c3e4 f6e4 e1e4")])
+        #expect(reading.state == .read && !reading.deeds.contains { $0.name == "trades" }, "\(reading)")
+    }
+
+    @Test func tradingLikeForLikeIsSaidOnce() {
+        #expect(ReadingText.sentence(.trades(.queen, .queen)) == "It trades queens.")
+        #expect(ReadingText.sentence(.trades(.bishop, .knight)) == "It trades a bishop for a knight.")
     }
 
     @Test func aPieceAwayFromHomeWithNowhereToGo() throws {

@@ -184,7 +184,13 @@ extension Fact {
             return seen.count
         }
 
-        private var hasSpace: Bool { reach(us) - reach(them) >= Fact.spaceMargin }
+        /// Activity alone isn't space: more of our pawns than theirs have reached their fourth rank, and none of theirs
+        /// is in our half.
+        private var hasSpace: Bool {
+            func forward(_ side: Side) -> Int { pawns(side).filter { rank($0, side) >= 3 }.count }
+            guard forward(us) > forward(them), !pawns(them).contains(where: { rank($0, us) <= 3 }) else { return false }
+            return reach(us) - reach(them) >= Fact.spaceMargin
+        }
 
         private var mostAdvanced: Square? {
             pawns(us).min { (-rank($0, us), $0.index) < (-rank($1, us), $1.index) }
@@ -200,8 +206,9 @@ extension Fact {
         func isBare(_ side: Side) -> Bool {
             let king = position.kingSquare(of: side)
             guard rank(king, side) <= 1 else { return false }
+            // Beside the king or up to two ranks ahead.
             let cover = pawns(side).filter {
-                abs($0.file - king.file) <= 1 && (1...2).contains(rank($0, side) - rank(king, side))
+                abs($0.file - king.file) <= 1 && (0...2).contains(rank($0, side) - rank(king, side))
             }
             guard cover.count < 2 else { return false }
             let next = Square.all.filter { distance($0, king) == 1 }
