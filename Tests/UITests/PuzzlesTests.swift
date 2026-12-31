@@ -54,6 +54,21 @@ final class PuzzlesTests: XCTestCase {
         expect(element("puzzle-title"), "to move")
     }
 
+    func testHintsStepByStepAndCountAsMissed() throws {
+        open()
+        press("start-puzzles")
+        press("choose-start")
+        expect(element("puzzle-title"), "to move")
+        press("hint")
+        XCTAssertTrue(element("hint-words").waitForExistence(timeout: 5), "the idea comes first")
+        expect(element("puzzle-progress"), "Puzzle 1 of 10, 0 solved")
+        press("hint")
+        expect(element("hint-words"), "Try the")
+        try app.audit()
+        press("hint")
+        XCTAssertTrue(app.buttons["hint"].waitForNonExistence(timeout: 3), "there is no fourth step")
+    }
+
     func testTodaysPuzzleIsDoneOnce() throws {
         open()
         press("daily")
