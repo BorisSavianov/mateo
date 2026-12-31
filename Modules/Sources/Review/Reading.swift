@@ -24,6 +24,7 @@ public struct Reading: Sendable, Hashable {
     }
 
     public let state: State
+    public let position: Position
     public let side: Side
     /// Three at most, those the deeds use first. None unless the position is read.
     public let facts: [Fact]
@@ -41,6 +42,7 @@ public struct Reading: Sendable, Hashable {
 
     /// `lines` are the engine's from `position`, best first. Without any, only the facts can be told.
     public init(_ position: Position, lines: [ScoredLine], played: Move? = nil, inOpeningList: Bool = false) {
+        self.position = position
         side = position.sideToMove
         let best = lines.first
         let state: State = inOpeningList ? .opening : Self.isQuiet(position, best) ? .read : .tactics

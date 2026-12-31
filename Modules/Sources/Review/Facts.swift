@@ -89,16 +89,23 @@ extension Fact {
         /// A knight, bishop, rook or queen on its starting square, or with no move that doesn't lose material.
         func isIdle(_ square: Square) -> Bool {
             guard let piece = sight[square], piece.side == us, piece.kind != .pawn, piece.kind != .king else { return false }
-            let homes: [Int] = switch piece.kind {
-            case .knight: [1, 6]
-            case .bishop: [2, 5]
-            case .rook: [0, 7]
-            default: [3]
-            }
-            if rank(square, us) == 0, homes.contains(square.file) { return true }
+            if isHome(square) { return true }
             return !position.legalMoves().contains { move in
                 move.from == square && !loses(move)
             }
+        }
+
+        /// Whether the piece stands where one of its kind begins the game.
+        func isHome(_ square: Square) -> Bool {
+            guard let piece = sight[square], rank(square, piece.side) == 0 else { return false }
+            let files: [Int] = switch piece.kind {
+            case .knight: [1, 6]
+            case .bishop: [2, 5]
+            case .rook: [0, 7]
+            case .queen: [3]
+            default: []
+            }
+            return files.contains(square.file)
         }
 
         /// Whether the opponent wins more by taking on the landing square than the move itself took.

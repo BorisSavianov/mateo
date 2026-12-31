@@ -85,4 +85,36 @@ private func line(_ centipawns: Int, _ text: String) -> ScoredLine {
         let reading = Reading(.start, lines: [line(30, "e1e8")])
         #expect(reading.deeds.isEmpty && reading.moves == nil)
     }
+
+    @Test func theReadingInWords() {
+        let reading = Reading(.start, lines: [line(30, "g1f3 g8f6"), line(-100, "e2e4 e7e5")], played: Move(uci: "a2a3"))
+        #expect(reading.text.summary == "The engine's best moves here are all piece moves. The move played was a pawn move.")
+        #expect(reading.text.points.first == "The knight on g1 is still on its starting square.")
+        #expect(reading.text.deeds == ["It brings the knight out."])
+    }
+
+    @Test func tacticsAndOpeningsSaySoAndNothingElse() throws {
+        let check = try read("4k3/8/8/8/8/8/4r3/4K3 w - - 0 1", [])
+        #expect(check.text == ReadingText(summary: "Tactics come first here.", points: [], deeds: []))
+        let opening = Reading(.start, lines: [], inOpeningList: true)
+        #expect(opening.text == ReadingText(summary: "Still in the opening.", points: [], deeds: []))
+    }
+
+    @Test(arguments: [
+        ("r3k3/1pp5/8/8/8/8/1P1P4/R3K3 w - - 0 1", "The a-file is open."),
+        ("r3k3/1pp5/8/8/8/8/1P1P4/1R2K3 w - - 0 1", "The a-file is open, and White has no rook on it."),
+        ("4k3/8/8/8/p7/3p4/8/N3K3 w - - 0 1", "The pawn on d3 is passed."),
+        ("6k1/5p2/8/7Q/8/8/1B3PPP/6K1 w - - 0 1", "Black's king has little cover, and more pieces aim at it than stand near it."),
+    ])
+    func factsInWords(fen: String, sentence: String) throws {
+        let position = try Position(fen: fen)
+        let sentences = Fact.all(in: position).map { ReadingText.sentence($0, in: position) }
+        #expect(sentences.contains(sentence), "\(sentences)")
+    }
+
+    @Test func aPieceAwayFromHomeWithNowhereToGo() throws {
+        let position = try Position(fen: "4k3/8/8/8/8/8/1P6/B3K3 w - - 0 1")
+        let fact = try #require(Fact.all(in: position).first { $0.kind == .idle })
+        #expect(ReadingText.sentence(fact, in: position) == "The bishop on a1 has no safe square.")
+    }
 }
