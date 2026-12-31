@@ -87,7 +87,14 @@ struct ReviewScreen: View {
                 board.face(model.you ?? .white)
                 place = model.state == .finished ? 0 : model.done
                 show()
-                if let start = app.reviewStart, model.state == .finished { open(start, at: start == .moments ? model.moments.first?.place : 1) }
+                if let start = app.reviewStart, model.state == .finished {
+                    // A move that was asked for is shown as a moment where it's one.
+                    if let move = app.reviewMove {
+                        open(model.moments.contains { $0.place == move } ? .moments : start, at: move)
+                    } else {
+                        open(start, at: start == .moments ? model.moments.first?.place : 1)
+                    }
+                }
                 for await _ in NotificationCenter.default.notifications(named: ProcessInfo.thermalStateDidChangeNotification) {
                     await model.temperature(ProcessInfo.processInfo.thermalState)
                 }

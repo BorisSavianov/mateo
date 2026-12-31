@@ -537,11 +537,13 @@ final class AppModel {
 
     /// Where the review on the screen begins, or nil for its summary.
     private(set) var reviewStart: ReviewScreen.Tab?
+    /// The half-move it begins at, where one was asked for.
+    private(set) var reviewMove: Int?
 
     /// On the iPhone a saved game covers the app, and its review has to cover that, or closing it closes both.
     private(set) var reviewIsOverSavedGame = false
 
-    func openReview(of id: String, at start: ReviewScreen.Tab? = nil, overSavedGame: Bool = false) {
+    func openReview(of id: String, at start: ReviewScreen.Tab? = nil, move: Int? = nil, overSavedGame: Bool = false) {
         Task { [self] in
             await finishKeeping()
             await game?.session.finishSaving()
@@ -550,6 +552,7 @@ final class AppModel {
             // It saves as it goes, and iCloud gets it once it ends or stops.
             review.onRunning = { [weak self] in self?.sync?.hold($0 ? id : nil, for: .review) }
             reviewStart = start
+            reviewMove = move
             reviewIsOverSavedGame = overSavedGame
             openReview = review
         }

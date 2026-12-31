@@ -15,6 +15,8 @@ struct ProgressScreen: View {
                 if let progress = app.progress {
                     if let shown = progress.shown {
                         if shown.isEmpty { NothingYet(app: app) } else { figures(shown) }
+                        Rule(thickness: Stroke.block)
+                        HabitsSection(app: app)
                     } else if progress.failed {
                         Text("Your progress couldn’t be read.")
                         Button("Try again") { Task { await progress.refresh() } }.buttonStyle(QuietButton())
@@ -68,7 +70,7 @@ struct ProgressScreen: View {
                 }
             }
         } else {
-            Hint(title: "Puzzle rating", text: "It appears after your first puzzle.")
+            NotYet(title: "Puzzle rating", text: "It appears after your first puzzle.")
         }
     }
 
@@ -92,7 +94,7 @@ struct ProgressScreen: View {
     @ViewBuilder private func themes(_ figures: ProgressFigures) -> some View {
         let named = figures.themes.compactMap { theme in PatternNames.name(theme.name).map { (theme, $0) } }
         if named.isEmpty {
-            Hint(title: "Puzzles solved by theme", text: "A theme, such as forks, appears once you’ve met it in five puzzles.")
+            NotYet(title: "Puzzles solved by theme", text: "A theme, such as forks, appears once you’ve met it in five puzzles.")
         } else {
             VStack(alignment: .leading, spacing: Space.m) {
                 Text("Puzzles solved by theme").font(.subheadline).foregroundStyle(.soft).accessibilityAddTraits(.isHeader)
@@ -113,7 +115,7 @@ struct ProgressScreen: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("strength")
         } else {
-            Hint(title: "Strength against the computer",
+            NotYet(title: "Strength against the computer",
                  text: strength.missingGames == 1 ? "An estimate appears after 1 more finished game without hints or takebacks."
                      : "An estimate appears after \(strength.missingGames) more finished games without hints or takebacks.")
                 .accessibilityIdentifier("strength")
@@ -122,7 +124,7 @@ struct ProgressScreen: View {
 }
 
 /// A figure that isn't there yet, and what brings it: a question the sheet hasn't answered.
-private struct Hint: View {
+struct NotYet: View {
     let title: LocalizedStringKey
     let text: LocalizedStringKey
 
@@ -143,10 +145,10 @@ private struct NothingYet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            Hint(title: "Puzzle rating", text: "It appears after your first puzzle.")
-            Hint(title: "Days of practice", text: "Every day with a puzzle is marked in the month.")
-            Hint(title: "Puzzles solved by theme", text: "A theme, such as forks, appears once you’ve met it in five puzzles.")
-            Hint(title: "Strength against the computer", text: "An estimate appears after ten finished games without hints or takebacks.")
+            NotYet(title: "Puzzle rating", text: "It appears after your first puzzle.")
+            NotYet(title: "Days of practice", text: "Every day with a puzzle is marked in the month.")
+            NotYet(title: "Puzzles solved by theme", text: "A theme, such as forks, appears once you’ve met it in five puzzles.")
+            NotYet(title: "Strength against the computer", text: "An estimate appears after ten finished games without hints or takebacks.")
             Button("Go to Puzzles") { app.section = .puzzles }.buttonStyle(MainButton()).accessibilityIdentifier("go-to-puzzles")
         }
     }
