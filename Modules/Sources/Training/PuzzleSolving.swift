@@ -55,6 +55,14 @@ public struct PuzzleSolving: Sendable {
         self.line = line
     }
 
+    /// The moves still to come, yours first.
+    public var rest: [Move] { Array(line) }
+
+    /// You asked for help with it. It counts as missed, and you can go on.
+    public mutating func noteHint() {
+        if !isOver { decide(Verdict(solved: false, wrong: nil)) }
+    }
+
     public mutating func play(_ move: Move) -> Answer {
         guard !isOver, position.legalMoves().contains(move) else { return .ignored }
         let next = position.applying(move)

@@ -120,4 +120,28 @@ import Testing
             try PuzzleSolving(fen: fen, line: line, opponentMovesFirst: opponentFirst)
         }
     }
+
+    /// A hint fails the puzzle as a wrong move does, and you can still solve it.
+    @Test func aHintCountsAsMissed() throws {
+        var puzzle = try backRank()
+        #expect(puzzle.rest == [move("d1d8"), move("e2e8"), move("d8e8")])
+        puzzle.noteHint()
+        #expect(puzzle.verdict == PuzzleSolving.Verdict(solved: false, wrong: nil) && !puzzle.isOver)
+        #expect(puzzle.play(move("d1d8")) == .right(reply: move("e2e8")))
+        #expect(puzzle.rest == [move("d8e8")])
+        #expect(puzzle.play(move("d8e8")) == .solved)
+        #expect(puzzle.verdict == PuzzleSolving.Verdict(solved: false, wrong: nil))
+    }
+
+    /// The first thing that fails it is what is written.
+    @Test func aHintAfterAWrongMoveOrTheEndChangesNothing() throws {
+        var puzzle = try backRank()
+        #expect(puzzle.play(move("h2h3")) == .wrong)
+        puzzle.noteHint()
+        #expect(puzzle.verdict == PuzzleSolving.Verdict(solved: false, wrong: "h2h3"))
+        var solved = try twoMates()
+        #expect(solved.play(move("d1d8")) == .solved)
+        solved.noteHint()
+        #expect(solved.verdict == PuzzleSolving.Verdict(solved: true, wrong: nil) && solved.rest.isEmpty)
+    }
 }
