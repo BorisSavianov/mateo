@@ -35,6 +35,16 @@ private func moves(_ text: String) -> [Move] { text.split(separator: " ").map { 
         #expect(model.notes?.numbers == [Square("g1")!: 1, Square("b1")!: 2])
     }
 
+    @Test func beforeYouAnswerTheLineDoesNotOrderTheFacts() {
+        let model = model()
+        // The line brings the g1 knight out, so told in full that knight comes first: it would point to the move.
+        model.open(.start, played: nil, stored: Self.quiet, hidesAnswer: true)
+        #expect(model.shown?.facts == Reading(.start, lines: []).facts)
+        #expect(model.notes?.numbers[Square("g1")!] == nil)
+        model.open(.start, played: nil, stored: Self.quiet)
+        #expect(model.shown?.facts == Reading(.start, lines: Self.quiet).facts && model.notes?.numbers[Square("g1")!] == 1)
+    }
+
     @Test func keptLinesAreNotSearchedAgain() async {
         let count = Count()
         let model = model { _ in

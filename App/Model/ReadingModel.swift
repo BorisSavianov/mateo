@@ -21,6 +21,8 @@ final class ReadingModel {
     static let nodes = 3_000_000, count = 3
 
     private(set) var state = State.closed
+    /// Told as before your answer.
+    @ObservationIgnored private var hidesAnswer = false
     @ObservationIgnored private let ask: Ask
     @ObservationIgnored private let isOpening: (Position) -> Bool
     @ObservationIgnored private var search: Task<Void, Never>?
@@ -44,10 +46,12 @@ final class ReadingModel {
     /// What is told, once there is something to tell.
     var shown: Reading? {
         switch state {
-        case .open(let reading), .engineFailed(let reading): reading
+        case .open(let reading), .engineFailed(let reading): hidesAnswer ? reading.beforeAnswer : reading
         case .closed, .searching: nil
         }
     }
+
+    var engineFailed: Bool { if case .engineFailed = state { true } else { false } }
 
     /// The facts' numbers on their squares.
     var notes: BoardController.Notes? {
@@ -59,8 +63,9 @@ final class ReadingModel {
     }
 
     /// `onlyIfQuiet` is for a reading nobody asked for: it shows only where plans are what matters.
-    func open(_ position: Position, played: Move?, stored: [ScoredLine]?, onlyIfQuiet: Bool = false) {
+    func open(_ position: Position, played: Move?, stored: [ScoredLine]?, onlyIfQuiet: Bool = false, hidesAnswer: Bool = false) {
         close()
+        self.hidesAnswer = hidesAnswer
         let opening = isOpening(position)
         let read = { (lines: [ScoredLine]) in Reading(position, lines: lines, played: played, inOpeningList: opening) }
         let show = { [unowned self] (reading: Reading) in

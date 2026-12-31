@@ -27,7 +27,7 @@ public struct Reading: Sendable, Hashable {
     public let position: Position
     public let side: Side
     /// Three at most, those the deeds use first. None unless the position is read.
-    public let facts: [Fact]
+    public private(set) var facts: [Fact]
     /// What kind the good moves are.
     public let moves: Moves?
     /// How many of the engine's lines are good.
@@ -38,6 +38,13 @@ public struct Reading: Sendable, Hashable {
     public let deeds: [Deed]
     /// The best line, five half-moves at most.
     public let line: [Move]
+
+    /// As it's told before you have answered: the facts the line makes most of don't come first, which would point to the move.
+    public var beforeAnswer: Reading {
+        var reading = self
+        if state == .read { reading.facts = Self.facts(of: position, deeds: []) }
+        return reading
+    }
 
     /// A move is good when it gives away less than this of the winning chance (data reference, section 14).
     static let allowance = 5.0

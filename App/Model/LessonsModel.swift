@@ -69,6 +69,8 @@ final class LessonsModel {
     }
 
     private func keep(_ id: String, _ count: Int) async {
+        // What's stored may not have been read yet: a lesson can be opened from a reading.
+        if let kept = try? await store.solved([id])[id] { solved[id] = max(kept, solved[id, default: 0]) }
         guard count > solved[id, default: 0] else { return }
         solved[id] = count
         do { try await store.set(id, solved: count) } catch { failed = true }

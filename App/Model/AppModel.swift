@@ -424,6 +424,8 @@ final class AppModel {
         lessons.onLeft = { [weak self] in await self?.restUnlessPlaying() }
         lessons.hear = { [weak self] in self?.hear($0) }
         self.lessons = lessons
+        // A reading can open a lesson before the Learn screen has been seen.
+        Task { await lessons.refresh() }
         #if !MATEO_TEST
         gameCenter.signIn()
         #endif

@@ -34,6 +34,23 @@ import Testing
         }
     }
 
+    private func position(_ id: String, _ index: Int) throws -> (Position, [String]) {
+        let lesson = try #require(Course.lessons.first { $0.id == id })
+        guard case .find(let answers, _) = lesson.positions[index].task else { throw CancellationError() }
+        return (try Position(fen: lesson.positions[index].fen), answers)
+    }
+
+    @Test func theTradeAskedForIsATrade() throws {
+        let (board, answers) = try position("trades", 0)
+        let take = try #require(Move(uci: answers[0]))
+        #expect(board.applying(take).legalMoves().contains { $0.to == take.to }, "the queen is taken back")
+    }
+
+    @Test(arguments: [("idle-piece", 0, "c1g5"), ("pawn-breaks", 1, "c7c5"), ("space", 1, "d4b3"), ("space", 3, "c6d4")])
+    func aMoveThatDoesWhatIsAskedIsAccepted(id: String, index: Int, move: String) throws {
+        #expect(try position(id, index).1.contains(move))
+    }
+
     private static func best(_ position: Position, nodes: Int) async throws -> ScoredLine {
         let line = try await engine.get().search(position, nodes: nodes, lines: 1, priority: .background).lines[0]
         let side = position.sideToMove

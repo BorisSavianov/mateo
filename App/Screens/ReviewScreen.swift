@@ -117,10 +117,17 @@ struct ReviewScreen: View {
             .onChange(of: judge.judged) { if !better.isOn { show() } }
             .onChange(of: better.state) { _, new in
                 // A move tried or a line played takes the board.
-                if new != .off && new != .trying { reading.close() }
+                if new != .off && new != .trying {
+                    // The numbers go with the reading, before the answer draws its own.
+                    if reading.shown != nil { board.notes = nil }
+                    reading.close()
+                }
                 if better.isAnswered { answered.insert(place); pointOut() }
             }
-            .onChange(of: reading.state) { if better.isOn { board.notes = reading.notes } else { show() } }
+            .onChange(of: reading.state) {
+                if !better.isOn { return show() }
+                if better.state == .trying { board.notes = reading.notes }
+            }
             .sheet(item: $lesson) { LessonSheet(app: app, session: $0) }
             .onChange(of: model.done) { if showsProgress { place = model.done } }
             .onChange(of: model.state) { old, new in
@@ -218,6 +225,8 @@ struct ReviewScreen: View {
         engine.follow(tab == .moves && !showsProgress ? wantedLines : nil)
         judgeYourMove()
         readByItself()
+        // Closed and opened again in one go, the reading looks unchanged, so nothing else would draw it.
+        if reading.shown != nil { show() }
     }
 
     /// Whether the move shown is one to ask about: yours, or any where your side isn't known.
@@ -230,12 +239,13 @@ struct ReviewScreen: View {
 
     private func readPlan(onlyIfQuiet: Bool = false) {
         reading.open(model.line.positions[place - 1], played: model.line.moves[place - 1], stored: model.figures.key[place],
-                     onlyIfQuiet: onlyIfQuiet)
+                     onlyIfQuiet: onlyIfQuiet, hidesAnswer: tab == .moments && !answered.contains(place) && model.isSlip(place))
     }
 
     private func togglePlan() {
         guard reading.state == .closed else { return reading.close() }
-        if better.state == .showing { better.stop() }
+        // A line or a try left on the board is taken off: the reading is about the position before your move.
+        if better.state == .showing || better.verdict != nil { better.stop() }
         readPlan()
     }
 

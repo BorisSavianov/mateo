@@ -12,7 +12,7 @@ enum CoachWording {
         case .wins(let kind): String(localized: "You can win a \(BoardWording.name(kind)).")
         case .saves(let kind): String(localized: "Your \(BoardWording.name(kind)) is in danger.")
         case .check: String(localized: "Look for a check.")
-        case .quiet: String(localized: "It's a quiet move: nothing is won by force.")
+        case .quiet: String(localized: "Nothing is won by force.")
         }
     }
 

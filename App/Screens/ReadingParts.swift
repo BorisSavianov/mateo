@@ -27,7 +27,7 @@ struct PlanText: View {
     var body: some View {
         if model.state == .searching { Text("Reading the position…").foregroundStyle(.soft) }
         if let shown = model.shown {
-            ReadingView(reading: shown, full: full, engineFailed: model.state == .engineFailed(shown))
+            ReadingView(reading: shown, full: full, engineFailed: model.engineFailed)
             // Only where the reading may say what kind of move is right.
             if full, let openLesson, let lesson = Course.lessons.first(where: { $0.id == LessonLink.id(for: shown) }) {
                 Button { openLesson(lesson) } label: { Text("Lesson: \(lesson.title)").multilineTextAlignment(.center) }

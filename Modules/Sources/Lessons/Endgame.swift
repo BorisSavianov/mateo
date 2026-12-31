@@ -31,7 +31,7 @@ extension Course {
             LessonPosition(fen: "8/5pk1/6p1/7p/P6P/6P1/5PK1/8 w - - 0 1",
                            prompt: "Your a-pawn is far from everything else. Use it.",
                            task: .find(answers: ["a4a5"],
-                                       why: "Black's king has to walk over to stop it, and meanwhile yours gets at the pawns on the other side."),
+                                       why: "Black's king is far outside the pawn's square, so nothing can stop the pawn."),
                            shows: ["passedPawn"]),
             LessonPosition(fen: "8/5pk1/6p1/7p/P6P/6P1/5PK1/8 w - - 0 1",
                            prompt: "Win this endgame with the help of your a-pawn.",
@@ -53,7 +53,7 @@ extension Course {
             LessonPosition(fen: "4k3/7R/8/4P3/3K4/8/8/r7 b - - 0 1",
                            prompt: "Hold the draw. Where does your rook keep their king back?",
                            task: .find(answers: ["a1a6"],
-                                       why: "On your third rank the rook stops White's king from coming forward. This is the Philidor defense.")),
+                                       why: "On your third rank the rook keeps White's king off that rank. This is the Philidor defense.")),
             LessonPosition(fen: "4k3/7R/r7/4P3/3K4/8/8/8 b - - 0 1",
                            prompt: "Hold the position against White's king and pawn.",
                            task: .playOut(.hold(moves: 20)))

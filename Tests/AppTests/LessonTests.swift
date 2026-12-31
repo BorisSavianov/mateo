@@ -113,6 +113,20 @@ private actor MemoryLessons: LessonStore {
         #expect(lessons.solved == ["test": 3])
     }
 
+    @Test func aLessonOpenedBeforeProgressIsReadTakesNothingAway() async {
+        let store = MemoryLessons(["test": 2])
+        let lessons = LessonsModel([Self.lesson], store: store, check: Self.fakeCheck)
+        lessons.start(Self.lesson) // as from a reading, before the Learn screen has been seen
+        lessons.session?.board.play(Self.move("d1d8"))
+        await lessons.leave()
+        let kept = await store.kept
+        #expect(kept == ["test": 2])
+    }
+
+    @Test func aQuietHintSaysNothingAboutTheKindOfMove() {
+        #expect(CoachWording.idea(.quiet) == "Nothing is won by force.", "the answer may be a capture")
+    }
+
     // MARK: Playing a position out
 
     /// White, a pawn up with only the kings beside it.

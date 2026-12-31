@@ -154,6 +154,22 @@ final class ReviewScreenTests: XCTestCase {
 
     /// The first key moment is a slip with no proven reason, so "What's the plan?" is open there: the board speaks,
     /// and nothing gives the better move away.
+    /// The reading is about the position before the move, whatever was on the board.
+    func testTheReadingAfterYouFindTheMove() throws {
+        app.launch()
+        finished()
+        press("open-moments")
+        press("plan") // back to the move
+        press("find-better")
+        move("b4", "b5")
+        reads("try-state", "b5 is the best move.")
+        press("plan")
+        XCTAssertTrue(element("reading").waitForExistence(timeout: 30))
+        reads("square-b4", "pawn")
+        press("All moves")
+        reads("square-c1", "bishop") // Bb2 is not yet played where the reading is shown
+    }
+
     func testAQuietSlipIsRead() throws {
         app.launch()
         finished()
