@@ -47,6 +47,8 @@ let package = Package(
         .testTarget(name: "ReviewTests", dependencies: ["Review", "Engines"]),
         .testTarget(name: "TrainingTests", dependencies: ["Training"]),
         .testTarget(name: "LessonsTests", dependencies: ["Lessons"]),
+        // Every position of every lesson, looked at by the engine with LESSONS_CHECK=1.
+        .testTarget(name: "LessonContentTests", dependencies: ["Lessons", "Review", "Engines", "ChessCore"]),
         // The figures of the Progress screen from raw records, through the three modules that the app joins.
         .testTarget(name: "ProgressTests", dependencies: ["Storage", "Training", "Engines"], resources: [.copy("Fixtures")]),
         .testTarget(name: "ScanningTests", dependencies: ["Scanning"], resources: [.copy("Fixtures")]),
