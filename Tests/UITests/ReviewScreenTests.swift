@@ -163,6 +163,7 @@ final class ReviewScreenTests: XCTestCase {
         move("d2", "d4")
         reads("move-title", "Your line")
         XCTAssertTrue(app.buttons["2.d4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element("your-move").waitForExistence(timeout: 30), "your own move gets a name")
         XCTAssertTrue(element("best-lines").waitForExistence(timeout: 30))
         keep("your-line")
         try app.audit(overCutRows: true)

@@ -24,6 +24,8 @@ struct ReviewScreen: View {
     /// Looking for a better move at a key moment, or watching a line.
     @State private var better: BetterMove
     @State private var engine: EngineLines
+    /// What the last move of a line of your own is.
+    @State private var judge: TriedJudge
     /// Key moments whose better move you've found or seen.
     @State private var answered: Set<Int> = []
     /// Looking at what's there while the review isn't finished.
@@ -50,11 +52,13 @@ struct ReviewScreen: View {
         _walk = State(initialValue: LineWalk(start: model.line.start, moves: model.line.moves, variations: model.variations))
         let board = BoardController()
         _board = State(initialValue: board)
-        _better = State(initialValue: BetterMove(board: board) { position in
+        let check: BetterMove.Check = { position in
             let lines = try await app.judge(position, nodes: ReviewSettings().firstNodes, count: 1)
             guard let first = lines.first else { throw CancellationError() }
             return first
-        })
+        }
+        _better = State(initialValue: BetterMove(board: board, check: check))
+        _judge = State(initialValue: TriedJudge(check: check))
         _engine = State(initialValue: EngineLines { try await app.judge($0, nodes: EngineLines.nodes, count: EngineLines.count) })
     }
 
@@ -98,6 +102,7 @@ struct ReviewScreen: View {
             .onChange(of: showsProgress) { moved() }
             .onChange(of: model.figures.key.count) { if !better.isOn { show() } }
             .onChange(of: model.variations) { walk.update(model.variations) }
+            .onChange(of: judge.judged) { if !better.isOn { show() } }
             .onChange(of: better.state) { if better.isAnswered { answered.insert(place); pointOut() } }
             .onChange(of: model.done) { if showsProgress { place = model.done } }
             .onChange(of: model.state) { old, new in
@@ -126,6 +131,7 @@ struct ReviewScreen: View {
     private func putAway() {
         better.stop()
         engine.follow(nil)
+        judge.follow(nil, nil)
         #if os(iOS)
         let task = UIApplication.shared.beginBackgroundTask()
         #endif
@@ -190,6 +196,24 @@ struct ReviewScreen: View {
         if tab != .moves || showsProgress, walk.isInBranch { return place = place }
         show()
         engine.follow(tab == .moves && !showsProgress ? wantedLines : nil)
+        judgeYourMove()
+    }
+
+    /// The last move of your own line, held against the game's where it replaces one.
+    private func judgeYourMove() {
+        guard tab == .moves, !showsProgress, walk.isInBranch, let move = walk.path.last else { return judge.follow(nil, nil) }
+        let before = walk.path.dropLast().reduce(walk.start) { $0.applying($1) }
+        var played: (move: Move, chance: Double)?
+        if walk.branch.count == 1, place < model.done, let review = model.review {
+            played = (walk.moves[place], review.moves[place].after)
+        }
+        judge.follow(before, move, played: played)
+    }
+
+    /// What is known about the move of yours that the board shows.
+    private var judged: TriedJudge.Judged? {
+        guard tab == .moves, walk.isInBranch, let judged = judge.judged, walk.path.last == judged.tried.move else { return nil }
+        return judged
     }
 
     private func show() {
@@ -200,9 +224,17 @@ struct ReviewScreen: View {
         } else {
             // A move just made on the board is there already.
             if board.game.position != walk.position || board.game.moves.isEmpty != walk.path.isEmpty { board.follow(walk.game) }
-            board.notes = tab == .moments && !showsProgress ? model.explanation(at: place)?.shown(answered: answered.contains(place)).notes : nil
+            board.notes = tab == .moments && !showsProgress ? model.explanation(at: place)?.shown(answered: answered.contains(place)).notes : judgedNotes
         }
         board.movers = tab == .moves && !showsProgress ? [.white, .black] : []
+    }
+
+    /// The reason's numbers and arrows, or else the reply, for a poor move of your own.
+    private var judgedNotes: BoardController.Notes? {
+        guard let tried = judged?.tried, !tried.counts else { return nil }
+        var notes = tried.reason.map(Explanation.init)?.shown(answered: false).notes ?? .init()
+        if notes.arrows.isEmpty, let reply = tried.reply { notes.arrows = [reply] }
+        return notes
     }
 
     /// You found it: the numbers belong to the position before, and most of them are still there.
@@ -215,7 +247,7 @@ struct ReviewScreen: View {
     /// The pin of the move on the board, unless the board shows something else.
     private var pin: (square: Square, label: MoveLabel)? {
         if better.isOn { return better.pin }
-        if walk.isInBranch { return nil }
+        if walk.isInBranch { return judged.flatMap { judged in judged.tried.name.label.map { (judged.tried.move.to, $0) } } }
         if tab == .moments, answered.contains(place), model.explanation(at: place)?.givesItAway == true { return nil }
         return model.pin(at: place)
     }
@@ -794,7 +826,22 @@ struct ReviewScreen: View {
         if !walk.isInBranch, model.figures.key[place] != nil {
             keyLines
         } else {
+            if walk.isInBranch { yourMove }
             EngineLinesView(title: walk.isInBranch || place == 0 ? "Best moves next" : "Best moves here", engine: engine, oneRow: isTight, point: point, play: play)
+        }
+    }
+
+    @ViewBuilder private var yourMove: some View {
+        if let judged {
+            VStack(alignment: .leading, spacing: Space.s) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                    if let label = judged.tried.name.label { Pin(label: label, size: 28).alignmentGuide(.firstTextBaseline) { $0.height * 0.75 } }
+                    Text(verbatim: CoachWording.title(judged.tried, before: judged.before)).voice(.name).foregroundStyle(.ink)
+                        .accessibilityIdentifier("your-move")
+                }
+                if let reason = judged.tried.reason { ExplanationText(explanation: Explanation(reason), answered: false) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
