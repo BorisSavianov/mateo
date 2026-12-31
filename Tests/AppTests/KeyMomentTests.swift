@@ -47,18 +47,24 @@ private func moves(_ text: String) -> [Move] { text.split(separator: " ").map { 
 }
 
 @MainActor @Suite struct BetterMoveTests {
-    /// Black has just played e5, and White's best is taken to be Nf3.
+    /// Black has just played e5, White's best is taken to be Nf3, and Qh5 was played.
     private nonisolated static let moment = BetterMove.Moment(before: moves("e2e4 e7e5").reduce(.start) { $0.applying($1) }, played: moves("d1h5")[0],
-                                                  line: moves("g1f3 b8c6 f1b5"), best: .centipawns(30))
+                                                              line: moves("g1f3 b8c6 f1b5"), best: .centipawns(30), playedChance: 40)
 
-    private func trial(_ scores: [String: Score] = [:]) -> BetterMove {
+    private nonisolated static func answer(_ score: Int, _ reply: String) -> ScoredLine {
+        ScoredLine(score: .centipawns(score), moves: moves(reply))
+    }
+
+    private func trial(_ lines: [String: ScoredLine] = [:], praise: MoveLabel? = nil, moment: BetterMove.Moment = moment) -> BetterMove {
         let board = BoardController()
-        let trial = BetterMove(board: board, pace: .milliseconds(2)) { position in
-            for (move, score) in scores where Self.moment.before.applying(moves(move)[0]) == position { return score }
+        var moment = moment
+        moment.praise = praise
+        let trial = BetterMove(board: board, pace: .milliseconds(2)) { [before = moment.before] position in
+            for (move, line) in lines where before.applying(moves(move)[0]) == position { return line }
             throw CancellationError()
         }
         board.onPlay = { trial.tried($0) }
-        trial.begin(Self.moment)
+        trial.begin(moment)
         return trial
     }
 
@@ -69,68 +75,114 @@ private func moves(_ text: String) -> [Move] { text.split(separator: " ").map { 
         }
     }
 
-    @Test func theBestMoveNeedsNoSearch() async {
+    private func judged(_ trial: BetterMove) async {
+        while trial.state == .checking { await trial.settled() }
+    }
+
+    @Test func theBestMoveNeedsNoSearch() {
         let trial = trial()
         #expect(trial.state == .trying && trial.board.game.position == Self.moment.before)
         press(trial, "g1f3")
-        #expect(trial.state == .right(moves("g1f3")[0]) && trial.isAnswered)
-        #expect(trial.words == "Nf3 is the best move.")
+        #expect(trial.verdict?.name == .best && trial.isAnswered && !trial.canTakeBack)
+        #expect(trial.words == "Nf3 is the best move. Better than Qh5, which was played.")
+        #expect(trial.pin?.label == .best && trial.pin?.square == Square("f3"))
+    }
+
+    @Test func findingItCanBeBrilliant() {
+        let trial = trial(praise: .brilliant)
+        press(trial, "g1f3")
+        #expect(trial.verdict?.name == .brilliant && trial.pin?.label == .brilliant)
+        #expect(trial.words == "Nf3 is brilliant. Better than Qh5, which was played.")
     }
 
     @Test func aMoveThatLosesLittleCounts() async {
-        let trial = trial(["f1c4": .centipawns(10)])
+        let trial = trial(["f1c4": Self.answer(10, "g8f6")])
         press(trial, "f1c4")
         #expect(trial.state == .checking)
-        await trial.settled()
-        #expect(trial.words == "Bc4 is good. The best move is Nf3.")
+        await judged(trial)
+        #expect(trial.words == "Bc4 is a good move. Better than Qh5, which was played. The best move is Nf3.")
+        #expect(trial.isAnswered && trial.pin == nil)
     }
 
     /// Thirty hundredths against minus thirty is 5.5 points of the winning chance.
-    @Test func aMoveThatLosesFivePointsGoesBack() async {
-        let trial = trial(["f2f4": .centipawns(-30)])
+    @Test func aPoorMoveStaysUntilYouTakeItBack() async {
+        let trial = trial(["f2f4": Self.answer(-30, "e5f4")])
         press(trial, "f2f4")
-        while trial.state == .checking { await trial.settled() }
-        #expect(trial.state == .wrong(moves("f2f4")[0]) && trial.words == "f4 isn't it. Try again.")
-        await trial.settled()
-        #expect(trial.board.game.position == Self.moment.before)
-        // And you can go on trying.
+        await judged(trial)
+        #expect(trial.verdict?.name == .inaccuracy && !trial.isAnswered && trial.canTakeBack)
+        #expect(trial.board.game.position == Self.moment.before.applying(moves("f2f4")[0]))
+        #expect(trial.board.movers.isEmpty && trial.board.notes?.arrows.first == moves("e5f4")[0])
+        #expect(trial.pin?.label == .inaccuracy)
+        trial.takeBack()
+        #expect(trial.state == .trying && trial.board.game.position == Self.moment.before)
+        #expect(trial.board.movers == [.white] && trial.board.notes == nil && trial.pin == nil)
         press(trial, "g1f3")
         #expect(trial.isAnswered)
     }
 
-    @Test func thePlayedMoveIsNoAnswer() async {
-        let trial = trial()
+    @Test func thePlayedMoveIsJudgedLikeAnyOther() async {
+        let trial = trial(["d1h5": Self.answer(-60, "b8c6")])
         press(trial, "d1h5")
-        #expect(trial.words == "Qh5 is the move that was played. Try another.")
-        await trial.settled()
-        #expect(trial.board.game.position == Self.moment.before)
+        await judged(trial)
+        #expect(trial.words == "Qh5 is an inaccuracy. It's the move that was played.")
+    }
+
+    /// Either rook mates, and the line has only one of them.
+    @Test func aMoveThatEndsTheGameNeedsNoSearch() throws {
+        let mates = BetterMove.Moment(before: try Position(fen: "6k1/5ppp/8/8/8/8/5PPP/R2R2K1 w - - 0 1"), played: moves("g2g3")[0],
+                                      line: moves("d1d8"), best: .mate(1))
+        let trial = trial(moment: mates)
+        press(trial, "a1a8")
+        #expect(trial.verdict?.name == .good && trial.isAnswered)
     }
 
     @Test func anEngineThatCantAnswerSaysSo() async {
         let trial = trial()
         press(trial, "a2a3")
-        while trial.state == .checking { await trial.settled() }
-        #expect(trial.state == .failed)
+        await judged(trial)
+        #expect(trial.state == .failed && trial.words == "That move couldn't be checked. Try again.")
         await trial.settled()
+        #expect(trial.board.game.position == Self.moment.before)
         press(trial, "g1f3")
         #expect(trial.isAnswered)
     }
 
+    @Test func hintsClimbAndTakeATryBack() async {
+        let trial = trial(["f2f4": Self.answer(-30, "e5f4")])
+        trial.hint()
+        #expect(trial.hints?.rung == 1 && trial.board.hint == nil && trial.hintWords != nil)
+        trial.hint()
+        #expect(trial.board.hint == .init(from: Square("g1")!))
+        press(trial, "f2f4")
+        await judged(trial)
+        #expect(trial.board.hint == nil)
+        trial.hint()
+        #expect(trial.state == .trying && trial.board.game.position == Self.moment.before)
+        #expect(trial.board.hint == .init(from: Square("g1")!, to: Square("f3")!) && !trial.canHint)
+    }
+
     @Test func showingPlaysTheLine() async {
         let trial = trial()
+        trial.hint()
         trial.show(Self.moment.line, from: Self.moment.before)
         await trial.settled()
         #expect(trial.board.game.moves == Self.moment.line)
-        #expect(trial.board.movers.isEmpty && trial.isAnswered)
+        #expect(trial.board.movers.isEmpty && trial.isAnswered && trial.hints == nil)
     }
 
-    /// Leaving the moment while a line plays or a move is checked changes nothing afterwards.
+    /// Leaving the moment while a move is checked changes nothing afterwards, also once another is open.
     @Test func stopping() async throws {
-        let trial = trial(["f1c4": .centipawns(10)])
+        let trial = trial(["f1c4": Self.answer(10, "g8f6")])
         press(trial, "f1c4")
         trial.stop()
         try await Task.sleep(for: .milliseconds(20))
-        #expect(trial.state == .off && trial.words == nil)
+        #expect(trial.state == .off && trial.words == nil && trial.pin == nil)
+        press(trial, "g1f3")
+        trial.begin(Self.moment)
+        press(trial, "f1c4")
+        trial.begin(Self.moment)
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(trial.state == .trying && trial.verdict == nil)
     }
 }
 

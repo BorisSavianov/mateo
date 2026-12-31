@@ -206,7 +206,13 @@ final class ReviewModel {
         guard isSlip(place), let best = figures.scores[place - 1]?.best, let first = figures.lines[place - 1].first else { return nil }
         // The first pass's own line is the measure, as it was for the label.
         let deeper = bestLine(at: place)
-        return .init(before: line.positions[place - 1], played: line.moves[place - 1], line: deeper.first == first ? deeper : figures.lines[place - 1], best: best)
+        var moment = BetterMove.Moment(before: line.positions[place - 1], played: line.moves[place - 1],
+                                       line: deeper.first == first ? deeper : figures.lines[place - 1], best: best)
+        moment.playedChance = review?.moves[place - 1].after
+        if figures.found.indices.contains(place - 1), figures.found[place - 1].count == 2 {
+            moment.praise = figures.input(start: line.start, moves: line.moves).praise(for: first, at: place, found: figures.found[place - 1][1])
+        }
+        return moment
     }
 
     /// Of a good move, how many find it. Of a slip, how many find the best one.

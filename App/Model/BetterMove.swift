@@ -4,7 +4,8 @@ import Foundation
 import Observation
 import Review
 
-/// Find a better move: the position before a key moment, your tries, and the line that would have been better.
+/// Find a better move: the position before a key moment, your tries, what each of them is, hints, and the line that
+/// would have been better.
 @MainActor
 @Observable
 final class BetterMove {
@@ -15,33 +16,34 @@ final class BetterMove {
         /// The engine's best line from there, and its score.
         let line: [Move]
         let best: Score
+        /// The mover's winning chance once the move was played.
+        var playedChance: Double?
+        /// What finding the best move earns: Brilliant, Strong or nothing.
+        var praise: MoveLabel?
     }
 
     enum State: Equatable {
         case off
         case trying, checking
-        /// This try wasn't good enough. The piece goes back.
-        case wrong(Move)
-        /// It loses less than five points against the best.
-        case right(Move)
+        /// Your move is on the board. If it loses five points or more, it stays until you take it back.
+        case judged(TriedMove)
         /// The line is being played, or has been.
         case showing
         case failed
     }
 
-    /// A try may lose this much of the winning chance and still count (data reference, section 14).
-    static let allowance = 5.0
-
-    typealias Check = @Sendable (Position) async throws -> Score
+    /// A position's best line, with its score.
+    typealias Check = @Sendable (Position) async throws -> ScoredLine
 
     private(set) var state = State.off
     private(set) var moment: Moment?
+    private(set) var hints: HintLadder?
     let board: BoardController
     @ObservationIgnored private let check: Check
     @ObservationIgnored private let pace: Duration
     @ObservationIgnored private var work: Task<Void, Never>?
 
-    /// `check` gives a position's score. `pace` is how long each move of a line stays before the next.
+    /// `pace` is how long each move of a line stays before the next.
     init(board: BoardController, pace: Duration = .milliseconds(1100), check: @escaping Check) {
         self.board = board
         self.pace = pace
@@ -49,61 +51,100 @@ final class BetterMove {
     }
 
     var isOn: Bool { state != .off }
+    var verdict: TriedMove? { if case .judged(let tried) = state { tried } else { nil } }
     /// You've found it, or asked for it, so the words may name the better move.
-    var isAnswered: Bool {
-        switch state {
-        case .right, .showing: true
-        default: false
-        }
+    var isAnswered: Bool { verdict?.counts == true || state == .showing }
+    var canTakeBack: Bool { verdict?.counts == false }
+    var canHint: Bool {
+        (state == .trying || state == .failed || canTakeBack) && (hints?.rung ?? 0) < 3 && moment?.line.isEmpty == false
+    }
+    var hintWords: String? { moment.flatMap { moment in hints?.words(in: moment.before) } }
+    /// What the sentences and numbers about your try come from, where the board proves them.
+    var explanation: Explanation? { verdict?.reason.map(Explanation.init) }
+    /// The pin of the move you tried.
+    var pin: (square: Square, label: MoveLabel)? {
+        verdict.flatMap { tried in tried.name.label.map { (tried.move.to, $0) } }
     }
 
     /// Puts the position back and waits for your move.
     func begin(_ moment: Moment) {
         work?.cancel()
         self.moment = moment
-        state = .trying
-        board.follow(Game(start: moment.before))
-        board.movers = [moment.before.sideToMove]
+        hints = nil
+        yourTurn()
     }
 
     func stop() {
         work?.cancel()
         work = nil
         moment = nil
+        hints = nil
         state = .off
+        board.hint = nil
         board.movers = []
     }
 
     /// A move you made on the board.
     func tried(_ move: Move) {
-        guard let moment, state != .off, !isAnswered, state != .checking else { return }
+        guard let moment, state == .trying || state == .failed else { return }
+        work?.cancel()
         board.movers = []
-        if move == moment.line.first { return settle(.right(move)) }
-        if move == moment.played { return putBack(.wrong(move)) }
+        board.hint = nil
+        // The best move's line is known, and a move that ends the game has nothing after it to look for.
+        if move == moment.line.first { return settle(move, ScoredLine(score: moment.best, moves: Array(moment.line.dropFirst()))) }
         let after = moment.before.applying(move)
-        if after.legalMoves().isEmpty { return judge(move, chance: after.isCheck ? 100 : 50) }
+        if after.legalMoves().isEmpty { return settle(move, nil) }
         state = .checking
         work = Task { [check] in
-            let score = try? await check(after)
+            let line = try? await check(after)
             guard !Task.isCancelled else { return }
-            if let score { judge(move, chance: score.winningChance(for: moment.before.sideToMove)) } else { putBack(.failed) }
+            if let line { settle(move, line) } else { putBack() }
         }
     }
 
-    private func judge(_ move: Move, chance: Double) {
-        guard let moment else { return }
-        let loss = moment.best.winningChance(for: moment.before.sideToMove) - chance
-        if loss < Self.allowance { settle(.right(move)) } else { putBack(.wrong(move)) }
+    /// Takes your try off the board, so that you can try another.
+    func takeBack() {
+        guard canTakeBack else { return }
+        work?.cancel()
+        yourTurn()
     }
 
-    private func settle(_ new: State) {
-        state = new
+    /// A step more of help, about the position to solve.
+    func hint() {
+        guard let moment, canHint else { return }
+        takeBack()
+        if hints == nil { hints = HintLadder(moment.before, line: moment.line) } else { hints?.climb() }
+        board.hint = hints?.boardHint
+        if let hintWords { board.announce(hintWords) }
+    }
+
+    private func yourTurn() {
+        guard let moment else { return }
+        state = .trying
+        board.follow(Game(start: moment.before))
+        board.movers = [moment.before.sideToMove]
+        board.hint = hints?.boardHint
+    }
+
+    private func settle(_ move: Move, _ line: ScoredLine?) {
+        guard let moment else { return }
+        var tried = TriedMove(moment.before, move, best: ScoredLine(score: moment.best, moves: moment.line), after: line,
+                              played: moment.playedChance.map { (moment.played, $0) })
+        if move == moment.line.first, let praise = moment.praise { tried.name = praise == .brilliant ? .brilliant : .strong }
+        state = .judged(tried)
+        if !tried.counts {
+            // Sentences that would name the better move stay away, and their arrows with them.
+            var notes = explanation?.shown(answered: false).notes ?? .init()
+            if notes.arrows.isEmpty, let reply = tried.reply { notes.arrows = [reply] }
+            board.notes = notes
+        }
         if let words { board.announce(words) }
     }
 
-    /// Long enough to see where the piece stood, and then your turn again.
-    private func putBack(_ new: State) {
-        settle(new)
+    /// The move couldn't be checked. Long enough to see it, and then your turn again.
+    private func putBack() {
+        state = .failed
+        if let words { board.announce(words) }
         work = Task { [pace] in
             try? await Task.sleep(for: pace / 2)
             guard !Task.isCancelled, let moment else { return }
@@ -116,6 +157,8 @@ final class BetterMove {
     func show(_ line: [Move], from position: Position) {
         work?.cancel()
         board.movers = []
+        board.hint = nil
+        hints = nil
         state = .showing
         work = Task { [pace] in
             var game = Game(start: position)
@@ -138,18 +181,19 @@ final class BetterMove {
     /// What to say about the last try.
     var words: String? {
         guard let moment else { return nil }
-        func name(_ move: Move) -> String { moment.before.san(for: move) }
         switch state {
         case .off, .showing: return nil
         case .trying:
             return moment.before.sideToMove == .white
                 ? String(localized: "White to move. Try your ideas on the board.") : String(localized: "Black to move. Try your ideas on the board.")
         case .checking: return String(localized: "Checking…")
-        case .wrong(let move) where move == moment.played: return String(localized: "\(name(move)) is the move that was played. Try another.")
-        case .wrong(let move): return String(localized: "\(name(move)) isn't it. Try again.")
-        case .right(let move):
-            guard let best = moment.line.first, best != move else { return String(localized: "\(name(move)) is the best move.") }
-            return String(localized: "\(name(move)) is good. The best move is \(name(best)).")
+        case .judged(let tried):
+            var sentences = [String(localized: "\(CoachWording.title(tried, before: moment.before)).")]
+            if let comparison = CoachWording.comparison(tried, played: moment.played, before: moment.before) { sentences.append(comparison) }
+            if tried.counts, let best = moment.line.first, best != tried.move {
+                sentences.append(String(localized: "The best move is \(moment.before.san(for: best))."))
+            }
+            return sentences.joined(separator: " ")
         case .failed: return String(localized: "That move couldn't be checked. Try again.")
         }
     }

@@ -53,7 +53,7 @@ struct ReviewScreen: View {
         _better = State(initialValue: BetterMove(board: board) { position in
             let lines = try await app.judge(position, nodes: ReviewSettings().firstNodes, count: 1)
             guard let first = lines.first else { throw CancellationError() }
-            return first.score
+            return first
         })
         _engine = State(initialValue: EngineLines { try await app.judge($0, nodes: EngineLines.nodes, count: EngineLines.count) })
     }
@@ -98,7 +98,7 @@ struct ReviewScreen: View {
             .onChange(of: showsProgress) { moved() }
             .onChange(of: model.figures.key.count) { if !better.isOn { show() } }
             .onChange(of: model.variations) { walk.update(model.variations) }
-            .onChange(of: better.state) { _, new in if case .right = new { answered.insert(place); pointOut() } }
+            .onChange(of: better.state) { if better.isAnswered { answered.insert(place); pointOut() } }
             .onChange(of: model.done) { if showsProgress { place = model.done } }
             .onChange(of: model.state) { old, new in
                 if old == .running, new == .finished {
@@ -115,7 +115,11 @@ struct ReviewScreen: View {
                 if phase == .background { putAway() } else if phase == .active { model.resume(after: .away) }
             }
             #endif
-            .onDisappear { putAway() }
+            .onAppear { app.screenActions = .init(takeBack: { [better] in better.takeBack() }, hint: { [better] in better.hint() }) }
+            .onDisappear {
+                app.screenActions = nil
+                putAway()
+            }
     }
 
     /// Stops, saves, and gives the memory back, with the time iOS needs for that.
@@ -203,14 +207,15 @@ struct ReviewScreen: View {
 
     /// You found it: the numbers belong to the position before, and most of them are still there.
     private func pointOut() {
-        guard let told = model.explanation(at: place), told.givesItAway, case .right(let move) = better.state,
-              told.notes.arrows.first == move else { return }
+        guard let told = model.explanation(at: place), told.givesItAway, let tried = better.verdict, tried.counts,
+              told.notes.arrows.first == tried.move else { return }
         board.notes = .init(numbers: told.notes.numbers)
     }
 
     /// The pin of the move on the board, unless the board shows something else.
     private var pin: (square: Square, label: MoveLabel)? {
-        if better.isOn || walk.isInBranch { return nil }
+        if better.isOn { return better.pin }
+        if walk.isInBranch { return nil }
         if tab == .moments, answered.contains(place), model.explanation(at: place)?.givesItAway == true { return nil }
         return model.pin(at: place)
     }
@@ -547,7 +552,15 @@ struct ReviewScreen: View {
                         why
                     }
                     if typeSize.isAccessibilitySize { momentGraphView }
-                    if typeSize.isAccessibilitySize { if mainIsOnward { tryButton } else { onwardButton } }
+                    if typeSize.isAccessibilitySize {
+                        if mainIsOnward {
+                            mainTry
+                            otherTries
+                        } else {
+                            otherTries
+                            if !isTrying { onwardButton }
+                        }
+                    }
                 }
                 .padding(.vertical, Space.s)
             }
@@ -562,7 +575,7 @@ struct ReviewScreen: View {
             } else if mainIsOnward {
                 onwardButton
             } else {
-                tryButton
+                mainTry
             }
         }
     }
@@ -578,6 +591,14 @@ struct ReviewScreen: View {
                     .accessibilityLabel(Text("Previous moment"))
                     .accessibilityIdentifier("previous-moment")
             }
+            // While you're trying, the buttons below are all about the move, so the way on is up here.
+            if isTrying, model.moments.contains(where: { $0.place > place }) {
+                Button { moment(1) } label: { Image(systemName: "chevron.right").frame(width: Target.least, height: Target.least).contentShape(.rect) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.ink)
+                    .accessibilityLabel(Text("Next moment"))
+                    .accessibilityIdentifier("skip-moment")
+            }
         }
     }
 
@@ -587,7 +608,15 @@ struct ReviewScreen: View {
         if let words = better.words {
             Text(verbatim: words).foregroundStyle(.ink).accessibilityIdentifier("try-state")
         }
-        if let told = model.explanation(at: place) { ExplanationText(explanation: told, answered: isAnswered) }
+        if better.verdict == nil, let words = better.hintWords {
+            Text(verbatim: words).voice(.name).foregroundStyle(.ink).accessibilityIdentifier("hint-words")
+        }
+        // A try that stays on the board has its own reason. The one about the game's move would be about another.
+        if better.canTakeBack {
+            if let told = better.explanation { ExplanationText(explanation: told, answered: false) }
+        } else if let told = model.explanation(at: place) {
+            ExplanationText(explanation: told, answered: isAnswered)
+        }
         if isAnswered {
             if let often = model.howOften(at: place) {
                 Text(verbatim: often).font(.subheadline).foregroundStyle(.ink).accessibilityIdentifier("how-often")
@@ -612,8 +641,9 @@ struct ReviewScreen: View {
 
     private var momentButtons: some View {
         HStack(spacing: Space.m) {
-            tryButton
-            onwardButton
+            mainTry
+            otherTries
+            if !isTrying { onwardButton }
         }
         .padding(.bottom, Space.xs)
     }
@@ -621,7 +651,11 @@ struct ReviewScreen: View {
     /// The main button is the next thing to do: find the move, and once that's done go on.
     private var mainIsOnward: Bool { answered.contains(place) || model.moments.isEmpty }
 
-    @ViewBuilder private var tryButton: some View {
+    /// A try is under way, and not yet found.
+    private var isTrying: Bool { better.isOn && !mainIsOnward }
+
+    /// The first thing to do about the move.
+    @ViewBuilder private var mainTry: some View {
         if model.moments.isEmpty {
             EmptyView()
         } else if !model.isSlip(place) {
@@ -630,17 +664,42 @@ struct ReviewScreen: View {
             } else {
                 Button("Play it out") { showAnswer() }.buttonStyle(MainButton()).accessibilityIdentifier("play-out")
             }
-        } else if answered.contains(place) {
+        } else if mainIsOnward {
             Button("Show me") { showAnswer() }.buttonStyle(QuietButton()).accessibilityIdentifier("show-me")
-        } else if better.isOn {
-            Button("Show me") { showAnswer() }.buttonStyle(MainButton()).accessibilityIdentifier("show-me")
-        } else {
+        } else if !better.isOn {
             Button { if let moment = model.moment(at: place) { better.begin(moment) } } label: {
                 // On the narrowest iPhone, and with the largest words, they give way a little rather than break.
                 Text("Find a better move").lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, -Space.m)
             }
                 .buttonStyle(MainButton())
                 .accessibilityIdentifier("find-better")
+        } else if better.canTakeBack {
+            Button { better.takeBack() } label: { Text("Take back").lineLimit(1).minimumScaleFactor(0.5) }
+                .buttonStyle(MainButton())
+                .accessibilityIdentifier("take-back-try")
+        } else if better.canHint {
+            hintButton.buttonStyle(MainButton())
+        } else {
+            Button("Show me") { showAnswer() }.buttonStyle(MainButton()).accessibilityIdentifier("show-me")
+        }
+    }
+
+    /// What else there is while you're trying.
+    @ViewBuilder private var otherTries: some View {
+        if isTrying, model.isSlip(place) {
+            if better.canTakeBack, better.canHint { hintButton.buttonStyle(QuietButton()) }
+            if better.canTakeBack || better.canHint {
+                Button { showAnswer() } label: { Text("Show me").lineLimit(1).minimumScaleFactor(0.5) }
+                    .buttonStyle(QuietButton())
+                    .accessibilityIdentifier("show-me")
+            }
+        }
+    }
+
+    @ViewBuilder private var hintButton: some View {
+        if let title = HintLadder.button(after: better.hints?.rung ?? 0) {
+            Button { better.hint() } label: { Text(title).lineLimit(1).minimumScaleFactor(0.5) }
+                .accessibilityIdentifier("hint")
         }
     }
 

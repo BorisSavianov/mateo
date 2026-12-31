@@ -513,6 +513,13 @@ final class AppModel {
         do { return try await ask() } catch EngineError.closed { return try await ask() }
     }
 
+    /// What Take Back and Hint mean while a review or a puzzle is up, so that they never reach a game behind it.
+    struct ScreenActions {
+        var takeBack: @MainActor () -> Void
+        var hint: @MainActor () -> Void
+    }
+    @ObservationIgnored var screenActions: ScreenActions?
+
     /// The review on the screen, over everything else.
     private(set) var openReview: ReviewModel?
     /// Goes up when a review is closed, so that the lists are read again.
