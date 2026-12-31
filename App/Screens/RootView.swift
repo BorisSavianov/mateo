@@ -21,6 +21,7 @@ struct RootView: View {
             .environment(\.boardHighContrast, app.highContrast)
             .environment(\.boardHaptics, app.haptics)
             .onChange(of: app.puzzles?.board.feedback) { _, new in if app.puzzles?.session != nil, let new { app.hear(BoardSound.heard(for: new.kind)) } }
+            .onChange(of: app.lessons?.session?.board.feedback) { _, new in if let new { app.hear(BoardSound.heard(for: new.kind)) } }
             .onChange(of: app.board.feedback) { _, new in if app.place == .game, let new { app.hear(BoardSound.heard(for: new.kind)) } }
             .onChange(of: app.link?.board.feedback) { _, new in if app.place == .link, let new { app.hear(BoardSound.heard(for: new.kind)) } }
             .onChange(of: app.sync?.arrivals) { old, _ in if old != nil { Task { await app.arrived() } } }
@@ -47,6 +48,9 @@ struct RootView: View {
     @ViewBuilder private var places: some View {
         if let puzzles = app.puzzles, let session = puzzles.session {
             PuzzleScreen(puzzles: puzzles, session: session).id(ObjectIdentifier(session))
+                .padding(EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 20))
+        } else if let lessons = app.lessons, let session = lessons.session {
+            LessonScreen(session: session) { Task { await lessons.leave() } }.id(ObjectIdentifier(session))
                 .padding(EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 20))
         } else {
             HStack(spacing: 0) {
@@ -97,6 +101,8 @@ struct RootView: View {
                 // A session takes the tab bar's place, so that nothing behind it can be reached.
                 if let puzzles = app.puzzles, let session = puzzles.session {
                     PuzzleScreen(puzzles: puzzles, session: session).id(ObjectIdentifier(session)).transition(.opacity)
+                } else if let lessons = app.lessons, let session = lessons.session {
+                    LessonScreen(session: session) { Task { await lessons.leave() } }.id(ObjectIdentifier(session)).transition(.opacity)
                 } else {
                     sections.transition(.opacity)
                 }
@@ -111,6 +117,7 @@ struct RootView: View {
             }
         }
         .animation(.easeInOut(duration: Motion.fade), value: app.puzzles?.session.map(ObjectIdentifier.init))
+        .animation(.easeInOut(duration: Motion.fade), value: app.lessons?.session.map(ObjectIdentifier.init))
         .animation(reduceMotion ? .easeInOut(duration: Motion.fade) : .smooth(duration: Motion.screen), value: app.place)
         .onChange(of: scenePhase) { _, phase in
             switch phase {

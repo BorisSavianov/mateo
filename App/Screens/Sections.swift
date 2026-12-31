@@ -1,11 +1,11 @@
 import BoardUI
 import SwiftUI
 
-/// The app's sections: four tabs on the iPhone. The Mac has them in the sidebar, with the analysis board below.
+/// The app's sections: five tabs on the iPhone. The Mac has them in the sidebar, with the analysis board below.
 enum AppSection: String, CaseIterable, Identifiable {
-    case play, puzzles, games, progress, analysis
+    case play, puzzles, learn, games, progress, analysis
 
-    static let main: [AppSection] = [.play, .puzzles, .games, .progress]
+    static let main: [AppSection] = [.play, .puzzles, .learn, .games, .progress]
 
     var id: String { rawValue }
 
@@ -13,6 +13,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         switch self {
         case .play: "Play"
         case .puzzles: "Puzzles"
+        case .learn: "Learn"
         case .games: "Games"
         case .progress: "Progress"
         case .analysis: "Analysis board"
@@ -23,6 +24,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         switch self {
         case .play: "checkerboard.rectangle"
         case .puzzles: "diamond.inset.filled"
+        case .learn: "book"
         case .games: "chart.xyaxis.line"
         case .progress: "chart.bar"
         case .analysis: "square.grid.2x2"
@@ -39,6 +41,7 @@ struct SectionScreen: View {
         switch section {
         case .play: EmptyView()
         case .puzzles: PuzzlesScreen(app: app)
+        case .learn: LearnScreen(app: app)
         case .games: GamesScreen(app: app)
         case .progress: ProgressScreen(app: app)
         case .analysis: AnalysisScreen(app: app)

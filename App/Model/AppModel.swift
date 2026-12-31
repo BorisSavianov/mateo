@@ -39,6 +39,7 @@ final class AppModel {
     /// Which section is behind a game.
     var section = AppSection.play
     private(set) var puzzles: PuzzlesModel?
+    private(set) var lessons: LessonsModel?
     let gameCenter = GameCenter()
     private(set) var progress: ProgressModel?
     /// nil in a build without iCloud.
@@ -228,6 +229,7 @@ final class AppModel {
             place = .play
         }
         if puzzles?.session != nil { await puzzles?.leave() }
+        await lessons?.leave()
         self.section = section
     }
 
@@ -383,6 +385,7 @@ final class AppModel {
         await close()
         chessClock = nil
         if puzzles?.session != nil { await puzzles?.leave() }
+        await lessons?.leave()
         openLink()
     }
 
@@ -412,6 +415,15 @@ final class AppModel {
         puzzles.hear = { [weak self] in self?.hear($0) }
         puzzles.onRated = { [weak self] in self?.gameCenter.rated($0) }
         self.puzzles = puzzles
+        let lessons = LessonsModel(store: DatabaseLessons(database: database), check: { [weak self] position in
+            guard let lines = try await self?.judge(position, nodes: ReviewSettings().firstNodes, count: 1), let first = lines.first else {
+                throw CancellationError()
+            }
+            return first
+        })
+        lessons.onLeft = { [weak self] in await self?.restUnlessPlaying() }
+        lessons.hear = { [weak self] in self?.hear($0) }
+        self.lessons = lessons
         #if !MATEO_TEST
         gameCenter.signIn()
         #endif
@@ -479,6 +491,7 @@ final class AppModel {
         await finishKeeping()
         await readSettings(database)
         await puzzles?.refresh()
+        await lessons?.refresh()
         await progress?.refresh()
         if let link { for record in (try? await database.linkedGames()) ?? [] { link.session.know(record.json.data) } }
         if let game { await followArrival(in: game, database) }
@@ -527,7 +540,9 @@ final class AppModel {
     }
     @ObservationIgnored var reviewActions: ScreenActions?
     var screenActions: ScreenActions? {
-        reviewActions ?? puzzles?.session.map { session in ScreenActions(takeBack: { session.takeBack() }, hint: { session.showHint() }) }
+        reviewActions
+            ?? puzzles?.session.map { session in ScreenActions(takeBack: { session.takeBack() }, hint: { session.showHint() }) }
+            ?? lessons?.session.map { session in ScreenActions(takeBack: { session.takeBack() }, hint: { session.showHint() }) }
     }
 
     /// The review on the screen, over everything else.
