@@ -33,6 +33,7 @@
 		1BFAFF70E979A46EAEC75DF3 /* ReviewScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4594357EE3FA3772EC41BB4 /* ReviewScreen.swift */; };
 		1C3167F62E667AE7AE790F47 /* tick-1.wav in Resources */ = {isa = PBXBuildFile; fileRef = 69E78AA41DAC6F8C1C0CB0BD /* tick-1.wav */; };
 		1C7135332A8E3ADA9713CEF5 /* tick-2.wav in Resources */ = {isa = PBXBuildFile; fileRef = 5EC4A38F4D8BA3CAC08922D7 /* tick-2.wav */; };
+		1FA1AD04F633A94B288E4E7F /* LearnScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68445336CEAFB5DF0FF03D59 /* LearnScreenTests.swift */; };
 		200D3FEDBB43877300DB1AB8 /* TrialLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 376174903CA4E30CAB51574A /* TrialLog.swift */; };
 		204C83ACFF6A92182A9DDEEA /* wrong-1.wav in Resources */ = {isa = PBXBuildFile; fileRef = C3D747BA2EA9B9DD70EDB490 /* wrong-1.wav */; };
 		210AFF09BCB28683B9F3177F /* brilliant-1.wav in Resources */ = {isa = PBXBuildFile; fileRef = AB36D841D045D2B6B41631B4 /* brilliant-1.wav */; };
@@ -445,6 +446,7 @@
 		65B5E9F44220C95B21CD5B00 /* GameClockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameClockTests.swift; sourceTree = "<group>"; };
 		670E07C028FCEC9AEDE1354D /* BoardModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardModel.swift; sourceTree = "<group>"; };
 		67F28C0DF2CCC04A462B42AE /* ScanModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanModel.swift; sourceTree = "<group>"; };
+		68445336CEAFB5DF0FF03D59 /* LearnScreenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnScreenTests.swift; sourceTree = "<group>"; };
 		684EE532F10B4D16E323EED6 /* StatusWordingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusWordingTests.swift; sourceTree = "<group>"; };
 		69E78AA41DAC6F8C1C0CB0BD /* tick-1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "tick-1.wav"; sourceTree = "<group>"; };
 		6B38F14EE3FAD5DE390F8A7E /* Maia3.mlpackage */ = {isa = PBXFileReference; path = Maia3.mlpackage; sourceTree = "<group>"; };
@@ -740,6 +742,7 @@
 				C6C1CC51A9F4FDFFFB7939F2 /* BoardScreenTests.swift */,
 				94806CC5C0A4381FE6942EA1 /* DeviceTrialScreenTests.swift */,
 				4953A58FB13861FEC8782FC5 /* GamesTests.swift */,
+				68445336CEAFB5DF0FF03D59 /* LearnScreenTests.swift */,
 				FE654B0AB7E4D3BC9796A635 /* LinkScreenTests.swift */,
 				B8725744AA571B4E40BCDFA1 /* PlayTests.swift */,
 				D05F50FF5EB07349EC6AB094 /* PuzzlesTests.swift */,
@@ -1220,6 +1223,7 @@
 				AA4767C0F3886728763B8F37 /* BoardScreenTests.swift in Sources */,
 				9A46104750A2D4D983C4518E /* DeviceTrialScreenTests.swift in Sources */,
 				A97D7E56CB9591A8B250783E /* GamesTests.swift in Sources */,
+				1FA1AD04F633A94B288E4E7F /* LearnScreenTests.swift in Sources */,
 				CA00AEC62C25058192B4D01B /* LinkScreenTests.swift in Sources */,
 				4B0112EFE2F089C1391A6476 /* PlayTests.swift in Sources */,
 				19DAFE24A7C61A86D863FCCE /* PuzzlesTests.swift in Sources */,
