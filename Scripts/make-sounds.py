@@ -117,6 +117,11 @@ def stamp():
     return mix(0.26, (0, 0.85, press(pitch)), (0.11, 1.0, press(pitch * 0.94)))
 
 
+def brilliant(pitch):
+    """The stamp, then the bell twice, rising. The best thing that happens here."""
+    return mix(1.3, (0, 0.9, stamp()), (0.16, 0.55, bell(pitch, 0.6, 0.7)), (0.34, 0.8, bell(pitch * 1.5, 0.9, 0.9)))
+
+
 def save(name, signal, peak):
     mean = sum(signal) / len(signal)
     signal = [x - mean for x in signal]
@@ -151,3 +156,5 @@ for number, pitch in enumerate([1, 0.89], 1):
     save(f"tick-{number}", tick(pitch), 0.16)
 for number in range(1, 3):
     save(f"stamp-{number}", stamp(), 0.48)
+for number, pitch in enumerate([1, 1.006], 1):
+    save(f"brilliant-{number}", brilliant(pitch), 0.44)

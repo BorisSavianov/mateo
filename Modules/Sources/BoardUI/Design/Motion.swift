@@ -20,7 +20,12 @@ public enum Motion {
     public static let turnBar = 0.2
     public static let topple = 0.5
     public static let arrow = 0.22
-    /// What stands in for movement with Reduce Motion.
+    /// The colour on the square of a brilliant or strong move, fading.
+    public static let celebrate = 0.9
+    /// One ring round it, from the square outwards.
+    public static let ring = 0.6
+    /// The board jumping as a `!!` lands.
+    public static let jolt = 0.24
     /// Between the two taps of a double stamp, as in its sound.
     public static let stampGap = 0.11
     /// From one screen to another.

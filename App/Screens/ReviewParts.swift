@@ -24,7 +24,7 @@ struct PinnedBoard: View {
                         Pin(label: pin.label, size: size)
                             .position(x: (proxy.size.width - outer) / 2 + border + x, y: (proxy.size.height - outer) / 2 + border + y)
                             // Stamped: it starts large and lands at its size.
-                            .transition(reduceMotion ? .opacity : .scale(scale: 1.6).combined(with: .opacity))
+                            .transition(reduceMotion ? .opacity : .scale(scale: pin.label.landsFrom).combined(with: .opacity))
                             .id("\(pin.square.name) \(pin.label)")
                     }
                 }

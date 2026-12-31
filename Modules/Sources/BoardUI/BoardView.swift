@@ -35,6 +35,7 @@ public struct BoardView: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiate
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.boardHighContrast) private var highContrast
     @Environment(\.boardHaptics) private var haptics
     @GestureState private var touching = false
@@ -87,17 +88,25 @@ public struct BoardView: View {
             MarksLayer(geometry: geometry, palette: palette, lastMove: controller.lastMove, selected: controller.selected,
                        targets: targets, hover: controller.drag?.over, checked: controller.checkedKing, cursor: controller.cursor, hint: controller.hint,
                        differentiate: differentiate, beaten: controller.beatenKing)
+            if let celebration = controller.celebration {
+                CelebrationFlood(celebration: celebration, geometry: geometry, palette: palette).id(celebration.serial)
+            }
             ForEach(controller.notes?.arrows ?? [], id: \.self) { NoteArrow(move: $0, geometry: geometry, palette: palette) }
             CoordinatesLayer(geometry: geometry, palette: palette, marks: tints)
             PiecesLayer(geometry: geometry, palette: palette, pieces: controller.pieces, selected: controller.selected,
                         dragged: controller.drag?.from, beatenKing: controller.beatenKing, movedTo: controller.lastMove?.to,
                         slide: controller.slideDuration)
                 .accessibilityHidden(true) // the squares of the layer above speak for the pieces
+            // With Reduce Motion the square's colour says it alone.
+            if let celebration = controller.celebration, !reduceMotion {
+                CelebrationRings(celebration: celebration, geometry: geometry, palette: palette).id(celebration.serial)
+            }
             if let numbers = controller.notes?.numbers { NumbersLayer(numbers: numbers, geometry: geometry, palette: palette) }
             if let hint = controller.hint, let to = hint.to { HintArrow(from: hint.from, to: to, geometry: geometry, palette: palette) }
             if use != .picture { AccessibilityLayer(controller: controller, geometry: geometry) }
         }
         .frame(width: geometry.side, height: geometry.side)
+        .modifier(Jolt(count: reduceMotion ? 0 : controller.jolts, height: geometry.squareSize * 0.1))
         .contentShape(.rect)
         .gesture(touches(geometry), isEnabled: use != .picture)
         .overlay { FloatingPiece(controller: controller, geometry: geometry, palette: palette) }

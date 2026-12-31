@@ -58,6 +58,14 @@ public final class BoardController {
         public let serial: Int
     }
 
+    /// A move worth stopping for. `serial` makes two in a row differ.
+    public struct Celebration: Equatable, Sendable {
+        public enum Kind: Equatable, Sendable { case brilliant, strong }
+        public let square: Square
+        public let kind: Kind
+        public let serial: Int
+    }
+
     public struct Announcement: Equatable, Sendable {
         public let text: String
         public let serial: Int
@@ -90,6 +98,10 @@ public final class BoardController {
     public private(set) var cursor: Square?
     public private(set) var feedback: Feedback?
     public private(set) var announcement: Announcement?
+    /// Shown until the position changes.
+    public private(set) var celebration: Celebration?
+    /// How many times the board has had a brilliant move to jump at.
+    public private(set) var jolts = 0
     /// The sides whose pieces can be moved here: both on a board for two, yours in a game.
     public var movers: Set<Side> = [.white, .black]
     /// Shown until the position changes.
@@ -237,8 +249,15 @@ public final class BoardController {
         cursor = nil
         hint = nil
         notes = nil
+        celebration = nil
         feedback = nil
         announcement = nil
+    }
+
+    public func celebrate(_ kind: Celebration.Kind, on square: Square) {
+        serial += 1
+        celebration = Celebration(square: square, kind: kind, serial: serial)
+        if kind == .brilliant { jolts += 1 }
     }
 
     /// Says something about the board to those who can't see it.
@@ -256,6 +275,7 @@ public final class BoardController {
         promotion = nil
         hint = nil
         notes = nil
+        celebration = nil
         deselect()
         if other.start == game.start, other.moves.count == game.moves.count + 1, other.moves.starts(with: game.moves) {
             show(other.moves.last!, in: other, dragged: false)
@@ -323,6 +343,7 @@ public final class BoardController {
         game = after
         hint = nil
         notes = nil
+        celebration = nil
         // A dragged piece is already there and only has to land.
         let distance = hypot(Double(move.to.file - move.from.file), Double(move.to.rank - move.from.rank))
         slideDuration = dragged ? Motion.drop : Motion.slide(squares: distance)

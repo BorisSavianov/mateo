@@ -16,9 +16,12 @@ import Testing
         for (label, mark) in marks { #expect(Pin.Look(label).sign == .mark(mark)) }
     }
 
-    /// A review says `!!` and `??` aloud, with a double stamp.
-    @Test func onlyTheLoudestMarksAreStamped() {
-        #expect(Set(MoveLabel.allCases.filter(\.isStamped)) == [.brilliant, .blunder])
+    /// A `!!` comes down from higher than a `!`, and both from higher than the rest.
+    @Test func theBetterTheMoveTheFurtherItsPinComesDown() {
+        #expect(MoveLabel.brilliant.landsFrom > MoveLabel.strong.landsFrom)
+        for label in MoveLabel.allCases where label != .brilliant && label != .strong {
+            #expect(label.landsFrom < MoveLabel.strong.landsFrom)
+        }
     }
 
     @Test func slipsAreDiamondsAndGoodMovesAreSquares() {

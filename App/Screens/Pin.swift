@@ -3,8 +3,14 @@ import Review
 import SwiftUI
 
 extension MoveLabel {
-    /// Loud enough to be heard and felt when a review shows it.
-    var isStamped: Bool { self == .brilliant || self == .blunder }
+    /// How large its pin starts. The better the move, the further it has to come down.
+    var landsFrom: CGFloat {
+        switch self {
+        case .brilliant: 3.2
+        case .strong: 2.2
+        default: 1.6
+        }
+    }
 }
 
 /// The stamp that names a kind of move (D-021): the chess mark on a square, a diamond or a circle, so that

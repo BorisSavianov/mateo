@@ -252,15 +252,32 @@ struct ReviewScreen: View {
         return model.pin(at: place)
     }
 
-    /// `!!` and `??` are heard and felt as they land.
+    /// `!!`, `!` and `??` are heard and felt as they land, and the first two are celebrated on the board.
     private func stampAloud() {
-        guard tab != .summary, !showsProgress, pin?.label.isStamped == true else { return }
-        app.hear([.stamp])
-        stamps += 1
+        guard tab != .summary, !showsProgress, let pin else { return }
+        // After the board has gone to the position, which clears what was on it.
         Task {
-            try? await Task.sleep(for: .seconds(Motion.stampGap))
-            stamps += 1
+            switch pin.label {
+            case .brilliant:
+                board.celebrate(.brilliant, on: pin.square)
+                app.hear([.brilliant])
+                await tapTwice()
+            case .strong:
+                board.celebrate(.strong, on: pin.square)
+                app.hear([.stamp])
+                stamps += 1
+            case .blunder:
+                app.hear([.stamp])
+                await tapTwice()
+            default: break
+            }
         }
+    }
+
+    private func tapTwice() async {
+        stamps += 1
+        try? await Task.sleep(for: .seconds(Motion.stampGap))
+        stamps += 1
     }
 
     /// The position whose best moves aren't in the review: one between key moments, or one of your own.
