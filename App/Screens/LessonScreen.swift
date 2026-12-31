@@ -4,9 +4,36 @@ import Lessons
 import Review
 import SwiftUI
 
+/// A lesson over a review or a board. Closing it returns there.
+struct LessonSheet: View {
+    let app: AppModel
+    let session: LessonSession
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        LessonScreen(session: session) { dismiss() }
+            .background(PageBackground())
+            .onChange(of: session.board.feedback) { _, new in if let new { app.hear(BoardSound.heard(for: new.kind)) } }
+            // Take Back and Hint are the lesson's while it is up.
+            .onAppear { app.sheetActions = .init(takeBack: { session.takeBack() }, hint: { session.showHint() }) }
+            .onDisappear {
+                app.sheetActions = nil
+                session.leave()
+            }
+            #if os(macOS)
+            .frame(width: 760, height: 560)
+            .padding(Space.l)
+            #else
+            .padding(.top, Space.s)
+            #endif
+    }
+}
+
 /// One lesson: its board, what it asks, what your move was, and what to do next.
 struct LessonScreen: View {
     let session: LessonSession
+    /// Ten puzzles of the lesson's theme, where they can be started from here.
+    var practise: ((String) -> Void)?
     let close: () -> Void
     @Environment(\.boardHaptics) private var haptics
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -184,7 +211,13 @@ struct LessonScreen: View {
                 Button(session.index + 1 < session.lesson.positions.count ? "Next" : "Finish") { session.next() }
                     .buttonStyle(MainButton()).keyboardShortcut(.defaultAction).accessibilityIdentifier("next-position")
             case .finished:
-                Button("Done", action: close).buttonStyle(MainButton()).keyboardShortcut(.defaultAction).accessibilityIdentifier("done")
+                if let practise, let theme = session.lesson.practice {
+                    Button { practise(theme) } label: { Text("Practice puzzles").lineLimit(1).minimumScaleFactor(0.5) }
+                        .buttonStyle(MainButton()).keyboardShortcut(.defaultAction).accessibilityIdentifier("practise")
+                    Button("Done", action: close).buttonStyle(QuietButton()).accessibilityIdentifier("done")
+                } else {
+                    Button("Done", action: close).buttonStyle(MainButton()).keyboardShortcut(.defaultAction).accessibilityIdentifier("done")
+                }
             }
         }
     }

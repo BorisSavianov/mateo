@@ -539,8 +539,10 @@ final class AppModel {
         var hint: @MainActor () -> Void
     }
     @ObservationIgnored var reviewActions: ScreenActions?
+    /// A lesson in a sheet, over a review or a board.
+    @ObservationIgnored var sheetActions: ScreenActions?
     var screenActions: ScreenActions? {
-        reviewActions
+        sheetActions ?? reviewActions
             ?? puzzles?.session.map { session in ScreenActions(takeBack: { session.takeBack() }, hint: { session.showHint() }) }
             ?? lessons?.session.map { session in ScreenActions(takeBack: { session.takeBack() }, hint: { session.showHint() }) }
     }

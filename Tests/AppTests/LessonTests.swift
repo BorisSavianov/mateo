@@ -195,6 +195,62 @@ private actor MemoryLessons: LessonStore {
         #expect(session.board.game.moves == [Self.move("e1d2")] && session.board.movers.isEmpty)
     }
 
+    // MARK: From a reading to a lesson
+
+    private nonisolated static let quiet = try! Position(fen: "r4rk1/ppp2ppp/8/8/8/8/PPP2PPP/R4RK1 w - - 0 1")
+    private nonisolated static let rooks = try! Position(fen: "8/r4ppk/7p/P7/8/8/5PPP/1R4K1 w - - 0 1")
+    private nonisolated static let pawns = try! Position(fen: "8/5pk1/6p1/7p/P6P/6P1/5PK1/8 w - - 0 1")
+
+    nonisolated static var quietPosition: Position { quiet }
+
+    struct Row: Sendable {
+        var deed: Reading.Deed?
+        var fact: Fact.Kind?
+        var position = LessonTests.quietPosition
+        let lesson: String
+    }
+
+    nonisolated static let rows: [Row] = [
+        Row(deed: .bringsOut(.knight, from: Square("b1")!), fact: .space, lesson: "idle-piece"),
+        Row(deed: .takesFile(3), lesson: "open-files"),
+        Row(deed: .breaks(Move(uci: "c2c4")!), lesson: "pawn-breaks"),
+        Row(deed: .gainsSpace, lesson: "space"),
+        Row(deed: .trades(.knight, .bishop), lesson: "trades"),
+        Row(deed: .kingComes, lesson: "wake-your-king"),
+        Row(deed: .closesIn, lesson: "attack-the-king"),
+        Row(deed: .pushesPasser(Square("a5")!), position: pawns, lesson: "passed-pawns"),
+        Row(deed: .pushesPasser(Square("a5")!), position: rooks, lesson: "rook-endgames"),
+        Row(fact: .idle, lesson: "idle-piece"),
+        Row(fact: .openFile, lesson: "open-files"),
+        Row(fact: .halfOpenFile, lesson: "open-files"),
+        Row(fact: .pawnBreak, lesson: "pawn-breaks"),
+        Row(fact: .space, lesson: "space"),
+        Row(fact: .homeKing, lesson: "wake-your-king"),
+        Row(fact: .bareKing, lesson: "attack-the-king"),
+        Row(fact: .passedPawn, position: pawns, lesson: "passed-pawns"),
+        Row(fact: .passedPawn, position: rooks, lesson: "rook-endgames"),
+        Row(fact: .outpost, lesson: "outposts"),
+        Row(fact: .isolatedPawn, lesson: "outposts"),
+        Row(fact: .doubledPawn, lesson: "outposts"),
+        Row(fact: .bishopPair, lesson: "what-now"),
+        Row(lesson: "what-now"),
+    ]
+
+    @Test(arguments: rows) func theLessonForWhatAReadingFound(_ row: Row) {
+        let id = LessonLink.id(played: nil, moves: .either, deed: row.deed, fact: row.fact, in: row.position)
+        #expect(id == row.lesson && Course.lessons.contains { $0.id == id })
+    }
+
+    @Test func aPawnMoveWherePiecesWereRightComesFirst() {
+        #expect(LessonLink.id(played: .pawns, moves: .pieces, deed: .gainsSpace, fact: .idle, in: Self.quiet) == "pawns-stay")
+        #expect(LessonLink.id(played: .pieces, moves: .pawns, deed: .gainsSpace, fact: nil, in: Self.quiet) == "space")
+    }
+
+    @Test func nothingIsOfferedInTactics() {
+        #expect(LessonLink.id(for: Reading(.start, lines: [], inOpeningList: true)) == nil)
+        #expect(LessonLink.id(for: Reading(Self.quiet, lines: [])) != nil)
+    }
+
     @Test func learnStandsAfterPuzzles() {
         #expect(AppSection.main == [.play, .puzzles, .learn, .games, .progress])
     }

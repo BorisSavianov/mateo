@@ -26,10 +26,13 @@ final class PuzzlesTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [read], timeout: 10), .completed, "reads \(element.exists ? element.label : "nothing")", line: line)
     }
 
+    /// By name: the identifiers SwiftUI puts on tab buttons are not always there.
+    private func tab(_ name: String) -> XCUIElement { app.tabBars.buttons[name].firstMatch }
+
     private func open() {
         app.launch()
-        XCTAssertTrue(app.buttons["section-puzzles"].waitForExistence(timeout: 10))
-        app.buttons["section-puzzles"].tap()
+        XCTAssertTrue(tab("Puzzles").waitForExistence(timeout: 10))
+        tab("Puzzles").tap()
     }
 
     func testTheFirstPuzzle() throws {
@@ -39,7 +42,7 @@ final class PuzzlesTests: XCTestCase {
         try app.audit(inASheet: true)
         press("choose-start")
         expect(element("puzzle-title"), "to move")
-        XCTAssertTrue(app.buttons["section-puzzles"].waitForNonExistence(timeout: 3))
+        XCTAssertTrue(tab("Puzzles").waitForNonExistence(timeout: 3))
         try app.audit()
         press("show-solution")
         expect(element("puzzle-title"), "The solution")
@@ -89,7 +92,7 @@ final class PuzzlesTests: XCTestCase {
         let start = app.buttons["start-puzzles"].firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         XCTAssertLessThanOrEqual(start.frame.maxY, app.tabBars.firstMatch.frame.minY, "Start is under the tabs")
-        app.buttons["section-play"].tap()
+        tab("Play").tap()
         let new = app.buttons["new-game"].firstMatch
         XCTAssertTrue(new.waitForExistence(timeout: 5))
         XCTAssertLessThanOrEqual(new.frame.maxY, app.tabBars.firstMatch.frame.minY, "New game is under the tabs")
@@ -132,7 +135,7 @@ final class PuzzlesTests: XCTestCase {
     /// What the puzzles leave on Progress, and what it says before there's anything.
     func testProgress() throws {
         app.launch()
-        app.buttons["section-progress"].tap()
+        tab("Progress").tap()
         XCTAssertTrue(app.buttons["go-to-puzzles"].waitForExistence(timeout: 10))
         try app.audit()
         press("go-to-puzzles")
@@ -141,7 +144,7 @@ final class PuzzlesTests: XCTestCase {
         press("show-solution")
         press("next-puzzle")
         press("done")
-        app.buttons["section-progress"].tap()
+        tab("Progress").tap()
         XCTAssertTrue(element("puzzle-rating").waitForExistence(timeout: 5))
         expect(element("practice-days"), "1 day, of practice in ")
         expect(element("strength"), "after 10 more finished games")
@@ -152,7 +155,7 @@ final class PuzzlesTests: XCTestCase {
     func testAFourDigitRatingStandsOnOneLine() {
         app.launchArguments += ["-practice", "sample", "-counted", "12"]
         app.launch()
-        app.buttons["section-progress"].tap()
+        tab("Progress").tap()
         XCTAssertTrue(element("puzzle-rating").waitForExistence(timeout: 10))
         XCTAssertLessThan(element("puzzle-rating").frame.height, 220, "the rating stands on one line: \(element("puzzle-rating").label)")
     }
@@ -162,7 +165,7 @@ final class PuzzlesTests: XCTestCase {
         app.launchArguments += ["-practice", "sample", "-counted", "12",
                                 "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
-        app.buttons["section-progress"].tap()
+        tab("Progress").tap()
         XCTAssertTrue(element("puzzle-rating").waitForExistence(timeout: 10))
         XCTAssertLessThan(element("puzzle-rating").frame.height, 450, "the name wraps letter by letter")
         XCTAssertTrue(app.staticTexts["curve-range"].exists, "the graph's dates are words of their own at this size")

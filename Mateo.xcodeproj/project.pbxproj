@@ -103,6 +103,7 @@
 		53CE998FEADE38485980E8CB /* PretendLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12995372315695D1E583FDE9 /* PretendLink.swift */; };
 		53FEDE69775A3296B3881675 /* TestScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4206C6EC001C5750996A9D32 /* TestScreen.swift */; };
 		545737A47238FB9DF96504C7 /* Lessons in Frameworks */ = {isa = PBXBuildFile; productRef = B507DC2817238F31018A470A /* Lessons */; };
+		5512B0AF7B31E190AC7EA668 /* LessonLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCAE55E47EC7E2C7FC16943B /* LessonLink.swift */; };
 		55C4473FB52055D6F5FE8AFB /* TransferModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7DB52C185B96C1F2C8ECAA5 /* TransferModel.swift */; };
 		56D77E4BD7B63435BBAF523A /* ScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE7F6D4EA364E8CA5027D58 /* ScanTests.swift */; };
 		574A2F3027D4580EB65965E3 /* CheckScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC132DDF9E295BC81602AC9 /* CheckScreens.swift */; };
@@ -195,6 +196,7 @@
 		9A46104750A2D4D983C4518E /* DeviceTrialScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94806CC5C0A4381FE6942EA1 /* DeviceTrialScreenTests.swift */; };
 		9A9EA29A4AC143113AD85CBD /* set-down-6.wav in Resources */ = {isa = PBXBuildFile; fileRef = 00D2E8F4A06D47F28448F28F /* set-down-6.wav */; };
 		9B416A3D147D6B393E8B3761 /* set-down-5.wav in Resources */ = {isa = PBXBuildFile; fileRef = 97E43124E53939B7AD023C5E /* set-down-5.wav */; };
+		9B80A01DFA3B94602EFEAC23 /* LessonLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCAE55E47EC7E2C7FC16943B /* LessonLink.swift */; };
 		9D66621C09A943DE992623B0 /* GPL-3.0.txt in Resources */ = {isa = PBXBuildFile; fileRef = CE205B21F36881D63008AA51 /* GPL-3.0.txt */; };
 		9D7BE79E2F128E7F1C7B36E9 /* DeviceTrial.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF176B6BCBC7480F05BB00EA /* DeviceTrial.swift */; };
 		9ED5DE534B5DE3671A0637FD /* set-down-5.wav in Resources */ = {isa = PBXBuildFile; fileRef = 97E43124E53939B7AD023C5E /* set-down-5.wav */; };
@@ -509,6 +511,7 @@
 		B9723281F6EDBD3752F84423 /* MeasureMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeasureMath.swift; sourceTree = "<group>"; };
 		BB28332F034F8480692A6118 /* GameScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScreen.swift; sourceTree = "<group>"; };
 		BC908EC81D5D126582C00BAE /* GRDB.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = GRDB.txt; sourceTree = "<group>"; };
+		BCAE55E47EC7E2C7FC16943B /* LessonLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonLink.swift; sourceTree = "<group>"; };
 		C00D70EDAC5867406A20D928 /* check-1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "check-1.wav"; sourceTree = "<group>"; };
 		C02E9BA4FA8499F24E93A2EF /* game-over-1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "game-over-1.wav"; sourceTree = "<group>"; };
 		C3D747BA2EA9B9DD70EDB490 /* wrong-1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "wrong-1.wav"; sourceTree = "<group>"; };
@@ -634,6 +637,7 @@
 				217EDEEFFE5CA4DD9A75091D /* HabitsModel.swift */,
 				99F43BCC605B763406BA1906 /* HintLadder.swift */,
 				F3A98D57EB94B2BB2608CF13 /* Join.swift */,
+				BCAE55E47EC7E2C7FC16943B /* LessonLink.swift */,
 				1EE8CFF7AFAD6FDBCB8A453A /* LessonSession.swift */,
 				2BF340F8181052514CA2101F /* LessonsModel.swift */,
 				38418300F9F81080E9673FF6 /* LibraryWording.swift */,
@@ -1275,6 +1279,7 @@
 				89661DDE00919EE6866D8340 /* HintLadder.swift in Sources */,
 				BDAA08A6858ACD8027A85A38 /* Join.swift in Sources */,
 				E2D0F91ADB8E7F70EBA630CF /* LearnScreen.swift in Sources */,
+				9B80A01DFA3B94602EFEAC23 /* LessonLink.swift in Sources */,
 				D17ABC0EE647EAE7479AB821 /* LessonScreen.swift in Sources */,
 				C3546F817C9549F16CE91D85 /* LessonSession.swift in Sources */,
 				6985FC720EFE500899602599 /* LessonsModel.swift in Sources */,
@@ -1427,6 +1432,7 @@
 				F596F0857A1F6CF5E8292293 /* HintLadder.swift in Sources */,
 				21EBF480DEA3AB421CCD7A85 /* Join.swift in Sources */,
 				DAEE96003E9BC36CF36547EE /* LearnScreen.swift in Sources */,
+				5512B0AF7B31E190AC7EA668 /* LessonLink.swift in Sources */,
 				A6F6F5F3D974A45E56ECA559 /* LessonScreen.swift in Sources */,
 				92E683A0E2C7D372B0D4573A /* LessonSession.swift in Sources */,
 				C464FC48CC88C05CFA50CA94 /* LessonsModel.swift in Sources */,

@@ -143,6 +143,18 @@ actor MemoryPractice: PracticeStore {
         #expect(sent == [try #require(session.change).after])
     }
 
+    @Test func practiceIsTenOfAThemeAndKeepsNothing() async throws {
+        let store = MemoryPractice(), model = PuzzlesModel(collection: Self.collection, store: store, rest: .zero, today: { LocalDay("2027-01-05")! })
+        await model.practise("fork")
+        let session = try #require(model.session)
+        #expect(session.cards.count == 10 && session.cards.allSatisfy { $0.isPractice && $0.patterns.contains("fork") })
+        try await until("your move") { session.stage == .yourMove }
+        session.showSolution()
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(await store.kept.attempts.isEmpty)
+        #expect(session.change == nil && !model.asksStart)
+    }
+
     @Test func aWholeSessionOfTen() async throws {
         let store = MemoryPractice(), model = PuzzlesModel(collection: Self.collection, store: store, rest: .zero, today: { LocalDay("2027-01-05")! })
         await model.refresh()

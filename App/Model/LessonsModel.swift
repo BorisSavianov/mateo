@@ -47,14 +47,16 @@ final class LessonsModel {
         if let kept = try? await store.solved(lessons.map(\.id)) { solved = kept }
     }
 
-    /// At the first position not yet solved, or at the start once all are.
-    func start(_ lesson: Lesson) {
+    func start(_ lesson: Lesson) { session = make(lesson) }
+
+    /// The lesson at the first position not yet solved, or at its start once all are.
+    func make(_ lesson: Lesson) -> LessonSession {
         let done = solved[lesson.id, default: 0]
         let session = LessonSession(lesson, from: done < lesson.positions.count ? done : 0, board: BoardController(), check: check) { [weak self] in
             await self?.keep(lesson.id, $0)
         }
         session.hear = hear
-        self.session = session
+        return session
     }
 
     func leave() async {

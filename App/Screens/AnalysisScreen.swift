@@ -19,6 +19,8 @@ struct AnalysisScreen: View {
     @State private var engine: EngineLines
     /// "What's the plan?" for the position on the board.
     @State private var reading: ReadingModel
+    /// A lesson opened from a reading.
+    @State private var lesson: LessonSession?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -65,6 +67,7 @@ struct AnalysisScreen: View {
             if showsEngine { engine.follow(position) }
         }
         .onChange(of: reading.state) { model.board.notes = reading.notes }
+        .sheet(item: $lesson) { LessonSheet(app: app, session: $0) }
         .onChange(of: app.isVisible) { _, visible in engine.follow(visible && showsEngine ? model.position : nil) }
         .onDisappear {
             reading.close()
@@ -134,6 +137,10 @@ struct AnalysisScreen: View {
         }
     }
 
+    private var planText: some View {
+        PlanText(model: reading, openLesson: app.lessons.map { lessons in { lesson = lessons.make($0) } })
+    }
+
     private var status: some View {
         Text(verbatim: added ? String(localized: "Added to Games") : model.state)
             .voice(.name)
@@ -186,7 +193,7 @@ struct AnalysisScreen: View {
                     planButton
                     // A reading is long: it takes the list's room.
                     if reading.state != .closed {
-                        ScrollView { PlanText(model: reading) }.scrollBounceBehavior(.basedOnSize).ruledWhileMore()
+                        ScrollView { planText }.scrollBounceBehavior(.basedOnSize).ruledWhileMore()
                     } else if wide {
                         moveList(scrolls: true).frame(maxHeight: .infinity)
                     }
@@ -206,7 +213,7 @@ struct AnalysisScreen: View {
                     BoardView(controller: model.board).layoutPriority(1)
                     ScrollView {
                         VStack(spacing: Space.s) {
-                            status; ruler; engineLines; planButton; PlanText(model: reading); actions
+                            status; ruler; engineLines; planButton; planText; actions
                             if !model.moves.isEmpty { moveList(scrolls: false) }
                         }
                     }
@@ -222,7 +229,7 @@ struct AnalysisScreen: View {
                         ruler
                         engineLines
                         planButton
-                        PlanText(model: reading)
+                        planText
                         actions
                         if !model.moves.isEmpty { moveList(scrolls: false) }
                     }

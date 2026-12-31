@@ -26,6 +26,8 @@ struct ReviewScreen: View {
     @State private var engine: EngineLines
     /// "What's the plan?" for the move shown.
     @State private var reading: ReadingModel
+    /// A lesson opened from a reading.
+    @State private var lesson: LessonSession?
     /// What the last move of a line of your own is.
     @State private var judge: TriedJudge
     /// Key moments whose better move you've found or seen.
@@ -119,6 +121,7 @@ struct ReviewScreen: View {
                 if better.isAnswered { answered.insert(place); pointOut() }
             }
             .onChange(of: reading.state) { if better.isOn { board.notes = reading.notes } else { show() } }
+            .sheet(item: $lesson) { LessonSheet(app: app, session: $0) }
             .onChange(of: model.done) { if showsProgress { place = model.done } }
             .onChange(of: model.state) { old, new in
                 if old == .running, new == .finished {
@@ -732,7 +735,7 @@ struct ReviewScreen: View {
     @ViewBuilder private func plan(full: Bool) -> some View {
         if offersPlan {
             PlanButton(isOpen: reading.state != .closed) { togglePlan() }
-            PlanText(model: reading, full: full)
+            PlanText(model: reading, full: full, openLesson: app.lessons.map { lessons in { lesson = lessons.make($0) } })
         }
     }
 

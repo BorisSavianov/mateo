@@ -155,11 +155,14 @@ struct PuzzleScreen: View {
                 if let patterns = PatternNames.list(session.card?.patterns ?? []) { Text(verbatim: patterns).voice(.name) }
                 Text(verbatim: session.solution.joined(separator: " ")).foregroundStyle(.soft).accessibilityIdentifier("solution")
                 if let change = session.change { RatingLine(change: change) }
+                if session.card?.isPractice == true { Text("Practice puzzles don't change your rating.").font(.subheadline).foregroundStyle(.soft) }
                 if session.card?.kind == .own { Text("Puzzles from your own games don't change your rating.").font(.subheadline).foregroundStyle(.soft) }
                 if session.card?.kind == .again { Text("Puzzles you missed before don't change your rating.").font(.subheadline).foregroundStyle(.soft) }
             case .finished:
                 if let whole = session.whole { RatingLine(change: whole) }
-                if session.solvedCount < session.cards.count { Text("Those you missed come back in three days.").foregroundStyle(.soft) }
+                if session.solvedCount < session.cards.count && session.cards.first?.isPractice != true {
+                    Text("Those you missed come back in three days.").foregroundStyle(.soft)
+                }
             }
             if puzzles.failed { Text("This couldn't be saved.").foregroundStyle(.hot) }
         }
@@ -222,7 +225,7 @@ struct PuzzleScreen: View {
         case .solved, .shown:
             Button("Look again") { session.lookAgain() }.buttonStyle(QuietButton()).accessibilityIdentifier("look-again")
         case .finished:
-            if session.cards.first?.kind == .session {
+            if session.cards.first?.kind == .session && session.cards.first?.isPractice != true {
                 Button("Ten more") { Task { await puzzles.leave(); puzzles.start(.ten) } }.buttonStyle(QuietButton()).accessibilityIdentifier("ten-more")
             }
         }

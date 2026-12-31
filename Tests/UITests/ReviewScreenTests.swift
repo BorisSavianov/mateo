@@ -176,6 +176,12 @@ final class ReviewScreenTests: XCTestCase {
         XCTAssertTrue(line.waitForExistence(timeout: 30), "once answered, the line is told")
         keep("plan-answered")
         try audit()
+        press("lesson-link")
+        XCTAssertTrue(element("lesson-title").waitForExistence(timeout: 10), "the lesson, over the review")
+        XCTAssertTrue(element("square-a1").exists, "and its board")
+        keep("plan-lesson")
+        press("close")
+        XCTAssertTrue(element("reading").waitForExistence(timeout: 10), "closing it returns to the reading")
         press("next-moment")
         XCTAssertFalse(line.waitForExistence(timeout: 2), "the next moment starts unanswered")
     }

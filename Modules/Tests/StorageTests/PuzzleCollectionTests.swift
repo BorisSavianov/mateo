@@ -19,6 +19,16 @@ import Testing
         #expect(try Self.collection.puzzles(rated: 0...4000).count == 120)
     }
 
+    @Test func byThemeAndRating() throws {
+        let found = try Self.collection.puzzles(themed: "fork", rated: 600...1000)
+        #expect(!found.isEmpty)
+        for id in found {
+            let puzzle = try #require(try Self.collection.puzzle(id))
+            #expect((600...1000).contains(puzzle.rating) && puzzle.patterns.contains("fork"))
+        }
+        #expect(try Self.collection.puzzles(themed: "nothing", rated: 0...4000).isEmpty)
+    }
+
     @Test func theDailyOnesHaveAnOrderWithoutTheSamePatternTwice() throws {
         let list = Self.collection.dailyList
         #expect(list.count == 12 && Set(list).count == 12)

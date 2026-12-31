@@ -169,6 +169,28 @@ final class PuzzlesModel {
             asksStart = true
             return
         }
+        begin(cards)
+    }
+
+    /// Ten of a theme near your rating. Nothing about them is stored, so your rating and history stay as they are.
+    func practise(_ theme: String) async {
+        if overview == nil { await refresh() }
+        guard let collection, let overview else { return }
+        var spread = 100, ids: [String] = []
+        repeat {
+            ids = (try? collection.puzzles(themed: theme, rated: overview.rating - spread...overview.rating + spread)) ?? []
+            spread += 100
+        } while ids.count < 10 && spread <= 3000
+        let cards = ids.shuffled().prefix(10).compactMap { id -> PuzzleCard? in
+            guard let puzzle = try? collection.puzzle(id) else { return nil }
+            return PuzzleCard(id: id, fen: puzzle.fen, line: puzzle.moves, opponentMovesFirst: true, rating: puzzle.rating,
+                              deviation: puzzle.deviation, patterns: puzzle.patterns, kind: .session, isPractice: true)
+        }
+        guard !cards.isEmpty else { return }
+        begin(cards)
+    }
+
+    private func begin(_ cards: [PuzzleCard]) {
         let session = PuzzleSession(cards, board: board, rest: rest, check: check) { [weak self] in await self?.note($0) }
         session.hear = { [weak self] in self?.hear?($0) }
         self.session = session
@@ -192,6 +214,7 @@ final class PuzzlesModel {
 
     /// Saves the attempt and works out what it did to the rating.
     private func note(_ note: AttemptNote) async -> RatingChange? {
+        guard !note.card.isPractice else { return nil }
         do {
             try await store.add(note)
             guard note.card.kind == .session || note.card.kind == .daily else { return nil }

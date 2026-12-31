@@ -1,4 +1,5 @@
 import BoardUI
+import Lessons
 import Review
 import SwiftUI
 
@@ -21,10 +22,19 @@ struct PlanButton: View {
 struct PlanText: View {
     let model: ReadingModel
     var full = true
+    var openLesson: ((Lesson) -> Void)?
 
     var body: some View {
         if model.state == .searching { Text("Reading the position…").foregroundStyle(.soft) }
-        if let shown = model.shown { ReadingView(reading: shown, full: full, engineFailed: model.state == .engineFailed(shown)) }
+        if let shown = model.shown {
+            ReadingView(reading: shown, full: full, engineFailed: model.state == .engineFailed(shown))
+            // Only where the reading may say what kind of move is right.
+            if full, let openLesson, let lesson = Course.lessons.first(where: { $0.id == LessonLink.id(for: shown) }) {
+                Button { openLesson(lesson) } label: { Text("Lesson: \(lesson.title)").multilineTextAlignment(.center) }
+                    .buttonStyle(QuietButton())
+                    .accessibilityIdentifier("lesson-link")
+            }
+        }
     }
 }
 

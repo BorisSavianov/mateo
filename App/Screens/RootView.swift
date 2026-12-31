@@ -31,6 +31,14 @@ struct RootView: View {
             #endif
     }
 
+    /// From the end of a lesson to its puzzles.
+    private func practise(_ theme: String) {
+        Task {
+            await app.lessons?.leave()
+            await app.puzzles?.practise(theme)
+        }
+    }
+
     #if os(macOS)
     private var content: some View {
         ZStack {
@@ -50,7 +58,7 @@ struct RootView: View {
             PuzzleScreen(puzzles: puzzles, session: session).id(ObjectIdentifier(session))
                 .padding(EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 20))
         } else if let lessons = app.lessons, let session = lessons.session {
-            LessonScreen(session: session) { Task { await lessons.leave() } }.id(ObjectIdentifier(session))
+            LessonScreen(session: session, practise: { practise($0) }) { Task { await lessons.leave() } }.id(ObjectIdentifier(session))
                 .padding(EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 20))
         } else {
             HStack(spacing: 0) {
@@ -102,7 +110,8 @@ struct RootView: View {
                 if let puzzles = app.puzzles, let session = puzzles.session {
                     PuzzleScreen(puzzles: puzzles, session: session).id(ObjectIdentifier(session)).transition(.opacity)
                 } else if let lessons = app.lessons, let session = lessons.session {
-                    LessonScreen(session: session) { Task { await lessons.leave() } }.id(ObjectIdentifier(session)).transition(.opacity)
+                    LessonScreen(session: session, practise: { practise($0) }) { Task { await lessons.leave() } }
+                        .id(ObjectIdentifier(session)).transition(.opacity)
                 } else {
                     sections.transition(.opacity)
                 }

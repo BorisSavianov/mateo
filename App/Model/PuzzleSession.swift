@@ -16,6 +16,8 @@ struct PuzzleCard: Identifiable, Hashable, Sendable {
     var deviation: Int?
     var patterns: [String] = []
     let kind: Attempt.Kind
+    /// One of those after a lesson: nothing about it is kept.
+    var isPractice = false
 }
 
 /// What an attempt records. The database adds its stamp and the day.

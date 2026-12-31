@@ -38,6 +38,17 @@ public final class PuzzleCollection: Sendable {
         }
     }
 
+    /// The IDs of those of a theme, such as `rookEndgame`, rated within `ratings`, by ID.
+    public func puzzles(themed theme: String, rated ratings: ClosedRange<Int>) throws -> [String] {
+        guard !isEmpty else { return [] }
+        return try file.read { db in
+            try String.fetchAll(db, sql: """
+                select z.id from puzzle z join puzzle_theme p on p.puzzle = z.id join theme t on t.id = p.theme
+                where t.name = ? and z.rating between ? and ? order by z.id
+                """, arguments: [theme, ratings.lowerBound, ratings.upperBound])
+        }
+    }
+
     public func patterns(of id: String) throws -> [String] {
         guard !isEmpty else { return [] }
         return try file.read { try Self.patterns(id, $0) }

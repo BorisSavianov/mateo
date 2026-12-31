@@ -7,7 +7,7 @@ import Review
 /// One lesson being worked through: a position at a time on its own board.
 @MainActor
 @Observable
-final class LessonSession {
+final class LessonSession: Identifiable {
     enum Stage: Equatable {
         case yourMove, checking, solved
         /// As good a move as any, though not what the lesson is after. It stays until you take it back.
