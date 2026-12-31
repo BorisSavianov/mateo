@@ -113,6 +113,88 @@ private actor MemoryLessons: LessonStore {
         #expect(lessons.solved == ["test": 3])
     }
 
+    // MARK: Playing a position out
+
+    /// White, a pawn up with only the kings beside it.
+    private static let pawnUp = "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1"
+
+    /// White is winning unless the king stands on f1. The reply is the other side's first legal move.
+    private static let ending: BetterMove.Check = { position in
+        guard let first = position.legalMoves().first else { throw NoEngine() }
+        return ScoredLine(score: .centipawns(position.piece(on: Square("f1")!) == nil ? 900 : 0), moves: [first])
+    }
+
+    private func playing(_ goal: LessonPosition.Goal, check: @escaping BetterMove.Check = ending,
+                         saved: @escaping @MainActor (Int) async -> Void = { _ in }) -> LessonSession {
+        let position = LessonPosition(fen: Self.pawnUp, prompt: "Play it.", task: .playOut(goal))
+        let lesson = Lesson(id: "play", part: .endgame, title: "Play", idea: [], positions: [position])
+        return LessonSession(lesson, from: 0, board: BoardController(), check: check, rest: .zero, save: saved)
+    }
+
+    @Test func aGoodMoveIsAnswered() async {
+        let session = playing(.queen)
+        session.board.play(Self.move("e1d2"))
+        #expect(session.stage == .checking && session.board.movers.isEmpty)
+        await session.settled()
+        #expect(session.stage == .yourMove && session.board.movers == [.white])
+        #expect(session.board.game.moves.count == 2 && session.board.game.moves.first == Self.move("e1d2"))
+    }
+
+    @Test func aMoveThatThrowsItAwayCanBeTakenBack() async {
+        let session = playing(.queen)
+        session.board.play(Self.move("e1d2"))
+        await session.settled()
+        let before = session.board.game
+        session.board.play(Self.move("d2e1"))
+        await session.settled()
+        session.board.play(Self.move("e1f1"))
+        await session.settled()
+        #expect(session.stage == .thrown && session.board.movers.isEmpty && session.canTakeBack)
+        #expect(session.board.notes?.arrows.count == 1)
+        session.takeBack()
+        #expect(session.stage == .yourMove && session.board.game.moves.count == 4 && session.board.game.moves.starts(with: before.moves))
+    }
+
+    @Test func theGoalReachedSolvesIt() async {
+        var saved: [Int] = []
+        let held = playing(.hold(moves: 1), saved: { saved.append($0) })
+        held.board.play(Self.move("e1d2"))
+        await held.settled()
+        #expect(held.stage == .solved && saved == [1] && held.board.game.moves.count == 2 && held.board.movers.isEmpty)
+    }
+
+    @Test func aReplyThatCannotBeFoundIsTriedAgain() async {
+        actor Once {
+            var failed = false
+            func fails() -> Bool {
+                defer { failed = true }
+                return !failed
+            }
+        }
+        let once = Once()
+        let session = playing(.queen) { position in
+            if await once.fails() { throw NoEngine() }
+            return try await Self.ending(position)
+        }
+        session.board.play(Self.move("e1d2"))
+        await session.settled()
+        #expect(session.stage == .failed && session.board.game.moves.isEmpty && session.board.movers == [.white])
+        session.board.play(Self.move("e1d2"))
+        await session.settled()
+        #expect(session.stage == .yourMove && session.board.game.moves.count == 2)
+    }
+
+    @Test func leavingStopsTheReply() async {
+        let session = playing(.queen) { position in
+            try await Task.sleep(for: .milliseconds(100))
+            return try await Self.ending(position)
+        }
+        session.board.play(Self.move("e1d2"))
+        session.leave()
+        await session.settled()
+        #expect(session.board.game.moves == [Self.move("e1d2")] && session.board.movers.isEmpty)
+    }
+
     @Test func learnStandsAfterPuzzles() {
         #expect(AppSection.main == [.play, .puzzles, .learn, .games, .progress])
     }

@@ -111,8 +111,9 @@ struct LessonScreen: View {
 
     private var title: String {
         switch session.stage {
-        case .yourMove, .checking, .failed, .thrown:
+        case .yourMove, .checking, .failed:
             session.side == .white ? String(localized: "White to move") : String(localized: "Black to move")
+        case .thrown: String(localized: "That lets it slip")
         case .solved: String(localized: "That's it")
         case .alsoGood, .wrong: session.tried.map { CoachWording.title($0, before: session.start) } ?? ""
         case .finished: String(localized: "Lesson done")
@@ -127,12 +128,28 @@ struct LessonScreen: View {
         case .failed: String(localized: "That move couldn't be checked. Try again.")
         case .solved: why
         case .alsoGood: String(localized: "Also good, but this lesson is after something else.")
-        case .wrong, .thrown, .finished: nil
+        case .thrown:
+            session.goal == .queen ? String(localized: "This move gives up the win.") : String(localized: "This move gives up the draw.")
+        case .wrong, .finished: nil
         }
     }
 
     private var why: String? {
-        if case .find(_, let why) = session.position?.task { why } else { nil }
+        switch session.position?.task {
+        case .find(_, let why): why
+        case .playOut(.queen): String(localized: "The win is yours.")
+        case .playOut(.hold): String(localized: "You held it.")
+        case nil: nil
+        }
+    }
+
+    /// What a played-out position asks for.
+    private var aim: String? {
+        switch session.goal {
+        case .queen: String(localized: "Goal: queen the pawn.")
+        case .hold(let moves): String(localized: "Goal: hold for \(moves) moves.")
+        case nil: nil
+        }
     }
 
     private var words: some View {
@@ -140,6 +157,7 @@ struct LessonScreen: View {
             Text(verbatim: session.lesson.title).font(.subheadline).foregroundStyle(.soft)
             Text(verbatim: title).voice(.headline).minimumScaleFactor(0.5).foregroundStyle(session.stage == .yourMove ? .hot : .ink)
                 .accessibilityAddTraits(.isHeader).accessibilityIdentifier("lesson-title")
+            if let aim, session.stage != .finished { Text(verbatim: aim).foregroundStyle(.soft).accessibilityIdentifier("lesson-goal") }
             if let said { Text(verbatim: said).voice(.name).accessibilityIdentifier("lesson-said") }
             if case .wrong(let tried) = session.stage, let reason = tried.reason { ExplanationText(explanation: Explanation(reason), answered: false) }
             // The idea, before the first position and once more at the end.

@@ -28,6 +28,8 @@ final class LessonSession {
     /// The position to solve.
     private(set) var start = Position.start
     let board: BoardController
+    /// The position played out so far, up to your turn.
+    @ObservationIgnored private var game = Game()
 
     @ObservationIgnored private let check: BetterMove.Check
     @ObservationIgnored private let rest: Duration
@@ -51,13 +53,17 @@ final class LessonSession {
 
     var position: LessonPosition? { lesson.positions.indices.contains(index) ? lesson.positions[index] : nil }
     var side: Side { start.sideToMove }
+    var goal: LessonPosition.Goal? {
+        guard case .playOut(let goal) = position?.task else { return nil }
+        return goal
+    }
     var answer: Move? {
         guard case .find(let answers, _) = position?.task else { return nil }
         return answers.first.flatMap { Move(uci: $0) }
     }
     var canTakeBack: Bool {
         switch stage {
-        case .alsoGood, .wrong: true
+        case .alsoGood, .wrong, .thrown: true
         default: false
         }
     }
@@ -108,6 +114,7 @@ final class LessonSession {
             return
         }
         self.start = start
+        game = Game(start: start)
         board.face(start.sideToMove)
         board.restart(Game(start: start))
         board.onPlay = { [weak self] in self?.played($0) }
@@ -117,23 +124,19 @@ final class LessonSession {
     private func yourTurn() {
         tried = nil
         stage = .yourMove
-        board.follow(Game(start: start))
+        board.follow(game)
         board.movers = [side]
         board.hint = hints?.boardHint
     }
 
     private func played(_ move: Move) {
-        guard stage == .yourMove || stage == .failed, case .find(let answers, _) = position?.task else { return }
+        guard stage == .yourMove || stage == .failed else { return }
         work?.cancel()
         board.movers = []
         board.hint = nil
-        if answers.contains(move.uci) {
-            stage = .solved
-            hear?([.solved])
-            let count = index + 1
-            saving = Task { [save] in await save(count) }
-            return
-        }
+        if let goal { return playedOn(goal, board.game) }
+        guard case .find(let answers, _) = position?.task else { return }
+        if answers.contains(move.uci) { return solve() }
         stage = .checking
         work = Task { [check, start] in
             do {
@@ -147,6 +150,61 @@ final class LessonSession {
                 await putBack()
             }
         }
+    }
+
+    private func solve() {
+        stage = .solved
+        board.movers = []
+        hear?([.solved])
+        let count = index + 1
+        saving = Task { [save] in await save(count) }
+    }
+
+    /// Your move while a position is played out: judged, then answered by the best reply.
+    private func playedOn(_ goal: LessonPosition.Goal, _ moved: Game) {
+        stage = .checking
+        let side = side
+        work = Task { [check, rest] in
+            do {
+                let line = moved.outcome == nil ? try await check(moved.position) : nil
+                guard !Task.isCancelled else { return }
+                var playOut = PlayOut(goal: goal, side: side)
+                let chance = Self.chance(of: side, line, moved)
+                switch playOut.judge(moved, chance: chance) {
+                case .reached: return solve()
+                case .thrown: return throwAway(line?.moves.first)
+                case .goOn: break
+                }
+                try await Task.sleep(for: rest)
+                var answered = moved
+                guard let reply = line?.moves.first, (try? answered.play(reply)) != nil else { return await putBack() }
+                board.follow(answered)
+                // The same chance: the line it came from has this reply in it.
+                switch playOut.judge(answered, chance: chance) {
+                case .reached: solve()
+                case .thrown: throwAway(nil)
+                case .goOn:
+                    game = answered
+                    yourTurn()
+                }
+            } catch {
+                guard !Task.isCancelled else { return }
+                await putBack()
+            }
+        }
+    }
+
+    /// Your winning chance, out of 100.
+    private static func chance(of side: Side, _ line: ScoredLine?, _ game: Game) -> Double {
+        if let line { return line.score.winningChance(for: side) }
+        guard let outcome = game.outcome else { return 50 }
+        return outcome.result == .draw ? 50 : outcome.result == (side == .white ? .white : .black) ? 100 : 0
+    }
+
+    private func throwAway(_ reply: Move?) {
+        stage = .thrown
+        hear?([.wrong])
+        board.notes = reply.map { .init(arrows: [$0]) }
     }
 
     private func settle(_ judged: TriedMove) {
@@ -165,7 +223,7 @@ final class LessonSession {
         stage = .failed
         try? await Task.sleep(for: rest)
         guard !Task.isCancelled else { return }
-        board.follow(Game(start: start))
+        board.follow(game)
         board.movers = [side]
         board.hint = hints?.boardHint
     }
