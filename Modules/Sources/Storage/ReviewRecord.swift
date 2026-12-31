@@ -201,6 +201,20 @@ extension GameDatabase {
         }
     }
 
+    /// The latest of your games that have a review, newest first, each with the side you played. Deleted games, games
+    /// with no side of yours and records that can't be read are left out.
+    public func reviewedGames(limit: Int = 30) async throws -> [(record: GameRecord, side: Side)] {
+        try await read { db in
+            try String.fetchAll(db, sql: """
+                select id from library where graph is not null and you is not null and deleted is null
+                order by begun desc, rowid limit ?
+                """, arguments: [limit]).compactMap { id in
+                guard let record = try? Self.game(id, db), let side = try? Self.side(of: record, db) else { return nil }
+                return (record, side)
+            }
+        }
+    }
+
     /// What a game's review adds to the lists, once its line in them is written.
     static func list(reviewOf game: GameRecord, _ db: Database) throws {
         guard let review = game.review, review.moves == game.logFingerprint else { return }

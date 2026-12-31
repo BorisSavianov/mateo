@@ -19,6 +19,16 @@ private func add(_ record: GameRecord, to database: GameDatabase) async throws {
 
 private func folder() -> URL { URL.temporaryDirectory.appending(path: UUID().uuidString) }
 
+/// What the app would take from a review for the lists. Every test that sets it sets the same, as they run side by side.
+private func listFromReviews() {
+    GameDatabase.listFigures.withLock { figures in
+        figures = { record in
+            record.review.map { ListFigures(accuracyWhite: Double($0.level[0]), accuracyBlack: 50, graph: Data([50, 60]), opening: "Bishop's Opening") }
+                ?? ListFigures()
+        }
+    }
+}
+
 /// A review's place in the game record, and what the lists take from it (data reference, sections 3 and 6).
 @Suite struct ReviewRecordTests {
     @Test func readsTheExamplesReview() throws {
@@ -75,12 +85,7 @@ private func folder() -> URL { URL.temporaryDirectory.appending(path: UUID().uui
     }
 
     @Test func listsWhatTheAppWorksOutFromAReview() async throws {
-        GameDatabase.listFigures.withLock { figures in
-            figures = { record in
-                record.review.map { ListFigures(accuracyWhite: Double($0.level[0]), accuracyBlack: 50, graph: Data([50, 60]), opening: "Bishop's Opening") }
-                    ?? ListFigures()
-            }
-        }
+        listFromReviews()
         let place = folder()
         defer { try? FileManager.default.removeItem(at: place) }
         let database = try await database(in: place)
@@ -88,6 +93,21 @@ private func folder() -> URL { URL.temporaryDirectory.appending(path: UUID().uui
         try await add(record, to: database)
         let listed = ListFigures(accuracyWhite: 1230, accuracyBlack: 50, graph: Data([50, 60]), opening: "Bishop's Opening")
         #expect(try await database.listFigures(of: record.id) == listed)
+    }
+
+    @Test func givesYourReviewedGamesAndNotTheDeletedOnes() async throws {
+        listFromReviews()
+        let place = folder()
+        defer { try? FileManager.default.removeItem(at: place) }
+        let database = try await database(in: place)
+        let record = try example()
+        #expect(try await database.reviewedGames().isEmpty)
+        try await add(record, to: database)
+        let found = try await database.reviewedGames()
+        #expect(found.map(\.record.id) == [record.id] && found.map(\.side) == [.white])
+        #expect(try await database.reviewedGames(limit: 0).isEmpty)
+        try await database.setDeleted(record.id, true)
+        #expect(try await database.reviewedGames().isEmpty)
     }
 
     @Test func keepsAPuzzleFromYourOwnGameOnlyForTheSideThatWasYou() async throws {
