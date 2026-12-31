@@ -42,9 +42,7 @@ enum GameWording {
         switch hint {
         case .none: nil
         case .asked: String(localized: "Looking for a move")
-        case .piece(let move):
-            position.piece(on: move.from).map { String(localized: "Try the \(BoardWording.name($0.kind)) on \(move.from.name)") }
-        case .move(let move): BoardWording.move(move, in: position)
+        case .shown(let ladder): ladder.words(in: position)
         case .failed: String(localized: "No hint just now")
         }
     }

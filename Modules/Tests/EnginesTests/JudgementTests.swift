@@ -35,7 +35,9 @@ import Testing
 @Suite(.serialized, .enabled(if: StockfishTests.isThere)) struct EngineJudgementTests {
     @Test func aHintFindsTheMate() async throws {
         let engine = try Stockfish(network: StockfishTests.network)
-        #expect(try await engine.hint(in: Position(fen: "6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1"))?.uci == "a1a8")
+        #expect(try await engine.hintLine(in: Position(fen: "6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1")).map(\.uci) == ["a1a8"])
+        let over = try await engine.hintLine(in: Position(fen: "R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1"))
+        #expect(over.isEmpty)
         await engine.close()
     }
 

@@ -51,10 +51,12 @@ extension Stockfish {
         return try await search(position, nodes: nodes, priority: priority).score.winningChance
     }
 
-    /// The best move, or nil if the game in this position is over.
-    public func hint(in position: Position) async throws -> Move? {
-        guard !position.legalMoves().isEmpty else { return nil }
-        return try await search(position, nodes: 300_000).best
+    /// The best move and what follows it, or nothing if the game in this position is over.
+    public func hintLine(in position: Position) async throws -> [Move] {
+        guard !position.legalMoves().isEmpty else { return [] }
+        let found = try await search(position, nodes: 300_000)
+        guard let moves = found.lines.first?.moves, moves.first == found.best else { return [found.best] }
+        return moves
     }
 
     /// Whether the computer, playing `side`, takes a draw.

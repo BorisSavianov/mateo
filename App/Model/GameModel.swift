@@ -14,9 +14,10 @@ final class GameModel {
         case resign, startAgain
         var id: Self { self }
     }
-    /// First which piece to move, then where.
-    enum Hint: Equatable { case none, asked, piece(Move), move(Move), failed }
-    typealias HintSource = @Sendable (Position) async throws -> Move?
+    /// The idea first, then which piece to move, then where.
+    enum Hint: Equatable { case none, asked, shown(HintLadder), failed }
+    /// The best line, or nothing.
+    typealias HintSource = @Sendable (Position) async throws -> [Move]
 
     let record: GameRecord
     let session: GameSession
@@ -54,7 +55,7 @@ final class GameModel {
     @ObservationIgnored private var hinting: Task<Void, Never>?
 
     init(record: GameRecord, state: GameState, board: BoardController, pace: Pace, opponent: any Opponent, database: GameDatabase,
-         names: OpeningNames?, hint: @escaping HintSource = { _ in nil }) {
+         names: OpeningNames?, hint: @escaping HintSource = { _ in [] }) {
         hintSource = hint
         self.record = record
         self.board = board
@@ -109,35 +110,32 @@ final class GameModel {
 
     // MARK: Hints
 
-    var canHint: Bool { isYourTurn && !lookingBack && hint != .asked }
+    var canHint: Bool { isYourTurn && !lookingBack && hint != .asked && (ladder?.rung ?? 0) < 3 }
+    /// The help on screen.
+    var ladder: HintLadder? { if case .shown(let ladder) = hint { ladder } else { nil } }
 
-    /// The first press shows which piece to move, the second one where.
+    /// Each press says a little more: the idea, the piece, the square.
     func showHint() {
         touched()
         guard canHint else { return }
-        switch hint {
-        case .piece(let move): show(.move(move))
-        case .none, .failed:
-            hint = .asked
-            let position = game.position
-            hinting = Task { [hintSource, weak self] in
-                let move = try? await hintSource(position)
-                guard !Task.isCancelled, let self else { return }
-                guard let move, position.legalMoves().contains(move) else { return hint = .failed }
-                session.noteHint()
-                show(.piece(move))
-            }
-        case .asked, .move: break
+        if var ladder {
+            ladder.climb()
+            return show(.shown(ladder))
+        }
+        hint = .asked
+        let position = game.position
+        hinting = Task { [hintSource, weak self] in
+            let line = try? await hintSource(position)
+            guard !Task.isCancelled, let self else { return }
+            guard let ladder = HintLadder(position, line: line ?? []) else { return hint = .failed }
+            session.noteHint()
+            show(.shown(ladder))
         }
     }
 
     private func show(_ hint: Hint) {
         self.hint = hint
-        switch hint {
-        case .piece(let move): board.hint = .init(from: move.from)
-        case .move(let move): board.hint = .init(from: move.from, to: move.to)
-        default: board.hint = nil
-        }
+        board.hint = ladder?.boardHint
         if let words = GameWording.hint(hint, in: game.position) { board.announce(words) }
     }
 

@@ -67,7 +67,7 @@ enum TestHooks {
     static var hint: GameModel.HintSource? {
         #if MATEO_TEST
         // -hint g1f3 always gives this one, and -hint none always fails.
-        if let hint = UserDefaults.standard.string(forKey: "hint") { return { _ in Move(uci: hint) } }
+        if let hint = UserDefaults.standard.string(forKey: "hint") { return { _ in [Move(uci: hint)].compactMap { $0 } } }
         #endif
         return nil
     }

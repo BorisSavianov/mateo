@@ -59,7 +59,7 @@ private let isWanted = ProcessInfo.processInfo.environment["MATEO_MEASURE_ENGINE
         let started = ContinuousClock.now
         let stockfish = try await loaders.stockfish.stockfish()
         print("M|Stockfish ready, ms|\(Int((ContinuousClock.now - started) / .milliseconds(1)))")
-        try await measure("hint", target: 400, limit: 800) { _ = try await stockfish.hint(in: $0) }
+        try await measure("hint", target: 400, limit: 800) { _ = try await stockfish.hintLine(in: $0) }
         // Ten moves in, before which the computer says no without a search.
         var game = Game(start: .start)
         for word in ("e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 d7d6 e1g1 e8g8 f1e1 a7a6 a2a4 c5a7 h2h3 h7h6 b1d2 f8e8")

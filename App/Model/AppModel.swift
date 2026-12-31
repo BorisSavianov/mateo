@@ -316,7 +316,7 @@ final class AppModel {
     private func open(_ record: GameRecord, _ state: GameState) {
         guard let database else { return }
         game = GameModel(record: record, state: state, board: board, pace: pace, opponent: opponent(record, engines), database: database, names: names,
-                         hint: hint ?? { [engines] in try await engines.stockfish.stockfish().hint(in: $0) })
+                         hint: hint ?? { [engines] in try await engines.stockfish.stockfish().hintLine(in: $0) })
         game?.session.opponentMayResign = computerResigns
         game?.clock.onLastSeconds = { [weak self, weak game] side in if side == game?.you { self?.hear([.tick]) } }
         if sounds { Task { [player] in await player.prepare() } }

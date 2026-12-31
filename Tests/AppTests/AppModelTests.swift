@@ -189,7 +189,7 @@ import Testing
 
     /// An app whose hint is always g1f3, whatever the position.
     func helped(_ replies: String = "e7e5", hint: String = "g1f3", draws: Bool = false, gives: Bool = false) async -> AppModel {
-        let app = AppModel(folder: folder, keeper: DeviceIDKeeper(service: "app.mateo.device.unit-test"), hint: { _ in Move(uci: hint) },
+        let app = AppModel(folder: folder, keeper: DeviceIDKeeper(service: "app.mateo.device.unit-test"), hint: { _ in [Move(uci: hint)!] },
                            opponent: { _, _ in ScriptedOpponent(replies, draws: draws, gives: gives) })
         await app.open()
         app.pace = .instant
@@ -197,17 +197,21 @@ import Testing
         return app
     }
 
-    @Test func aHintShowsThePieceAndThenTheSquare() async throws {
+    @Test func aHintGivesTheIdeaThenThePieceThenTheSquare() async throws {
         let app = await helped(), game = try await start(app), knight = Self.move("g1f3")
         game.board.play(Self.move("e2e4"))
         try await until("the reply") { game.game.moves.count == 2 }
         game.showHint()
         #expect(game.hint == .asked && !game.canHint)
-        try await until("the hint") { game.hint == .piece(knight) }
+        try await until("the hint") { game.ladder?.rung == 1 }
+        #expect(game.board.hint == nil && game.canHint && game.ladder?.move == knight)
+        #expect(game.board.announcement?.text == game.ladder?.idea)
+        #expect(game.session.aids == [2]) // the idea is already help
+        game.showHint()
         #expect(game.board.hint == .init(from: Square("g1")!))
         #expect(game.board.announcement?.text == "Try the knight on g1")
         game.showHint()
-        #expect(game.hint == .move(knight) && game.board.hint == .init(from: Square("g1")!, to: Square("f3")!))
+        #expect(game.board.hint == .init(from: Square("g1")!, to: Square("f3")!) && !game.canHint)
         #expect(game.session.aids == [2]) // one hint, however often you press
         game.board.play(knight)
         #expect(game.hint == .none && game.board.hint == nil)

@@ -138,7 +138,8 @@ struct Tray: View {
                 Text(verbatim: status.isEmpty ? " " : Self.sentence(said.head))
                     .voice(.name)
                     .foregroundStyle(flooded ? Tone.onHot : active ? .hot : .ink)
-                    .lineLimit(1)
+                    // A hint's idea is a sentence, and takes a second line where nothing else needs it.
+                    .lineLimit(said.head.count <= 30 || said.rest != nil ? 1 : 2)
                     .minimumScaleFactor(0.6)
                 if let rest = said.rest { Text(verbatim: rest).font(.subheadline).foregroundStyle(quiet).lineLimit(1) }
             }

@@ -191,7 +191,7 @@ struct GameActions: View {
                     Button("Return") { game.returnToGame() }
                 } else {
                     Button("Take back") { game.takeBack() }.disabled(!game.session.canTakeBack)
-                    Button("Hint") { game.showHint() }.disabled(!game.canHint)
+                    Button(hintTitle) { game.showHint() }.disabled(!game.canHint).accessibilityIdentifier("hint")
                 }
                 Menu {
                     Button("Turn board") { game.board.turn() }
@@ -226,7 +226,9 @@ struct GameActions: View {
             } else {
                 action("Take back", id: "take-back") { game.takeBack() }
                     .disabled(!game.session.canTakeBack)
-                action("Hint", id: "hint") { game.showHint() }
+                Button(hintTitle) { game.showHint() }
+                    .buttonStyle(CellStyle(main: false))
+                    .accessibilityIdentifier("hint")
                     .disabled(!game.canHint)
             }
             more
@@ -237,6 +239,9 @@ struct GameActions: View {
         .overlay(alignment: .top) { Rule(thickness: Stroke.block) }
         #endif
     }
+
+    /// What the next press gives. With nothing more to give, it says what it did before.
+    private var hintTitle: LocalizedStringResource { HintLadder.button(after: game.ladder?.rung ?? 0) ?? "Hint" }
 
     #if os(iOS)
     private func action(_ title: LocalizedStringKey, id: String, main: Bool = false, perform: @escaping () -> Void) -> some View {

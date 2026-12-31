@@ -207,10 +207,13 @@ final class PlayTests: XCTestCase {
         expect(square("e2"), "==", "e2, white pawn")
     }
 
-    func testAHintInTwoSteps() throws {
+    func testAHintInThreeSteps() throws {
         app.launchArguments += ["-hint", "b1c3"]
         launch(games: Self.games)
         press("continue")
+        press("hint")
+        XCTAssertTrue(app.buttons["Show the piece"].waitForExistence(timeout: 5), "the idea comes first")
+        try app.audit()
         press("hint")
         expect(tray("white"), "CONTAINS", "Try the knight on b1")
         press("hint")
