@@ -1,24 +1,26 @@
-# Mateo: the road to 2.0
+# Mateo: the road to 2.0 and 3.0
 
-Status: approved by you on 1 January 2027 (D-085). Nothing in it is built until you ask.
+Status: the road to 2.0 was approved by you on 1 January 2027 (D-085). The road from 2.0 to 3.0 was approved the same day (D-093). Nothing in either is built until you ask.
 
 IDs such as D-015 refer to the [decision log](chess-decision-log.md). The road to 1.0 is in the [first roadmap](chess-roadmap.md).
 
 ## 1. In short
 
-**2.0 is a coach that knows your games.** It finds the mistake you repeat, teaches it, practises it with you and says honestly whether it faded.
+**2.0 is a coach that knows your games.** It finds the mistake you repeat, teaches it, and says honestly whether it faded. **3.0 is the best place to play and study.**
 
 | Release | Theme | Window | Confidence |
 |---|---|---|---|
-| 1.1 | Play a friend, on every screen, in two languages | 1 to 14 February 2027 | SharePlay and Bulgarian low, iPad and Duo medium, VoiceOver high |
+| 1.1 | Play a friend, on every screen, in two languages | 1 to 14 February 2027 | Low for SharePlay and Bulgarian |
 | 1.2 | Your games come in | March to mid-April 2027 | Medium |
 | 1.3 | More mistakes explained | Mid-April to early June 2027 | Medium |
 | 1.4 | One habit, from finding to checking | June to September 2027 | Low |
-| 2.0 | The coach | When its conditions are met, not before the end of 2027 | Low |
+| 2.0 | The coach | By conditions, from the end of 2027 | Low |
+| 2.1 | Ask the board | 2 to 3 months later | Low |
+| 2.2 | Your games as a library | 3 to 4 months later | Low |
+| 2.3 | At home on your devices | 3 to 4 months later | Low |
+| 3.0 | Everything finished | By conditions, from spring 2029 | Low |
 
-**Why this order.** A habit can only be named if the mistake behind it has a reason, and it can only be measured over many games. So the games come first, then the reasons, then the habit. Two experiments before 1.2 show whether the idea holds.
-
-**3.0 is about craft.** Ideas that only polish wait for it.
+**Why this order.** A habit needs many games and proven reasons, so those come first. Study tools build on the coach. Finishing comes last, so that it covers everything.
 
 ## 2. Where Mateo stands
 
@@ -67,7 +69,7 @@ Good reviews or a feature in the App Store would be welcome. They are not condit
 Written down before the first habit is chosen, so that it can't be bent later.
 
 - **A habit is broad.** The app knows more than 30 kinds of mistake, each too rare to measure alone. They are joined into three to five habits, such as "left something to be taken" or "walked into a double attack". A mistake without a named pattern belongs to none.
-- **The unit is a game** in which the habit occurred at least once. Games are of one kind, such as rapid.
+- **The unit is a game** in which the habit occurred at least once. Games are of one kind, such as rapid. Games that don't begin from the usual position never count, or replaying your own mistakes would bend the result.
 - **Before:** about 200 earlier games. The habit is chosen from the older 100, and the newer 100 give the figure to beat. Choosing and comparing on the same games would flatter the result: in a simulation, the worst of five unchanged habits looked better the next time in 81% of tries.
 - **After:** the next 60 games, wherever they are played, counted once.
 - **The same yardstick:** both sides are counted again with the same version of the rules.
@@ -76,7 +78,26 @@ Written down before the first habit is chosen, so that it can't be bent later.
 
 If a habit occurs in 40% of games and is halved, this finds it in 81% of simulated tries. At 20% of games it finds it in only 42%. So Mateo offers a habit only if it is common enough to measure. The simulation is in [power.py](../experiments/habits/power.py).
 
-## 4. The releases
+## 4. What 3.0 is
+
+**The promise:** there is no better place to play a quiet game and understand it afterwards.
+
+**Whom it is for:** the same players as 2.0, and whoever has outgrown the first advice and wants to ask questions of their own.
+
+**What never changes** is the same as for 2.0.
+
+**The number 3.0 is used only when all of this is true:**
+
+1. **The path is whole.** From a game to its review, to playing on from a position, to every other game with that position, and back. Each step is one press, on iPhone, iPad and Mac.
+2. **The board never stutters.** Late frames cost at most 5 ms per second while a piece slides or is dragged, on the real iPhone and Mac, also during a review. That is today's target ([performance](chess-performance.md)). The Mac measured 3 to 7 during a review, so it isn't met everywhere.
+3. **Every screen works in every way.** Each one is finished once with the keyboard alone on the Mac and once by VoiceOver alone, by ear, in every language Mateo has.
+4. **Nothing known is left broken.** Every reported fault is repaired, or the README says why it can't be.
+5. **It is honest.** The second program refutes no reason, threat or count.
+6. **Somebody else finds the way.** A person new to Mateo is asked to play a game, find out where it went wrong and try another move from there. They manage it on the first attempt, without a word from anybody.
+7. **Nothing is lost,** by the same test as for 2.0, from 1.0.0 and every store version.
+8. **Six weeks of ordinary use** pass without a lost game or a fault that stops you.
+
+## 5. The releases
 
 **For every release:**
 
@@ -125,7 +146,7 @@ They change nothing in the app. They follow once 1.1 is submitted, and end by 28
 - **In:**
   - Fetch your public games from Chess.com or Lichess by username, when you press a button. No password or account. This replaces D-017.
   - Review many games in one go. It can be stopped and continued, and gives way when the iPhone gets hot.
-  - Three to five broad habits over as many games as you choose, by kind of game, instead of the last 30.
+  - Three to five broad habits over as many games as you choose, by kind of game, instead of the last 30. Games played on from a position no longer count. In 1.0.2 they do.
 - **Out:** fetching by itself, sending anything to those sites, and choosing a habit to work on.
 - **Depends on:** the public services of both sites, which each answered a test request on 1 January. Experiment 1 supplies the numbers.
 - **Risks:** a site can change or refuse. The PGN file stays as the other way. 200 reviews would take about 40 minutes on the Mac and heat the iPhone, by the measured 12 and 20 seconds each. Their size in iCloud hasn't been measured.
@@ -166,9 +187,56 @@ They change nothing in the app. They follow once 1.1 is submitted, and end by 28
 - **Needs you:** about 60 games after choosing a habit. This takes as long as it takes.
 - **Risk:** the number is used because it is time. Without condition 2, the work ships as 1.5.
 
-1.3, 1.4 and 2.0 are split into work only when the release before them is out.
+### 2.1: ask the board
 
-## 5. Now, next, later, not doing
+- **Who gains:** the player who reads a review and thinks "and what if I had played this?"
+- **What exists:** the analysis board and its "Play from here", "Analyze from here" in saved games, and tried moves in reviews.
+- **Outcomes:**
+  - Play on directly from a review or a saved game with one press, without the way over the analysis board. The new game says where it came from, and the old one leads to it.
+  - Show what the other side threatens, when you ask. A threat is shown only if it can be proved: a mate, or material won.
+- **Out:** threats or hints during a game, and engine lines without a reason.
+- **Experiment first:** is a shown threat true and useful? Mateo looks for threats in 200 positions from real games. Pass: at least 50 are found, the second program refutes none, and of 50 read by hand at least 40 are worth knowing. If it fails, 2.1 ships with playing on alone.
+- **Risks:** where a game came from needs a new place in its record. Older versions must keep such games unharmed, and they must not count towards strength or habits.
+- **Needs you:** reading the 50 threats.
+
+### 2.2: your games as a library
+
+- **Who gains:** anyone with hundreds of games after 1.2.
+- **What exists:** search, and filters by result, date and opening.
+- **Outcomes:**
+  - From any position, see every game of yours that reached it, and what you played there.
+  - Results by opening: how often you play it, how you score, and where your first mistakes come. With too few games it says so.
+  - All puzzles you've tried, in one list.
+- **Out:** opening training and advice on what to play. It shows what happened (D-084).
+- **Depends on:** a new index of every position in your games, built once for the games you already have. First mistakes are known only for reviewed games, so the screen says how many those are.
+- **Cut first:** the list of puzzles.
+- **Risks:** small numbers look like knowledge. The least number of games is set before the screen is built. Searching must stay quick with 5,000 games. The speed limit is set when the release is planned.
+- **Needs you:** several hundred games in Mateo, which 1.2 makes possible.
+
+### 2.3: at home on your devices
+
+- **Who gains:** anyone who opens Mateo for five minutes at a time.
+- **Outcomes:**
+  - A widget with the daily puzzle on iPhone, iPad and Mac. One press opens it. It doesn't remind, count days or show a number.
+  - Saved games are found in Spotlight, and can be left out of it.
+  - Handoff: a game or review that is open on one device continues on the other, if iCloud sync is switched on.
+- **Out:** Live Activities, a watch app, and Siri or Shortcuts beyond opening the daily puzzle.
+- **Experiment first:** does a widget work without touching your games? The puzzle depends only on the date and comes from the app's own collection. Pass: a real widget on the iPhone, and one from the notarised disk image on the Mac, change their puzzle after midnight and open it in the app, and the database of your games stays where it is. If it fails on a device, there is no widget there.
+- **Cut first:** Handoff, then Spotlight.
+- **Risks:** Apple changes these parts often. Handoff overlaps with iCloud sync and must never create a second version of a game.
+- **Needs you:** trying Handoff between the real iPhone and Mac. iPad is checked in the simulator.
+
+### 3.0: everything finished
+
+- **Who gains:** everyone who already uses Mateo.
+- **Outcomes:** the conditions in section 4 are true. Every screen, movement, sound and sentence has been gone through once, with what was learned since 1.0.
+- **Out:** new large features. At most one idea from "only if there is room" comes in, and only if the conditions are already met.
+- **Needs you:** the walk by keyboard and ear, a person new to Mateo, and six weeks of use.
+- **Risk:** finishing has no natural end. The conditions are the end. What they don't ask for waits.
+
+Everything after 1.2 is split into work only when the release before it is out.
+
+## 6. Now, next, later, not doing
 
 **Now:** 1.1 and the two experiments.
 
@@ -183,21 +251,27 @@ They change nothing in the app. They follow once 1.1 is submitted, and end by 28
 | Puzzles by theme | 1.4, for the chosen habit only |
 | Every blunder as a puzzle (D-083) | 1.4, for the chosen habit only |
 | A larger Learn | 1.4, where a habit has no lesson |
-| Results by opening | 2.0 at the earliest, if the games show that openings matter |
 
-**Later, for 3.0**
+**Later, on the way to 3.0**
+
+| Idea | Place |
+|---|---|
+| Playing on from a review, showing threats (D-083) | 2.1 |
+| Results by opening, every game with a position | 2.2 |
+| A list of all puzzles you've tried | 2.2 |
+| Daily puzzle widget, Spotlight, Handoff | 2.3 |
+| A frame lost on some moves as a piece slides | 3.0. Measured again in 1.1, and repaired at once if it breaks a limit |
+
+**Only if there is room**
 
 | Idea | Why it waits |
 |---|---|
-| Daily puzzle widget, Spotlight, Handoff | Craft. Nothing in the coach needs them |
-| A frame lost on some moves as a piece slides | Measured again in 1.1. It is repaired at once if it breaks a limit |
-| A list of all puzzles you've tried | The coach shows the ones that matter |
-| Two players on one device | SharePlay and the link cover most of it |
-| Playing on from a review, showing threats (D-083) | Good tools, but not needed for the loop |
+| Two players on one device | SharePlay and the link cover most of it. The first candidate for 3.0 |
+| Takebacks and spectators over SharePlay | The plain game must prove itself first |
+| Opponents below about 600 or between 1900 and Stockfish | No need has been seen |
 | More languages | Bulgarian must first show what a language costs |
 | Endgame tablebases | Stockfish is enough at this level |
-| Scanning on the Mac, opponents below about 600 or between 1900 and Stockfish | No need has been seen |
-| Takebacks and spectators over SharePlay | The plain game must prove itself first |
+| Scanning on the Mac | The iPhone does it |
 | A video for the App Store | It helps the listing, not the player |
 | Replacing Core ML with Core AI (R-009) | Only when Apple forces it |
 
@@ -212,14 +286,14 @@ They change nothing in the app. They follow once 1.1 is submitted, and end by 28
 | A mined collection of drills, plan statistics | The collection's puzzles and your own slips cover it |
 | A language model for explanations | It can't prove what it says (D-015) |
 | Opening repertoire training | You manage openings, and others do it well (D-084) |
-| Board and piece themes, 3D pieces | One design, finished (D-023, D-065) |
+| Board and piece themes, 3D pieces | One design, finished (D-023, D-065). You confirmed it for 3.0 |
 | Chess variants, named characters, a rating from one game | Nothing has changed since the [scope](chess-feature-scope.md) |
 | Reviews in the background on the iPhone | Small gain (A-028) |
-| Teaching the rules to beginners | Not whom 2.0 is for (D-003) |
+| Teaching the rules to beginners | Not whom 2.0 or 3.0 is for (D-003) |
 | Intel Macs and older systems | One version to test (D-026) |
 | Mainland China | It asks for documents we don't have (D-078) |
 
-## 6. Decision points
+## 7. Decision points
 
 | When | What is decided | What gets cut first |
 |---|---|---|
@@ -230,5 +304,9 @@ They change nothing in the app. They follow once 1.1 is submitted, and end by 28
 | Early June | Did the new reasons reach their goal, and did Apple announce something that changes the plan? | Proofs beyond the stopping rule |
 | End of September | Is 1.4 out with every habit's lesson? | Habits without a lesson |
 | 31 March 2028 | If 2.0 hasn't met its conditions, is the promise wrong or only late? | The promise is made smaller, not the conditions |
+| When 2.0 is out | Did four weeks of use show something that matters more than 2.1 to 2.3? | The order changes, or a release is dropped |
+| Before 2.1 and 2.3 | Did the experiment pass? | Threats, or the widget where it failed |
+| Each June | Did Apple announce something that breaks or replaces a part? | Features of 2.3 that Apple now offers itself |
+| A year after 2.0 | If 3.0 hasn't met its conditions, which release is holding it up? | That release's least used part, never a condition |
 
 A decision that changes this roadmap goes into the decision log.

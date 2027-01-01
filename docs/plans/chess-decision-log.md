@@ -695,6 +695,21 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Alternatives considered:** a private Project.
 - **Rationale:** your choice.
 
+### D-093: 3.0 is the best place to play and study
+
+- **Date:** 2027-01-01
+- **Decision:** after the coach come study tools (2.1), your games as a library (2.2) and a widget, Spotlight and Handoff (2.3). 3.0 then finishes everything to one standard. The number is used only when the eight conditions in the [roadmap](chess-roadmap-v2.md#4-what-30-is) are true, not before spring 2029. This replaces what D-085 says about 3.0, that it only polishes.
+- **Alternatives considered:** only the perfect board; only features around the app; a study tool for stronger players; a target season; coming out with Apple's autumn release.
+- **Rationale:** you accepted Claude's recommendation, and want study tools and features around the app most.
+- **What it leaves alone:** everything listed under "Not doing" in the roadmap.
+
+### D-094: Games played on from a position don't count towards habits
+
+- **Date:** 2027-01-01
+- **Decision:** from 1.2 on, games that don't begin from the usual position count neither towards habits nor towards a verdict. In 1.0.2 they do.
+- **Alternatives considered:** leaving it as it is.
+- **Rationale:** replaying your own mistakes would bend the result that 2.0 depends on.
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.
