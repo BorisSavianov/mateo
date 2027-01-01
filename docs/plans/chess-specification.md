@@ -189,6 +189,8 @@ You approved 1, 2, 3, 5 and 6 with the scope (D-019). You decided 4 later (D-034
 
 Nothing here is planned in detail, and you choose the order after 1.0.
 
+**The road from 1.1 to 2.0** is in the [roadmap to 2.0](chess-roadmap-v2.md) (D-085). Where it differs from the list below, it counts.
+
 1. **Next:** board scanning if it was moved, then patterns across your games once there are enough reviews.
 2. **Then:** the daily puzzle widget, Spotlight, Handoff, two players on one device, Chess.com import by username, puzzles by theme and a puzzle history.
 3. **Further away:** friends' devices and online play, an iPad layout, more languages, opening statistics, tablebases.

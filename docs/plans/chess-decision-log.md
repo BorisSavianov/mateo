@@ -638,6 +638,63 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Alternatives considered:** advice from fixed rules alone; a mined collection of drills; plans written by a language model.
 - **Rationale:** you manage openings but are often unsure in the middlegame, and chose lessons joined to your own games. The reading says only what the board shows and what the engine's best lines do (D-015).
 
+### D-085: The coach is 2.0, and craft is 3.0
+
+- **Date:** 2027-01-01
+- **Decision:** 2.0 is a coach that knows your games: it finds a mistake you repeat, teaches it, practises it and says whether it faded. Ideas that only polish wait for 3.0. The way there is the [roadmap to 2.0](chess-roadmap-v2.md): 1.2 brings your games in, 1.3 explains more mistakes, 1.4 works on one habit.
+- **Alternatives considered:** one habit first without the work on reasons; more reasons alone; a course that adapts; both coach and craft in 2.0.
+- **Rationale:** you split the two so that each can be finished properly, and combined the first two directions. A habit can only be named if its mistakes have a reason.
+- **What it leaves alone:** the scope, dates and cut rules of 1.1 (D-082).
+
+### D-086: 2.0 has conditions instead of a date
+
+- **Date:** 2027-01-01
+- **Decision:** the number is used only when the seven conditions in the [roadmap](chess-roadmap-v2.md#3-what-20-is) are true. One is that a habit of yours, chosen in advance, became rarer by a rule written down before. Releases before 2.0 have windows.
+- **Alternatives considered:** autumn 2027, summer 2027, the end of 2027.
+- **Rationale:** your choice. Repeated mistakes that become rarer are your measure of success. Public signs, such as reviews in the store, are welcome and not a condition.
+
+### D-087: Games can be fetched by username
+
+- **Date:** 2027-01-01
+- **Decision:** from 1.2 on, Mateo fetches your public games from Chess.com or Lichess by username, only when you press a button. It needs no password or account. This replaces D-017.
+- **Alternatives considered:** PGN files only; fetching by itself.
+- **Rationale:** you accepted Claude's recommendation. A coach needs many games, and you play on Chess.com.
+- **What it changes:** the app contacts those sites on request, and the privacy text has to say so.
+
+### D-088: Free, offline, accountless and calm stay absolute
+
+- **Date:** 2027-01-01
+- **Decision:** no payments, tips, accounts, advertising, tracking, streaks, reminders, notifications or server, in 2.0 and after it.
+- **Alternatives considered:** an optional reminder to practise; an optional tip.
+- **Rationale:** you accepted Claude's recommendation.
+
+### D-089: More proofs, and no language model
+
+- **Date:** 2027-01-01
+- **Decision:** D-015 stands. Mateo learns to prove the kinds of mistake that explain the most slips, and stops when the next one adds too little.
+- **Alternatives considered:** Apple's model rewording proven facts; a model explaining freely.
+- **Rationale:** your words: as many proofs as possible, yet still practical.
+
+### D-090: iPad and iPhone Duo are checked in the simulator only
+
+- **Date:** 2027-01-01
+- **Decision:** both layouts ship in 1.1 without a try on a real device, and the README and the site say so.
+- **Alternatives considered:** borrowing or buying an iPad.
+- **Rationale:** your choice, knowing that support for iPad can't be withdrawn.
+
+### D-091: iCloud sync and scanning have been used
+
+- **Date:** 2027-01-01
+- **Decision:** you report that iCloud sync works between your Mac and iPhone on 1.0.2, that scanning a real board works surprisingly well, and that Learn, puzzles and the chess clock work, after about a week of playing. This settles what D-074 left open.
+- **What it leaves open:** the wrong squares in 20 photos were not counted (D-062), VoiceOver has not been tried by ear, and Learn had been out for one day.
+
+### D-092: The road is tracked in a public GitHub Project
+
+- **Date:** 2027-01-01
+- **Decision:** the Project "Mateo: road to 2.0" holds every planned piece of work, with one milestone for each release. Private matters stay out of it.
+- **Alternatives considered:** a private Project.
+- **Rationale:** your choice.
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.
