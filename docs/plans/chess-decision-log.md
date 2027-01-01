@@ -631,6 +631,20 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Alternatives considered:** a product page with large screenshots and short sections; a game in which the visitor finds Morphy's moves throughout.
 - **Rationale:** you judged the page of D-080 plain, with screenshots that looked pasted in, and chose the review with one move to play.
 
+### D-082: Version 1.1
+
+- **Date:** 2026-12-31
+- **Decision:** 1.1 brings SharePlay, an iPad layout, iPhone Duo layouts, VoiceOver and Bulgarian, built in that order, as written in the [1.1 plan](chess-version-1.1.md). SharePlay moves to 1.2 if a game with your friend hasn't worked by 17 January 2027. After that, Bulgarian is cut first, then the Duo layouts, then the iPad layout. This brings forward the iPad layout and more languages, which the specification left for later.
+- **Alternatives considered:** VoiceOver first and SharePlay last; a separate protocol for SharePlay in place of the link between your devices.
+- **Rationale:** you approved the plan. SharePlay depends on another person and on Apple's beta review, so it gets the most time.
+
+### D-083: Version 1.0.1, a better teacher
+
+- **Date:** 2026-12-31
+- **Decision:** 1.0.1 (build 4) is built before 1.1, as written in the [1.0.1 design](../superpowers/specs/2026-12-31-coach-design.md). A tried move stays on the board and is named and explained, hints go from the idea to the piece to the square, Brilliant and Strong moves are animated, and Progress names the mistakes that repeat. A hint in a rated puzzle counts it as missed. It is installed on your Mac and iPhone and not submitted to the App Store.
+- **Alternatives considered:** tried moves only in reviews; a hint that costs nothing; also practising every blunder, playing on from a position and showing threats.
+- **Rationale:** you asked for the app to teach better, and chose these answers.
+
 ### D-084: Version 1.0.2, lessons
 
 - **Date:** 2026-12-31

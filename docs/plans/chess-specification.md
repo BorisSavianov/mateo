@@ -187,7 +187,7 @@ You approved 1, 2, 3, 5 and 6 with the scope (D-019). You decided 4 later (D-034
 
 ## 6. Future roadmap
 
-Nothing here is planned in detail, and you choose the order after 1.0.
+Nothing here is planned in detail, and you choose the order after 1.0. **Version 1.1 is planned:** it brings forward the iPad layout and Bulgarian, and adds SharePlay ([1.1 plan](chess-version-1.1.md), D-082).
 
 **The road from 1.1 to 3.0** is in the [roadmap to 2.0 and 3.0](chess-roadmap-v2.md) (D-085, D-093). Where it differs from the list below, it counts.
 
