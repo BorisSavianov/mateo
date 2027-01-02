@@ -56,13 +56,26 @@ struct FriendScreen: View {
     }
 }
 
+/// In place of the system's sheet, should it refuse to open.
+private struct SharingUnavailable: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: Space.l) {
+            Text("SharePlay isn't available just now.")
+            Button("Close") { dismiss() }.buttonStyle(QuietButton())
+        }
+        .padding(Space.xl)
+    }
+}
+
 /// The system's own sheet for choosing whom to call, which starts SharePlay with them.
 #if os(iOS)
 private struct FriendSharingSheet: UIViewControllerRepresentable {
     let activity: FriendActivity
 
     func makeUIViewController(context: Context) -> UIViewController {
-        (try? GroupActivitySharingController(activity)) ?? UIViewController()
+        (try? GroupActivitySharingController(activity)) ?? UIHostingController(rootView: SharingUnavailable())
     }
 
     func updateUIViewController(_ controller: UIViewController, context: Context) {}
@@ -72,7 +85,7 @@ private struct FriendSharingSheet: NSViewControllerRepresentable {
     let activity: FriendActivity
 
     func makeNSViewController(context: Context) -> NSViewController {
-        (try? GroupActivitySharingController(activity)) ?? NSViewController()
+        (try? GroupActivitySharingController(activity)) ?? NSHostingController(rootView: SharingUnavailable())
     }
 
     func updateNSViewController(_ controller: NSViewController, context: Context) {}

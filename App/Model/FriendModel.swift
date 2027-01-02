@@ -91,7 +91,7 @@ final class FriendModel {
             if self?.call?.hasEnded == true { self?.endCall() }
         }
         call.onChange = { [weak self] in self?.changed() }
-        (self.call, self.leave, note) = (call, leave, nil)
+        (self.call, self.leave, note, asksWhom) = (call, leave, nil, nil)
         onTable?(link)
         self.link = link
     }
