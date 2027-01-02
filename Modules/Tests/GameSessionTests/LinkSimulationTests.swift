@@ -17,7 +17,7 @@ import Testing
     }
 
     private static func run(_ seeds: Range<UInt64>, sabotage: LinkWorld.Sabotage? = nil,
-                            versions: (mac: LinkVersion, phone: LinkVersion) = (.current, .current)) async -> Result {
+                            versions: (host: LinkVersion, guest: LinkVersion) = (.current, .current)) async -> Result {
         await withTaskGroup(of: Result.self) { group in
             var next = seeds.lowerBound
             let batch: UInt64 = 100
@@ -80,8 +80,8 @@ import Testing
     }
 
     @Test(arguments: [(LinkVersion(link: 2, lowest: 2), LinkVersion.current), (.current, LinkVersion(link: 2, lowest: 2))])
-    func appsThatCannotPlayTogetherNeverDo(mac: LinkVersion, phone: LinkVersion) async {
-        let result = await Self.run(0..<200, versions: (mac, phone))
+    func appsThatCannotPlayTogetherNeverDo(host: LinkVersion, guest: LinkVersion) async {
+        let result = await Self.run(0..<200, versions: (host, guest))
         #expect(result.wrong.isEmpty && result.totals.refused == 200)
     }
 

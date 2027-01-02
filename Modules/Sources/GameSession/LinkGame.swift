@@ -7,8 +7,8 @@ public struct LinkGame: Sendable, Equatable {
     public let id: String
     public let start: Position
     public let control: TimeControl?
-    /// The side the Mac's player has.
-    public let macSide: Side
+    /// The side the host's player has.
+    public let hostSide: Side
     public private(set) var game: Game
     public private(set) var log: [GameEvent] = []
     public private(set) var left: [Int?] = []
@@ -43,7 +43,7 @@ public struct LinkGame: Sendable, Equatable {
         let now = (all["now"] as? [Any])?.compactMap { $0 as? Int }
         for key in ["log", "left", "now"] { all[key] = nil }
         guard let rest = Self.data(all) else { return nil }
-        self.init(id: id, start: start, control: control, macSide: white == "mac" ? .white : .black, rest: rest)
+        self.init(id: id, start: start, control: control, hostSide: white == "mac" ? .white : .black, rest: rest)
         let words = text.split(separator: " ")
         guard words.count == times.count else { return nil }
         for (word, time) in zip(words, times) {
@@ -57,23 +57,23 @@ public struct LinkGame: Sendable, Equatable {
         if control != nil, let now, now.count == 2, now[0] >= 0, now[1] >= 0 { clocks = Clocks(white: now[0], black: now[1]) }
     }
 
-    private init(id: String, start: Position, control: TimeControl?, macSide: Side, rest: Data) {
+    private init(id: String, start: Position, control: TimeControl?, hostSide: Side, rest: Data) {
         self.id = id
         self.start = start
         self.control = control
-        self.macSide = macSide
+        self.hostSide = hostSide
         self.rest = rest
         game = Game(start: start)
         let full = (control?.base ?? 0) * 1000
         clocks = Clocks(white: full, black: full)
     }
 
-    /// A new game, made by the Mac.
-    static func new(id: String, begun: String, macSide: Side, clock: String?, start: String?) -> LinkGame? {
+    /// A new game, made by the host.
+    static func new(id: String, begun: String, hostSide: Side, clock: String?, start: String?) -> LinkGame? {
         let mac = ["device": "mac"], phone = ["device": "iphone"], never: [Any] = [0, ""]
         let record: [String: Any] = [
             "v": 1, "id": id, "of": NSNull(), "kind": "devices", "begun": begun, "start": start as Any? ?? NSNull(),
-            "white": macSide == .white ? mac : phone, "black": macSide == .white ? phone : mac,
+            "white": hostSide == .white ? mac : phone, "black": hostSide == .white ? phone : mac,
             "clock": clock as Any? ?? NSNull(), "log": "", "left": [Any](), "now": NSNull(), "aids": [Any](), "played": never,
             "notes": [String: Any](), "del": ["on": false, "at": never, "seen": NSNull()] as [String: Any],
         ]
@@ -82,7 +82,7 @@ public struct LinkGame: Sendable, Equatable {
 
     /// The whole record.
     public var record: Data { encoded(without: []) }
-    /// The record the Mac sends: without your notes and the review.
+    /// The record the host sends: without your notes and the review.
     var official: Data { encoded(without: ["notes", "review"]) }
 
     private func encoded(without keys: [String]) -> Data {
@@ -94,7 +94,7 @@ public struct LinkGame: Sendable, Equatable {
         return Self.data(all) ?? Data()
     }
 
-    /// The Mac's keys replace ours. What it doesn't send, such as your notes, stays.
+    /// The host's keys replace ours. What it doesn't send, such as your notes, stays.
     mutating func replace(with official: LinkGame) {
         var all = Self.object(rest) ?? [:]
         all.merge(Self.object(official.rest) ?? [:]) { $1 }
@@ -102,12 +102,12 @@ public struct LinkGame: Sendable, Equatable {
         rest = Self.data(all) ?? official.rest
     }
 
-    /// Who the event is made by: the mover, the one who resigns or runs out of time, and for a draw the Mac,
+    /// Who the event is made by: the mover, the one who resigns or runs out of time, and for a draw the host,
     /// which records it.
     func maker(of event: GameEvent) -> Side {
         if case .end(let outcome) = event {
             if outcome.reason == .resignation { return outcome.result == .white ? .black : .white }
-            if outcome.reason == .agreement { return macSide }
+            if outcome.reason == .agreement { return hostSide }
         }
         return turn
     }
@@ -147,9 +147,9 @@ public struct LinkGame: Sendable, Equatable {
         return true
     }
 
-    /// Takes events off the end, which only the iPhone does, with its own that the Mac never had.
+    /// Takes events off the end, which only the guest does, with its own that the host never had.
     mutating func truncate(to count: Int) {
-        var shorter = LinkGame(id: id, start: start, control: control, macSide: macSide, rest: rest)
+        var shorter = LinkGame(id: id, start: start, control: control, hostSide: hostSide, rest: rest)
         for index in 0..<min(count, log.count) {
             if case .end(let outcome) = log[index], shorter.game.outcome == outcome, shorter.log.last == log[index] { continue }
             _ = shorter.add(log[index], left: left[index])

@@ -27,17 +27,18 @@ struct LinkDatabase: LinkStore {
 }
 
 extension LinkRole {
+    /// Between your own devices the Mac is the host and the iPhone the guest.
     static var thisDevice: LinkRole {
         #if os(macOS)
-        .mac
+        .host
         #else
-        .iphone
+        .guest
         #endif
     }
 
     /// What the screen says when that device's app is too old.
     var updateText: String {
-        self == .iphone ? String(localized: "Update the app on your iPhone") : String(localized: "Update the app on your Mac")
+        self == .guest ? String(localized: "Update the app on your iPhone") : String(localized: "Update the app on your Mac")
     }
 }
 
@@ -235,7 +236,7 @@ final class LinkCarrier: LinkCarrying {
                     upload.appeared()
                     session.opened(wire)
                 } else if let peer = followed.peerKey {
-                    var fresh = Pairing(role: LinkRole.thisDevice == .mac ? .mac : .iphone, own: own.publicKey, peer: peer)
+                    var fresh = Pairing(role: LinkRole.thisDevice == .host ? .mac : .iphone, own: own.publicKey, peer: peer)
                     let effects = fresh.start(at: timer.now)
                     pairing = fresh
                     apply(effects, over: followed)

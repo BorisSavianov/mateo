@@ -59,13 +59,13 @@ final class LinkWorld {
 
     private let seed: UInt64
     private let sabotage: Sabotage?
-    private let versions: (mac: LinkVersion, phone: LinkVersion)
+    private let versions: (host: LinkVersion, guest: LinkVersion)
     private var random: LinkRandom
     private var now = 0
     private var queue = Queue()
     private var steps = 0
-    private var mac: Device!
-    private var phone: Device!
+    private var host: Device!
+    private var guest: Device!
     private var connection = 0
     private var up = false
     private var downSince = 0
@@ -99,18 +99,18 @@ final class LinkWorld {
     /// its copy back through a power cut.
     private var unplayed: Set<String> = []
 
-    init(seed: UInt64, sabotage: Sabotage? = nil, versions: (mac: LinkVersion, phone: LinkVersion) = (.current, .current)) {
+    init(seed: UInt64, sabotage: Sabotage? = nil, versions: (host: LinkVersion, guest: LinkVersion) = (.current, .current)) {
         self.seed = seed
         self.sabotage = sabotage
         self.versions = versions
         random = LinkRandom(state: seed &* 0x2545_F491_4F6C_DD1D)
-        mac = Device(.mac, machine(.mac))
-        phone = Device(.iphone, machine(.iphone))
+        host = Device(.host, machine(.host))
+        guest = Device(.guest, machine(.guest))
     }
 
     private func machine(_ role: LinkRole, memory: LinkMemory = LinkMemory(), games: [LinkGame] = []) -> LinkMachine {
-        LinkMachine(role: role, device: role == .mac ? "macdevic" : "phonedev", memory: memory, games: games,
-                    version: role == .mac ? versions.mac : versions.phone, seed: random.next(), begun: { "2027-01-05" })
+        LinkMachine(role: role, device: role == .host ? "macdevic" : "phonedev", memory: memory, games: games,
+                    version: role == .host ? versions.host : versions.guest, seed: random.next(), begun: { "2027-01-05" })
     }
 
     // MARK: Chance
@@ -122,7 +122,7 @@ final class LinkWorld {
     private func pause(_ mean: Int) -> Int { Int(-Double(mean) * log(Double(roll(1_000_000) + 1) / 1_000_001)) + 1 }
 
     private func time(_ milliseconds: Int) -> Duration { .milliseconds(milliseconds) }
-    private func device(_ role: LinkRole) -> Device { role == .mac ? mac : phone }
+    private func device(_ role: LinkRole) -> Device { role == .host ? host : guest }
 
     private func at(_ delay: Int, _ action: @escaping (LinkWorld) -> Void) { queue.add(now + max(delay, 0), action) }
 
@@ -161,7 +161,7 @@ final class LinkWorld {
         for effect in effects {
             switch effect {
             case .save(let game):
-                if device.role == .iphone, sabotage == .iPhoneSavesNothing { break }
+                if device.role == .guest, sabotage == .iPhoneSavesNothing { break }
                 device.previous = (device.records, device.memory)
                 device.records[game.id] = game
             case .discard(let id):
@@ -181,12 +181,12 @@ final class LinkWorld {
                 device.link = nil
             }
         }
-        if let before, let after = device.machine.games[before.id], device.role == .iphone,
+        if let before, let after = device.machine.games[before.id], device.role == .guest,
            !after.logText.hasPrefix(before.logText) {
             totals.voids += 1
             uncertain.insert(after.id)
         }
-        if device.role == .mac, let before, let after = device.machine.games[before.id], after.isOver, !after.hasMoves {
+        if device.role == .host, let before, let after = device.machine.games[before.id], after.isOver, !after.hasMoves {
             unplayed.insert(after.id)
         }
         check(device)
@@ -298,12 +298,12 @@ final class LinkWorld {
     }
 
     private func join() {
-        guard !up, !mac.asleep, !phone.asleep else { return }
+        guard !up, !host.asleep, !guest.asleep else { return }
         connection += 1
         up = true
         totals.connections += 1
         let link = connection
-        for (index, device) in (chance(500) ? [mac!, phone!] : [phone!, mac!]).enumerated() {
+        for (index, device) in (chance(500) ? [host!, guest!] : [guest!, host!]).enumerated() {
             at(index == 0 ? 0 : roll(60) + 1) { world in
                 guard world.connection == link, world.up, !device.asleep else { return }
                 device.link = link
@@ -329,7 +329,7 @@ final class LinkWorld {
         guard !stopped else { return }
         if up {
             breakLink()
-            for device in [mac!, phone!] where chance(300) {
+            for device in [host!, guest!] where chance(300) {
                 let link = device.link
                 at(roll(200)) { world in
                     if device.link == link { world.drop(device) }
@@ -349,7 +349,7 @@ final class LinkWorld {
     /// A lock or a call: the app says goodbye to its clock and does nothing for a while.
     private func lock() {
         guard !stopped else { return }
-        let device = chance(500) ? mac! : phone!
+        let device = chance(500) ? host! : guest!
         if !device.asleep {
             totals.locks += 1
             note("\(device.role) locked")
@@ -367,7 +367,7 @@ final class LinkWorld {
 
     private func crash() {
         guard !stopped else { return }
-        let device = chance(500) ? mac! : phone!
+        let device = chance(500) ? host! : guest!
         totals.restarts += 1
         note("\(device.role) restarts")
         if chance(300) {
@@ -386,7 +386,7 @@ final class LinkWorld {
                 }
                 if old != game {
                     uncertain.insert(id)
-                    if device.role == .mac, other.records[id].map({ $0.log.count > kept }) == true { forgotten.insert(id) }
+                    if device.role == .host, other.records[id].map({ $0.log.count > kept }) == true { forgotten.insert(id) }
                 }
             }
             (device.records, device.memory) = device.previous
@@ -409,7 +409,7 @@ final class LinkWorld {
 
     /// Whoever has noticed a loss connects again.
     private func heal() {
-        if up, mac.link == nil || phone.link == nil { breakLink() }
+        if up, host.link == nil || guest.link == nil { breakLink() }
         if !up { at(100) { $0.join() } }
         at(1_000) { $0.heal() }
     }
@@ -485,16 +485,16 @@ final class LinkWorld {
         at(pause(80_000)) { $0.lock() }
         at(pause(90_000)) { $0.crash() }
         at(1_000) { $0.heal() }
-        person(.mac)
-        person(.iphone)
+        person(.host)
+        person(.guest)
         run(until: minutes * 60_000)
         note("quiet")
         stopped = true
         run(until: minutes * 60_000 + 90_000)
         // One last new connection, so that both compare.
         breakLink()
-        drop(mac)
-        drop(phone)
+        drop(host)
+        drop(guest)
         run(until: now + 20_000)
         // A clock may still run out here. What it sends has to arrive before the two are compared.
         while lastEvent > now - 1_000 { run(until: now + 1_000) }
@@ -502,24 +502,24 @@ final class LinkWorld {
     }
 
     private func judge() {
-        for device in [mac!, phone!] { watch(device) }
-        if versions.mac.common(with: versions.phone) != .use(1) {
-            if !mac.records.isEmpty || !phone.records.isEmpty { wrong.insert("played across versions") }
-            if mac.machine.updateNeeded == nil || mac.machine.updateNeeded != phone.machine.updateNeeded { wrong.insert("no word to update") }
+        for device in [host!, guest!] { watch(device) }
+        if versions.host.common(with: versions.guest) != .use(1) {
+            if !host.records.isEmpty || !guest.records.isEmpty { wrong.insert("played across versions") }
+            if host.machine.updateNeeded == nil || host.machine.updateNeeded != guest.machine.updateNeeded { wrong.insert("no word to update") }
             totals.refused += 1
             return
         }
-        guard up, mac.machine.isReady, phone.machine.isReady else {
+        guard up, host.machine.isReady, guest.machine.isReady else {
             wrong.insert("not connected at the end")
             return
         }
-        let ours = mac.machine, theirs = phone.machine
+        let ours = host.machine, theirs = guest.machine
         if ours.memory.open != theirs.memory.open { wrong.insert("different game open") }
         if let latest = theirs.memory.latest, theirs.games[latest]?.hasMoves == true { compare(latest, exactly: true) }
         if let open = ours.memory.open { compare(open, exactly: true) }
-        for id in Set(mac.records.keys).union(phone.records.keys) {
+        for id in Set(host.records.keys).union(guest.records.keys) {
             // The disk holds what the machine holds.
-            for device in [mac!, phone!] {
+            for device in [host!, guest!] {
                 guard let saved = device.records[id] else { continue }
                 if device.machine.games[id]?.logText != saved.logText {
                     note("\(device.role) disk \(id.prefix(4)) [\(saved.logText)] memory [\(device.machine.games[id]?.logText ?? "none")]")
@@ -528,9 +528,9 @@ final class LinkWorld {
             }
             compare(id, exactly: false)
         }
-        totals.games = mac.records.count
-        totals.events = mac.records.values.reduce(0) { $0 + $1.log.count }
-        totals.finished = mac.records.values.count(where: \.isOver)
+        totals.games = host.records.count
+        totals.events = host.records.values.reduce(0) { $0 + $1.log.count }
+        totals.finished = host.records.values.count(where: \.isOver)
         judgeMoves()
         judgeEnds()
     }
@@ -538,14 +538,14 @@ final class LinkWorld {
     /// The open and the latest game must be the same on both. An older one may wait for iCloud on the iPhone,
     /// but the Mac is never behind.
     private func compare(_ id: String, exactly: Bool) {
-        let ours = mac.machine.games[id], theirs = phone.machine.games[id]
+        let ours = host.machine.games[id], theirs = guest.machine.games[id]
         guard let theirs else {
             if exactly, ours?.hasMoves == true { wrong.insert("only one has the game") }
             return
         }
         guard let ours else {
             if !exactly, forgotten.contains(id) || unplayed.contains(id) || droppedIn.contains(id) { return }
-            note("the Mac lacks \(id.prefix(4)) phone [\(theirs.logText)] exactly \(exactly)")
+            note("the Mac lacks \(id.prefix(4)) guest [\(theirs.logText)] exactly \(exactly)")
             if theirs.hasMoves { wrong.insert("the Mac lacks a game") }
             return
         }
@@ -561,32 +561,32 @@ final class LinkWorld {
     /// cut wiped it or the game had ended first.
     private func judgeMoves() {
         for made in made {
-            guard let game = mac.machine.games[made.id] else {
+            guard let game = host.machine.games[made.id] else {
                 if unplayed.contains(made.id) || droppedIn.contains(made.id) { continue }
-                let held = phone.machine.games[made.id]?.hasMoves == true
+                let held = guest.machine.games[made.id]?.hasMoves == true
                 if held ? !forgotten.contains(made.id) : !uncertain.contains(made.id) { wrong.insert("game lost") }
                 continue
             }
             let at = made.n < game.log.count ? game.log[made.n] : nil
             if at == made.event { continue }
             // Nothing is kept of a game without a move, so closed everywhere is all a resignation can do to it.
-            if made.event.isEnd, !game.hasMoves, mac.machine.memory.open != made.id, phone.machine.memory.open != made.id { continue }
+            if made.event.isEnd, !game.hasMoves, host.machine.memory.open != made.id, guest.machine.memory.open != made.id { continue }
             // The other player's ending came first, and a power cut then took that ending from the Mac.
-            if let ending = phone.machine.games[made.id]?.log.dropFirst(made.n).first, ending.isEnd,
-               cutBy["\(made.id) \(made.n) \(ending.text)"]?.contains(.mac) == true { continue }
+            if let ending = guest.machine.games[made.id]?.log.dropFirst(made.n).first, ending.isEnd,
+               cutBy["\(made.id) \(made.n) \(ending.text)"]?.contains(.host) == true { continue }
             if dropped.contains("\(made.id) \(made.n) \(made.event.text)") { continue }
             if cutBy["\(made.id) \(made.n) \(made.event.text)"]?.count == 2 { continue }
             if game.isOver, made.n >= game.log.count - 1 { continue }
             if case .end = made.event, game.isOver { continue }
             if uncertain.contains(made.id), lostToPower.contains(where: { $0.hasPrefix(made.id) }) { continue }
-            if forgotten.contains(made.id), phone.machine.games[made.id]?.log.dropFirst(made.n).first == made.event { continue }
-            note("lost \(made.role) \(made.id.prefix(4)) \(made.n) \(made.event.text) mac [\(game.logText)]")
+            if forgotten.contains(made.id), guest.machine.games[made.id]?.log.dropFirst(made.n).first == made.event { continue }
+            note("lost \(made.role) \(made.id.prefix(4)) \(made.n) \(made.event.text) host [\(game.logText)]")
             wrong.insert(made.event.isEnd ? "resignation lost" : "move lost")
         }
     }
 
     private func judgeEnds() {
-        for (id, game) in mac.records {
+        for (id, game) in host.records {
             guard let outcome = game.game.outcome else { continue }
             if outcome.reason == .agreement {
                 totals.draws += 1
@@ -598,10 +598,10 @@ final class LinkWorld {
             if outcome.reason == .time || outcome.reason == .timeMaterial { totals.onTime += 1 }
         }
         // In a game nothing went wrong with, each clock lost exactly what its owner thought.
-        for (id, game) in mac.records where !uncertain.contains(id) {
+        for (id, game) in host.records where !uncertain.contains(id) {
             guard let control = game.control else { continue }
-            for role in [LinkRole.mac, .iphone] {
-                let side = role == .mac ? game.macSide : game.macSide.opposite
+            for role in [LinkRole.host, .guest] {
+                let side = role == .host ? game.hostSide : game.hostSide.opposite
                 let moves = game.game.moves.indices.count { ($0.isMultiple(of: 2)) == (side == .white) }
                 let increments = max(0, moves - (side == .white ? 1 : 0)) * control.increment * 1000
                 let expected = control.base * 1000 + increments - (thought[id]?[role] ?? 0)

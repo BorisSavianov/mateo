@@ -64,8 +64,8 @@ private actor Store: LinkStore {
 
     @Test func aGameOverTheRealConnectionAndOverTheNextOne() async throws {
         let (macKey, phoneKey) = (try LinkIdentity(), try LinkIdentity())
-        let mac = LinkedSession(role: .mac, device: "macdevic", store: Store())
-        let phone = LinkedSession(role: .iphone, device: "phonedev", store: Store())
+        let mac = LinkedSession(role: .host, device: "macdevic", store: Store())
+        let phone = LinkedSession(role: .guest, device: "phonedev", store: Store())
         var (listener, call, answered, feeds) = try await connect(mac, phone, host: phoneKey, caller: macKey)
         try await wait("connected") { mac.isConnected && phone.isConnected }
         phone.invite(side: .white, control: TimeControl("600+2"), start: nil)

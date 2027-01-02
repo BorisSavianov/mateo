@@ -11,7 +11,7 @@ import Observation
 
 /// Where the games between your devices and the link's memory are kept.
 public protocol LinkStore: Sendable {
-    /// Saves a game as its record says. It may replace moves this device had that the Mac never got.
+    /// Saves a game as its record says. It may replace moves this device had that the host never got.
     func save(_ record: Data) async throws
     /// The game has no move after all.
     func discard(_ id: String) async throws
@@ -31,7 +31,7 @@ public final class LinkedSession {
     public private(set) var human: Side?
     /// A game is open between the two, also while the other device is out of reach.
     public private(set) var isOpen = false
-    /// Both have the same game, or the Mac's version of it: the board may open.
+    /// Both have the same game, or the host's version of it: the board may open.
     public private(set) var isConnected = false
     /// The board is open and the game goes on.
     public private(set) var isLive = false

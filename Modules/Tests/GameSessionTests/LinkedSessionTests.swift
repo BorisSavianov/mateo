@@ -52,18 +52,18 @@ actor MemoryStore: LinkStore {
     let timer = TestTimer(), story = Story()
 
     private struct Table {
-        let mac: LinkedSession, phone: LinkedSession
+        let host: LinkedSession, guest: LinkedSession
         let macStore: MemoryStore, phoneStore: MemoryStore
         var macLoop: Loop, phoneLoop: Loop
 
         /// Carries messages until neither has anything left to do.
         @MainActor func settle() async {
             for _ in 0..<100 {
-                await mac.finishWork()
-                await phone.finishWork()
+                await host.finishWork()
+                await guest.finishWork()
                 if macLoop.waiting.isEmpty, phoneLoop.waiting.isEmpty { return }
-                while !macLoop.waiting.isEmpty { phone.received(macLoop.waiting.removeFirst(), from: phoneLoop) }
-                while !phoneLoop.waiting.isEmpty { mac.received(phoneLoop.waiting.removeFirst(), from: macLoop) }
+                while !macLoop.waiting.isEmpty { guest.received(macLoop.waiting.removeFirst(), from: phoneLoop) }
+                while !phoneLoop.waiting.isEmpty { host.received(phoneLoop.waiting.removeFirst(), from: macLoop) }
             }
             Issue.record("never settles")
         }
@@ -72,55 +72,55 @@ actor MemoryStore: LinkStore {
     private func table() async -> Table {
         let macStore = MemoryStore("mac", story), phoneStore = MemoryStore("phone", story)
         let table = Table(
-            mac: LinkedSession(role: .mac, device: "macdevic", store: macStore, timer: timer),
-            phone: LinkedSession(role: .iphone, device: "phonedev", store: phoneStore, timer: timer),
+            host: LinkedSession(role: .host, device: "macdevic", store: macStore, timer: timer),
+            guest: LinkedSession(role: .guest, device: "phonedev", store: phoneStore, timer: timer),
             macStore: macStore, phoneStore: phoneStore, macLoop: Loop("mac", story), phoneLoop: Loop("phone", story))
-        table.mac.opened(table.macLoop)
-        table.phone.opened(table.phoneLoop)
+        table.host.opened(table.macLoop)
+        table.guest.opened(table.phoneLoop)
         await table.settle()
         return table
     }
 
     private func playing(clock: TimeControl? = TimeControl("600+2")) async -> Table {
         let table = await table()
-        table.mac.invite(side: .white, control: clock, start: nil)
+        table.host.invite(side: .white, control: clock, start: nil)
         await table.settle()
-        table.phone.accept()
+        table.guest.accept()
         await table.settle()
         return table
     }
 
     @Test func aGameAsTheScreenSeesIt() async throws {
         let table = await table()
-        #expect(table.mac.isConnected && table.phone.isConnected && !table.mac.isLive)
+        #expect(table.host.isConnected && table.guest.isConnected && !table.host.isLive)
         var changes = 0
-        table.phone.onChange = { changes += 1 }
-        table.mac.invite(side: .white, control: TimeControl("600+2"), start: nil)
+        table.guest.onChange = { changes += 1 }
+        table.host.invite(side: .white, control: TimeControl("600+2"), start: nil)
         await table.settle()
-        #expect(table.mac.isInviting && table.phone.invitation?.side == .white && changes > 0)
-        table.phone.accept()
+        #expect(table.host.isInviting && table.guest.invitation?.side == .white && changes > 0)
+        table.guest.accept()
         await table.settle()
-        #expect(table.mac.isLive && table.phone.isLive && table.mac.human == .white && table.phone.human == .black)
-        #expect(table.mac.isYourTurn && !table.phone.isYourTurn)
-        try table.mac.play(Move(uci: "e2e4")!)
-        #expect(table.mac.state?.logText == "e2e4" && !table.mac.isYourTurn)
+        #expect(table.host.isLive && table.guest.isLive && table.host.human == .white && table.guest.human == .black)
+        #expect(table.host.isYourTurn && !table.guest.isYourTurn)
+        try table.host.play(Move(uci: "e2e4")!)
+        #expect(table.host.state?.logText == "e2e4" && !table.host.isYourTurn)
         await table.settle()
-        #expect(table.phone.state?.logText == "e2e4" && table.phone.isYourTurn && table.phone.isClockRunning)
+        #expect(table.guest.state?.logText == "e2e4" && table.guest.isYourTurn && table.guest.isClockRunning)
         timer.advance(3_000)
-        #expect(table.phone.clocks == Clocks(white: 600_000, black: 597_000))
-        #expect(throws: GameState.EventError.notYourTurn) { try table.mac.play(Move(uci: "d2d4")!) }
-        #expect(throws: GameState.EventError.illegal) { try table.phone.play(Move(uci: "e7e4")!) }
-        try table.phone.play(Move(uci: "e7e5")!)
+        #expect(table.guest.clocks == Clocks(white: 600_000, black: 597_000))
+        #expect(throws: GameState.EventError.notYourTurn) { try table.host.play(Move(uci: "d2d4")!) }
+        #expect(throws: GameState.EventError.illegal) { try table.guest.play(Move(uci: "e7e4")!) }
+        try table.guest.play(Move(uci: "e7e5")!)
         await table.settle()
-        #expect(table.mac.state?.logText == "e2e4 e7e5" && table.mac.clocks?.black == 599_000)
+        #expect(table.host.state?.logText == "e2e4 e7e5" && table.host.clocks?.black == 599_000)
     }
 
     @Test func savedBeforeItIsSent() async throws {
         let table = await playing()
-        try table.mac.play(Move(uci: "e2e4")!)
+        try table.host.play(Move(uci: "e2e4")!)
         await table.settle()
         story.lines = []
-        try table.phone.play(Move(uci: "e7e5")!)
+        try table.guest.play(Move(uci: "e7e5")!)
         await table.settle()
         #expect(story.lines == ["phone saves", "phone sends made", "mac saves", "mac sends played"])
         #expect(await table.macStore.memory.open != nil)
@@ -129,14 +129,14 @@ actor MemoryStore: LinkStore {
     @Test func aFullDeviceDoesNotStopTheGame() async throws {
         let table = await playing()
         await table.phoneStore.fill()
-        try table.mac.play(Move(uci: "e2e4")!)
+        try table.host.play(Move(uci: "e2e4")!)
         await table.settle()
-        #expect(table.phone.isUnsaved && !table.mac.isUnsaved && table.phone.state?.logText == "e2e4")
+        #expect(table.guest.isUnsaved && !table.host.isUnsaved && table.guest.state?.logText == "e2e4")
     }
 
     @Test func theTimerCallsTime() async throws {
         let table = await playing(clock: TimeControl("60"))
-        try table.mac.play(Move(uci: "e2e4")!)
+        try table.host.play(Move(uci: "e2e4")!)
         await table.settle()
         // Both say they're still there while the minute passes.
         for _ in 0..<31 {
@@ -144,54 +144,54 @@ actor MemoryStore: LinkStore {
             for _ in 0..<20 { await Task.yield() }
             await table.settle()
         }
-        #expect(table.phone.state?.logText == "e2e4 1-0:time")
-        #expect(table.mac.state?.logText == "e2e4 1-0:time" && !table.mac.isLive)
+        #expect(table.guest.state?.logText == "e2e4 1-0:time")
+        #expect(table.host.state?.logText == "e2e4 1-0:time" && !table.host.isLive)
     }
 
     @Test func silenceClosesTheChannelAndAnotherOneGoesOn() async throws {
         var table = await playing()
-        try table.mac.play(Move(uci: "e2e4")!)
+        try table.host.play(Move(uci: "e2e4")!)
         await table.settle()
         timer.advance(7_000)
         for _ in 0..<20 { await Task.yield() }
-        await table.mac.finishWork()
-        await table.phone.finishWork()
-        #expect(table.macLoop.isClosed && table.phoneLoop.isClosed && !table.mac.isConnected && !table.phone.isLive)
-        #expect(table.phone.clocks?.black == 593_000)
-        table.mac.closed(table.macLoop)
-        table.phone.closed(table.phoneLoop)
+        await table.host.finishWork()
+        await table.guest.finishWork()
+        #expect(table.macLoop.isClosed && table.phoneLoop.isClosed && !table.host.isConnected && !table.guest.isLive)
+        #expect(table.guest.clocks?.black == 593_000)
+        table.host.closed(table.macLoop)
+        table.guest.closed(table.phoneLoop)
         (table.macLoop, table.phoneLoop) = (Loop("mac", story), Loop("phone", story))
-        table.mac.opened(table.macLoop)
-        table.phone.opened(table.phoneLoop)
+        table.host.opened(table.macLoop)
+        table.guest.opened(table.phoneLoop)
         await table.settle()
-        #expect(table.mac.isLive && table.phone.isLive && table.mac.clocks?.black == 593_000)
+        #expect(table.host.isLive && table.guest.isLive && table.host.clocks?.black == 593_000)
     }
 
     @Test func leavingTheAppStopsTheClockAndClosesTheChannel() async throws {
         let table = await playing()
-        try table.mac.play(Move(uci: "e2e4")!)
+        try table.host.play(Move(uci: "e2e4")!)
         await table.settle()
         timer.advance(4_000)
-        table.phone.leave()
-        await table.phone.finishWork()
-        #expect(table.phoneLoop.isClosed && !table.phone.isConnected && table.phone.clocks?.black == 596_000)
+        table.guest.leave()
+        await table.guest.finishWork()
+        #expect(table.phoneLoop.isClosed && !table.guest.isConnected && table.guest.clocks?.black == 596_000)
         timer.advance(60_000)
-        #expect(table.phone.clocks?.black == 596_000)
+        #expect(table.guest.clocks?.black == 596_000)
     }
 
     @Test func aMessageFromAnEarlierChannelIsIgnored() async throws {
         var table = await playing()
-        try table.mac.play(Move(uci: "e2e4")!)
-        await table.mac.finishWork()
+        try table.host.play(Move(uci: "e2e4")!)
+        await table.host.finishWork()
         let late = table.macLoop.waiting, old = table.phoneLoop
         table.macLoop.waiting = []
         (table.macLoop, table.phoneLoop) = (Loop("mac", story), Loop("phone", story))
-        table.mac.opened(table.macLoop)
-        table.phone.opened(table.phoneLoop)
+        table.host.opened(table.macLoop)
+        table.guest.opened(table.phoneLoop)
         await table.settle()
-        let before = table.phone.state?.logText
-        for data in late { table.phone.received(data, from: old) }
-        await table.phone.finishWork()
-        #expect(table.phone.state?.logText == before)
+        let before = table.guest.state?.logText
+        for data in late { table.guest.received(data, from: old) }
+        await table.guest.finishWork()
+        #expect(table.guest.state?.logText == before)
     }
 }

@@ -246,7 +246,7 @@ extension GameRecord {
     /// The side of this device's player: yours in a game with the computer, or this device's in one between your two.
     var played: Side? {
         guard kind == .devices else { return you }
-        let own = LinkRole.thisDevice == .mac ? "mac" : "iphone"
+        let own = LinkRole.thisDevice == .host ? "mac" : "iphone"
         return json["white"]?["device"]?.string == own ? .white : json["black"]?["device"]?.string == own ? .black : nil
     }
 }
