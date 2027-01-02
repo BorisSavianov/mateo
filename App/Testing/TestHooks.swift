@@ -55,6 +55,15 @@ enum TestHooks {
         #endif
     }
 
+    /// -call "accept e7e5" is a pretend friend in a pretend call: see PretendCall.
+    static var callScript: String? {
+        #if MATEO_TEST
+        UserDefaults.standard.string(forKey: "call")
+        #else
+        nil
+        #endif
+    }
+
     @MainActor static func carrier(for session: LinkedSession) -> any LinkCarrying {
         #if MATEO_TEST
         // -table "accept e7e5" is a pretend other device: see PretendCarrier.

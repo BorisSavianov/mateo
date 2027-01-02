@@ -30,7 +30,7 @@ struct UnfinishedGame: Identifiable {
 @MainActor
 @Observable
 final class AppModel {
-    enum Place { case play, newGame, game, clock, link }
+    enum Place { case play, newGame, game, clock, link, friend }
     enum Library {
         case opening, ready(GameDatabase), failed(DatabaseProblem)
     }
@@ -46,6 +46,9 @@ final class AppModel {
     private(set) var sync: SyncModel?
     /// Playing someone on your other device. nil where it isn't offered.
     private(set) var link: LinkModel?
+    private(set) var friend: FriendModel?
+    /// The board of a game with another device that is on the screen.
+    var shownLink: LinkModel? { place == .link ? link : place == .friend ? friend?.link : nil }
     /// Set by the Mac's menu and sidebar until Games has done it.
     var wantsImport = false
     var wantsSearch = false
@@ -128,6 +131,7 @@ final class AppModel {
                 openPuzzles(database)
                 await refresh()
                 await prepareLink(database)
+                prepareFriend(database)
                 await openSync(database)
                 return
             } catch DatabaseProblem.unavailable {
@@ -347,15 +351,7 @@ final class AppModel {
         let isOn = (try? await database.local("link"))?.bool ?? false
         let link = LinkModel(session: session, carrier: TestHooks.carrier(for: session), isOn: isOn)
         link.onTurnedOn = { [weak self] in self?.keep { try await $0.setLocal("link", .bool(true)) } }
-        link.onLive = { [weak self] in Task { await self?.showLink() } }
-        link.onSaved = { [weak self, weak link] in
-            Task {
-                await link?.session.finishWork()
-                await self?.refresh()
-            }
-        }
-        link.onHold = { [weak self] in self?.sync?.hold($0, for: .link) }
-        link.clock.onLastSeconds = { [weak self, weak link] side in if side == link?.session.human { self?.hear([.tick]) } }
+        wire(link, holding: .link) { [weak self] in await self?.show(.link) }
         self.link = link
         if isVisible { link.appeared() }
         #if MATEO_TEST
@@ -373,6 +369,47 @@ final class AppModel {
         #endif
     }
 
+    /// Joins a board to the rest of the app.
+    private func wire(_ link: LinkModel, holding reason: HoldReason, show: @escaping @MainActor () async -> Void) {
+        link.onLive = { Task { await show() } }
+        link.onSaved = { [weak self, weak link] in
+            Task {
+                await link?.session.finishWork()
+                await self?.refresh()
+            }
+        }
+        link.onHold = { [weak self] in self?.sync?.hold($0, for: reason) }
+        link.clock.onLastSeconds = { [weak self, weak link] side in if side == link?.session.human { self?.hear([.tick]) } }
+    }
+
+    private func prepareFriend(_ database: GameDatabase) {
+        guard DeviceFeatures.offersFriends else { return }
+        let friend = FriendModel(database: database)
+        friend.onTable = { [weak self] link in self?.wire(link, holding: .friend) { await self?.show(.friend) } }
+        friend.onCall = { [weak self] in Task { await self?.show(.friend) } }
+        self.friend = friend
+        friend.listen()
+        #if MATEO_TEST
+        // -on friend goes there in a pretend call, for pictures, and -on friendtable starts a game as White too.
+        if ["friend", "friendtable"].contains(TestHooks.gamesPlace), TestHooks.callScript != nil {
+            openFriend()
+            friend.start()
+            guard TestHooks.gamesPlace == "friendtable", let link = friend.link else { return }
+            Task {
+                while !link.session.isConnected { try? await Task.sleep(for: .milliseconds(50)) }
+                link.side = .white
+                link.invite()
+            }
+        }
+        #endif
+    }
+
+    func openFriend() {
+        guard friend != nil else { return }
+        if sounds { Task { [player] in await player.prepare() } }
+        place = .friend
+    }
+
     func openLink() {
         guard link != nil else { return }
         if sounds { Task { [player] in await player.prepare() } }
@@ -380,13 +417,14 @@ final class AppModel {
     }
 
     /// A clock may be running there, so it comes before anything else. That is kept for later.
-    private func showLink() async {
-        guard place != .link else { return }
+    private func show(_ target: Place) async {
+        guard place != target else { return }
+        leaveLink()
         await close()
         chessClock = nil
         if puzzles?.session != nil { await puzzles?.leave() }
         await lessons?.leave()
-        openLink()
+        if target == .friend { openFriend() } else { openLink() }
     }
 
     func closeLink() {
@@ -396,9 +434,10 @@ final class AppModel {
 
     /// Nothing goes on there unseen: an invitation is taken back, and a game waits.
     private func leaveLink() {
-        guard place == .link, let link else { return }
+        guard let link = shownLink else { return }
         if link.isWaiting { link.withdraw() }
-        if link.session.isOpen { link.finishLater() } else { link.done() }
+        // A friend's game can't be gone on with later, so it goes on while you look elsewhere.
+        if link.session.isOpen { if !link.isFriend { link.finishLater() } } else { link.done() }
     }
 
     // MARK: Puzzles
@@ -600,6 +639,7 @@ final class AppModel {
         isVisible = true
         game?.enter()
         link?.appeared()
+        friend?.link?.appeared()
         Task { [sync] in await sync?.opened() }
     }
 
@@ -607,6 +647,7 @@ final class AppModel {
         isVisible = false
         await game?.leave()
         await link?.left()
+        await friend?.link?.left()
     }
 
     /// The iPhone app is no longer in front: what waits goes to iCloud in the time that's left.

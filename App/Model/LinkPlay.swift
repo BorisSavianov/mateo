@@ -20,10 +20,14 @@ final class LinkWire: LinkChannel {
 /// The database as the game sees it.
 struct LinkDatabase: LinkStore {
     let database: GameDatabase
+    /// A call with a friend keeps nothing for next time, and must not write over what your devices keep.
+    var keepsMemory = true
 
     func save(_ record: Data) async throws { try await database.saveLinked(GameRecord(record)) }
     func discard(_ id: String) async throws { try await database.removeLinked(id) }
-    func remember(_ memory: LinkMemory) async throws { try await database.keepLinkMemory(JSONEncoder().encode(memory)) }
+    func remember(_ memory: LinkMemory) async throws {
+        if keepsMemory { try await database.keepLinkMemory(JSONEncoder().encode(memory)) }
+    }
 }
 
 extension LinkRole {
@@ -39,6 +43,11 @@ extension LinkRole {
     /// What the screen says when that device's app is too old.
     var updateText: String {
         self == .guest ? String(localized: "Update the app on your iPhone") : String(localized: "Update the app on your Mac")
+    }
+
+    /// The same in a call with a friend, where `own` is the side of this device.
+    func updateText(ofFriendFor own: LinkRole) -> String {
+        self == own ? String(localized: "Update Mateo to play with your friend") : String(localized: "Your friend needs to update Mateo")
     }
 }
 

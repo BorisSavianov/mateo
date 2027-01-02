@@ -4,7 +4,7 @@ import GameSession
 import Storage
 import SwiftUI
 
-/// Playing someone on your other device: the board while a game is open, and otherwise the way to one.
+/// Playing someone on your other device or a friend over a call: the board while a game is open, and otherwise the way to one.
 struct LinkScreen: View {
     let app: AppModel
     @Bindable var link: LinkModel
@@ -45,7 +45,7 @@ private struct LinkLobby: View {
 
     private var column: some View {
         VStack(spacing: 0) {
-            ScreenHeader(title: String(localized: LinkWording.play)) { app.closeLink() }
+            ScreenHeader(title: link.isFriend ? String(localized: "Play a friend") : String(localized: LinkWording.play)) { app.closeLink() }
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.l) { content }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -61,12 +61,12 @@ private struct LinkLobby: View {
 
     /// Whether the choices for an invitation are what the screen shows.
     private var canInvite: Bool {
-        link.isOn && link.session.updateNeeded == nil && link.carrier.code == nil && !link.carrier.hasNoKeys && !link.carrier.isRefused
-            && link.session.isConnected && link.session.invitation == nil && !link.session.isInviting
+        link.isOn && !link.hasEnded && link.session.updateNeeded == nil && link.carrier.code == nil && !link.carrier.hasNoKeys
+            && !link.carrier.isRefused && link.session.isConnected && link.session.invitation == nil && !link.session.isInviting
     }
 
     private var inviteButton: some View {
-        Button { link.invite() } label: { Text("Invite \(LinkWording.other)").lineLimit(1).minimumScaleFactor(0.5) }
+        Button { link.invite() } label: { Text(link.other.invite).lineLimit(1).minimumScaleFactor(0.5) }
             .buttonStyle(MainButton())
             .accessibilityIdentifier("invite")
     }
@@ -76,9 +76,9 @@ private struct LinkLobby: View {
         if !link.isOn {
             Text("The board is on both devices, and each of you moves on your own. They find each other over the local network, so nothing goes over the internet.")
             Text("Your device will ask whether Mateo may find devices on your network.").foregroundStyle(.soft)
-            Button { link.turnOn() } label: { Text("Find \(LinkWording.other)") }.buttonStyle(MainButton()).accessibilityIdentifier("link-on")
+            Button { link.turnOn() } label: { Text(link.other.find) }.buttonStyle(MainButton()).accessibilityIdentifier("link-on")
         } else if let old = link.session.updateNeeded {
-            title(old.updateText)
+            title(link.isFriend ? old.updateText(ofFriendFor: link.session.role) : old.updateText)
             Text("The two versions can't play with each other.")
         } else if let code = link.carrier.code {
             pairing(code)
@@ -90,16 +90,27 @@ private struct LinkLobby: View {
             title(String(localized: "Not allowed yet"))
             Text(LinkWording.refused).accessibilityIdentifier("link-refused")
         } else if !link.session.isConnected {
-            looking
+            if link.isFriend { waiting } else { looking }
         } else if let invitation = link.session.invitation {
             InvitationCard(link: link, invitation: invitation)
         } else if link.session.isInviting {
             title(String(localized: "Waiting for an answer"))
-            Text("The invitation is on the screen of \(LinkWording.other).")
+            Text(link.other.invited)
             Button("Take it back") { link.withdraw() }.buttonStyle(QuietButton()).accessibilityIdentifier("withdraw")
         } else {
             inviting
         }
+        if link.isFriend {
+            Button("Stop SharePlay") { link.leaveCall?() }.buttonStyle(QuietButton()).accessibilityIdentifier("stop-shareplay")
+        }
+    }
+
+    @ViewBuilder private var waiting: some View {
+        HStack(spacing: Space.m) {
+            title(String(localized: "Waiting for your friend"))
+            ProgressView().controlSize(.small).accessibilityHidden(true)
+        }
+        Text("They join from the notification on their screen, with Mateo on their device.")
     }
 
     private func title(_ text: String) -> some View {
@@ -138,7 +149,7 @@ private struct LinkLobby: View {
     }
 
     @ViewBuilder private var inviting: some View {
-        Label { Text("\(LinkWording.otherTitle) is nearby") } icon: { Image(systemName: "checkmark").foregroundStyle(.hot) }
+        Label { Text(link.other.here) } icon: { Image(systemName: "checkmark").foregroundStyle(.hot) }
             .voice(.name)
             .accessibilityIdentifier("nearby")
         Choice(title: "You play", selection: $link.side,
@@ -155,7 +166,7 @@ struct InvitationCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
-            Text(verbatim: LinkWording.invitation(invitation)).voice(.action).foregroundStyle(.ink)
+            Text(verbatim: LinkWording.invitation(invitation, from: link.other)).voice(.action).foregroundStyle(.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("invitation")
             Button("Accept") { link.session.accept() }.buttonStyle(MainButton()).accessibilityIdentifier("accept")
@@ -178,18 +189,27 @@ private struct LinkTable: View {
 
     private var bottom: Side { link.board.flipped ? .black : .white }
     private var waits: Bool { !link.session.isLive && !link.isOver }
+    private var lost: LocalizedStringResource {
+        guard link.isFriend else { return LinkWording.lost }
+        return link.hasEnded ? "The call has ended. The game is kept without a result."
+            : "Your friend has left, or Mateo isn't in front there. The game carries on if they come back."
+    }
 
     var body: some View {
         content
             .confirmationDialog(Text("Resign this game?"), isPresented: $link.asksToResign, titleVisibility: .visible) {
                 Button("Resign", role: .destructive) { link.session.resign() }.accessibilityIdentifier("confirm-resign")
             }
+            .confirmationDialog(Text("Leave this game? It is kept without a result."), isPresented: $link.asksToLeave,
+                                titleVisibility: .visible) {
+                Button("Leave the game", role: .destructive) { link.finishLater() }.accessibilityIdentifier("confirm-leave")
+            }
     }
 
     private func tray(_ side: Side, boardEdge: VerticalEdge? = nil, slim: Bool = false, large: Bool = false) -> Tray {
         Tray(side: side, status: LinkWording.status(for: side, in: link), captured: link.shown.captured(by: side),
              active: link.session.isLive && !link.lookingBack && link.shown.position.sideToMove == side, boardEdge: boardEdge,
-             name: side == link.session.human ? String(localized: "You") : LinkWording.otherTitle, clock: link.clock, slim: slim, large: large,
+             name: side == link.session.human ? String(localized: "You") : link.other.name, clock: link.clock, slim: slim, large: large,
              stamp: link.session.human.flatMap { ChessMark.band(side, you: $0, in: link.shown) })
     }
 
@@ -278,11 +298,17 @@ private struct LinkTable: View {
                     cell("Review", id: "review", main: true) { if let id = link.table { app.openReview(of: id) } }
                     cell("Done", id: "done") { link.done() }
                 }
-            } else if !link.session.isConnected {
-                said(LinkWording.lost, id: "link-lost")
-                row { cell("Finish later", id: "finish-later") { link.finishLater() } }
+            } else if link.hasEnded || !link.session.isConnected {
+                said(lost, id: "link-lost")
+                row {
+                    if link.isFriend {
+                        cell("Leave the game", id: "leave-game") { link.finishLater() }
+                    } else {
+                        cell("Finish later", id: "finish-later") { link.finishLater() }
+                    }
+                }
             } else if link.session.drawOffered {
-                said("\(LinkWording.otherTitle) offers a draw.", id: "draw-offer")
+                said(link.other.offersDraw, id: "draw-offer")
                 row {
                     cell("Accept the draw", id: "accept-draw") { link.session.acceptDraw() }
                     cell("Play on", id: "decline-draw") { link.session.declineDraw() }
@@ -292,7 +318,11 @@ private struct LinkTable: View {
                     cell("Offer draw", id: "offer-draw") { link.session.offerDraw() }
                         .disabled(!link.session.isLive || link.session.drawPending || link.moves.isEmpty)
                     cell("Resign", id: "resign") { link.asksToResign = true }.disabled(!link.canResign)
-                    cell("Finish later", id: "finish-later") { link.finishLater() }
+                    if link.isFriend {
+                        cell("Leave", id: "leave-game") { link.asksToLeave = true }
+                    } else {
+                        cell("Finish later", id: "finish-later") { link.finishLater() }
+                    }
                 }
             }
         }
@@ -325,7 +355,7 @@ private struct LinkTable: View {
     }
 }
 
-/// The screen stays on, or the Mac awake, while a game goes on between your devices.
+/// The screen stays on, or the Mac awake, while a game goes on with another device.
 private struct AwakeWhile: ViewModifier {
     let isLive: Bool
 
@@ -337,7 +367,7 @@ private struct AwakeWhile: ViewModifier {
         #else
         content.task(id: isLive) {
             guard isLive else { return }
-            let activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled], reason: "A game with your iPhone")
+            let activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled], reason: "A game in play")
             try? await Task.sleep(for: .seconds(86_400)) // until the game stops, which cancels this
             ProcessInfo.processInfo.endActivity(activity)
         }
