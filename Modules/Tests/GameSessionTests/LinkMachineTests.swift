@@ -524,4 +524,36 @@ import Testing
         pair.connect()
         #expect(pair.agrees && pair.host.current?.isOver == true && !pair.host.isLive && !pair.guest.isLive)
     }
+
+    /// The host answers a late message about a finished game with that game. It mustn't close the one that has
+    /// begun since.
+    @Test func lateNewsOfAnOldGameLeavesTheOpenOneAlone() throws {
+        var pair = LinkPair.playing()
+        pair.play("e2e4")
+        pair.act(.guest, .resign)
+        pair.act(.guest, .invite(side: .white, control: TimeControl("300+2"), start: nil))
+        pair.act(.host, .accept)
+        pair.play("d2d4")
+        let open = try #require(pair.guest.current?.id)
+        pair.again(from: .guest) { if case .made(_, _, let event, _) = $0 { event == "1-0:resignation" } else { false } }
+        pair.deliver()
+        #expect(pair.guest.memory.open == open && pair.guest.memory.latest == open)
+        #expect(pair.guest.current?.id == open && pair.guest.isClockRunning == pair.host.isClockRunning)
+        pair.play("d7d5")
+        #expect(pair.agrees)
+    }
+
+    /// A move the host never took is dropped with its increment, also when the guest resigned after it.
+    @Test func aDroppedMoveTakesItsIncrementWithIt() throws {
+        var pair = LinkPair.playing()
+        pair.play("e2e4")
+        pair.wait(3)
+        pair.act(.guest, .move(Move(uci: "e7e5")!), deliver: false)
+        pair.act(.guest, .resign, deliver: false)
+        pair.wire = []
+        pair.act(.host, .resign, deliver: false)
+        pair.deliver(to: .guest)
+        #expect(pair.guest.current?.logText == pair.host.current?.logText)
+        #expect(pair.guest.current?.clocks == pair.host.current?.clocks)
+    }
 }

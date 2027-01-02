@@ -68,4 +68,30 @@ import Testing
         let friend = LinkMachine(role: .host, device: "x", play: .friend, games: [game], seed: 1, begun: { "2027-01-05" })
         #expect(friend.current == nil && friend.games.isEmpty)
     }
+
+    /// Only what the host sends gets lost for a while: the guest resigns on an old board, and the next game has
+    /// begun before it hears anything. Its record of the first one must still end up like the host's.
+    @Test func aGameTheGuestLeftBehindIsPutRight() throws {
+        var pair = Self.playing()
+        pair.play("e2e4")
+        pair.play("e7e5")
+        pair.act(.host, .move(Move(uci: "g1f3")!), deliver: false)
+        pair.wire = []
+        pair.act(.guest, .resign, deliver: false)
+        pair.deliver(to: .host)
+        pair.wire = []
+        let first = try #require(pair.host.current?.id)
+        pair.act(.guest, .invite(side: .white, control: nil, start: nil), deliver: false)
+        pair.deliver(to: .host)
+        pair.wire = []
+        pair.act(.host, .accept, deliver: false)
+        pair.wire = []
+        pair.disconnect()
+        pair.connect()
+        #expect(pair.agrees && pair.host.current?.id != first)
+        let mine = pair.saved[.host]![first].flatMap { LinkGame(record: $0) }
+        let kept = try #require(pair.saved[.guest]![first])
+        #expect(LinkGame(record: kept)?.logText == mine?.logText)
+        #expect(try Self.you(kept) == "b")
+    }
 }

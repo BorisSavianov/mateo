@@ -337,6 +337,12 @@ public struct LinkMachine: Sendable {
         theirsSince = nil
         if let theirs { settle(theirs, &effects) }
         isReady = true
+        // With a friend, one direction can stall while the other goes on, so the guest may have left a game on an
+        // old board and be offering it when another has begun. It gets our version of that one first. Your own
+        // devices share their games through iCloud too, and what they send each other stays as 1.0 knows it.
+        if play == .friend, let theirs, let mine = games[theirs.id], mine.log != theirs.log, mine.id != memory.open, open != nil {
+            effects.append(.send(.game(mine.official, open: false, inv: nil)))
+        }
         if let game = open {
             effects.append(.send(.game(game.official, open: true, inv: memory.invitation)))
         } else {
@@ -396,6 +402,16 @@ public struct LinkMachine: Sendable {
         }
         let wasReady = isReady
         isReady = true
+        // Old news: the host's answer to something late about a finished game. It's kept, and the game that has
+        // begun since stays open, with its clock.
+        if wasReady, let theirs, let open = memory.open, theirs.id != open, !isOpen || theirs.isOver {
+            let mine = games[theirs.id]
+            var game = mine ?? own(theirs)
+            game.replace(with: theirs)
+            games[game.id] = game
+            if game != mine { save(game.id, &effects) }
+            return
+        }
         awaitingDraw = false
         // Within a connection, the host's game may have been sent before it had this device's latest events, which
         // are still on their way.
@@ -501,7 +517,9 @@ public struct LinkMachine: Sendable {
             let dropped = game.log[n...]
             let resigned = dropped.contains { if case .end(let outcome) = $0 { outcome.reason == .resignation } else { false } }
             game.truncate(to: n)
-            if resigned { resign = side(in: game) } else { game.clocks[side(in: game)] = first.clock }
+            if resigned { resign = side(in: game) }
+            // A dropped move takes its increment with it, also with a resignation after it.
+            if case .move? = dropped.first { game.clocks[side(in: game)] = first.clock }
             unconfirmed = []
         } else if n > game.log.count {
             return effects += lose("gap", at: time)
