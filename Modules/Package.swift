@@ -35,7 +35,7 @@ let package = Package(
         ),
         .testTarget(name: "ChessCoreTests", dependencies: ["ChessCore"], resources: [.copy("Fixtures")]),
         .testTarget(name: "BoardUITests", dependencies: ["BoardUI"]),
-        .testTarget(name: "GameSessionTests", dependencies: ["GameSession"]),
+        .testTarget(name: "GameSessionTests", dependencies: ["GameSession"], resources: [.copy("Fixtures")]),
         .testTarget(name: "EnginesTests", dependencies: ["Engines", "GameSession"], resources: [.copy("Fixtures")]),
         .testTarget(name: "DeviceLinkTests", dependencies: ["DeviceLink"]),
         // The game over the real connection, which the app joins: no module may use both.

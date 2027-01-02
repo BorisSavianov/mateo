@@ -1,0 +1,30 @@
+[
+  {
+    "body" : "{\"day\":\"2026-12-23\",\"device\":\"x7igig33\",\"e\":{\"attempt00001\":[{\"d\":320,\"how\":\"session\",\"ms\":21000,\"ok\":true,\"p\":\"00sHx\",\"r\":1216,\"t\":\"try\",\"wrong\":null},[1798000000007,\"x7igig33\"]],\"e46e1c8515c8\":[{\"pool\":\"rapid\",\"r\":1040,\"site\":\"chess.com\",\"t\":\"rating\"},[1798000000008,\"x7igig33\"]],\"startentry01\":[{\"r\":1200,\"t\":\"start\"},[1798000000006,\"x7igig33\"]]},\"v\":1}",
+    "name" : "day-x7igig33-20261223"
+  },
+  {
+    "body" : "{\"aids\":[],\"begun\":\"2027-01-15T10:00:00+02:00\",\"black\":{\"engine\":\"maia3-23m-1\",\"label\":1000,\"opening\":null,\"pace\":\"natural\",\"setting\":1067,\"style\":\"natural\"},\"clock\":\"600+0\",\"del\":{\"at\":[0,\"\"],\"on\":false,\"seen\":null},\"id\":\"1111111111111111aaaaaaaaaaaaaaaa\",\"kind\":\"computer\",\"left\":[600000,598000,590000],\"log\":\"d2d4 d7d5 c2c4\",\"notes\":{\"you\":[\"w\",[0,\"\"]]},\"now\":[590000,598000],\"of\":null,\"played\":[1798000000001,\"x7igig33\"],\"start\":null,\"v\":1,\"white\":{}}",
+    "name" : "game-1111111111111111aaaaaaaaaaaaaaaa"
+  },
+  {
+    "body" : "{\"aids\":[],\"begun\":\"2027-01-15T10:00:00+02:00\",\"black\":{},\"clock\":\"600+0\",\"del\":{\"at\":[1798000000003,\"x7igig33\"],\"on\":true,\"seen\":\"8c292b175bf3f527\"},\"id\":\"2222222222222222bbbbbbbbbbbbbbbb\",\"kind\":\"computer\",\"left\":[600000,599000],\"log\":\"e2e4 c7c5\",\"notes\":{\"you\":[\"b\",[0,\"\"]]},\"now\":[600000,599000],\"of\":null,\"played\":[1798000000002,\"x7igig33\"],\"start\":null,\"v\":1,\"white\":{\"engine\":\"maia3-23m-1\",\"label\":1000,\"opening\":null,\"pace\":\"natural\",\"setting\":1067,\"style\":\"natural\"}}",
+    "name" : "game-2222222222222222bbbbbbbbbbbbbbbb"
+  },
+  {
+    "body" : "{\"aids\":[],\"begun\":\"2026-12-28T19:42:10+02:00\",\"black\":{\"device\":\"iphone\"},\"clock\":null,\"del\":{\"at\":[0,\"\"],\"on\":false,\"seen\":null},\"id\":\"3333333333333333cccccccccccccccc\",\"kind\":\"devices\",\"left\":[null,null,null,null,null],\"log\":\"f2f3 e7e5 g2g4 d8h4 0-1:checkmate\",\"now\":null,\"of\":null,\"played\":[1798000000004,\"x7igig33\"],\"start\":null,\"v\":1,\"white\":{\"device\":\"mac\"}}",
+    "name" : "game-3333333333333333cccccccccccccccc"
+  },
+  {
+    "body" : "{\"aids\":[],\"begun\":\"2027-01-05T19:42:10+02:00\",\"black\":{\"engine\":\"maia3-23m-1\",\"label\":1000,\"opening\":null,\"pace\":\"natural\",\"setting\":1067,\"style\":\"natural\"},\"clock\":\"600+0\",\"del\":{\"at\":[0,\"\"],\"on\":false,\"seen\":null},\"id\":\"50d858e0985ecc7f60418aaf0cc5ab58\",\"kind\":\"computer\",\"left\":[600000,598700,595200,594100,589400,591800,null,587000,588300,584500,null],\"log\":\"e2e4 e7e5 d1h5 b8c6 h5f7 e8f7 <2 f1c4 g8f6 h5f7 1-0:checkmate\",\"notes\":{\"l:30c141d6ad5e\":[{\"from\":\"49396985ddc9\",\"m\":\"h5f3\",\"n\":1},[1799171332000,\"k7q2m4xa\"]],\"l:49396985ddc9\":[{\"from\":\"916ad30524fb\",\"m\":\"g7g6\",\"n\":1},[1799171330000,\"k7q2m4xa\"]],\"you\":[\"w\",[0,\"\"]]},\"now\":[584500,588300],\"of\":null,\"played\":[1798000000000,\"x7igig33\"],\"review\":{\"engine\":\"stockfish-19\",\"found\":[[680,680],[623,623],[53,612],[448,97],[789,789],[72,678],[778,778]],\"key\":{\"6\":[{\"l\":\"g7g6 h5f3 g8f6 g1e2 f8g7 b1c3 e8g8 d2d3 a7a5 a2a3 c6d4 e2d4\",\"s\":-27},{\"l\":\"d8e7 b1c3 c6d4 h5d1 c7c6 a2a4 e7g5 e1f1 g5g6 g1f3 d4f3 d1f3\",\"s\":-4},{\"l\":\"d8f6 b1c3 f8c5 g1f3 g8e7 d2d3 d7d6 c1e3 c8e6 e3g5 f6g6 h5g6\",\"s\":18}]},\"level\":[1230,1067],\"lines\":[\"e2e4 c7c5 g1f3 b8c6 c2c3 g8f6\",\"e7e5 g1f3 b8c6 d2d4 e5d4 f3d4\",\"g1f3 b8c6 f1c4 g8f6 f3g5 d7d5 e4d5 c6b4 e1g1 h7h6 g5f3 e5e4\",\"d7d6 f1c4 g7g6 h5d1 g8f6 d2d3 f8g7 g1f3 c7c6 e1g1 b7b5 c4b3\",\"f1c4 g7g6 h5f3 g8f6 g1e2 f8g7\",\"g7g6 h5f3 g8f6 g1e2 c6a5 d2d3 d7d6 h2h3 a5c4 d3c4 f8g7\",\"h5f7\",null],\"maia\":\"maia3-23m-1\",\"moves\":\"03453ca016dc09bb\",\"net\":\"1a298aa575a0\",\"puzzles\":[],\"scores\":[[41,20],[23,22],[32,10],[-24,-22],[-23,-85],[-17,-3],[\"#1\",-266],null],\"size\":[300000,3000000]},\"start\":null,\"v\":1,\"white\":{}}",
+    "name" : "game-50d858e0985ecc7f60418aaf0cc5ab58"
+  },
+  {
+    "body" : "{\"aids\":[],\"begun\":\"2026-12-20\",\"black\":{\"name\":\"Charles Babbage\"},\"clock\":null,\"del\":{\"at\":[1798000000005,\"x7igig33\"],\"on\":false,\"seen\":null},\"id\":\"a35f4a2dec133f58fa6d2e1932cc4c72\",\"kind\":\"import\",\"left\":[null,null,null,null,null,null,null],\"log\":\"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 1\/2-1\/2:agreement\",\"notes\":{},\"now\":null,\"of\":null,\"pgn\":{\"tags\":[[\"Event\",\"Club evening\"],[\"Date\",\"2026.12.20\"],[\"White\",\"Ada Lovelace\"],[\"Black\",\"Charles Babbage\"],[\"Result\",\"1\/2-1\/2\"]],\"text\":\"1. e4 e5 2. Nf3 Nc6 {A quiet start} 3. Bb5 a6 1\/2-1\/2\"},\"played\":[1798000000005,\"x7igig33\"],\"start\":null,\"v\":1,\"white\":{\"name\":\"Ada Lovelace\"}}",
+    "name" : "game-a35f4a2dec133f58fa6d2e1932cc4c72"
+  },
+  {
+    "body" : "{\"e\":{\"lesson-back-rank\":[1,[1798000000012,\"x7igig33\"]],\"lesson-forks\":[3,[1798000000011,\"x7igig33\"]]},\"v\":1}",
+    "name" : "settings"
+  }
+]

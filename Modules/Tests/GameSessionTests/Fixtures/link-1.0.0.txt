@@ -1,0 +1,28 @@
+mac {"device":"macdevic","k":"hello","link":1,"lowest":1}
+iphone {"device":"phonedev","k":"hello","link":1,"lowest":1}
+iphone {"game":null,"k":"mine"}
+mac {"game":null,"inv":null,"k":"game","open":false}
+mac {"clock":"600+2","inv":159472906176771,"k":"invite","side":"w","start":null}
+iphone {"game":null,"inv":159472906176771,"k":"yes"}
+mac {"game":{"aids":[],"begun":"2027-01-05T19:42:10+02:00","black":{"device":"iphone"},"clock":"600+2","del":{"at":[0,""],"on":false,"seen":null},"id":"beeb8da1658eec67f893a2eefb32555e","kind":"devices","left":[],"log":"","now":[600000,600000],"of":null,"played":[0,""],"start":null,"v":1,"white":{"device":"mac"}},"inv":159472906176771,"k":"game","open":true}
+mac {"e":"e2e4","id":"beeb8da1658eec67f893a2eefb32555e","k":"played","left":600000,"n":0}
+iphone {"e":"e7e5","id":"beeb8da1658eec67f893a2eefb32555e","k":"made","left":599000,"n":1}
+mac {"e":"e7e5","id":"beeb8da1658eec67f893a2eefb32555e","k":"played","left":599000,"n":1}
+mac {"e":"f1c4","id":"beeb8da1658eec67f893a2eefb32555e","k":"played","left":599000,"n":2}
+iphone {"e":"b8c6","id":"beeb8da1658eec67f893a2eefb32555e","k":"made","left":598000,"n":3}
+mac {"e":"b8c6","id":"beeb8da1658eec67f893a2eefb32555e","k":"played","left":598000,"n":3}
+iphone {"id":"beeb8da1658eec67f893a2eefb32555e","k":"offer","n":4,"offer":166405116664984}
+mac {"k":"no","offer":166405116664984}
+mac {"device":"macdevic","k":"hello","link":1,"lowest":1}
+iphone {"device":"phonedev","k":"hello","link":1,"lowest":1}
+iphone {"game":{"aids":[],"begun":"2027-01-05T19:42:10+02:00","black":{"device":"iphone"},"clock":"600+2","del":{"at":[0,""],"on":false,"seen":null},"id":"beeb8da1658eec67f893a2eefb32555e","kind":"devices","left":[600000,599000,599000,598000],"log":"e2e4 e7e5 f1c4 b8c6","now":[599000,598000],"of":null,"played":[0,""],"start":null,"v":1,"white":{"device":"mac"}},"k":"mine"}
+mac {"game":{"aids":[],"begun":"2027-01-05T19:42:10+02:00","black":{"device":"iphone"},"clock":"600+2","del":{"at":[0,""],"on":false,"seen":null},"id":"beeb8da1658eec67f893a2eefb32555e","kind":"devices","left":[600000,599000,599000,598000],"log":"e2e4 e7e5 f1c4 b8c6","now":[597000,598000],"of":null,"played":[0,""],"start":null,"v":1,"white":{"device":"mac"}},"inv":159472906176771,"k":"game","open":true}
+mac {"e":"d1h5","id":"beeb8da1658eec67f893a2eefb32555e","k":"played","left":595000,"n":4}
+iphone {"e":"g8f6","id":"beeb8da1658eec67f893a2eefb32555e","k":"made","left":596000,"n":5}
+mac {"e":"g8f6","id":"beeb8da1658eec67f893a2eefb32555e","k":"played","left":596000,"n":5}
+mac {"e":"h5f7","id":"beeb8da1658eec67f893a2eefb32555e","k":"played","left":593000,"n":6}
+iphone {"clock":null,"inv":210866889821181,"k":"invite","side":"w","start":null}
+mac {"game":{"aids":[],"begun":"2027-01-05T19:42:10+02:00","black":{"device":"mac"},"clock":null,"del":{"at":[0,""],"on":false,"seen":null},"id":"71c18690ee42c90b71bb54d8d101b5b9","kind":"devices","left":[],"log":"","now":null,"of":null,"played":[0,""],"start":null,"v":1,"white":{"device":"iphone"}},"inv":210866889821181,"k":"game","open":true}
+iphone {"e":"d2d4","id":"71c18690ee42c90b71bb54d8d101b5b9","k":"made","left":null,"n":0}
+mac {"e":"d2d4","id":"71c18690ee42c90b71bb54d8d101b5b9","k":"played","left":null,"n":0}
+iphone {"id":"71c18690ee42c90b71bb54d8d101b5b9","k":"leave"}
