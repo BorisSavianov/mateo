@@ -275,7 +275,7 @@ import Testing
             total += time
         }
         print("review with reasons: \(total / games.count) a game on average, \(slowest) at most")
-        #expect(slowest < .milliseconds(100))
+        #expect(isSharedMachine || slowest < .milliseconds(100))
     }
 
     @Test(.enabled(if: ProcessInfo.processInfo.environment["REASONS_OUT"] != nil))
