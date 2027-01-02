@@ -107,14 +107,19 @@ struct PlayScreen: View {
             case .opening: ProgressView().frame(maxWidth: .infinity, minHeight: Target.bar)
             case .failed(let problem): ProblemNote(app: app, problem: problem)
             case .ready:
-                if let link = app.link, let invitation = link.session.invitation {
-                    InvitationCard(link: link, invitation: invitation)
+                ForEach([app.link, app.friend?.link].compactMap { $0 }, id: \.other) { link in
+                    if let invitation = link.session.invitation { InvitationCard(link: link, invitation: invitation) }
                 }
                 games
                 if let link = app.link {
                     PlaceRow(title: LinkWording.play,
                              detail: link.session.isConnected ? String(localized: "Nearby") : nil) { app.openLink() }
                         .accessibilityIdentifier("play-someone")
+                }
+                if let friend = app.friend {
+                    PlaceRow(title: "Play a friend",
+                             detail: friend.link == nil ? nil : String(localized: "In a call")) { app.openFriend() }
+                        .accessibilityIdentifier("play-friend")
                 }
                 #if os(iOS)
                 PlaceRow(title: "Chess clock") { app.openClock() }.accessibilityIdentifier("chess-clock")

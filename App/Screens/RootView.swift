@@ -24,6 +24,7 @@ struct RootView: View {
             .onChange(of: app.lessons?.session?.board.feedback) { _, new in if let new { app.hear(BoardSound.heard(for: new.kind)) } }
             .onChange(of: app.board.feedback) { _, new in if app.place == .game, let new { app.hear(BoardSound.heard(for: new.kind)) } }
             .onChange(of: app.link?.board.feedback) { _, new in if app.place == .link, let new { app.hear(BoardSound.heard(for: new.kind)) } }
+            .onChange(of: app.friend?.link?.board.feedback) { _, new in if app.place == .friend, let new { app.hear(BoardSound.heard(for: new.kind)) } }
             .onChange(of: app.sync?.arrivals) { old, _ in if old != nil { Task { await app.arrived() } } }
             .task { await app.open() }
             #if os(iOS)
@@ -67,6 +68,10 @@ struct RootView: View {
                     LinkScreen(app: app, link: link)
                         .padding(EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 36))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if app.place == .friend, let friend = app.friend {
+                    FriendScreen(app: app, friend: friend)
+                        .padding(EdgeInsets(top: 24, leading: 36, bottom: 30, trailing: 36))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if app.place != .play || app.section == .play {
                     playing
                 } else {
@@ -88,7 +93,7 @@ struct RootView: View {
                 switch app.place {
                 case .play: PlayScreen(app: app, board: board)
                 case .newGame: NewGameScreen(app: app)
-                case .clock, .link: EmptyView() // the iPhone's, and a screen of its own
+                case .clock, .link, .friend: EmptyView() // the iPhone's, and screens of their own
                 case .game: if let game = app.game { GameScreen(app: app, game: game, board: board).id(ObjectIdentifier(game)) }
                 }
             }
@@ -123,6 +128,8 @@ struct RootView: View {
                 if let clock = app.chessClock { ClockScreen(app: app, model: clock).transition(.opacity) }
             case .link:
                 if let link = app.link { LinkScreen(app: app, link: link).transition(.opacity) }
+            case .friend:
+                if let friend = app.friend { FriendScreen(app: app, friend: friend).transition(.opacity) }
             }
         }
         .animation(.easeInOut(duration: Motion.fade), value: app.puzzles?.session.map(ObjectIdentifier.init))

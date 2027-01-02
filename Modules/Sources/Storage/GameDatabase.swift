@@ -342,7 +342,7 @@ public final class GameDatabase: Sendable {
 
     static let results = ["1-0", "0-1", "1/2-1/2"]
     static let reasons = ["checkmate", "resignation", "time", "stalemate", "repetition", "fifty", "material", "time-material", "agreement", "other"]
-    static let kinds: [GameRecord.Kind] = [.computer, .devices, .imported, .board]
+    static let kinds: [GameRecord.Kind] = [.computer, .devices, .imported, .board, .friend]
 
     static func list(_ game: GameRecord, _ db: Database) throws {
         // The opening name is filled in separately (`nameOpenings`), and stays while the moves do.
@@ -379,6 +379,7 @@ public final class GameDatabase: Sendable {
         if let name = player?["name"]?.string { return name }
         if let computer = ComputerPlayer(player) { return computer.isStockfish ? "Stockfish" : "Computer (about \(computer.label))" }
         if let device = player?["device"]?.string { return device == "mac" ? "Mac" : "iPhone" }
+        if player?["friend"] != nil { return game.you == (side == "white" ? .white : .black) ? "You" : "Your friend" }
         return "You"
     }
 

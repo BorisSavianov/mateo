@@ -4,24 +4,26 @@ import Foundation
 
 /// A Mac and an iPhone over a wire that only carries what a test lets through. Messages cross it as bytes.
 struct LinkPair {
-    var mac: LinkMachine
-    var phone: LinkMachine
+    var host: LinkMachine
+    var guest: LinkMachine
     var time = Duration.seconds(10)
     /// What each device's store holds, as records.
-    var saved: [LinkRole: [String: Data]] = [.mac: [:], .iphone: [:]]
-    var memory: [LinkRole: LinkMemory] = [.mac: LinkMemory(), .iphone: LinkMemory()]
+    var saved: [LinkRole: [String: Data]] = [.host: [:], .guest: [:]]
+    var memory: [LinkRole: LinkMemory] = [.host: LinkMemory(), .guest: LinkMemory()]
     var wire: [(to: LinkRole, connection: Int, data: Data)] = []
-    var closed: [LinkRole: [String]] = [.mac: [], .iphone: []]
+    var closed: [LinkRole: [String]] = [.host: [], .guest: []]
     var sent: [(from: LinkRole, message: LinkMessage)] = []
 
-    init(phoneVersion: LinkVersion = .current, macVersion: LinkVersion = .current) {
-        mac = LinkMachine(role: .mac, device: "macdevic", version: macVersion, seed: 1, begun: { "2027-01-05T19:42:10+02:00" })
-        phone = LinkMachine(role: .iphone, device: "phonedev", version: phoneVersion, seed: 2, begun: { "2027-01-05T19:42:10+02:00" })
+    init(guestVersion: LinkVersion = .current, hostVersion: LinkVersion = .current, play: LinkGame.Play = .devices) {
+        host = LinkMachine(role: .host, device: "macdevic", play: play, version: hostVersion, seed: 1,
+                           begun: { "2027-01-05T19:42:10+02:00" })
+        guest = LinkMachine(role: .guest, device: "phonedev", play: play, version: guestVersion, seed: 2,
+                            begun: { "2027-01-05T19:42:10+02:00" })
     }
 
     subscript(role: LinkRole) -> LinkMachine {
-        get { role == .mac ? mac : phone }
-        set { if role == .mac { mac = newValue } else { phone = newValue } }
+        get { role == .host ? host : guest }
+        set { if role == .host { host = newValue } else { guest = newValue } }
     }
 
     mutating func take(_ effects: [LinkEffect], from role: LinkRole) {
@@ -40,16 +42,16 @@ struct LinkPair {
 
     mutating func connect(deliver: Bool = true) {
         wire = []
-        let first = mac.connect(at: time), second = phone.connect(at: time)
-        take(first, from: .mac)
-        take(second, from: .iphone)
+        let first = host.connect(at: time), second = guest.connect(at: time)
+        take(first, from: .host)
+        take(second, from: .guest)
         if deliver { self.deliver() }
     }
 
     mutating func disconnect() {
         wire = []
-        take(mac.disconnect(at: time), from: .mac)
-        take(phone.disconnect(at: time), from: .iphone)
+        take(host.disconnect(at: time), from: .host)
+        take(guest.disconnect(at: time), from: .guest)
     }
 
     /// Delivers once more the latest such message, as a connection that repeats would.
@@ -73,24 +75,24 @@ struct LinkPair {
     }
 
     mutating func play(_ uci: String, deliver: Bool = true) {
-        let role: LinkRole = mac.current!.turn == mac.current!.macSide ? .mac : .iphone
+        let role: LinkRole = host.current!.turn == host.current!.hostSide ? .host : .guest
         act(role, .move(Move(uci: uci)!), deliver: deliver)
     }
 
     mutating func wait(_ seconds: Double) { time += .seconds(seconds) }
 
     /// Connected, with a game the Mac invited to and the iPhone accepted.
-    static func playing(mac side: Side = .white, clock: String? = "600+2") -> LinkPair {
+    static func playing(host side: Side = .white, clock: String? = "600+2") -> LinkPair {
         var pair = LinkPair()
         pair.connect()
-        pair.act(.mac, .invite(side: side, control: clock.flatMap { TimeControl($0) }, start: nil))
-        pair.act(.iphone, .accept)
+        pair.act(.host, .invite(side: side, control: clock.flatMap { TimeControl($0) }, start: nil))
+        pair.act(.guest, .accept)
         return pair
     }
 
     /// Both ends hold the same events and the same clocks.
     var agrees: Bool {
-        mac.current?.id == phone.current?.id && mac.current?.logText == phone.current?.logText
-            && mac.current?.clocks == phone.current?.clocks
+        host.current?.id == guest.current?.id && host.current?.logText == guest.current?.logText
+            && host.current?.clocks == guest.current?.clocks
     }
 }

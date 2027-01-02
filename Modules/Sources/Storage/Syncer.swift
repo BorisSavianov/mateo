@@ -24,6 +24,8 @@ public enum SyncUpdate: Sendable, Equatable {
 public enum HoldReason: Sendable {
     /// The devices play it over their own connection (section 11, rule 18).
     case link
+    /// A friend's game in a call, for the same reason.
+    case friend
     /// Its review is running, and saves as it goes (section 9).
     case review
 }

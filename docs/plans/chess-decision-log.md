@@ -724,6 +724,13 @@ A beautiful chess app for your Mac and iPhone that plays like a person, explains
 - **Alternatives considered:** leaving it as it is.
 - **Rationale:** replaying your own mistakes would bend the result that 2.0 depends on.
 
+### D-095: How a friend's game works
+
+- **Date:** 2027-01-02
+- **Decision:** the copy of the app that started SharePlay keeps the official game and knows itself by a random name in the activity. The call only carries the moves: each device keeps its own record, of a new kind that 1.0 holds back, and never sends the other your notes. Leaving a game, or the call ending, keeps it without a result; looking at another screen doesn't leave it. Play a friend is offered where the build may use iCloud, because Apple gives Group Activities only to a paid account.
+- **Alternatives considered:** taking the role from which side SharePlay says started the session, which a restart forgets; keeping the game only on the host.
+- **Rationale:** these were left to the building by the 1.1 plan (D-082).
+
 ## Facts
 
 - Your rating is 800 to 1200 on Chess.com's scale (self-reported). Opponent calibration and explanations get checked in this range first.

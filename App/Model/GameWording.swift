@@ -10,7 +10,8 @@ enum GameWording {
     static func strength(_ label: Int) -> String { String(localized: "About \(String(label))") }
 
     static func opponent(_ record: GameRecord) -> String {
-        if record.kind == .devices { return LinkWording.otherTitle }
+        if record.kind == .devices { return LinkOther.device.name }
+        if record.kind == .friend { return LinkOther.friend.name }
         guard let computer = record.computer else { return String(localized: "Computer") }
         return computer.isStockfish ? "Stockfish" : strength(computer.label)
     }

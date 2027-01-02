@@ -51,27 +51,26 @@ final class PretendCarrier: LinkCarrying {
         func remember(_ memory: LinkMemory) async throws {}
     }
 
-    let peer: LinkedSession
     private let session: LinkedSession
-    private var script: [String]
+    private let player: PretendPlayer
+    var peer: LinkedSession { player.peer }
     private var wire: Wire?
     private var far: Wire?
     private var isTrusted: Bool
     private var isStarted = false
-    private var next: Task<Void, Never>?
 
     init(session: LinkedSession, script: String, games: [Data] = []) {
         self.session = session
-        let words = script.split(separator: " ").map(String.init)
-        self.script = words
-        isTrusted = !words.contains("pair")
-        peer = LinkedSession(role: session.role.other, device: "pretend0", games: games, store: Nothing())
-        peer.onChange = { [weak self] in self?.act() }
+        player = PretendPlayer(script: script,
+                               peer: LinkedSession(role: session.role.other, device: "pretend0", games: games, store: Nothing()))
+        isTrusted = !player.needsPairing
+        player.lose = { [weak self] in self?.lose() }
+        player.end = { [weak self] in self?.lose() }
     }
 
     func start() {
         isStarted = true
-        isRefused = script.first == "refused"
+        isRefused = player.refuses
         connect()
     }
 
@@ -83,7 +82,7 @@ final class PretendCarrier: LinkCarrying {
 
     /// Comes back into reach.
     func connect() {
-        guard isStarted, isTrusted, wire?.isOpen != true, script.first != "away", !isRefused else { return }
+        guard isStarted, isTrusted, wire?.isOpen != true, !player.isAway, !isRefused else { return }
         let mine = Wire(), theirs = Wire()
         (mine.other, theirs.other) = (theirs, mine)
         (mine.session, theirs.session) = (session, peer)
@@ -109,53 +108,6 @@ final class PretendCarrier: LinkCarrying {
     func denyCode() {
         code = nil
         pairingFailed = true
-    }
-
-    /// The next thing in the script, a moment after it becomes possible.
-    private func act() {
-        guard next == nil else { return }
-        next = Task {
-            try? await Task.sleep(for: .milliseconds(150))
-            next = nil
-            step()
-        }
-    }
-
-    private func step() {
-        if peer.invitation != nil {
-            script.contains("decline") ? peer.decline() : peer.accept()
-            return
-        }
-        if peer.drawOffered {
-            script.contains("draw") ? peer.acceptDraw() : peer.declineDraw()
-            return
-        }
-        guard let word = script.first(where: { !["accept", "decline", "draw", "pair", "away", "refused"].contains($0) }) else { return }
-        func used() { if let index = script.firstIndex(of: word) { script.remove(at: index) } }
-        if word.hasPrefix("invite-") {
-            guard peer.isConnected, !peer.isOpen else { return }
-            let parts = word.split(separator: "-").map(String.init)
-            used()
-            peer.invite(side: parts[1] == "w" ? .white : .black, control: parts.count > 2 ? TimeControl(parts[2]) : nil, start: nil)
-        } else if word == "lose" {
-            guard peer.isLive, !peer.drawPending, !peer.isYourTurn, peer.state?.game.moves.isEmpty == false else { return }
-            used()
-            lose()
-        } else if word == "drop" { // lost as soon as the game runs, for a picture of it
-            guard peer.isLive else { return }
-            used()
-            lose()
-        } else if word == "offer" {
-            guard peer.isLive, peer.state?.game.moves.isEmpty == false else { return }
-            used()
-            peer.offerDraw()
-        } else if peer.isYourTurn, let move = Move(uci: word) {
-            used()
-            try? peer.play(move)
-        } else {
-            return
-        }
-        act()
     }
 }
 #endif

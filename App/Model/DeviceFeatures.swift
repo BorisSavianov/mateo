@@ -16,6 +16,14 @@ enum DeviceFeatures {
         #endif
     }()
 
+    /// A game with a friend over SharePlay. Apple gives the permission for it only to a paid account, as for iCloud.
+    static var offersFriends: Bool {
+        #if MATEO_TEST
+        if TestHooks.callScript != nil { return true }
+        #endif
+        return areOffered && Bundle.main.infoDictionary?["MateoAccount"] as? String == "icloud"
+    }
+
     /// The container this build may use. Naming one without the permission would close the app.
     static var container: String? { areOffered ? container(in: Bundle.main.infoDictionary) : nil }
 

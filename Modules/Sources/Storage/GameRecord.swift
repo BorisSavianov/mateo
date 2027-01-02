@@ -46,11 +46,13 @@ public struct ComputerPlayer: Sendable, Equatable {
 
 /// One game as it's kept and synced (data reference, section 3).
 public struct GameRecord: Sendable, Equatable {
-    public enum Kind: String, Sendable { case computer, devices, imported = "import", board }
+    public enum Kind: String, Sendable { case computer, devices, imported = "import", board, friend }
     public struct Unreadable: Error {}
 
-    /// The lowest format an app must know to change these records.
-    static let format = 1
+    /// The highest format this app knows. Records say the lowest an app must know to change them: 2 for a game
+    /// with a friend, which 1.0 holds back, and `first` for everything else.
+    static let format = 2
+    static let first = 1
 
     public private(set) var json: JSON
     public let id: String
@@ -71,7 +73,7 @@ public struct GameRecord: Sendable, Equatable {
         let you = JSON.object([:]), white = human == .white, never = Stamp.never.json
         let time = Date.ISO8601FormatStyle(timeZoneSeparator: .colon, timeZone: zone)
         var all: [String: JSON] = [:]
-        all["v"] = .int(format)
+        all["v"] = .int(first)
         all["id"] = .string(id)
         all["of"] = .null
         all["kind"] = .string(Kind.computer.rawValue)
@@ -138,8 +140,9 @@ public struct GameRecord: Sendable, Equatable {
         return (String(parts[0]), String(parts[1]))
     }
 
-    /// Imported games and games from the board count as finished from the start.
-    public var isFinished: Bool { end != nil || kind == .imported || kind == .board }
+    /// Imported games and games from the board count as finished from the start. So does a game with a friend:
+    /// once the call ends it can't go on, whether or not it has a result.
+    public var isFinished: Bool { end != nil || kind == .imported || kind == .board || kind == .friend }
     public var hasTakeback: Bool { events.contains { $0.hasPrefix("<") } }
 
     /// How many moves the current line has, one for each side's move.

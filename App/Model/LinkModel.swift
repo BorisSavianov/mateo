@@ -11,6 +11,7 @@ import Storage
 final class LinkModel {
     let session: LinkedSession
     let carrier: any LinkCarrying
+    let other: LinkOther
     let board = BoardController()
     let clock = GameClock()
     /// You have chosen this once on this device. Before that it neither looks for the other one nor asks to.
@@ -29,6 +30,9 @@ final class LinkModel {
     /// How many half-moves the board shows while you look back, or nil for the game as it is.
     private(set) var viewed: Int?
     var asksToResign = false
+    var asksToLeave = false
+    /// The call with your friend is over.
+    private(set) var hasEnded = false
 
     /// The game goes on, so the app shows it.
     @ObservationIgnored var onLive: (() -> Void)?
@@ -38,12 +42,17 @@ final class LinkModel {
     @ObservationIgnored var onSaved: (() -> Void)?
     /// The game that travels over the link just now, so that iCloud needn't have every move of it.
     @ObservationIgnored var onHold: ((String?) -> Void)?
+    /// The board was put away.
+    @ObservationIgnored var onClose: (() -> Void)?
+    /// Leaves the call with your friend.
+    @ObservationIgnored var leaveCall: (() -> Void)?
     @ObservationIgnored private var wasInviting = false
     @ObservationIgnored private var wasLive = false
     @ObservationIgnored private var wanted: String?
     @ObservationIgnored private var isVisible = true
 
-    init(session: LinkedSession, carrier: any LinkCarrying, isOn: Bool) {
+    init(session: LinkedSession, carrier: any LinkCarrying, isOn: Bool, other: LinkOther = .device) {
+        self.other = other
         self.session = session
         self.carrier = carrier
         self.isOn = isOn
@@ -107,6 +116,13 @@ final class LinkModel {
 
     // MARK: The game
 
+    var isFriend: Bool { other == .friend }
+
+    func callEnded() {
+        hasEnded = true
+        show()
+    }
+
     var isOver: Bool { session.state?.game.outcome != nil }
     var lookingBack: Bool { viewed != nil }
     var place: Int { viewed ?? moves.count }
@@ -129,6 +145,7 @@ final class LinkModel {
         viewed = nil
         clock.stop()
         onSaved?()
+        onClose?()
     }
 
     private func played(_ move: Move) {
@@ -138,7 +155,7 @@ final class LinkModel {
     private func changed() {
         askForWanted()
         if wasInviting, !session.isInviting, !session.isOpen {
-            note = session.isConnected ? String(localized: "Not now, says \(LinkWording.other).") : nil
+            note = session.isConnected ? other.declined : nil
         }
         wasInviting = session.isInviting
         if session.isOpen, let id = session.gameID, table != id {
@@ -147,7 +164,9 @@ final class LinkModel {
             note = nil
             board.face(session.human ?? .white)
         } else if table != nil, !session.isOpen, !isOver {
-            note = String(localized: "The game waits. Either of you can go on with it.")
+            // There is no going on with a friend's game.
+            note = isFriend ? String(localized: "The game was left. It is kept without a result.")
+                : String(localized: "The game waits. Either of you can go on with it.")
             close()
         }
         clock.follow(session)
@@ -192,11 +211,100 @@ final class LinkModel {
     }
 }
 
+/// Who is on the other side of the board. Every sentence is a whole one, so that each can be translated.
+enum LinkOther {
+    case iPhone, mac, friend
+
+    /// Your own other device.
+    static var device: LinkOther {
+        #if os(macOS)
+        .iPhone
+        #else
+        .mac
+        #endif
+    }
+
+    /// Their name above their clock.
+    var name: String {
+        switch self {
+        case .iPhone: String(localized: "Your iPhone")
+        case .mac: String(localized: "Your Mac")
+        case .friend: String(localized: "Your friend")
+        }
+    }
+
+    /// Only your own devices are looked for.
+    var find: LocalizedStringResource {
+        switch self {
+        case .iPhone: "Find your iPhone"
+        case .mac, .friend: "Find your Mac"
+        }
+    }
+
+    var invite: LocalizedStringResource {
+        switch self {
+        case .iPhone: "Invite your iPhone"
+        case .mac: "Invite your Mac"
+        case .friend: "Invite your friend"
+        }
+    }
+
+    var invited: LocalizedStringResource {
+        switch self {
+        case .iPhone: "The invitation is on the screen of your iPhone."
+        case .mac: "The invitation is on the screen of your Mac."
+        case .friend: "Your friend has the invitation."
+        }
+    }
+
+    var here: LocalizedStringResource {
+        switch self {
+        case .iPhone: "Your iPhone is nearby"
+        case .mac: "Your Mac is nearby"
+        case .friend: "Your friend is here"
+        }
+    }
+
+    var offersDraw: LocalizedStringResource {
+        switch self {
+        case .iPhone: "Your iPhone offers a draw."
+        case .mac: "Your Mac offers a draw."
+        case .friend: "Your friend offers a draw."
+        }
+    }
+
+    var declined: String {
+        switch self {
+        case .iPhone: String(localized: "Not now, says your iPhone.")
+        case .mac: String(localized: "Not now, says your Mac.")
+        case .friend: String(localized: "Not now, says your friend.")
+        }
+    }
+
+    var wantsToGoOn: String {
+        switch self {
+        case .iPhone: String(localized: "Your iPhone wants to go on with your game.")
+        case .mac: String(localized: "Your Mac wants to go on with your game.")
+        case .friend: String(localized: "Your friend wants to go on with your game.")
+        }
+    }
+
+    /// `side` is the inviter's, so you play the other one.
+    func invites(_ side: Side?, _ time: String) -> String {
+        switch (self, side == .white) {
+        case (.iPhone, true): String(localized: "Your iPhone invites you to a game. You play Black. \(time).")
+        case (.iPhone, false): String(localized: "Your iPhone invites you to a game. You play White. \(time).")
+        case (.mac, true): String(localized: "Your Mac invites you to a game. You play Black. \(time).")
+        case (.mac, false): String(localized: "Your Mac invites you to a game. You play White. \(time).")
+        case (.friend, true): String(localized: "Your friend invites you to a game. You play Black. \(time).")
+        case (.friend, false): String(localized: "Your friend invites you to a game. You play White. \(time).")
+        }
+    }
+}
+
 /// The words of a game between your devices.
 enum LinkWording {
     #if os(macOS)
-    static var other: String { String(localized: "your iPhone") }
-    static var otherTitle: String { String(localized: "Your iPhone") }
     static var play: LocalizedStringResource { "Play someone on your iPhone" }
     static var lost: LocalizedStringResource { "Your iPhone is locked or out of reach. The game is saved and carries on when it's back." }
     static var looking: LocalizedStringResource { "Looking for your iPhone" }
@@ -205,8 +313,6 @@ enum LinkWording {
         "Mateo may not look for your iPhone. Allow it in System Settings, under Privacy & Security, Local Network."
     }
     #else
-    static var other: String { String(localized: "your Mac") }
-    static var otherTitle: String { String(localized: "Your Mac") }
     static var play: LocalizedStringResource { "Play someone on your Mac" }
     static var lost: LocalizedStringResource { "Your Mac is asleep or out of reach. The game is saved and carries on when it's back." }
     static var looking: LocalizedStringResource { "Looking for your Mac" }
@@ -216,13 +322,10 @@ enum LinkWording {
     }
     #endif
 
-    /// What an invitation from the other device says.
-    static func invitation(_ invitation: LinkInvitation) -> String {
-        if invitation.resumes != nil { return String(localized: "\(otherTitle) wants to go on with your game.") }
-        let time = invitation.control.map { GameWording.time($0) } ?? String(localized: "No clock")
-        // The side is the inviter's.
-        return invitation.side == .white ? String(localized: "\(otherTitle) invites you to a game. You play Black. \(time).")
-            : String(localized: "\(otherTitle) invites you to a game. You play White. \(time).")
+    /// What an invitation from the other side says.
+    static func invitation(_ invitation: LinkInvitation, from other: LinkOther) -> String {
+        if invitation.resumes != nil { return other.wantsToGoOn }
+        return other.invites(invitation.side, invitation.control.map { GameWording.time($0) } ?? String(localized: "No clock"))
     }
 
     @MainActor static func status(for side: Side, in model: LinkModel) -> String {
@@ -231,7 +334,10 @@ enum LinkWording {
         if game.outcome != nil { return StatusWording.status(for: side, in: game, lastMove: model.lastMove) }
         if model.lookingBack { return side == game.position.sideToMove ? String(localized: "Looking back") : model.lastMove ?? "" }
         if !session.isLive {
-            if !isYou { return session.isConnected ? String(localized: "One moment") : String(localized: "Looking for it again") }
+            if !isYou {
+                if session.isConnected { return String(localized: "One moment") }
+                return model.isFriend ? String(localized: "Not here just now") : String(localized: "Looking for it again")
+            }
             return session.state?.control == nil ? String(localized: "The game waits") : String(localized: "Clocks paused")
         }
         if !isYou, session.drawPending { return String(localized: "Thinking about the draw") }
@@ -246,7 +352,7 @@ extension GameRecord {
     /// The side of this device's player: yours in a game with the computer, or this device's in one between your two.
     var played: Side? {
         guard kind == .devices else { return you }
-        let own = LinkRole.thisDevice == .mac ? "mac" : "iphone"
+        let own = LinkRole.thisDevice == .host ? "mac" : "iphone"
         return json["white"]?["device"]?.string == own ? .white : json["black"]?["device"]?.string == own ? .black : nil
     }
 }

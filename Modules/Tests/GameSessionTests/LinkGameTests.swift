@@ -9,16 +9,16 @@ import Testing
         #expect(passed, sourceLocation: sourceLocation)
     }
 
-    private func new(_ clock: String? = "600+2", mac: Side = .white) -> LinkGame {
-        LinkGame.new(id: "ab", begun: "2027-01-05T19:42:10+02:00", macSide: mac, clock: clock, start: nil)!
+    private func new(_ clock: String? = "600+2", host: Side = .white) -> LinkGame {
+        LinkGame.new(id: "ab", begun: "2027-01-05T19:42:10+02:00", hostSide: host, clock: clock, start: nil)!
     }
 
     @Test func theRecordSaysWhoPlaysAndKeepsUnknownKeys() throws {
-        var object = try #require(LinkGame.object(new(mac: .black).record))
+        var object = try #require(LinkGame.object(new(host: .black).record))
         object["later"] = ["kept": true]
         object["notes"] = ["you": ["w", [0, ""]]]
         let game = try #require(LinkGame(record: LinkGame.data(object)!))
-        #expect(game.macSide == .black && game.clocks == Clocks(white: 600_000, black: 600_000))
+        #expect(game.hostSide == .black && game.clocks == Clocks(white: 600_000, black: 600_000))
         let whole = try #require(LinkGame.object(game.record)), sent = try #require(LinkGame.object(game.official))
         #expect((whole["later"] as? [String: Bool]) == ["kept": true] && whole["notes"] != nil)
         #expect(sent["later"] != nil && sent["notes"] == nil && sent["review"] == nil)
@@ -74,7 +74,7 @@ import Testing
         var object = try #require(LinkGame.object(new().record))
         object["kind"] = "computer"
         #expect(LinkGame(record: LinkGame.data(object)!) == nil)
-        #expect(LinkGame.new(id: "a", begun: "", macSide: .white, clock: nil, start: "4k3/8/8/8/8/8/8/4K3 w - - 0 999999999999") == nil)
-        #expect(LinkGame.new(id: "a", begun: "", macSide: .white, clock: "nonsense", start: nil) == nil)
+        #expect(LinkGame.new(id: "a", begun: "", hostSide: .white, clock: nil, start: "4k3/8/8/8/8/8/8/4K3 w - - 0 999999999999") == nil)
+        #expect(LinkGame.new(id: "a", begun: "", hostSide: .white, clock: "nonsense", start: nil) == nil)
     }
 }

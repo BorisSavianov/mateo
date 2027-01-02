@@ -148,7 +148,7 @@ extension GameRecord {
         pgn["text"] = game.text.map(JSON.string)
 
         var all: [String: JSON] = [:]
-        all["v"] = .int(Self.format)
+        all["v"] = .int(Self.first)
         all["id"] = .string(game.recordID)
         all["of"] = .null
         all["kind"] = .string(Kind.imported.rawValue)
@@ -206,7 +206,7 @@ extension GameRecord {
         }
         let never = Stamp.never
         var all: [String: JSON] = [:]
-        all["v"] = .int(format)
+        all["v"] = .int(first)
         all["id"] = .string(id)
         all["of"] = .null
         all["kind"] = .string(Kind.board.rawValue)
