@@ -1,9 +1,22 @@
 import ChessCore
 import Foundation
 
-/// A game between your devices, as its record keeps it (data reference, section 3). Every event is checked
-/// against the rules, and the keys this file doesn't work with stay as they are.
+/// A game over the link, between your devices or with a friend, as its record keeps it (data reference,
+/// section 3). Every event is checked against the rules, and the keys this file doesn't work with stay as they are.
 public struct LinkGame: Sendable, Equatable {
+    /// Who plays over the link: your own two devices, or you and a friend.
+    public enum Play: String, Sendable {
+        case devices, friend
+
+        /// What `white` or `black` says for the host's player and for the guest's.
+        var players: (key: String, host: String, guest: String) {
+            self == .devices ? ("device", "mac", "iphone") : ("friend", "host", "guest")
+        }
+        /// The lowest format an app must know for this record. 1.0 holds a friend's game back.
+        var format: Int { self == .devices ? 1 : 2 }
+    }
+
+    public let play: Play
     public let id: String
     public let start: Position
     public let control: TimeControl?
@@ -23,13 +36,15 @@ public struct LinkGame: Sendable, Equatable {
     public var turn: Side { game.position.sideToMove }
     public var logText: String { log.map(\.text).joined(separator: " ") }
 
-    /// Nil if it isn't a game between your devices, or its events don't follow the rules.
+    /// Nil if it isn't a game over the link, or its events don't follow the rules.
     public init?(record: Data) {
         guard var all = Self.object(record), let id = all["id"] as? String, !id.isEmpty, all["v"] is Int,
-              all["kind"] as? String == "devices", let text = all["log"] as? String, let times = all["left"] as? [Any],
-              let white = (all["white"] as? [String: Any])?["device"] as? String,
-              let black = (all["black"] as? [String: Any])?["device"] as? String,
-              Set([white, black]) == ["mac", "iphone"] else { return nil }
+              let play = (all["kind"] as? String).flatMap(Play.init), let text = all["log"] as? String,
+              let times = all["left"] as? [Any] else { return nil }
+        let players = play.players
+        guard let white = (all["white"] as? [String: Any])?[players.key] as? String,
+              let black = (all["black"] as? [String: Any])?[players.key] as? String,
+              Set([white, black]) == [players.host, players.guest] else { return nil }
         var start = Position.start
         if let fen = all["start"] as? String {
             guard let position = Self.position(fen) else { return nil }
@@ -43,7 +58,7 @@ public struct LinkGame: Sendable, Equatable {
         let now = (all["now"] as? [Any])?.compactMap { $0 as? Int }
         for key in ["log", "left", "now"] { all[key] = nil }
         guard let rest = Self.data(all) else { return nil }
-        self.init(id: id, start: start, control: control, hostSide: white == "mac" ? .white : .black, rest: rest)
+        self.init(play: play, id: id, start: start, control: control, hostSide: white == players.host ? .white : .black, rest: rest)
         let words = text.split(separator: " ")
         guard words.count == times.count else { return nil }
         for (word, time) in zip(words, times) {
@@ -57,7 +72,8 @@ public struct LinkGame: Sendable, Equatable {
         if control != nil, let now, now.count == 2, now[0] >= 0, now[1] >= 0 { clocks = Clocks(white: now[0], black: now[1]) }
     }
 
-    private init(id: String, start: Position, control: TimeControl?, hostSide: Side, rest: Data) {
+    private init(play: Play, id: String, start: Position, control: TimeControl?, hostSide: Side, rest: Data) {
+        self.play = play
         self.id = id
         self.start = start
         self.control = control
@@ -69,11 +85,12 @@ public struct LinkGame: Sendable, Equatable {
     }
 
     /// A new game, made by the host.
-    static func new(id: String, begun: String, hostSide: Side, clock: String?, start: String?) -> LinkGame? {
-        let mac = ["device": "mac"], phone = ["device": "iphone"], never: [Any] = [0, ""]
+    static func new(play: Play = .devices, id: String, begun: String, hostSide: Side, clock: String?, start: String?) -> LinkGame? {
+        let players = play.players
+        let host = [players.key: players.host], guest = [players.key: players.guest], never: [Any] = [0, ""]
         let record: [String: Any] = [
-            "v": 1, "id": id, "of": NSNull(), "kind": "devices", "begun": begun, "start": start as Any? ?? NSNull(),
-            "white": hostSide == .white ? mac : phone, "black": hostSide == .white ? phone : mac,
+            "v": play.format, "id": id, "of": NSNull(), "kind": play.rawValue, "begun": begun, "start": start as Any? ?? NSNull(),
+            "white": hostSide == .white ? host : guest, "black": hostSide == .white ? guest : host,
             "clock": clock as Any? ?? NSNull(), "log": "", "left": [Any](), "now": NSNull(), "aids": [Any](), "played": never,
             "notes": [String: Any](), "del": ["on": false, "at": never, "seen": NSNull()] as [String: Any],
         ]
@@ -100,6 +117,13 @@ public struct LinkGame: Sendable, Equatable {
         all.merge(Self.object(official.rest) ?? [:]) { $1 }
         self = official
         rest = Self.data(all) ?? official.rest
+    }
+
+    /// Says which side is you, in a game with a friend: unlike your devices, the record alone can't tell.
+    mutating func mark(you side: Side) {
+        var all = Self.object(rest) ?? [:]
+        all["notes"] = ["you": [side == .white ? "w" : "b", [0, ""]] as [Any]]
+        rest = Self.data(all) ?? rest
     }
 
     /// Who the event is made by: the mover, the one who resigns or runs out of time, and for a draw the host,
@@ -149,7 +173,7 @@ public struct LinkGame: Sendable, Equatable {
 
     /// Takes events off the end, which only the guest does, with its own that the host never had.
     mutating func truncate(to count: Int) {
-        var shorter = LinkGame(id: id, start: start, control: control, hostSide: hostSide, rest: rest)
+        var shorter = LinkGame(play: play, id: id, start: start, control: control, hostSide: hostSide, rest: rest)
         for index in 0..<min(count, log.count) {
             if case .end(let outcome) = log[index], shorter.game.outcome == outcome, shorter.log.last == log[index] { continue }
             _ = shorter.add(log[index], left: left[index])

@@ -60,13 +60,14 @@ public final class LinkedSession {
     @ObservationIgnored private var work: Task<Void, Never>?
 
     /// `games` are the records of every game between your devices that this one has.
-    public init(role: LinkRole, device: String, memory: LinkMemory = LinkMemory(), games: [Data] = [], store: any LinkStore,
+    public init(role: LinkRole, device: String, play: LinkGame.Play = .devices, memory: LinkMemory = LinkMemory(),
+                games: [Data] = [], store: any LinkStore,
                 timer: any GameTimer = SystemTimer(), version: LinkVersion = .current,
                 begun: @escaping @Sendable () -> String = { Date.now.formatted(Date.ISO8601FormatStyle(timeZoneSeparator: .colon, timeZone: .current)) }) {
         self.role = role
         self.store = store
         self.timer = timer
-        machine = LinkMachine(role: role, device: device, memory: memory, games: games.compactMap { LinkGame(record: $0) },
+        machine = LinkMachine(role: role, device: device, play: play, memory: memory, games: games.compactMap { LinkGame(record: $0) },
                               version: version, begun: begun)
         publish()
     }

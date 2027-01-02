@@ -59,6 +59,7 @@ public struct LinkMachine: Sendable {
 
     public let role: LinkRole
     public let device: String
+    public let play: LinkGame.Play
     private let version: LinkVersion
     private let begun: @Sendable () -> String
     private var random: LinkRandom
@@ -94,14 +95,15 @@ public struct LinkMachine: Sendable {
     private(set) var runningSince: Duration?
     private var theirsSince: Duration?
 
-    public init(role: LinkRole, device: String, memory: LinkMemory = LinkMemory(), games: [LinkGame] = [],
+    public init(role: LinkRole, device: String, play: LinkGame.Play = .devices, memory: LinkMemory = LinkMemory(), games: [LinkGame] = [],
                 version: LinkVersion = .current, seed: UInt64 = .random(in: .min ... .max), begun: @escaping @Sendable () -> String) {
         self.role = role
         self.device = device
+        self.play = play
         self.version = version
         self.begun = begun
         random = LinkRandom(state: seed)
-        self.games = Dictionary(games.map { ($0.id, $0) }) { $1 }
+        self.games = Dictionary(games.filter { $0.play == play }.map { ($0.id, $0) }) { $1 }
         self.memory = memory
         // A game without a move isn't kept, so a restart may find the open one gone.
         if let open = memory.open, self.games[open]?.isOver != false { self.memory.open = nil }
@@ -145,9 +147,25 @@ public struct LinkMachine: Sendable {
         return times.min()
     }
 
+    /// A game of the other device's, if it's of the kind played here.
+    private func read(_ record: Data) -> LinkGame? {
+        LinkGame(record: record).flatMap { $0.play == play ? $0 : nil }
+    }
+
+    /// A game that came from the other side, as this one keeps it.
+    private func own(_ game: LinkGame) -> LinkGame {
+        guard play == .friend else { return game }
+        var game = game
+        game.mark(you: side(in: game))
+        return game
+    }
+
+    /// What of a game goes to the other side. A friend never gets your notes.
+    private func shared(_ game: LinkGame) -> Data { play == .friend ? game.official : game.record }
+
     /// Makes a game known that a message is about, from this device's store.
     public mutating func know(_ game: LinkGame) {
-        if games[game.id] == nil { games[game.id] = game }
+        if game.play == play, games[game.id] == nil { games[game.id] = game }
     }
 
     // MARK: The connection
@@ -223,11 +241,11 @@ public struct LinkMachine: Sendable {
         switch message {
         case .mine(let record):
             guard role == .host else { break }
-            let theirs = record.flatMap { LinkGame(record: $0) }
+            let theirs = record.flatMap { read($0) }
             if !isReady || theirs.map(hasNews) == true { compare(theirs, at: time, &effects) }
         case .game(let record, let open, let inv):
             guard role == .guest else { break }
-            let game = record.flatMap { LinkGame(record: $0) }
+            let game = record.flatMap { read($0) }
             if record != nil, game == nil { return effects + lose("unreadable game", at: time) }
             adopt(game, open: open, invitation: inv, at: time, &effects)
         case .leave(let id):
@@ -259,7 +277,7 @@ public struct LinkMachine: Sendable {
         case .accept(let inv, let record):
             // Only the host opens games. A yes to an invitation that no longer stands is ignored.
             if role == .host, let outgoing, outgoing.number == inv, open == nil {
-                begin(outgoing, theirs: record.flatMap { LinkGame(record: $0) }, at: time, &effects)
+                begin(outgoing, theirs: record.flatMap { read($0) }, at: time, &effects)
             }
         case .offer(let id, let offer, let n):
             guard let game = open, game.id == id, !game.isOver, n == game.log.count else {
@@ -284,7 +302,7 @@ public struct LinkMachine: Sendable {
             agreed = true
             greeted = time
             updateNeeded = nil
-            if role == .guest { effects.append(.send(.mine(game: memory.latest.flatMap { games[$0]?.record }))) }
+            if role == .guest { effects.append(.send(.mine(game: memory.latest.flatMap { games[$0] }.map(shared)))) }
         case .updateMe:
             updateNeeded = role
             effects.append(.send(.refuse(updateMe: true)))
@@ -337,7 +355,7 @@ public struct LinkMachine: Sendable {
         guard var mine = games[theirs.id] else {
             // A game without a move isn't a record.
             guard theirs.hasMoves else { return }
-            games[theirs.id] = theirs
+            games[theirs.id] = own(theirs)
             save(theirs.id, &effects)
             return
         }
@@ -373,7 +391,7 @@ public struct LinkMachine: Sendable {
            Self.isAhead(mine, of: theirs) || !theirs.isOver && Self.endsInResignation(mine, of: side(in: mine)) {
             offeredBack = true
             greeted = time
-            effects.append(.send(.mine(game: mine.record)))
+            effects.append(.send(.mine(game: shared(mine))))
             return
         }
         let wasReady = isReady
@@ -394,7 +412,7 @@ public struct LinkMachine: Sendable {
                 stopClock(at: time, charging: !theirs.isOver && theirs.id == memory.open)
                 theirsSince = nil
             }
-            var game = theirs
+            var game = own(theirs)
             if underWay, let mine {
                 game = mine
             } else if var kept = mine {
@@ -568,12 +586,12 @@ public struct LinkMachine: Sendable {
         case .accept:
             guard isReady, open == nil, let incoming else { break }
             var theirs: LinkGame?
-            if case .existing(let record) = incoming.what { theirs = LinkGame(record: record) }
+            if case .existing(let record) = incoming.what { theirs = read(record) }
             if role == .host {
                 begin(incoming, theirs: theirs, at: time, &effects)
             } else {
                 self.incoming = nil
-                effects.append(.send(.accept(inv: incoming.number, game: theirs.flatMap { games[$0.id]?.record })))
+                effects.append(.send(.accept(inv: incoming.number, game: theirs.flatMap { games[$0.id] }.map(shared))))
             }
         case .move(let move):
             if isMyTurn { make(.move(move), at: time, &effects) }
@@ -624,11 +642,11 @@ public struct LinkMachine: Sendable {
             // `side` is the inviter's.
             let inviterIsHost = invitation.number == outgoing?.number
             id = random.id()
-            guard let game = LinkGame.new(id: id, begun: begun(), hostSide: inviterIsHost ? side : side.opposite, clock: clock, start: start),
-                  !game.isOver else { return }
-            games[id] = game
+            guard let game = LinkGame.new(play: play, id: id, begun: begun(), hostSide: inviterIsHost ? side : side.opposite,
+                                          clock: clock, start: start), !game.isOver else { return }
+            games[id] = own(game)
         case .existing(let record):
-            guard let offered = LinkGame(record: record) else { return }
+            guard let offered = read(record) else { return }
             id = offered.id
             // The guest's version counts for its own player's clock; its yes carries it, or its invitation did.
             if let theirs { settle(theirs, &effects) } else if games[id] == nil { settle(offered, &effects) }

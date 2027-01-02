@@ -14,9 +14,11 @@ struct LinkPair {
     var closed: [LinkRole: [String]] = [.host: [], .guest: []]
     var sent: [(from: LinkRole, message: LinkMessage)] = []
 
-    init(guestVersion: LinkVersion = .current, hostVersion: LinkVersion = .current) {
-        host = LinkMachine(role: .host, device: "macdevic", version: hostVersion, seed: 1, begun: { "2027-01-05T19:42:10+02:00" })
-        guest = LinkMachine(role: .guest, device: "phonedev", version: guestVersion, seed: 2, begun: { "2027-01-05T19:42:10+02:00" })
+    init(guestVersion: LinkVersion = .current, hostVersion: LinkVersion = .current, play: LinkGame.Play = .devices) {
+        host = LinkMachine(role: .host, device: "macdevic", play: play, version: hostVersion, seed: 1,
+                           begun: { "2027-01-05T19:42:10+02:00" })
+        guest = LinkMachine(role: .guest, device: "phonedev", play: play, version: guestVersion, seed: 2,
+                            begun: { "2027-01-05T19:42:10+02:00" })
     }
 
     subscript(role: LinkRole) -> LinkMachine {
