@@ -2,17 +2,17 @@ import ChessCore
 import Foundation
 import GRDB
 
-/// What the link between your devices keeps: its games, and which of them is open.
+/// What the link keeps: its games, between your devices or with a friend, and which game between your devices is open.
 extension GameDatabase {
     /// Saves a game between your devices as the link has it. Unlike `savePlay`, it may replace moves this
     /// device had and the Mac never got. Notes stay as they are here.
     public func saveLinked(_ game: GameRecord) async throws {
-        guard game.kind == .devices else { return }
+        guard game.kind == .devices || game.kind == .friend else { return }
         try await write { db, stamp in
             var record = game
             if let old = try Self.game(game.id, db) {
                 // Nothing of a game that was deleted for good comes back.
-                guard old.kind == .devices, !old.isEmptied else { return }
+                guard old.kind == game.kind, !old.isEmptied else { return }
                 guard old.log != game.log || old.left != game.left || old.now != game.now else { return }
                 record = old
                 for key in ["log", "left", "now"] { record.set(key, game.json[key] ?? .null) }
@@ -30,7 +30,8 @@ extension GameDatabase {
     /// Removes a game between your devices that turned out to have no move.
     public func removeLinked(_ id: String) async throws {
         try await write { db, _ in
-            guard try Self.game(id, db)?.kind == .devices else { return }
+            let kind = try Self.game(id, db)?.kind
+            guard kind == .devices || kind == .friend else { return }
             try db.execute(sql: "delete from record where name = ?", arguments: ["game-" + id])
             try db.execute(sql: "delete from search where rowid = (select rowid from library where id = ?)", arguments: [id])
             try db.execute(sql: "delete from library where id = ?", arguments: [id])
